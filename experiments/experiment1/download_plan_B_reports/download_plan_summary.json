@@ -1,0 +1,230 @@
+{
+  "status": "download_plan_ready_not_locked_cohort",
+  "plan_valid_for_download": true,
+  "plan_scope": "cohort_candidates_with_report_targets",
+  "report_source_ignored": false,
+  "input_condition": "one_frontal_per_study",
+  "input_condition_role": "primary",
+  "official_image_rows": 377110,
+  "official_studies": 227835,
+  "selected_studies_before_labels": 218140,
+  "selection_exclusions": {
+    "frontal_not_selected_lower_priority": 25196,
+    "non_frontal_image_not_input": 115025,
+    "study_without_frontal_image": 18749
+  },
+  "candidates_with_official_labels": 218132,
+  "inconsistent_no_finding_removed": 0,
+  "eligible_before_report_source_by_split": {
+    "train": {
+      "patients": 60009,
+      "studies": 203164,
+      "images": 203164,
+      "views": {
+        "AP": 122935,
+        "AP AXIAL": 1,
+        "PA": 80228
+      },
+      "studies_with_lateral": 98106,
+      "by_split_source": {
+        "official": {
+          "patients": 60009,
+          "studies": 203164,
+          "images": 203164
+        }
+      }
+    },
+    "val": {
+      "patients": 3647,
+      "studies": 11927,
+      "images": 11927,
+      "views": {
+        "AP": 7171,
+        "PA": 4756
+      },
+      "studies_with_lateral": 5929,
+      "by_split_source": {
+        "official": {
+          "patients": 487,
+          "studies": 1733,
+          "images": 1733
+        },
+        "train_carveout": {
+          "patients": 3160,
+          "studies": 10194,
+          "images": 10194
+        }
+      }
+    },
+    "test": {
+      "patients": 289,
+      "studies": 3041,
+      "images": 3041,
+      "views": {
+        "AP": 2158,
+        "PA": 883
+      },
+      "studies_with_lateral": 1199,
+      "by_split_source": {
+        "official": {
+          "patients": 289,
+          "studies": 3041,
+          "images": 3041
+        }
+      }
+    }
+  },
+  "report_target_coverage_by_split": {
+    "train": {
+      "candidates": 203164,
+      "with_report_source": 203164,
+      "with_nonempty_target": 200580,
+      "target_source": {
+        "both": 110713,
+        "fallback": 9174,
+        "findings": 22476,
+        "impression": 58154,
+        "last_paragraph": 63
+      },
+      "empty_target_reasons": {
+        "empty_report_target_after_sentence_removal": 2525,
+        "no_findings_or_impression_section": 59
+      }
+    },
+    "val": {
+      "candidates": 11927,
+      "with_report_source": 11927,
+      "with_nonempty_target": 11767,
+      "target_source": {
+        "both": 6664,
+        "fallback": 527,
+        "findings": 1239,
+        "impression": 3336,
+        "last_paragraph": 1
+      },
+      "empty_target_reasons": {
+        "empty_report_target_after_sentence_removal": 156,
+        "no_findings_or_impression_section": 4
+      }
+    },
+    "test": {
+      "candidates": 3041,
+      "with_report_source": 3041,
+      "with_nonempty_target": 2993,
+      "target_source": {
+        "both": 1381,
+        "fallback": 292,
+        "findings": 628,
+        "impression": 691,
+        "last_paragraph": 1
+      },
+      "empty_target_reasons": {
+        "empty_report_target_after_sentence_removal": 48
+      }
+    }
+  },
+  "selected_images": 215340,
+  "selected_by_split": {
+    "train": {
+      "patients": 59906,
+      "studies": 200580,
+      "images": 200580,
+      "views": {
+        "AP": 120884,
+        "AP AXIAL": 1,
+        "PA": 79695
+      },
+      "studies_with_lateral": 97499,
+      "by_split_source": {
+        "official": {
+          "patients": 59906,
+          "studies": 200580,
+          "images": 200580
+        }
+      }
+    },
+    "val": {
+      "patients": 3640,
+      "studies": 11767,
+      "images": 11767,
+      "views": {
+        "AP": 7046,
+        "PA": 4721
+      },
+      "studies_with_lateral": 5889,
+      "by_split_source": {
+        "official": {
+          "patients": 486,
+          "studies": 1702,
+          "images": 1702
+        },
+        "train_carveout": {
+          "patients": 3154,
+          "studies": 10065,
+          "images": 10065
+        }
+      }
+    },
+    "test": {
+      "patients": 289,
+      "studies": 2993,
+      "images": 2993,
+      "views": {
+        "AP": 2118,
+        "PA": 875
+      },
+      "studies_with_lateral": 1188,
+      "by_split_source": {
+        "official": {
+          "patients": 289,
+          "studies": 2993,
+          "images": 2993
+        }
+      }
+    }
+  },
+  "validation_carveout": {
+    "method": "seeded_patient_shuffle_unstratified",
+    "fraction": 0.05,
+    "seed": 20261015,
+    "official_train_patients": 64586,
+    "carveout_patients": 3229,
+    "carveout_image_rows": 17765,
+    "carveout_studies": 10644,
+    "carveout_patient_ids_sha256": "a13a84a6d63bfb29f8dc9a1036fe1bc3f1bbda6d8193f709ecc86339b22a4863"
+  },
+  "official_subject_overlap": {
+    "train_val": {
+      "count": 0,
+      "examples": []
+    },
+    "train_test": {
+      "count": 0,
+      "examples": []
+    },
+    "val_test": {
+      "count": 0,
+      "examples": []
+    }
+  },
+  "final_subject_overlap": {
+    "train_val": {
+      "count": 0,
+      "examples": []
+    },
+    "train_test": {
+      "count": 0,
+      "examples": []
+    },
+    "val_test": {
+      "count": 0,
+      "examples": []
+    }
+  },
+  "source_checksums": {
+    "/home/shravan/Workspace/XRayGpt/mimic-cxr-2.0.0-metadata.csv/mimic-cxr-2.0.0-metadata.csv": "bffbd01c24dfa84586f0eb81a90d1aacd8091e4cd6df41e257b03d6930059a0f",
+    "/home/shravan/Workspace/XRayGpt/mimic-cxr-2.0.0-split.csv/mimic-cxr-2.0.0-split.csv": "1fb1d5964ca4b64af0e64d36cfc26fb12de415bffacc34530cd7d5ea312c9da8",
+    "/home/shravan/Workspace/XRayGpt/mimic-cxr-2.0.0-chexpert.csv/mimic-cxr-2.0.0-chexpert.csv": "efb1eac787b0b65fb40d8553c4d04861ea1899578c31c97844ba85c7d16ace1a"
+  },
+  "next_step": "Download selected_image_urls.txt, then run the locked cohort builder for pixel hashing and final gate checks."
+}

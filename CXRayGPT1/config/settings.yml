@@ -1,0 +1,11 @@
+paths:
+  workspace_root: /home/shra012/Workspace/data-266/project
+  cache_base: /home/shra012/Workspace/data-266/project/CXRayGPT
+  vicuna_model: /home/shra012/Workspace/data-266/project/XRayGPT/weights/Vicuna_Radiology_fp16
+  xraygpt_ckpt: /home/shra012/Workspace/data-266/project/XRayGPT/weights/prerained_minigpt4_7b.pth
+
+env_overrides:
+  cache_base: CXRAYGPT_CACHE_BASE
+  vicuna_model: CXRAYGPT_VICUNA_PATH
+  xraygpt_ckpt: CXRAYGPT_CKPT_PATH
+

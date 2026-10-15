@@ -1,0 +1,399 @@
+{
+  "script": "scripts/make_train_subset.py",
+  "seed": 20261015,
+  "inputs": {
+    "plan": "experiments/experiment1/download_plan_B/download_plan.csv",
+    "plan_sha256": "5a12a12808efe16fd1519d1904775a57bf2e7cf74be92281d2fab7e34bc976ba",
+    "chexpert": "mimic-cxr-2.0.0-chexpert.csv/mimic-cxr-2.0.0-chexpert.csv",
+    "chexpert_sha256": "efb1eac787b0b65fb40d8553c4d04861ea1899578c31c97844ba85c7d16ace1a"
+  },
+  "label_policy": "U-Zero (1 -> 1; 0, -1, blank -> 0); uncertain (-1) counts balanced and reported for U-Ones",
+  "target_arithmetic": {
+    "all_selected_images_condition_B": 218132,
+    "val_plus_test_images_always_downloaded": 14968,
+    "eligible_train_studies": 203164,
+    "eligible_train_patients": 60009,
+    "train_fraction_used": 0.4625,
+    "train_target_studies": 93963,
+    "train_target_rule": "round(train_fraction * eligible_train_studies)",
+    "total_images_to_download": 108931,
+    "total_fraction_of_all_selected": 0.4993811086864834,
+    "exact_half_reference": {
+      "half_of_all_images": 109066.0,
+      "train_studies_needed_for_exact_half": 94098.0,
+      "train_fraction_for_exact_half": 0.46316276505680143,
+      "note": "use --target-total-fraction 0.5 to hit exactly half"
+    }
+  },
+  "method": {
+    "unit": "patient (all studies of a selected patient are kept; no patient is split)",
+    "initial_sample": "equal-probability systematic sample over patients sorted by (studies per patient, rarest positive label, view pattern, seeded random key)",
+    "initial_sample_counts": {
+      "patients": 27754,
+      "studies": 94012
+    },
+    "exact_total": "add/remove single patients choosing the one that minimises the balance objective",
+    "refinement": "same-studies-per-patient swaps accepted when they lower sum of squared standardised prevalence deviations (SE = sqrt(p(1-p)/n * (1-f)))",
+    "balanced_features": [
+      "pos::Atelectasis",
+      "pos::Cardiomegaly",
+      "pos::Consolidation",
+      "pos::Edema",
+      "pos::Enlarged Cardiomediastinum",
+      "pos::Fracture",
+      "pos::Lung Lesion",
+      "pos::Lung Opacity",
+      "pos::No Finding",
+      "pos::Pleural Effusion",
+      "pos::Pleural Other",
+      "pos::Pneumonia",
+      "pos::Pneumothorax",
+      "pos::Support Devices",
+      "unc::Atelectasis",
+      "unc::Cardiomegaly",
+      "unc::Consolidation",
+      "unc::Edema",
+      "unc::Enlarged Cardiomediastinum",
+      "unc::Fracture",
+      "unc::Lung Lesion",
+      "unc::Lung Opacity",
+      "unc::Pleural Effusion",
+      "unc::Pleural Other",
+      "unc::Pneumonia",
+      "unc::Pneumothorax",
+      "unc::Support Devices",
+      "view::PA",
+      "has_lateral",
+      "patient_any::Atelectasis",
+      "patient_any::Cardiomegaly",
+      "patient_any::Consolidation",
+      "patient_any::Edema",
+      "patient_any::Enlarged Cardiomediastinum",
+      "patient_any::Fracture",
+      "patient_any::Lung Lesion",
+      "patient_any::Lung Opacity",
+      "patient_any::No Finding",
+      "patient_any::Pleural Effusion",
+      "patient_any::Pleural Other",
+      "patient_any::Pneumonia",
+      "patient_any::Pneumothorax",
+      "patient_any::Support Devices",
+      "studies_per_patient::1",
+      "studies_per_patient::2",
+      "studies_per_patient::3",
+      "studies_per_patient::4-5",
+      "studies_per_patient::6-8",
+      "studies_per_patient::9-12",
+      "studies_per_patient::13-19",
+      "studies_per_patient::20+"
+    ],
+    "swap_iterations": 30000,
+    "swaps_accepted": 1407,
+    "candidate_cap": 3000,
+    "objective_sum_z2_before_refinement": 74.2932,
+    "max_abs_z_before_refinement": 3.699,
+    "objective_sum_z2_after_refinement": 0.0075,
+    "max_abs_z_after_refinement": 0.0286,
+    "expected_sum_z2_for_simple_random_sample_approx": 51
+  },
+  "subset": {
+    "patients": 27752,
+    "studies": 93963,
+    "images": 93963,
+    "patient_fraction": 0.4624639637387725,
+    "study_fraction": 0.4624982772538442
+  },
+  "views": {
+    "full": {
+      "AP": 122935,
+      "PA": 80228,
+      "AP AXIAL": 1
+    },
+    "subset": {
+      "AP": 56857,
+      "PA": 37105,
+      "AP AXIAL": 1
+    },
+    "pa_ap_ratio_full": 0.6525997266870567,
+    "pa_ap_ratio_subset": 0.6525906644623448
+  },
+  "studies_per_patient": {
+    "full": {
+      "mean": 3.3856,
+      "p25": 1.0,
+      "median": 1.0,
+      "p75": 3.0,
+      "p90": 8.0,
+      "p99": 27.0,
+      "max": 156
+    },
+    "subset": {
+      "mean": 3.3858,
+      "p25": 1.0,
+      "median": 1.0,
+      "p75": 3.0,
+      "p90": 8.0,
+      "p99": 27.0,
+      "max": 156
+    },
+    "per_size_selection_ratio_min": 0.4482758620689655,
+    "per_size_selection_ratio_max": 0.47058823529411764,
+    "note": "ratio = selected patients / all patients with that many studies (sizes with >=50 patients)"
+  },
+  "label_prevalence_u_zero": [
+    {
+      "label": "Atelectasis",
+      "full_positives": 41245,
+      "full_prevalence": 0.203013,
+      "subset_positives": 19076,
+      "subset_prevalence": 0.203016,
+      "abs_deviation": 3e-06,
+      "rel_deviation": 1.4e-05,
+      "subset_share_of_full_positives": 0.462505
+    },
+    {
+      "label": "Cardiomegaly",
+      "full_positives": 39787,
+      "full_prevalence": 0.195837,
+      "subset_positives": 18401,
+      "subset_prevalence": 0.195832,
+      "abs_deviation": -4e-06,
+      "rel_deviation": -2.3e-05,
+      "subset_share_of_full_positives": 0.462488
+    },
+    {
+      "label": "Consolidation",
+      "full_positives": 9577,
+      "full_prevalence": 0.047139,
+      "subset_positives": 4429,
+      "subset_prevalence": 0.047136,
+      "abs_deviation": -4e-06,
+      "rel_deviation": -7.8e-05,
+      "subset_share_of_full_positives": 0.462462
+    },
+    {
+      "label": "Edema",
+      "full_positives": 24303,
+      "full_prevalence": 0.119623,
+      "subset_positives": 11240,
+      "subset_prevalence": 0.119622,
+      "abs_deviation": -1e-06,
+      "rel_deviation": -9e-06,
+      "subset_share_of_full_positives": 0.462494
+    },
+    {
+      "label": "Enlarged Cardiomediastinum",
+      "full_positives": 6390,
+      "full_prevalence": 0.031452,
+      "subset_positives": 2956,
+      "subset_prevalence": 0.031459,
+      "abs_deviation": 7e-06,
+      "rel_deviation": 0.000215,
+      "subset_share_of_full_positives": 0.462598
+    },
+    {
+      "label": "Fracture",
+      "full_positives": 3865,
+      "full_prevalence": 0.019024,
+      "subset_positives": 1787,
+      "subset_prevalence": 0.019018,
+      "abs_deviation": -6e-06,
+      "rel_deviation": -0.000311,
+      "subset_share_of_full_positives": 0.462354
+    },
+    {
+      "label": "Lung Lesion",
+      "full_positives": 5485,
+      "full_prevalence": 0.026998,
+      "subset_positives": 2537,
+      "subset_prevalence": 0.027,
+      "abs_deviation": 2e-06,
+      "rel_deviation": 7.8e-05,
+      "subset_share_of_full_positives": 0.462534
+    },
+    {
+      "label": "Lung Opacity",
+      "full_positives": 45880,
+      "full_prevalence": 0.225827,
+      "subset_positives": 21219,
+      "subset_prevalence": 0.225823,
+      "abs_deviation": -4e-06,
+      "rel_deviation": -2e-05,
+      "subset_share_of_full_positives": 0.462489
+    },
+    {
+      "label": "No Finding",
+      "full_positives": 67634,
+      "full_prevalence": 0.332903,
+      "subset_positives": 31281,
+      "subset_prevalence": 0.332908,
+      "abs_deviation": 4e-06,
+      "rel_deviation": 1.3e-05,
+      "subset_share_of_full_positives": 0.462504
+    },
+    {
+      "label": "Pleural Effusion",
+      "full_positives": 48373,
+      "full_prevalence": 0.238098,
+      "subset_positives": 22372,
+      "subset_prevalence": 0.238094,
+      "abs_deviation": -5e-06,
+      "rel_deviation": -1.9e-05,
+      "subset_share_of_full_positives": 0.462489
+    },
+    {
+      "label": "Pleural Other",
+      "full_positives": 1712,
+      "full_prevalence": 0.008427,
+      "subset_positives": 792,
+      "subset_prevalence": 0.008429,
+      "abs_deviation": 2e-06,
+      "rel_deviation": 0.000256,
+      "subset_share_of_full_positives": 0.462617
+    },
+    {
+      "label": "Pneumonia",
+      "full_positives": 14446,
+      "full_prevalence": 0.071105,
+      "subset_positives": 6681,
+      "subset_prevalence": 0.071102,
+      "abs_deviation": -3e-06,
+      "rel_deviation": -3.7e-05,
+      "subset_share_of_full_positives": 0.462481
+    },
+    {
+      "label": "Pneumothorax",
+      "full_positives": 9454,
+      "full_prevalence": 0.046534,
+      "subset_positives": 4372,
+      "subset_prevalence": 0.046529,
+      "abs_deviation": -5e-06,
+      "rel_deviation": -0.000105,
+      "subset_share_of_full_positives": 0.46245
+    },
+    {
+      "label": "Support Devices",
+      "full_positives": 60192,
+      "full_prevalence": 0.296273,
+      "subset_positives": 27839,
+      "subset_prevalence": 0.296276,
+      "abs_deviation": 3e-06,
+      "rel_deviation": 1.1e-05,
+      "subset_share_of_full_positives": 0.462503
+    }
+  ],
+  "max_abs_prevalence_deviation_u_zero": 6.768710534309219e-06,
+  "max_rel_prevalence_deviation_u_zero": 0.0003109506137803389,
+  "max_abs_deviation_all_balanced_features": 3.571879419392299e-05,
+  "max_rel_deviation_all_balanced_features": 0.00207528495258766,
+  "rare_label_check": {
+    "Enlarged Cardiomediastinum": {
+      "full_positives": 6390,
+      "subset_positives": 2956,
+      "subset_share_of_full_positives": 0.4626,
+      "expected_share": 0.4625
+    },
+    "Fracture": {
+      "full_positives": 3865,
+      "subset_positives": 1787,
+      "subset_share_of_full_positives": 0.4624,
+      "expected_share": 0.4625
+    },
+    "Lung Lesion": {
+      "full_positives": 5485,
+      "subset_positives": 2537,
+      "subset_share_of_full_positives": 0.4625,
+      "expected_share": 0.4625
+    },
+    "Pleural Other": {
+      "full_positives": 1712,
+      "subset_positives": 792,
+      "subset_share_of_full_positives": 0.4626,
+      "expected_share": 0.4625
+    },
+    "Pneumothorax": {
+      "full_positives": 9454,
+      "subset_positives": 4372,
+      "subset_share_of_full_positives": 0.4624,
+      "expected_share": 0.4625
+    }
+  },
+  "labels_with_fewer_than_1000_subset_positives": [
+    "Pleural Other"
+  ],
+  "download_order": {
+    "file": "train_subset_paths.txt (and train_subset_manifest.csv download_rank)",
+    "rule": "strata = (studies-per-patient bin, rarest positive label, view pattern); patients shuffled inside strata, interleaved by cumulative-study key, then greedy look-ahead window (1024) to keep every prefix balanced; studies of one patient are contiguous",
+    "prefix_checks": [
+      {
+        "fraction_of_subset_studies": 0.05,
+        "patients": 1506,
+        "studies": 4700,
+        "max_abs_prevalence_deviation_pos_labels": 0.0017502305023883863,
+        "max_rel_prevalence_deviation_pos_labels": 0.030675566798248243,
+        "worst_label_rel": "pos::Pneumothorax",
+        "max_abs_deviation_all_features": 0.0037195283921223066,
+        "pa_share": 0.3946808510638298,
+        "mean_studies_per_patient": 3.1208499335989375
+      },
+      {
+        "fraction_of_subset_studies": 0.1,
+        "patients": 2941,
+        "studies": 9402,
+        "max_abs_prevalence_deviation_pos_labels": 0.0008180612491285599,
+        "max_rel_prevalence_deviation_pos_labels": 0.028118147461168683,
+        "worst_label_rel": "pos::Pleural Other",
+        "max_abs_deviation_all_features": 0.0018089205467644101,
+        "pa_share": 0.3942778132312274,
+        "mean_studies_per_patient": 3.1968718123087387
+      },
+      {
+        "fraction_of_subset_studies": 0.25,
+        "patients": 7226,
+        "studies": 23491,
+        "max_abs_prevalence_deviation_pos_labels": 0.0003050877345082692,
+        "max_rel_prevalence_deviation_pos_labels": 0.014909567672964493,
+        "worst_label_rel": "pos::Pleural Other",
+        "max_abs_deviation_all_features": 0.001325287875330556,
+        "pa_share": 0.3948746328381082,
+        "mean_studies_per_patient": 3.250899529476889
+      },
+      {
+        "fraction_of_subset_studies": 0.5,
+        "patients": 14229,
+        "studies": 46990,
+        "max_abs_prevalence_deviation_pos_labels": 0.00034334797539947726,
+        "max_rel_prevalence_deviation_pos_labels": 0.004025402801048733,
+        "worst_label_rel": "pos::Enlarged Cardiomediastinum",
+        "max_abs_deviation_all_features": 0.0005326455230886262,
+        "pa_share": 0.3947435624600979,
+        "mean_studies_per_patient": 3.302410569962752
+      },
+      {
+        "fraction_of_subset_studies": 0.75,
+        "patients": 21186,
+        "studies": 70488,
+        "max_abs_prevalence_deviation_pos_labels": 0.0002121748321309569,
+        "max_rel_prevalence_deviation_pos_labels": 0.003334298566893434,
+        "worst_label_rel": "pos::Pleural Other",
+        "max_abs_deviation_all_features": 0.0005147509757799096,
+        "pa_share": 0.3949324707751674,
+        "mean_studies_per_patient": 3.3271028037383177
+      },
+      {
+        "fraction_of_subset_studies": 1.0,
+        "patients": 27752,
+        "studies": 93963,
+        "max_abs_prevalence_deviation_pos_labels": 6.768710534309219e-06,
+        "max_rel_prevalence_deviation_pos_labels": 0.0003109506137803389,
+        "worst_label_rel": "pos::Fracture",
+        "max_abs_deviation_all_features": 3.571879419392299e-05,
+        "pa_share": 0.394889477773166,
+        "mean_studies_per_patient": 3.3858100317094264
+      }
+    ],
+    "remainder_file": "train_remainder_paths.txt (ordered the same way; downloading it after the subset yields the full train split)",
+    "remainder_patients": 32257,
+    "remainder_studies": 109201
+  }
+}

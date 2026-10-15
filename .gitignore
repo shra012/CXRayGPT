@@ -1,0 +1,33 @@
+# --- Never commit: large files, model weights, archives ---
+*.7z
+*.tar.gz
+*.zip
+*.pt
+*.pth
+*.bin
+*.h5
+*.safetensors
+Vicuna_Radiology_fp16/
+CXRayGPT/
+CXRayGPT1/artifacts/
+
+# --- Never commit: PhysioNet DUA-restricted data (MIMIC-CXR, CXR-PRO) ---
+data/
+mimic-cxr-2.0.0-*.csv/
+*_preprossed_annotations.json
+*_vicuna_conversational_sample.json
+# MIMIC-derived experiment outputs (IDs, labels, report text). Integrity is
+# tracked through the committed checksums.sha256 files instead.
+experiments/**/*.csv
+experiments/**/*.csv.gz
+experiments/**/*.parquet
+experiments/**/*.txt
+experiments/**/*.log
+experiments/**/locked_cohort*/
+
+# --- Misc ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.codex
+*:Zone.Identifier

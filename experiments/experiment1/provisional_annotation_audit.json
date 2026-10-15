@@ -1,0 +1,28 @@
+{
+  "source": "/home/shravan/Workspace/XRayGpt/mimic_preprossed_annotations.json",
+  "source_sha256": "3e92bc76289418210c7a23e1e108d0c55a189a59ddea4287e1755d253642b9af",
+  "rows": 214539,
+  "unique_image_ids": 214539,
+  "unique_subjects": 54494,
+  "unique_studies": 114689,
+  "unique_caption_hashes": 114056,
+  "studies_with_multiple_caption_variants": 0,
+  "images_per_study": {
+    "1": 31815,
+    "2": 67568,
+    "3": 13743,
+    "4": 1478,
+    "5": 66,
+    "6": 17,
+    "7": 1,
+    "8": 1
+  },
+  "limitations": [
+    "No official split field.",
+    "No view-position metadata.",
+    "No official ternary CheXpert labels.",
+    "No image paths or pixels for exact/perceptual hashing.",
+    "Captions are not established as verbatim original reports."
+  ],
+  "experiment1_completion_gate_passed": false
+}

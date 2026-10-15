@@ -1,0 +1,355 @@
+{
+  "audit": "experiment1_label_definition_audit",
+  "date": "2026-10-15",
+  "cohort": "condition B (one_frontal_per_study), experiments/experiment1/download_plan_B/download_plan.csv",
+  "label_order": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Edema",
+    "Enlarged Cardiomediastinum",
+    "Fracture",
+    "Lung Lesion",
+    "Lung Opacity",
+    "No Finding",
+    "Pleural Effusion",
+    "Pleural Other",
+    "Pneumonia",
+    "Pneumothorax",
+    "Support Devices"
+  ],
+  "pathology_labels_for_nf_check": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Edema",
+    "Enlarged Cardiomediastinum",
+    "Fracture",
+    "Lung Lesion",
+    "Lung Opacity",
+    "Pleural Effusion",
+    "Pleural Other",
+    "Pneumonia",
+    "Pneumothorax"
+  ],
+  "n_studies_by_split": {
+    "train": 203164,
+    "val": 11927,
+    "test": 3041,
+    "overall": 218132
+  },
+  "input_sha256": {
+    "download_plan": "5a12a12808efe16fd1519d1904775a57bf2e7cf74be92281d2fab7e34bc976ba",
+    "chexpert": "efb1eac787b0b65fb40d8553c4d04861ea1899578c31c97844ba85c7d16ace1a",
+    "negbio": "22000d42f7b75aad764e87c129b4395804b25e340cc0d643d9f29b60dc404623",
+    "test_set_labeled": "9bf491397a2cb2bff79803e7d77be8b820328b82684638db236be86a8bafa061",
+    "split": "1fb1d5964ca4b64af0e64d36cfc26fb12de415bffacc34530cd7d5ea312c9da8",
+    "metadata": "bffbd01c24dfa84586f0eb81a90d1aacd8091e4cd6df41e257b03d6930059a0f",
+    "official_sha256sums": "55dc11942a528128e8d222abe892c6aa29762dba55bd48802a391e479726b3bc"
+  },
+  "official_checksum_verification": {
+    "mimic-cxr-2.0.0-negbio.csv.gz": {
+      "expected": "22000d42f7b75aad764e87c129b4395804b25e340cc0d643d9f29b60dc404623",
+      "actual": "22000d42f7b75aad764e87c129b4395804b25e340cc0d643d9f29b60dc404623",
+      "match": true
+    },
+    "mimic-cxr-2.1.0-test-set-labeled.csv": {
+      "expected": "9bf491397a2cb2bff79803e7d77be8b820328b82684638db236be86a8bafa061",
+      "actual": "9bf491397a2cb2bff79803e7d77be8b820328b82684638db236be86a8bafa061",
+      "match": true
+    },
+    "README": {
+      "expected": "af51555bca6c6caa60ac75759ad9f022cf86a7ce8e24c9bdb3fe497e159795fb",
+      "actual": "af51555bca6c6caa60ac75759ad9f022cf86a7ce8e24c9bdb3fe497e159795fb",
+      "match": true
+    },
+    "mimic-cxr-2.0.0-chexpert.csv (decompressed)": {
+      "expected_gz_sha256": "8a827c9adfd17dc4c94b129b6a007e55d4f75af6e7686441eb386c5ff6d1ddde",
+      "decompressed_sha256_of_verified_gz": "efb1eac787b0b65fb40d8553c4d04861ea1899578c31c97844ba85c7d16ace1a",
+      "actual": "efb1eac787b0b65fb40d8553c4d04861ea1899578c31c97844ba85c7d16ace1a",
+      "match": true
+    }
+  },
+  "verdicts": {
+    "label_order_matches_cohort_py_and_official_columns": {
+      "verdict": "consistent",
+      "evidence": "LABELS == cohort.py MIMIC_CXR_LABELS (alphabetical, No Finding at index 8); all 14 present in CheXpert, NegBio and radiologist (Airspace Opacity->Lung Opacity) files."
+    },
+    "plan_label_vector_reproduces_uzero_chexpert": {
+      "verdict": "consistent",
+      "mismatch_rows": 0,
+      "label_names_mismatch_rows": 0
+    },
+    "no_finding_mutually_exclusive_with_positive_pathology_uzero": {
+      "verdict": "consistent",
+      "n_violations": 0
+    },
+    "no_finding_mutually_exclusive_with_pathology_under_uones": {
+      "verdict": "consistent",
+      "n_violations": 0,
+      "note": "CheXpert never sets No Finding=1 when any of the 12 pathology labels is -1, so U-Ones creates no NF conflict. Support Devices=-1 with NF=1 (allowed) becomes SD=1 under U-Ones."
+    },
+    "no_finding_value_domain_is_1_or_blank": {
+      "verdict": "consistent"
+    },
+    "no_finding_is_not_complement_of_pathology": {
+      "verdict": "expected_by_definition",
+      "n_studies_no_pathology_pos_and_nf_not1": 12781,
+      "note": "CheXpert No Finding requires absence of 13 observations AND of a list of other findings; -1 pathology blocks NF; all-blank studies get NF blank. Do not derive NF as 1 - max(pathology)."
+    },
+    "support_devices_may_coexist_with_no_finding": {
+      "verdict": "consistent",
+      "n_nf1_and_sd1": 9878
+    },
+    "chexpert_negbio_cross_labeler": {
+      "verdict": "consistent_with_known_labeler_disagreement",
+      "note": "Not an internal-consistency gate; reported as label-noise evidence."
+    }
+  },
+  "gate_label_definitions_internally_consistent": true,
+  "gate_note": "All label-definition checks pass for U-Zero (primary) and U-Ones (sensitivity). Not-a-defect findings: No Finding is not the complement of the pathology labels, and all-blank / uncertain-only studies become all-zero vectors under U-Zero.",
+  "no_finding_checks": {
+    "nf1_and_any_pathology_pos_rawU0": {
+      "train": 0,
+      "val": 0,
+      "test": 0,
+      "overall": 0
+    },
+    "nf1_and_any_pathology_uncertain (becomes inconsistent under U-Ones)": {
+      "train": 0,
+      "val": 0,
+      "test": 0,
+      "overall": 0
+    },
+    "nf1_and_any_pathology_explicit_neg_0_only (consistent)": {
+      "train": 15688,
+      "val": 963,
+      "test": 140,
+      "overall": 16791
+    },
+    "nf_value_not_in_{1,blank}": {
+      "train": 0,
+      "val": 0,
+      "test": 0,
+      "overall": 0
+    },
+    "no_pathology_pos_and_nf_not1 (U-Zero, SD ignored)": {
+      "train": 11892,
+      "val": 736,
+      "test": 153,
+      "overall": 12781
+    },
+    "  of_which_all_14_blank": {
+      "train": 2138,
+      "val": 130,
+      "test": 20,
+      "overall": 2288
+    },
+    "  of_which_sd_pos_only (device-only, NF not set)": {
+      "train": 2499,
+      "val": 159,
+      "test": 23,
+      "overall": 2681
+    },
+    "  of_which_has_uncertain_pathology_and_no_sd_pos": {
+      "train": 5226,
+      "val": 322,
+      "test": 91,
+      "overall": 5639
+    },
+    "  of_which_only_explicit_negatives_and_blanks": {
+      "train": 2022,
+      "val": 125,
+      "test": 19,
+      "overall": 2166
+    },
+    "  of_which_other (e.g. SD uncertain only)": {
+      "train": 7,
+      "val": 0,
+      "test": 0,
+      "overall": 7
+    },
+    "all_14_outputs_zero_uzero (all-negative vector)": {
+      "train": 9393,
+      "val": 577,
+      "test": 130,
+      "overall": 10100
+    },
+    "all_14_outputs_zero_uones": {
+      "train": 4160,
+      "val": 255,
+      "test": 39,
+      "overall": 4454
+    },
+    "nf1_and_any_pathology_pos_under_uones": {
+      "train": 0,
+      "val": 0,
+      "test": 0,
+      "overall": 0
+    }
+  },
+  "support_devices_vs_no_finding": {
+    "train": {
+      "n_nf1": 67634,
+      "n_sd1": 60192,
+      "n_nf1_and_sd1": 9182,
+      "share_of_nf1_with_sd1": 0.13576012064937754,
+      "share_of_sd1_with_nf1": 0.15254518872939926,
+      "n_nf1_and_sd_uncertain": 37,
+      "n_nf1_and_sd0": 641
+    },
+    "val": {
+      "n_nf1": 4130,
+      "n_sd1": 3416,
+      "n_nf1_and_sd1": 570,
+      "share_of_nf1_with_sd1": 0.13801452784503632,
+      "share_of_sd1_with_nf1": 0.16686182669789226,
+      "n_nf1_and_sd_uncertain": 2,
+      "n_nf1_and_sd0": 37
+    },
+    "test": {
+      "n_nf1": 539,
+      "n_sd1": 1061,
+      "n_nf1_and_sd1": 126,
+      "share_of_nf1_with_sd1": 0.23376623376623376,
+      "share_of_sd1_with_nf1": 0.11875589066918002,
+      "n_nf1_and_sd_uncertain": 0,
+      "n_nf1_and_sd0": 4
+    },
+    "overall": {
+      "n_nf1": 72303,
+      "n_sd1": 64669,
+      "n_nf1_and_sd1": 9878,
+      "share_of_nf1_with_sd1": 0.1366195040316446,
+      "share_of_sd1_with_nf1": 0.15274706582752168,
+      "n_nf1_and_sd_uncertain": 39,
+      "n_nf1_and_sd0": 682
+    }
+  },
+  "chexpert_vs_negbio_kappa_overall": {
+    "uzero": {
+      "min": 0.917,
+      "min_label": "Cardiomegaly",
+      "max": 0.9872,
+      "max_label": "Support Devices",
+      "median": 0.978
+    },
+    "uones": {
+      "min": 0.9069,
+      "min_label": "Fracture",
+      "max": 0.9979,
+      "max_label": "Pleural Other",
+      "median": 0.9889
+    },
+    "raw_4cat": {
+      "min": 0.9213,
+      "min_label": "Fracture",
+      "max": 0.994,
+      "max_label": "Enlarged Cardiomediastinum",
+      "median": 0.9814
+    },
+    "ternary_both_mentioned": {
+      "min": 0.6687,
+      "min_label": "Fracture",
+      "max": 0.9846,
+      "max_label": "Enlarged Cardiomediastinum",
+      "median": 0.9103
+    },
+    "pct_agree_uzero_range": [
+      0.975,
+      0.9996
+    ],
+    "pct_agree_raw_4cat_range": [
+      0.9744,
+      0.9996
+    ]
+  },
+  "negbio_nf1_with_pathology_pos_in_cohort": 0,
+  "radiologist_test_set": {
+    "rows": 687,
+    "overlap_status_counts": {
+      "test|in_condition_B_test": 596,
+      "test|no_frontal_image": 80,
+      "validate|in_condition_B_val": 9,
+      "nan|not_in_official_split_table": 2
+    },
+    "n_overlap_condition_B_test": 596,
+    "share_of_condition_B_test": 0.196,
+    "internal_nf1_with_pathology_pos": 2,
+    "internal_nf1_with_pathology_uncertain": 2,
+    "all_blank_rows": 9,
+    "chexpert_uzero_vs_rad_uzero_kappa": {
+      "min": 0.459,
+      "min_label": "Pneumonia",
+      "max": 0.918,
+      "max_label": "Atelectasis",
+      "median": 0.7667
+    },
+    "chexpert_uones_vs_rad_uones_kappa": {
+      "min": 0.5277,
+      "min_label": "No Finding",
+      "max": 0.9665,
+      "max_label": "Atelectasis",
+      "median": 0.8164
+    },
+    "chexpert_uzero_vs_rad_uzero_sensitivity_range": [
+      0.5909,
+      0.9745
+    ],
+    "chexpert_uzero_vs_rad_uzero_specificity_range": [
+      0.88,
+      0.9788
+    ]
+  },
+  "underpowered_threshold_positives": 30,
+  "underpowered_labels_uzero": {
+    "val": [],
+    "test": [],
+    "test_radiologist_subset": [
+      "No Finding",
+      "Pleural Other",
+      "Pneumothorax"
+    ]
+  },
+  "underpowered_labels_uones": {
+    "val": [],
+    "test": [],
+    "test_radiologist_subset": [
+      "No Finding",
+      "Pleural Other"
+    ]
+  },
+  "limited_precision_threshold_positives": 100,
+  "limited_precision_labels_uzero": {
+    "val": [],
+    "test": [
+      "Fracture",
+      "Pleural Other",
+      "Pneumothorax"
+    ],
+    "test_radiologist_subset": [
+      "Consolidation",
+      "Enlarged Cardiomediastinum",
+      "Fracture",
+      "Lung Lesion",
+      "No Finding",
+      "Pleural Other",
+      "Pneumonia",
+      "Pneumothorax"
+    ]
+  },
+  "min_positive_counts_uzero": {
+    "val": {
+      "label": "Pleural Other",
+      "n_pos": 116
+    },
+    "test": {
+      "label": "Pleural Other",
+      "n_pos": 52
+    },
+    "test_radiologist_subset": {
+      "label": "Pleural Other",
+      "n_pos": 22
+    }
+  }
+}

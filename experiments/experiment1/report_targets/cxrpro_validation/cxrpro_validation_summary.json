@@ -1,0 +1,57 @@
+{
+  "targets": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/report_targets/targets_v1.csv.gz",
+  "cxr_pro_dir": "data/cxr-pro",
+  "train_reproduction": {
+    "cxrpro_studies": 224566,
+    "matched_cohort_studies": 212347,
+    "matched_by_split": {
+      "train": 200580,
+      "val": 11767
+    },
+    "our_impression_empty": 33480,
+    "cxrpro_conflicting_text_studies": 0,
+    "exact_match_gilbert_pct": 89.51,
+    "token_f1_gilbert_mean": 0.9798,
+    "token_f1_gilbert_ge_0.95_pct": 95.44,
+    "exact_match_original_pct": 55.31,
+    "token_f1_original_mean": 0.9319
+  },
+  "test_expert": {
+    "expert_studies": 2188,
+    "matched_cohort_studies": 2040,
+    "matched_by_split": {
+      "test": 2040
+    },
+    "expert_residual_temporal_pct": 7.89,
+    "original": {
+      "token_f1_mean": 0.1468,
+      "exact_match_pct": 0.0,
+      "residual_temporal_pct": 60.78,
+      "over_removal_any_pct": 100.0,
+      "over_removed_frac_mean": 0.8535,
+      "under_removal_any_pct": 99.41,
+      "under_removed_frac_mean": 0.7916,
+      "empty": 1
+    },
+    "regex": {
+      "token_f1_mean": 0.1215,
+      "exact_match_pct": 0.0,
+      "residual_temporal_pct": 38.28,
+      "over_removal_any_pct": 100.0,
+      "over_removed_frac_mean": 0.8906,
+      "under_removal_any_pct": 94.46,
+      "under_removed_frac_mean": 0.7569,
+      "empty": 101
+    },
+    "gilbert": {
+      "token_f1_mean": 0.1464,
+      "exact_match_pct": 0.0,
+      "residual_temporal_pct": 21.91,
+      "over_removal_any_pct": 100.0,
+      "over_removed_frac_mean": 0.8631,
+      "under_removal_any_pct": 99.02,
+      "under_removed_frac_mean": 0.7711,
+      "empty": 3
+    }
+  }
+}

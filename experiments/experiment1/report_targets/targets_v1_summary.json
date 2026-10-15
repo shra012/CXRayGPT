@@ -1,0 +1,590 @@
+{
+  "status": "candidate_targets_not_locked",
+  "created": "2026-10-15T13:23:38",
+  "method": "GILBERT (CXR-PRO, arXiv 2210.06340) token removal applied to target_original (FINDINGS/IMPRESSION or fallback, lateral-view sentences removed, no comparison removal), then lateral-view sentence removal",
+  "model": {
+    "id": "rajpurkarlab/gilbert",
+    "revision": "1f2165b5dc1b4a3b6d22b97cebbeee6edbcd199c",
+    "path": "/home/shravan/.cache/huggingface/hub/models--rajpurkarlab--gilbert/snapshots/1f2165b5dc1b4a3b6d22b97cebbeee6edbcd199c",
+    "file_sha256": {
+      ".gitattributes": "983f034a5d3898b49e1c02cf4941beaf38849e8f01912ad6d8697e96270ee997",
+      "README.md": "51da4e5ca981ac0f7992cf2e9f1bf1a2dd8fb311ee2ac28f69ae4e0c068ca843",
+      "config.json": "c93619a4aa6a084487eb6b8b087a84dde4190fcf997cec5a677dec4c4a56901a",
+      "pytorch_model.bin": "da2b38762ed6c31f929accce794aab5d489802786fb938d7f0e5d8ddd46d5030",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer_config.json": "e4cf4585623145d853fa166bde1c66bdd5e386e974218b06a9cc282c21a5f1e4",
+      "vocab.txt": "eeaa9875b23b04b4c54ef759d03db9d1ba1554838f8fb26c5d96fa551df93d02"
+    },
+    "id2label": {
+      "0": "KEEP",
+      "1": "REMOVE"
+    },
+    "dtype": "fp32",
+    "device": "NVIDIA GeForce RTX 3080 Ti Laptop GPU"
+  },
+  "versions": {
+    "python": "3.9.16",
+    "torch": "1.12.1",
+    "transformers": "4.29.0",
+    "tokenizers": "0.13.2"
+  },
+  "inputs": {
+    "plan": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/download_plan_B_reports/download_plan.csv",
+    "plan_sha256": "1f92dc6f7bcf95e364e0811d0fe3a71227cd40ffa202a8c9a8c2084dc1c6586f",
+    "reports_root": "/home/shravan/Workspace/XRayGpt/data/mimic-cxr-reports",
+    "rows": 215340,
+    "missing_reports": 0
+  },
+  "plan_consistency": {
+    "comparison_sentence_count_match_pct": 100.0,
+    "lateral_view_sentence_count_match_pct": 100.0
+  },
+  "unique_sentences": 588102,
+  "sentences_over_max_tokens": 0,
+  "word_policy": "word-level average of KEEP probability over wordpieces (HF 'average'); token-level argmax would split words (counts below)",
+  "token_level_word_splits_total": 19817,
+  "unique_sentences_where_word_policy_changed_output": 16613,
+  "fp_agreement": {
+    "determinism_same_batches_identical_pct": 100.0,
+    "batch_composition_invariance_pct": 100.0,
+    "random": {
+      "sentences": 500,
+      "token_label_agreement_pct": 100.0,
+      "sentence_labels_identical_pct": 100.0,
+      "output_identical_pct": 100.0
+    },
+    "temporal_lexicon": {
+      "sentences": 500,
+      "token_label_agreement_pct": 99.9903,
+      "sentence_labels_identical_pct": 99.8,
+      "output_identical_pct": 100.0
+    },
+    "compared": "fp32 (production) vs fp16, same GPU"
+  },
+  "faithful_reproduction": {
+    "rows": 200,
+    "content_equal_upstream_vs_offset_pct": 100.0,
+    "content_equal_offset_vs_production_pct": 90.5,
+    "upstream_rows_with_detokenization_artifacts_pct": 35.0,
+    "note": "content = lower-cased alphanumeric word sequence; upstream_faithful is the verbatim CXR-ReDonE remove_priors() with the HF pipeline (CPU fp32, aggregation_strategy=simple); offset_dot_split uses the same '.'-split inputs with offset-based reconstruction; target_gilbert is production (cohort sentence splitter, GPU, lateral removal).",
+    "runtime_s": 76.3
+  },
+  "runtime_s": {
+    "read_and_extract_s": 196.7,
+    "gilbert_inference_s": 323.5,
+    "total": 690.4
+  },
+  "vram": {
+    "nvidia_smi": {
+      "peak_memory_used_mib": 15044,
+      "at": "2026-10-15T13:19:25",
+      "phase": "during",
+      "memory_total_mib": 16384,
+      "baseline_before_mib": 861,
+      "max_utilization_gpu_pct": 100,
+      "n_samples": 10
+    },
+    "torch": {
+      "max_memory_allocated_mib": 1798.8,
+      "max_memory_reserved_mib": 13334.0
+    },
+    "note": "nvidia-smi values are whole-GPU (include other processes / display)"
+  },
+  "temporal_lexicon": {
+    "core": {
+      "improv*": "\\bimprov\\w*",
+      "worsen*": "\\bworsen\\w*",
+      "decreas*": "\\bdecreas\\w*",
+      "increas*": "\\bincreas\\w*",
+      "stable": "\\bstable\\b",
+      "unchanged": "\\bunchanged\\b",
+      "again": "\\bagain\\b",
+      "redemonstrat*": "\\bre-?demonstrat\\w*",
+      "persist*": "\\bpersist\\w*",
+      "resolv*": "\\bresolv\\w*",
+      "interval": "\\binterval\\w*",
+      "previous*": "\\bprevious\\w*",
+      "prior": "\\bpriors?\\b",
+      "compar*": "\\bcompar\\w*",
+      "since": "\\bsince\\b",
+      "no longer": "\\bno\\s+longer\\b",
+      "new": "\\bnew(?:ly)?\\b"
+    },
+    "extended": {
+      "chang*": "\\bchang\\w*",
+      "remain*": "\\bremain\\w*",
+      "progress*": "\\bprogress\\w*",
+      "recurr*": "\\brecurr\\w*",
+      "resolution": "\\bresolution\\b",
+      "stabl*(other)": "\\bstabl(?!e\\b)\\w*"
+    },
+    "rate_definition": "% of rows whose text matches the term (case-insensitive)"
+  },
+  "per_split": {
+    "train": {
+      "rows": 200580,
+      "target_original": {
+        "empty": 0,
+        "mean_chars": 368.95,
+        "mean_words": 54.45,
+        "rows_with_any_core_temporal_term_pct": 71.13,
+        "temporal_term_row_pct": {
+          "improv*": 9.41,
+          "worsen*": 3.94,
+          "decreas*": 5.26,
+          "increas*": 12.69,
+          "stable": 18.22,
+          "unchanged": 26.96,
+          "again": 10.38,
+          "redemonstrat*": 0.69,
+          "persist*": 7.2,
+          "resolv*": 2.18,
+          "interval": 10.23,
+          "previous*": 13.3,
+          "prior": 17.0,
+          "compar*": 32.65,
+          "since": 8.23,
+          "no longer": 0.65,
+          "new": 10.75,
+          "chang*": 19.68,
+          "remain*": 8.41,
+          "progress*": 1.67,
+          "recurr*": 0.35,
+          "resolution": 1.68,
+          "stabl*(other)": 0.27
+        }
+      },
+      "target_regex": {
+        "empty": 0,
+        "mean_chars": 284.3,
+        "mean_words": 41.77,
+        "rows_with_any_core_temporal_term_pct": 44.04,
+        "temporal_term_row_pct": {
+          "improv*": 5.99,
+          "worsen*": 2.91,
+          "decreas*": 3.05,
+          "increas*": 8.94,
+          "stable": 16.97,
+          "unchanged": 0.0,
+          "again": 8.6,
+          "redemonstrat*": 0.53,
+          "persist*": 6.29,
+          "resolv*": 1.14,
+          "interval": 0.03,
+          "previous*": 0.0,
+          "prior": 0.05,
+          "compar*": 0.19,
+          "since": 2.99,
+          "no longer": 0.32,
+          "new": 8.89,
+          "chang*": 12.15,
+          "remain*": 6.75,
+          "progress*": 0.87,
+          "recurr*": 0.26,
+          "resolution": 1.08,
+          "stabl*(other)": 0.26
+        },
+        "rows_changed_vs_original_pct": 58.61
+      },
+      "target_gilbert": {
+        "empty": 7,
+        "mean_chars": 323.97,
+        "mean_words": 47.15,
+        "rows_with_any_core_temporal_term_pct": 36.27,
+        "temporal_term_row_pct": {
+          "improv*": 2.33,
+          "worsen*": 0.12,
+          "decreas*": 1.36,
+          "increas*": 2.16,
+          "stable": 10.09,
+          "unchanged": 15.15,
+          "again": 0.14,
+          "redemonstrat*": 0.0,
+          "persist*": 2.98,
+          "resolv*": 1.76,
+          "interval": 2.98,
+          "previous*": 1.48,
+          "prior": 2.88,
+          "compar*": 0.99,
+          "since": 0.63,
+          "no longer": 0.07,
+          "new": 1.5,
+          "chang*": 11.2,
+          "remain*": 4.2,
+          "progress*": 0.41,
+          "recurr*": 0.22,
+          "resolution": 1.06,
+          "stabl*(other)": 0.12
+        },
+        "rows_changed_vs_original_pct": 74.1,
+        "rows_with_removed_tokens_pct": 72.97,
+        "mean_removed_words": 7.114,
+        "sentences_dropped_total": 11206,
+        "rows_where_word_policy_changed_pct": 8.828
+      },
+      "empty_by_target_source": {
+        "target_original": {},
+        "target_regex": {},
+        "target_gilbert": {
+          "impression": 6,
+          "findings": 1
+        }
+      }
+    },
+    "val": {
+      "rows": 11767,
+      "target_original": {
+        "empty": 0,
+        "mean_chars": 364.17,
+        "mean_words": 53.7,
+        "rows_with_any_core_temporal_term_pct": 69.88,
+        "temporal_term_row_pct": {
+          "improv*": 8.93,
+          "worsen*": 3.78,
+          "decreas*": 5.25,
+          "increas*": 12.31,
+          "stable": 18.36,
+          "unchanged": 25.5,
+          "again": 10.07,
+          "redemonstrat*": 0.65,
+          "persist*": 6.83,
+          "resolv*": 2.0,
+          "interval": 9.78,
+          "previous*": 12.6,
+          "prior": 16.68,
+          "compar*": 31.79,
+          "since": 8.08,
+          "no longer": 0.81,
+          "new": 10.98,
+          "chang*": 19.5,
+          "remain*": 7.96,
+          "progress*": 1.55,
+          "recurr*": 0.28,
+          "resolution": 1.61,
+          "stabl*(other)": 0.19
+        }
+      },
+      "target_regex": {
+        "empty": 0,
+        "mean_chars": 283.01,
+        "mean_words": 41.55,
+        "rows_with_any_core_temporal_term_pct": 43.32,
+        "temporal_term_row_pct": {
+          "improv*": 5.55,
+          "worsen*": 2.8,
+          "decreas*": 2.94,
+          "increas*": 8.8,
+          "stable": 17.12,
+          "unchanged": 0.0,
+          "again": 8.35,
+          "redemonstrat*": 0.53,
+          "persist*": 6.04,
+          "resolv*": 1.05,
+          "interval": 0.04,
+          "previous*": 0.0,
+          "prior": 0.08,
+          "compar*": 0.09,
+          "since": 2.67,
+          "no longer": 0.37,
+          "new": 9.26,
+          "chang*": 12.47,
+          "remain*": 6.5,
+          "progress*": 0.72,
+          "recurr*": 0.21,
+          "resolution": 1.06,
+          "stabl*(other)": 0.18
+        },
+        "rows_changed_vs_original_pct": 57.1
+      },
+      "target_gilbert": {
+        "empty": 1,
+        "mean_chars": 321.09,
+        "mean_words": 46.7,
+        "rows_with_any_core_temporal_term_pct": 35.38,
+        "temporal_term_row_pct": {
+          "improv*": 2.31,
+          "worsen*": 0.06,
+          "decreas*": 1.23,
+          "increas*": 1.95,
+          "stable": 9.99,
+          "unchanged": 14.55,
+          "again": 0.19,
+          "redemonstrat*": 0.0,
+          "persist*": 2.87,
+          "resolv*": 1.59,
+          "interval": 2.81,
+          "previous*": 1.39,
+          "prior": 3.03,
+          "compar*": 0.94,
+          "since": 0.64,
+          "no longer": 0.08,
+          "new": 1.65,
+          "chang*": 11.52,
+          "remain*": 4.06,
+          "progress*": 0.3,
+          "recurr*": 0.17,
+          "resolution": 1.1,
+          "stabl*(other)": 0.11
+        },
+        "rows_changed_vs_original_pct": 72.69,
+        "rows_with_removed_tokens_pct": 71.49,
+        "mean_removed_words": 6.808,
+        "sentences_dropped_total": 678,
+        "rows_where_word_policy_changed_pct": 8.949
+      },
+      "empty_by_target_source": {
+        "target_original": {},
+        "target_regex": {},
+        "target_gilbert": {
+          "impression": 1
+        }
+      }
+    },
+    "test": {
+      "rows": 2993,
+      "target_original": {
+        "empty": 0,
+        "mean_chars": 434.52,
+        "mean_words": 64.46,
+        "rows_with_any_core_temporal_term_pct": 88.37,
+        "temporal_term_row_pct": {
+          "improv*": 12.63,
+          "worsen*": 5.71,
+          "decreas*": 6.45,
+          "increas*": 18.64,
+          "stable": 27.8,
+          "unchanged": 38.56,
+          "again": 16.3,
+          "redemonstrat*": 1.54,
+          "persist*": 9.92,
+          "resolv*": 3.74,
+          "interval": 14.3,
+          "previous*": 17.47,
+          "prior": 25.06,
+          "compar*": 41.6,
+          "since": 10.76,
+          "no longer": 0.94,
+          "new": 17.27,
+          "chang*": 22.42,
+          "remain*": 11.99,
+          "progress*": 2.67,
+          "recurr*": 0.84,
+          "resolution": 2.21,
+          "stabl*(other)": 0.4
+        }
+      },
+      "target_regex": {
+        "empty": 0,
+        "mean_chars": 311.65,
+        "mean_words": 46.18,
+        "rows_with_any_core_temporal_term_pct": 60.71,
+        "temporal_term_row_pct": {
+          "improv*": 7.58,
+          "worsen*": 3.81,
+          "decreas*": 3.17,
+          "increas*": 12.83,
+          "stable": 26.29,
+          "unchanged": 0.0,
+          "again": 13.5,
+          "redemonstrat*": 1.27,
+          "persist*": 8.15,
+          "resolv*": 2.1,
+          "interval": 0.07,
+          "previous*": 0.0,
+          "prior": 0.07,
+          "compar*": 0.3,
+          "since": 3.68,
+          "no longer": 0.47,
+          "new": 14.57,
+          "chang*": 13.26,
+          "remain*": 9.99,
+          "progress*": 1.34,
+          "recurr*": 0.57,
+          "resolution": 1.34,
+          "stabl*(other)": 0.37
+        },
+        "rows_changed_vs_original_pct": 74.97
+      },
+      "target_gilbert": {
+        "empty": 1,
+        "mean_chars": 370.48,
+        "mean_words": 54.1,
+        "rows_with_any_core_temporal_term_pct": 47.51,
+        "temporal_term_row_pct": {
+          "improv*": 3.14,
+          "worsen*": 0.17,
+          "decreas*": 1.77,
+          "increas*": 3.11,
+          "stable": 14.2,
+          "unchanged": 22.25,
+          "again": 0.37,
+          "redemonstrat*": 0.0,
+          "persist*": 3.54,
+          "resolv*": 3.11,
+          "interval": 4.48,
+          "previous*": 1.2,
+          "prior": 3.74,
+          "compar*": 1.14,
+          "since": 0.6,
+          "no longer": 0.07,
+          "new": 2.34,
+          "chang*": 13.2,
+          "remain*": 5.51,
+          "progress*": 0.57,
+          "recurr*": 0.57,
+          "resolution": 1.27,
+          "stabl*(other)": 0.17
+        },
+        "rows_changed_vs_original_pct": 90.14,
+        "rows_with_removed_tokens_pct": 89.68,
+        "mean_removed_words": 10.15,
+        "sentences_dropped_total": 180,
+        "rows_where_word_policy_changed_pct": 11.828
+      },
+      "empty_by_target_source": {
+        "target_original": {},
+        "target_regex": {},
+        "target_gilbert": {
+          "impression": 1
+        }
+      }
+    },
+    "all": {
+      "rows": 215340,
+      "target_original": {
+        "empty": 0,
+        "mean_chars": 369.6,
+        "mean_words": 54.55,
+        "rows_with_any_core_temporal_term_pct": 71.3,
+        "temporal_term_row_pct": {
+          "improv*": 9.43,
+          "worsen*": 3.96,
+          "decreas*": 5.28,
+          "increas*": 12.75,
+          "stable": 18.36,
+          "unchanged": 27.04,
+          "again": 10.44,
+          "redemonstrat*": 0.7,
+          "persist*": 7.21,
+          "resolv*": 2.19,
+          "interval": 10.26,
+          "previous*": 13.32,
+          "prior": 17.09,
+          "compar*": 32.73,
+          "since": 8.26,
+          "no longer": 0.66,
+          "new": 10.85,
+          "chang*": 19.71,
+          "remain*": 8.44,
+          "progress*": 1.68,
+          "recurr*": 0.35,
+          "resolution": 1.69,
+          "stabl*(other)": 0.27
+        }
+      },
+      "target_regex": {
+        "empty": 0,
+        "mean_chars": 284.61,
+        "mean_words": 41.82,
+        "rows_with_any_core_temporal_term_pct": 44.23,
+        "temporal_term_row_pct": {
+          "improv*": 5.98,
+          "worsen*": 2.91,
+          "decreas*": 3.04,
+          "increas*": 8.99,
+          "stable": 17.11,
+          "unchanged": 0.0,
+          "again": 8.66,
+          "redemonstrat*": 0.54,
+          "persist*": 6.31,
+          "resolv*": 1.15,
+          "interval": 0.03,
+          "previous*": 0.0,
+          "prior": 0.05,
+          "compar*": 0.18,
+          "since": 2.98,
+          "no longer": 0.33,
+          "new": 8.99,
+          "chang*": 12.19,
+          "remain*": 6.78,
+          "progress*": 0.87,
+          "recurr*": 0.26,
+          "resolution": 1.08,
+          "stabl*(other)": 0.26
+        },
+        "rows_changed_vs_original_pct": 58.75
+      },
+      "target_gilbert": {
+        "empty": 9,
+        "mean_chars": 324.46,
+        "mean_words": 47.22,
+        "rows_with_any_core_temporal_term_pct": 36.38,
+        "temporal_term_row_pct": {
+          "improv*": 2.34,
+          "worsen*": 0.11,
+          "decreas*": 1.36,
+          "increas*": 2.16,
+          "stable": 10.14,
+          "unchanged": 15.22,
+          "again": 0.14,
+          "redemonstrat*": 0.0,
+          "persist*": 2.98,
+          "resolv*": 1.77,
+          "interval": 3.0,
+          "previous*": 1.47,
+          "prior": 2.9,
+          "compar*": 0.99,
+          "since": 0.63,
+          "no longer": 0.07,
+          "new": 1.52,
+          "chang*": 11.25,
+          "remain*": 4.21,
+          "progress*": 0.41,
+          "recurr*": 0.23,
+          "resolution": 1.07,
+          "stabl*(other)": 0.12
+        },
+        "rows_changed_vs_original_pct": 74.25,
+        "rows_with_removed_tokens_pct": 73.12,
+        "mean_removed_words": 7.139,
+        "sentences_dropped_total": 12064,
+        "rows_where_word_policy_changed_pct": 8.877
+      },
+      "empty_by_target_source": {
+        "target_original": {},
+        "target_regex": {},
+        "target_gilbert": {
+          "impression": 8,
+          "findings": 1
+        }
+      }
+    }
+  },
+  "audit_sample": {
+    "rows": 200,
+    "seed": 20261015,
+    "cells": {
+      "test|both": 16,
+      "test|fallback": 16,
+      "test|findings": 16,
+      "test|impression": 15,
+      "test|last_paragraph": 1,
+      "train|both": 15,
+      "train|fallback": 15,
+      "train|findings": 15,
+      "train|impression": 15,
+      "train|last_paragraph": 15,
+      "val|both": 15,
+      "val|fallback": 15,
+      "val|findings": 15,
+      "val|impression": 15,
+      "val|last_paragraph": 1
+    }
+  },
+  "output_sha256": {
+    "targets_v1.csv.gz": "921513abf632bb281503b73d0d48f4690d81321901657f44698196bb12d887e6",
+    "audit_sample_200.csv": "ed1fc4e108314d9d4e5e7f8fec3c6cd07ec6e8a66e271d942135d04cf77c2099",
+    "fp16_vs_fp32_sample.csv": "1dcc6415ebdea22334c263de3d72b42975bac9b3e3130dac04716e5e5ba94269",
+    "faithful_vs_offset_sample.csv": "01c0938c5c310060c8e33e67aa603318bf285674a00b9471385e977f47bc59a7"
+  }
+}

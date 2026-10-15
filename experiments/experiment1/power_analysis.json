@@ -1,0 +1,2132 @@
+{
+  "seed": 20261015,
+  "label_policy": "U-Zero",
+  "input_condition": "one_frontal_per_study",
+  "methods": {
+    "auroc_ci": "Hanley & McNeil (1982) SE, 95% half-width = 1.96 SE",
+    "design_effect": "deff = 1 + (m* - 1) * max(ICC, 0); m* = sum m_i^2 / sum m_i; ICC = pooled within-patient pairwise correlation of the binary label (the estimator consistent with m*; equals the cluster-robust variance ratio of the prevalence). One-way ANOVA ICC also stored for reference.",
+    "clustered_auroc": "Hanley-McNeil with n1/deff and n0/deff (approximation)",
+    "cluster_bootstrap_sim": "binormal scores, AUROC 0.85, patient random effect with share tau2 of noise variance; 400 study- and patient-level bootstrap resamples; ratio of variances",
+    "auprc": "binormal Monte Carlo (400 draws) with the real labels; clustered = x sqrt(deff)",
+    "sensitivity": "Wilson 95% half-width at p = 0.80 with n1 (clustered: n1/deff)",
+    "paired_mdd": "(z_.975 + z_.80) * sqrt(2 SE^2 (1 - r)), r = 0.7 assumed, 80% power"
+  },
+  "splits": {
+    "test": {
+      "split": "test",
+      "studies": 3041,
+      "patients": 289,
+      "mean_studies_per_patient": 10.522491349480969,
+      "size_weighted_cluster_size_m_star": 22.69352186780664,
+      "max_studies_per_patient": 74,
+      "labels": {
+        "Atelectasis": {
+          "positives": 679,
+          "negatives": 2362,
+          "prevalence": 0.22328181519237092,
+          "patients_with_positive": 193,
+          "icc_label": 0.07683613793850223,
+          "icc_label_anova_estimator_for_reference": 0.10168493062538887,
+          "design_effect": 2.6668464386067057,
+          "effective_n": 1140.2981273975306,
+          "effective_positives": 254.60783574578207,
+          "effective_negatives": 885.6902916517486,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.010773014482176324,
+              "hm_half_width_iid": 0.021114720389994016,
+              "hm_half_width_clustered": 0.03449096152121104,
+              "paired_mdd_iid_r0.7": 0.023378503414431488,
+              "paired_mdd_clustered_r0.7": 0.03818885814243481,
+              "auprc_expected_binormal": 0.5608158101600036,
+              "auprc_sd_iid": 0.017880458995881632,
+              "auprc_half_width_iid": 0.035045055658973215,
+              "auprc_half_width_clustered": 0.05723026522463087
+            },
+            "0.90": {
+              "hm_se_iid": 0.008140896802853756,
+              "hm_half_width_iid": 0.015955864535450635,
+              "hm_half_width_clustered": 0.026064700939161734,
+              "paired_mdd_iid_r0.7": 0.01766654857996652,
+              "paired_mdd_clustered_r0.7": 0.02885918869146346,
+              "auprc_expected_binormal": 0.7590712842315519,
+              "auprc_sd_iid": 0.013705285900360806,
+              "auprc_half_width_iid": 0.02686186676253179,
+              "auprc_half_width_clustered": 0.043866723289245665
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.030049289595831006,
+            "half_width_clustered": 0.04896980394762624
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.016125511612015316,
+            "half_width_clustered": 0.02631807997937293
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8429116384981151,
+              "sd_study_bootstrap": 0.00805290608170536,
+              "sd_patient_cluster_bootstrap": 0.008459595692303808,
+              "variance_ratio": 1.1035549079687585,
+              "half_width_patient_cluster_bootstrap": 0.01658050288068565
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8475194507038917,
+              "sd_study_bootstrap": 0.007890373911866515,
+              "sd_patient_cluster_bootstrap": 0.010606817318762356,
+              "variance_ratio": 1.8070701401581493,
+              "half_width_patient_cluster_bootstrap": 0.02078897993536992
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8553446256947571,
+              "sd_study_bootstrap": 0.008338033196905417,
+              "sd_patient_cluster_bootstrap": 0.014569386773649605,
+              "variance_ratio": 3.0532003646311012,
+              "half_width_patient_cluster_bootstrap": 0.028555473353187442
+            }
+          ]
+        },
+        "Cardiomegaly": {
+          "positives": 808,
+          "negatives": 2233,
+          "prevalence": 0.2657020716869451,
+          "patients_with_positive": 183,
+          "icc_label": 0.2317354562222531,
+          "icc_label_anova_estimator_for_reference": 0.13555263802127918,
+          "design_effect": 6.027158187103597,
+          "effective_n": 504.54955811627354,
+          "effective_positives": 134.0598628602266,
+          "effective_negatives": 370.48969525604696,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.009999268372982473,
+              "hm_half_width_iid": 0.019598205882796073,
+              "hm_half_width_clustered": 0.04815582224948232,
+              "paired_mdd_iid_r0.7": 0.021699398082714042,
+              "paired_mdd_clustered_r0.7": 0.053318776383976405,
+              "auprc_expected_binormal": 0.6108406158198926,
+              "auprc_sd_iid": 0.015736289630691343,
+              "auprc_half_width_iid": 0.03084256092644614,
+              "auprc_half_width_clustered": 0.07571932369533434
+            },
+            "0.90": {
+              "hm_se_iid": 0.0075131632199346475,
+              "hm_half_width_iid": 0.014725529321042895,
+              "hm_half_width_clustered": 0.03618652026858723,
+              "paired_mdd_iid_r0.7": 0.016304304823967875,
+              "paired_mdd_clustered_r0.7": 0.04006620367355007,
+              "auprc_expected_binormal": 0.7899916551081455,
+              "auprc_sd_iid": 0.012246143432649346,
+              "auprc_half_width_iid": 0.02400200007750443,
+              "auprc_half_width_clustered": 0.05892556125732231
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.02755178031466418,
+            "half_width_clustered": 0.06728217714329124
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.016584414611614952,
+            "half_width_clustered": 0.04063777961349563
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8594329876337388,
+              "sd_study_bootstrap": 0.0076643547007900666,
+              "sd_patient_cluster_bootstrap": 0.006932025647715233,
+              "variance_ratio": 0.8180298116067803,
+              "half_width_patient_cluster_bootstrap": 0.013586520609429796
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.86329550442729,
+              "sd_study_bootstrap": 0.007600927789373959,
+              "sd_patient_cluster_bootstrap": 0.009509522771234373,
+              "variance_ratio": 1.5652518729852158,
+              "half_width_patient_cluster_bootstrap": 0.018638322141782897
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8750520988059397,
+              "sd_study_bootstrap": 0.006971916069396977,
+              "sd_patient_cluster_bootstrap": 0.014813378336043594,
+              "variance_ratio": 4.5144404573568275,
+              "half_width_patient_cluster_bootstrap": 0.029033688028011317
+            }
+          ]
+        },
+        "Consolidation": {
+          "positives": 191,
+          "negatives": 2850,
+          "prevalence": 0.06280828674778033,
+          "patients_with_positive": 96,
+          "icc_label": 0.059681469148134,
+          "icc_label_anova_estimator_for_reference": 0.04957019576333111,
+          "design_effect": 2.2947012560678726,
+          "effective_n": 1325.2269732099949,
+          "effective_positives": 83.23523573926636,
+          "effective_negatives": 1241.9917374707284,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.019539204511599836,
+              "hm_half_width_iid": 0.03829613712929822,
+              "hm_half_width_clustered": 0.058023270439218066,
+              "paired_mdd_iid_r0.7": 0.042401999936551776,
+              "paired_mdd_clustered_r0.7": 0.06424414820679165,
+              "auprc_expected_binormal": 0.27235433478080606,
+              "auprc_sd_iid": 0.029803792947695577,
+              "auprc_half_width_iid": 0.05841436078017219,
+              "auprc_half_width_clustered": 0.08848765892106447
+            },
+            "0.90": {
+              "hm_se_iid": 0.015038111094665005,
+              "hm_half_width_iid": 0.029474156141055616,
+              "hm_half_width_clustered": 0.04465745123996919,
+              "paired_mdd_iid_r0.7": 0.03263418351055658,
+              "paired_mdd_clustered_r0.7": 0.04944533278253481,
+              "auprc_expected_binormal": 0.5080329992620721,
+              "auprc_sd_iid": 0.034256366093129834,
+              "auprc_half_width_iid": 0.06714124378375355,
+              "auprc_half_width_clustered": 0.10170737811941373
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.056475792690961285,
+            "half_width_clustered": 0.08505108961649696
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.014681063407370175,
+            "half_width_clustered": 0.022230766399463538
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.832730779829154,
+              "sd_study_bootstrap": 0.014753666019894826,
+              "sd_patient_cluster_bootstrap": 0.015048049062940256,
+              "variance_ratio": 1.0403045570435687,
+              "half_width_patient_cluster_bootstrap": 0.029493634200954612
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8323082575548819,
+              "sd_study_bootstrap": 0.014361517754048857,
+              "sd_patient_cluster_bootstrap": 0.017073609444134243,
+              "variance_ratio": 1.4133509224349698,
+              "half_width_patient_cluster_bootstrap": 0.03346365959660605
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8749830072563608,
+              "sd_study_bootstrap": 0.011547344909102829,
+              "sd_patient_cluster_bootstrap": 0.015426774493040711,
+              "variance_ratio": 1.7847853241217555,
+              "half_width_patient_cluster_bootstrap": 0.030235922403980944
+            }
+          ]
+        },
+        "Edema": {
+          "positives": 659,
+          "negatives": 2382,
+          "prevalence": 0.2167050312397238,
+          "patients_with_positive": 150,
+          "icc_label": 0.35952624649863196,
+          "icc_label_anova_estimator_for_reference": 0.18645883439279537,
+          "design_effect": 8.799390490468515,
+          "effective_n": 345.59211837388125,
+          "effective_positives": 74.89155080841425,
+          "effective_negatives": 270.700567565467,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.010915233249219648,
+              "hm_half_width_iid": 0.021393464051324623,
+              "hm_half_width_clustered": 0.06354335521714113,
+              "paired_mdd_iid_r0.7": 0.023687132158634834,
+              "paired_mdd_clustered_r0.7": 0.07035606058095605,
+              "auprc_expected_binormal": 0.5522444036340438,
+              "auprc_sd_iid": 0.017841504855339613,
+              "auprc_half_width_iid": 0.03496870694646215,
+              "auprc_half_width_clustered": 0.10373035612506357
+            },
+            "0.90": {
+              "hm_se_iid": 0.008255370050562401,
+              "hm_half_width_iid": 0.01618022797815291,
+              "hm_half_width_clustered": 0.048065163019009496,
+              "paired_mdd_iid_r0.7": 0.017914966812100648,
+              "paired_mdd_clustered_r0.7": 0.05321839726031239,
+              "auprc_expected_binormal": 0.7534264225342469,
+              "auprc_sd_iid": 0.015157529041418054,
+              "auprc_half_width_iid": 0.029708211015799315,
+              "auprc_half_width_clustered": 0.08812574377501182
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.030500712515024238,
+            "half_width_clustered": 0.0895589367448874
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.016057719592545247,
+            "half_width_clustered": 0.04750136189052128
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8306488089095123,
+              "sd_study_bootstrap": 0.008754378349666471,
+              "sd_patient_cluster_bootstrap": 0.007891206605557035,
+              "variance_ratio": 0.812524011316919,
+              "half_width_patient_cluster_bootstrap": 0.015466480741456361
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8617240584097473,
+              "sd_study_bootstrap": 0.007922008302444853,
+              "sd_patient_cluster_bootstrap": 0.010833883044592403,
+              "variance_ratio": 1.8702415421867185,
+              "half_width_patient_cluster_bootstrap": 0.02123402058012026
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8678817739011223,
+              "sd_study_bootstrap": 0.007472920819918291,
+              "sd_patient_cluster_bootstrap": 0.013952374240744669,
+              "variance_ratio": 3.48590439637914,
+              "half_width_patient_cluster_bootstrap": 0.027346151010683932
+            }
+          ]
+        },
+        "Enlarged Cardiomediastinum": {
+          "positives": 132,
+          "negatives": 2909,
+          "prevalence": 0.04340677408747123,
+          "patients_with_positive": 87,
+          "icc_label": 0.01887480096885259,
+          "icc_label_anova_estimator_for_reference": 0.07060768391124975,
+          "design_effect": 1.4094609075683016,
+          "effective_n": 2157.5625004361004,
+          "effective_positives": 93.65282803602935,
+          "effective_negatives": 2063.909672400071,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.023410457790383844,
+              "hm_half_width_iid": 0.04588365413074747,
+              "hm_half_width_clustered": 0.05447670132798317,
+              "paired_mdd_iid_r0.7": 0.05080300117403436,
+              "paired_mdd_clustered_r0.7": 0.060317339016563686,
+              "auprc_expected_binormal": 0.2098968474646629,
+              "auprc_sd_iid": 0.0317785176498562,
+              "auprc_half_width_iid": 0.0622847500757886,
+              "auprc_half_width_clustered": 0.07394490300140136
+            },
+            "0.90": {
+              "hm_se_iid": 0.018052178447613882,
+              "hm_half_width_iid": 0.03538161959981339,
+              "hm_half_width_clustered": 0.04200800609908145,
+              "paired_mdd_iid_r0.7": 0.03917500678883429,
+              "paired_mdd_clustered_r0.7": 0.04651183136132038,
+              "auprc_expected_binormal": 0.43974496788277834,
+              "auprc_sd_iid": 0.04247155059091372,
+              "auprc_half_width_iid": 0.08324270952576174,
+              "auprc_half_width_clustered": 0.09882634310912979
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.0677983110871457,
+            "half_width_clustered": 0.08027470094482342
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.014531507967554556,
+            "half_width_clustered": 0.017249867017115814
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8468077127410232,
+              "sd_study_bootstrap": 0.017057296535598912,
+              "sd_patient_cluster_bootstrap": 0.016801819643516517,
+              "variance_ratio": 0.9702691830745517,
+              "half_width_patient_cluster_bootstrap": 0.03293096137602998
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8552142254445452,
+              "sd_study_bootstrap": 0.01570751588512258,
+              "sd_patient_cluster_bootstrap": 0.016100711613376558,
+              "variance_ratio": 1.0506912784767588,
+              "half_width_patient_cluster_bootstrap": 0.03155681488768384
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8305519964165546,
+              "sd_study_bootstrap": 0.017732974916077362,
+              "sd_patient_cluster_bootstrap": 0.02464689397840148,
+              "variance_ratio": 1.9317956969552252,
+              "half_width_patient_cluster_bootstrap": 0.04830702452844403
+            }
+          ]
+        },
+        "Fracture": {
+          "positives": 78,
+          "negatives": 2963,
+          "prevalence": 0.025649457415323908,
+          "patients_with_positive": 50,
+          "icc_label": 0.02705092957247888,
+          "icc_label_anova_estimator_for_reference": 0.17407892729739408,
+          "design_effect": 1.586829932225068,
+          "effective_n": 1916.399444101663,
+          "effective_positives": 49.15460593223601,
+          "effective_negatives": 1867.2448381694269,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.03034715845983288,
+              "hm_half_width_iid": 0.05947933761440246,
+              "hm_half_width_clustered": 0.07493221390167586,
+              "paired_mdd_iid_r0.7": 0.06585632543660812,
+              "paired_mdd_clustered_r0.7": 0.08296595863904481,
+              "auprc_expected_binormal": 0.14941891232073162,
+              "auprc_sd_iid": 0.03392880926409388,
+              "auprc_half_width_iid": 0.06649924419595295,
+              "auprc_half_width_clustered": 0.0837687242201306
+            },
+            "0.90": {
+              "hm_se_iid": 0.02344119427141071,
+              "hm_half_width_iid": 0.045943896526571625,
+              "hm_half_width_clustered": 0.05788050798526556,
+              "paired_mdd_iid_r0.7": 0.05086970236782027,
+              "paired_mdd_clustered_r0.7": 0.06408607969082102,
+              "auprc_expected_binormal": 0.345674087868429,
+              "auprc_sd_iid": 0.0510945815769902,
+              "auprc_half_width_iid": 0.10014353969604455,
+              "auprc_half_width_clustered": 0.12615025419696715
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.0877971171064467,
+            "half_width_clustered": 0.10986625658260864
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.014398558280737097,
+            "half_width_clustered": 0.018134759509748067
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8589570514983947,
+              "sd_study_bootstrap": 0.01942922131978518,
+              "sd_patient_cluster_bootstrap": 0.019567651507052922,
+              "variance_ratio": 1.0143004530942277,
+              "half_width_patient_cluster_bootstrap": 0.03835189221585464
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8500696625907561,
+              "sd_study_bootstrap": 0.02114191369201929,
+              "sd_patient_cluster_bootstrap": 0.023566656488582496,
+              "variance_ratio": 1.2425313407600693,
+              "half_width_patient_cluster_bootstrap": 0.046189797953648866
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8360462801907284,
+              "sd_study_bootstrap": 0.022437762069522974,
+              "sd_patient_cluster_bootstrap": 0.033640392008209695,
+              "variance_ratio": 2.2478277014516492,
+              "half_width_patient_cluster_bootstrap": 0.06593395676190006
+            }
+          ]
+        },
+        "Lung Lesion": {
+          "positives": 108,
+          "negatives": 2933,
+          "prevalence": 0.03551463334429464,
+          "patients_with_positive": 65,
+          "icc_label": 0.04991507562318841,
+          "icc_label_anova_estimator_for_reference": 0.18156355655545822,
+          "design_effect": 2.08283378456486,
+          "effective_n": 1460.0300909922667,
+          "effective_positives": 51.8524333532275,
+          "effective_negatives": 1408.1776576390391,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.02584036739501522,
+              "hm_half_width_iid": 0.05064618944151293,
+              "hm_half_width_clustered": 0.0731043538040836,
+              "paired_mdd_iid_r0.7": 0.05607614455304134,
+              "paired_mdd_clustered_r0.7": 0.08094212726721599,
+              "auprc_expected_binormal": 0.1871331255863998,
+              "auprc_sd_iid": 0.03261866839588342,
+              "auprc_half_width_iid": 0.0639314152795864,
+              "auprc_half_width_clustered": 0.09226598563733072
+            },
+            "0.90": {
+              "hm_se_iid": 0.019941166576788863,
+              "hm_half_width_iid": 0.03908396830022005,
+              "hm_half_width_clustered": 0.056415585171640414,
+              "paired_mdd_iid_r0.7": 0.04327429724284809,
+              "paired_mdd_clustered_r0.7": 0.06246409737859283,
+              "auprc_expected_binormal": 0.3995830742883815,
+              "auprc_sd_iid": 0.045879696570013485,
+              "auprc_half_width_iid": 0.08992255289885229,
+              "auprc_half_width_clustered": 0.12977646338586254
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.07484486796293698,
+            "half_width_clustered": 0.10707051301326531
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.014471966262353112,
+            "half_width_clustered": 0.02087948785210244
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.840932050359258,
+              "sd_study_bootstrap": 0.019937614399701816,
+              "sd_patient_cluster_bootstrap": 0.017465375115797186,
+              "variance_ratio": 0.7673781882124779,
+              "half_width_patient_cluster_bootstrap": 0.03423150620344456
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8474226869214936,
+              "sd_study_bootstrap": 0.020200354138617243,
+              "sd_patient_cluster_bootstrap": 0.022362405626841424,
+              "variance_ratio": 1.2255162522287046,
+              "half_width_patient_cluster_bootstrap": 0.04382950963628504
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8142465684231794,
+              "sd_study_bootstrap": 0.022161101999936282,
+              "sd_patient_cluster_bootstrap": 0.02952610912721988,
+              "variance_ratio": 1.7751282509748751,
+              "half_width_patient_cluster_bootstrap": 0.05787011049295033
+            }
+          ]
+        },
+        "Lung Opacity": {
+          "positives": 974,
+          "negatives": 2067,
+          "prevalence": 0.3202893784939165,
+          "patients_with_positive": 218,
+          "icc_label": 0.12243811132979919,
+          "icc_label_anova_estimator_for_reference": 0.09429971530962517,
+          "design_effect": 3.656113845585943,
+          "effective_n": 831.7574693882755,
+          "effective_positives": 266.4030829280435,
+          "effective_negatives": 565.3543864602319,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.009270458755305876,
+              "hm_half_width_iid": 0.018169765280563535,
+              "hm_half_width_clustered": 0.03475893732865943,
+              "paired_mdd_iid_r0.7": 0.020117809367363054,
+              "paired_mdd_clustered_r0.7": 0.03848556457347929,
+              "auprc_expected_binormal": 0.6641987352336142,
+              "auprc_sd_iid": 0.014169177639218489,
+              "auprc_half_width_iid": 0.027771077863418505,
+              "auprc_half_width_clustered": 0.05310098674065182
+            },
+            "0.90": {
+              "hm_se_iid": 0.006909946335502242,
+              "hm_half_width_iid": 0.013543245952688918,
+              "hm_half_width_clustered": 0.025910011978169875,
+              "paired_mdd_iid_r0.7": 0.014995264720505873,
+              "paired_mdd_clustered_r0.7": 0.0286879149859193,
+              "auprc_expected_binormal": 0.8232319505296624,
+              "auprc_sd_iid": 0.010515332053627606,
+              "auprc_half_width_iid": 0.020609672110589713,
+              "auprc_half_width_clustered": 0.03940768632949598
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.025098812754264864,
+            "half_width_clustered": 0.04788053313654778
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.01723697775172326,
+            "half_width_clustered": 0.032923046109116304
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8560139833046734,
+              "sd_study_bootstrap": 0.006647804568012101,
+              "sd_patient_cluster_bootstrap": 0.0070668085865922495,
+              "variance_ratio": 1.1300305091540706,
+              "half_width_patient_cluster_bootstrap": 0.013850690315359213
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8537579386248558,
+              "sd_study_bootstrap": 0.0070789068560200615,
+              "sd_patient_cluster_bootstrap": 0.008515943511193818,
+              "variance_ratio": 1.4472153093912719,
+              "half_width_patient_cluster_bootstrap": 0.016690942576317452
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8700578862719035,
+              "sd_study_bootstrap": 0.006626079714867661,
+              "sd_patient_cluster_bootstrap": 0.01039237840723056,
+              "variance_ratio": 2.4598951207844295,
+              "half_width_patient_cluster_bootstrap": 0.02036868739188363
+            }
+          ]
+        },
+        "No Finding": {
+          "positives": 539,
+          "negatives": 2502,
+          "prevalence": 0.17724432752384084,
+          "patients_with_positive": 176,
+          "icc_label": 0.07479124741951393,
+          "icc_label_anova_estimator_for_reference": 0.17141962382590223,
+          "design_effect": 2.6224855614157625,
+          "effective_n": 1159.5869371949184,
+          "effective_positives": 205.53020688854357,
+          "effective_negatives": 954.0567303063748,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.011943024733810119,
+              "hm_half_width_iid": 0.023407898344738897,
+              "hm_half_width_clustered": 0.03791690774592107,
+              "paired_mdd_iid_r0.7": 0.025917540998386793,
+              "paired_mdd_clustered_r0.7": 0.04198211204457965,
+              "auprc_expected_binormal": 0.4990879548180466,
+              "auprc_sd_iid": 0.02087842381253114,
+              "auprc_half_width_iid": 0.04092095872652448,
+              "auprc_half_width_clustered": 0.06626776950906076
+            },
+            "0.90": {
+              "hm_se_iid": 0.00907705940251679,
+              "hm_half_width_iid": 0.017790709514463567,
+              "hm_half_width_clustered": 0.028818676956529017,
+              "paired_mdd_iid_r0.7": 0.01969811370678365,
+              "paired_mdd_clustered_r0.7": 0.03190842811003488,
+              "auprc_expected_binormal": 0.7128152461840892,
+              "auprc_sd_iid": 0.01744014960879738,
+              "auprc_half_width_iid": 0.03418206511823318,
+              "auprc_half_width_clustered": 0.055354744441276395
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.033715859294747616,
+            "half_width_clustered": 0.05446013469711911
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.015668176510864742,
+            "half_width_clustered": 0.025359325254555285
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8622193154567255,
+              "sd_study_bootstrap": 0.008182333717901086,
+              "sd_patient_cluster_bootstrap": 0.009124031785682813,
+              "variance_ratio": 1.2434238765462862,
+              "half_width_patient_cluster_bootstrap": 0.017882773693736993
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8574335336925265,
+              "sd_study_bootstrap": 0.009820964353999194,
+              "sd_patient_cluster_bootstrap": 0.011832585836648937,
+              "variance_ratio": 1.4516136982508214,
+              "half_width_patient_cluster_bootstrap": 0.02319144208381066
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8236994819728632,
+              "sd_study_bootstrap": 0.009143157803891758,
+              "sd_patient_cluster_bootstrap": 0.015860000249707743,
+              "variance_ratio": 3.0089429171811077,
+              "half_width_patient_cluster_bootstrap": 0.03108502928422344
+            }
+          ]
+        },
+        "Pleural Effusion": {
+          "positives": 990,
+          "negatives": 2051,
+          "prevalence": 0.3255508056560342,
+          "patients_with_positive": 178,
+          "icc_label": 0.3769644608029414,
+          "icc_label_anova_estimator_for_reference": 0.28373964007236047,
+          "design_effect": 9.177686773814548,
+          "effective_n": 331.3471111997932,
+          "effective_positives": 107.87031900289222,
+          "effective_negatives": 223.47679219690096,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.00921204846126721,
+              "hm_half_width_iid": 0.018055283207921356,
+              "hm_half_width_clustered": 0.054778635560266596,
+              "paired_mdd_iid_r0.7": 0.019991053271297264,
+              "paired_mdd_clustered_r0.7": 0.06065164467394368,
+              "auprc_expected_binormal": 0.6691406865502768,
+              "auprc_sd_iid": 0.013374766172771972,
+              "auprc_half_width_iid": 0.02621406000027768,
+              "auprc_half_width_clustered": 0.07941470096331987
+            },
+            "0.90": {
+              "hm_se_iid": 0.006860807891229062,
+              "hm_half_width_iid": 0.013446936371657158,
+              "hm_half_width_clustered": 0.040805322470197344,
+              "paired_mdd_iid_r0.7": 0.01488862945243666,
+              "paired_mdd_clustered_r0.7": 0.0451802038140443,
+              "auprc_expected_binormal": 0.8264409143656769,
+              "auprc_sd_iid": 0.00995233001833563,
+              "auprc_half_width_iid": 0.019506208398194693,
+              "auprc_half_width_clustered": 0.05909346766027167
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.024895516381365782,
+            "half_width_clustered": 0.07488912120284644
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.01730402561377328,
+            "half_width_clustered": 0.05224507037518577
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8522573368989751,
+              "sd_study_bootstrap": 0.007043012673261112,
+              "sd_patient_cluster_bootstrap": 0.0077487728925393585,
+              "variance_ratio": 1.2104557703732524,
+              "half_width_patient_cluster_bootstrap": 0.015187315793757402
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8644327231357948,
+              "sd_study_bootstrap": 0.00679960098542421,
+              "sd_patient_cluster_bootstrap": 0.008894824779685269,
+              "variance_ratio": 1.7112282382565753,
+              "half_width_patient_cluster_bootstrap": 0.017433536216977547
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8270890277716216,
+              "sd_study_bootstrap": 0.007497606683677869,
+              "sd_patient_cluster_bootstrap": 0.017004266211333947,
+              "variance_ratio": 5.1436390267005425,
+              "half_width_patient_cluster_bootstrap": 0.03332774935774589
+            }
+          ]
+        },
+        "Pleural Other": {
+          "positives": 52,
+          "negatives": 2989,
+          "prevalence": 0.017099638276882604,
+          "patients_with_positive": 25,
+          "icc_label": 0.07640019873790176,
+          "icc_label_anova_estimator_for_reference": 0.15680377026395276,
+          "design_effect": 2.6573893820254453,
+          "effective_n": 1144.3561943045656,
+          "effective_positives": 19.568076982518058,
+          "effective_negatives": 1124.7881173220476,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.037105839125641735,
+              "hm_half_width_iid": 0.07272610830239501,
+              "hm_half_width_clustered": 0.11858303568726838,
+              "paired_mdd_iid_r0.7": 0.0805233287423295,
+              "paired_mdd_clustered_r0.7": 0.1312967377025844,
+              "auprc_expected_binormal": 0.1124931477692024,
+              "auprc_sd_iid": 0.03593922676148649,
+              "auprc_half_width_iid": 0.07043959008473161,
+              "auprc_half_width_clustered": 0.11482710554426137
+            },
+            "0.90": {
+              "hm_se_iid": 0.028684969702329186,
+              "hm_half_width_iid": 0.05622150751418784,
+              "hm_half_width_clustered": 0.09167276521109,
+              "paired_mdd_iid_r0.7": 0.062249211976673414,
+              "paired_mdd_clustered_r0.7": 0.10150132300655348,
+              "auprc_expected_binormal": 0.28901224826272953,
+              "auprc_sd_iid": 0.06145455567999648,
+              "auprc_half_width_iid": 0.1204487158187045,
+              "auprc_half_width_clustered": 0.19634948737418997
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.1069236701455804,
+            "half_width_clustered": 0.16934940336093732
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.014335833541838167,
+            "half_width_clustered": 0.023358648485865423
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8172723061481844,
+              "sd_study_bootstrap": 0.02730842975443099,
+              "sd_patient_cluster_bootstrap": 0.0337266423626065,
+              "variance_ratio": 1.5252911741026822,
+              "half_width_patient_cluster_bootstrap": 0.06610300435017162
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.9010023933911522,
+              "sd_study_bootstrap": 0.019069124733024093,
+              "sd_patient_cluster_bootstrap": 0.018938471578092458,
+              "variance_ratio": 0.9863438340120086,
+              "half_width_patient_cluster_bootstrap": 0.037118722215296655
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8882119051908279,
+              "sd_study_bootstrap": 0.020565278980917014,
+              "sd_patient_cluster_bootstrap": 0.028618084930704786,
+              "variance_ratio": 1.9364751387103714,
+              "half_width_patient_cluster_bootstrap": 0.05609041577068983
+            }
+          ]
+        },
+        "Pneumonia": {
+          "positives": 309,
+          "negatives": 2732,
+          "prevalence": 0.10161131206839856,
+          "patients_with_positive": 137,
+          "icc_label": 0.05527396548160749,
+          "icc_label_anova_estimator_for_reference": 0.05123264128156458,
+          "design_effect": 2.1990869788956413,
+          "effective_n": 1382.8466218863061,
+          "effective_positives": 140.51285963922018,
+          "effective_negatives": 1242.3337622470858,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.015490888006072134,
+              "hm_half_width_iid": 0.03036158258044487,
+              "hm_half_width_clustered": 0.04503244940865958,
+              "paired_mdd_iid_r0.7": 0.03361675404239985,
+              "paired_mdd_clustered_r0.7": 0.049860535816494404,
+              "auprc_expected_binormal": 0.36655780930280274,
+              "auprc_sd_iid": 0.026504089132252925,
+              "auprc_half_width_iid": 0.05194706014225519,
+              "auprc_half_width_clustered": 0.07703395187556779
+            },
+            "0.90": {
+              "hm_se_iid": 0.011874658024243421,
+              "hm_half_width_iid": 0.023273902056246663,
+              "hm_half_width_clustered": 0.034520422686869126,
+              "paired_mdd_iid_r0.7": 0.025769178499136205,
+              "paired_mdd_clustered_r0.7": 0.038221477942707284,
+              "auprc_expected_binormal": 0.6078297264415372,
+              "auprc_sd_iid": 0.02654681271690867,
+              "auprc_half_width_iid": 0.0520307968294709,
+              "auprc_half_width_clustered": 0.0771581276790787
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.04447752660873809,
+            "half_width_clustered": 0.06573846401062015
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.014994571466987867,
+            "half_width_clustered": 0.022227710184865957
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8697138552076078,
+              "sd_study_bootstrap": 0.010841509008165143,
+              "sd_patient_cluster_bootstrap": 0.00942882284341824,
+              "variance_ratio": 0.7563720669772123,
+              "half_width_patient_cluster_bootstrap": 0.018480153189708297
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8631134297099698,
+              "sd_study_bootstrap": 0.010243087177848116,
+              "sd_patient_cluster_bootstrap": 0.015633160767015652,
+              "variance_ratio": 2.329334452241359,
+              "half_width_patient_cluster_bootstrap": 0.030640432067875246
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8203611043985463,
+              "sd_study_bootstrap": 0.012037872995681894,
+              "sd_patient_cluster_bootstrap": 0.015238746911187867,
+              "variance_ratio": 1.6025035431643844,
+              "half_width_patient_cluster_bootstrap": 0.029867395115449214
+            }
+          ]
+        },
+        "Pneumothorax": {
+          "positives": 94,
+          "negatives": 2947,
+          "prevalence": 0.030910884577441632,
+          "patients_with_positive": 40,
+          "icc_label": 0.19885395258896582,
+          "icc_label_anova_estimator_for_reference": 0.20085369729601876,
+          "design_effect": 5.313842568988515,
+          "effective_n": 572.2789037347885,
+          "effective_positives": 17.68964713945088,
+          "effective_negatives": 554.5892565953377,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.027672631724136674,
+              "hm_half_width_iid": 0.05423736153674842,
+              "hm_half_width_clustered": 0.12510581130185738,
+              "paired_mdd_iid_r0.7": 0.06005233876918923,
+              "paired_mdd_clustered_r0.7": 0.13851884290505267,
+              "auprc_expected_binormal": 0.16843928924928037,
+              "auprc_sd_iid": 0.032868495256521406,
+              "auprc_half_width_iid": 0.06442106692880756,
+              "auprc_half_width_clustered": 0.1485019837048534
+            },
+            "0.90": {
+              "hm_se_iid": 0.02136457852063899,
+              "hm_half_width_iid": 0.04187380444533045,
+              "hm_half_width_clustered": 0.09659104770714967,
+              "paired_mdd_iid_r0.7": 0.04636324147888333,
+              "paired_mdd_clustered_r0.7": 0.10694691177133571,
+              "auprc_expected_binormal": 0.3821245820008305,
+              "auprc_sd_iid": 0.049448378163306675,
+              "auprc_half_width_iid": 0.09691704029399795,
+              "auprc_half_width_clustered": 0.22341096514851386
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.08012907190135321,
+            "half_width_clustered": 0.17723191613759207
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.014437569798921674,
+            "half_width_clustered": 0.03324007941586981
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8680952140294133,
+              "sd_study_bootstrap": 0.017996138212362723,
+              "sd_patient_cluster_bootstrap": 0.014935109004762834,
+              "variance_ratio": 0.688744515353672,
+              "half_width_patient_cluster_bootstrap": 0.029272275754515006
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8063483239356287,
+              "sd_study_bootstrap": 0.024502412924713186,
+              "sd_patient_cluster_bootstrap": 0.04322057912359627,
+              "variance_ratio": 3.111454500784726,
+              "half_width_patient_cluster_bootstrap": 0.08471077847321241
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8031174869503065,
+              "sd_study_bootstrap": 0.021715211010611635,
+              "sd_patient_cluster_bootstrap": 0.028975762588811422,
+              "variance_ratio": 1.7804986206554783,
+              "half_width_patient_cluster_bootstrap": 0.05679145109865347
+            }
+          ]
+        },
+        "Support Devices": {
+          "positives": 1061,
+          "negatives": 1980,
+          "prevalence": 0.3488983886879316,
+          "patients_with_positive": 178,
+          "icc_label": 0.27074515784743924,
+          "icc_label_anova_estimator_for_reference": 0.22277368753608395,
+          "design_effect": 6.873416002366184,
+          "effective_n": 442.42920826458504,
+          "effective_positives": 154.36283787199102,
+          "effective_negatives": 288.066370392594,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.0089733136014015,
+              "hm_half_width_iid": 0.017587371480730345,
+              "hm_half_width_clustered": 0.0461589464396068,
+              "paired_mdd_iid_r0.7": 0.019472975091253193,
+              "paired_mdd_clustered_r0.7": 0.05110780853419644,
+              "auprc_expected_binormal": 0.6890973534151663,
+              "auprc_sd_iid": 0.01247487891380692,
+              "auprc_half_width_iid": 0.024450313382559714,
+              "auprc_half_width_clustered": 0.06410187673894586
+            },
+            "0.90": {
+              "hm_se_iid": 0.0066581866356973055,
+              "hm_half_width_iid": 0.013049806008312629,
+              "hm_half_width_clustered": 0.0342551881573042,
+              "paired_mdd_iid_r0.7": 0.014448921353823892,
+              "paired_mdd_clustered_r0.7": 0.037927806691536135,
+              "auprc_expected_binormal": 0.8389508793986448,
+              "auprc_sd_iid": 0.00912887383113427,
+              "auprc_half_width_iid": 0.017892263928433353,
+              "auprc_half_width_clustered": 0.04690850701894152
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.024049486299370204,
+            "half_width_clustered": 0.06275448373068535
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.017611282826510494,
+            "half_width_clustered": 0.04605605157880159
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8401974504707775,
+              "sd_study_bootstrap": 0.007820378922354584,
+              "sd_patient_cluster_bootstrap": 0.007579561578667392,
+              "variance_ratio": 0.9393611143847872,
+              "half_width_patient_cluster_bootstrap": 0.014855667712791645
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8543264882567427,
+              "sd_study_bootstrap": 0.007703293356116508,
+              "sd_patient_cluster_bootstrap": 0.009567765854389844,
+              "variance_ratio": 1.5426528408317226,
+              "half_width_patient_cluster_bootstrap": 0.018752476487116195
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8369738858900028,
+              "sd_study_bootstrap": 0.007317392612875549,
+              "sd_patient_cluster_bootstrap": 0.016355158934518277,
+              "variance_ratio": 4.995705429669988,
+              "half_width_patient_cluster_bootstrap": 0.032055522473084304
+            }
+          ]
+        }
+      }
+    },
+    "val": {
+      "split": "val",
+      "studies": 11927,
+      "patients": 3647,
+      "mean_studies_per_patient": 3.2703591993419248,
+      "size_weighted_cluster_size_m_star": 11.115536178418713,
+      "max_studies_per_patient": 95,
+      "labels": {
+        "Atelectasis": {
+          "positives": 2281,
+          "negatives": 9646,
+          "prevalence": 0.1912467510690031,
+          "patients_with_positive": 928,
+          "icc_label": 0.2894442442486524,
+          "icc_label_anova_estimator_for_reference": 0.059101364359633334,
+          "design_effect": 3.9278837243323057,
+          "effective_n": 3036.4951808820283,
+          "effective_positives": 580.7198379803729,
+          "effective_negatives": 2455.7753429016557,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.005826042346189739,
+              "hm_half_width_iid": 0.011418833170937127,
+              "hm_half_width_clustered": 0.022633619131564205,
+              "paired_mdd_iid_r0.7": 0.012643086214017954,
+              "paired_mdd_clustered_r0.7": 0.02506024860262739,
+              "auprc_expected_binormal": 0.5193972167847921,
+              "auprc_sd_iid": 0.009940689899295868,
+              "auprc_half_width_iid": 0.019483394184100996,
+              "auprc_half_width_clustered": 0.038613923220227164
+            },
+            "0.90": {
+              "hm_se_iid": 0.0044203905973709025,
+              "hm_half_width_iid": 0.008663806368446464,
+              "hm_half_width_clustered": 0.017172992927454556,
+              "paired_mdd_iid_r0.7": 0.009592683351974822,
+              "paired_mdd_clustered_r0.7": 0.019014169563938893,
+              "auprc_expected_binormal": 0.7278200968935883,
+              "auprc_sd_iid": 0.00840675851991377,
+              "auprc_half_width_iid": 0.01647694392575624,
+              "auprc_half_width_clustered": 0.03265547273956656
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.016409120738394463,
+            "half_width_clustered": 0.03248585148515559
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.007981722268843356,
+            "half_width_clustered": 0.01581484868890842
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8572878859454591,
+              "sd_study_bootstrap": 0.004388992750706243,
+              "sd_patient_cluster_bootstrap": 0.004249183167241309,
+              "variance_ratio": 0.9373055265755708,
+              "half_width_patient_cluster_bootstrap": 0.008328245971506802
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8414309338845912,
+              "sd_study_bootstrap": 0.0044116146730201825,
+              "sd_patient_cluster_bootstrap": 0.005573961880580056,
+              "variance_ratio": 1.5963673753332432,
+              "half_width_patient_cluster_bootstrap": 0.010924764537136058
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.86371773859056,
+              "sd_study_bootstrap": 0.004146998527787547,
+              "sd_patient_cluster_bootstrap": 0.0059781432287020425,
+              "variance_ratio": 2.078092474220239,
+              "half_width_patient_cluster_bootstrap": 0.011716945422678
+            }
+          ]
+        },
+        "Cardiomegaly": {
+          "positives": 2311,
+          "negatives": 9616,
+          "prevalence": 0.19376205248595624,
+          "patients_with_positive": 914,
+          "icc_label": 0.3424564756321958,
+          "icc_label_anova_estimator_for_reference": 0.07377179130589373,
+          "design_effect": 4.464130868791242,
+          "effective_n": 2671.740670369166,
+          "effective_positives": 517.6819560009342,
+          "effective_negatives": 2154.0587143682314,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.005791948371409943,
+              "hm_half_width_iid": 0.011352010208278907,
+              "hm_half_width_clustered": 0.02398855051733579,
+              "paired_mdd_iid_r0.7": 0.012569098927811318,
+              "paired_mdd_clustered_r0.7": 0.026560446921312788,
+              "auprc_expected_binormal": 0.5226142847235561,
+              "auprc_sd_iid": 0.010053115908160968,
+              "auprc_half_width_iid": 0.019703745112402176,
+              "auprc_half_width_clustered": 0.041631038026388865
+            },
+            "0.90": {
+              "hm_se_iid": 0.0043931607263179955,
+              "hm_half_width_iid": 0.008610436801879097,
+              "hm_half_width_clustered": 0.018195431536721145,
+              "paired_mdd_iid_r0.7": 0.009533591847508904,
+              "paired_mdd_clustered_r0.7": 0.020146227392614322,
+              "auprc_expected_binormal": 0.7304988877004928,
+              "auprc_sd_iid": 0.007947307643760193,
+              "auprc_half_width_iid": 0.015576436755829858,
+              "auprc_half_width_clustered": 0.03291065871987099
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.016302344293949222,
+            "half_width_clustered": 0.03440083790468123
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.00799416108938278,
+            "half_width_clustered": 0.01688533727076073
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.846203338442852,
+              "sd_study_bootstrap": 0.004450685020316908,
+              "sd_patient_cluster_bootstrap": 0.003967116340939007,
+              "variance_ratio": 0.7945041207770256,
+              "half_width_patient_cluster_bootstrap": 0.007775405150720775
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8466703410081712,
+              "sd_study_bootstrap": 0.004632347066046272,
+              "sd_patient_cluster_bootstrap": 0.005187894646651767,
+              "variance_ratio": 1.2542384648873257,
+              "half_width_patient_cluster_bootstrap": 0.010168086663025613
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8353144567938479,
+              "sd_study_bootstrap": 0.00457828409151621,
+              "sd_patient_cluster_bootstrap": 0.009477071290857658,
+              "variance_ratio": 4.284920998433245,
+              "half_width_patient_cluster_bootstrap": 0.01857471840899953
+            }
+          ]
+        },
+        "Consolidation": {
+          "positives": 552,
+          "negatives": 11375,
+          "prevalence": 0.04628154607193762,
+          "patients_with_positive": 317,
+          "icc_label": 0.16066064865957835,
+          "icc_label_anova_estimator_for_reference": -0.12156641307242375,
+          "design_effect": 2.625168603964183,
+          "effective_n": 4543.327229340401,
+          "effective_positives": 210.27220848460647,
+          "effective_negatives": 4333.055020855794,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.011453327401677336,
+              "hm_half_width_iid": 0.022448109210433297,
+              "hm_half_width_clustered": 0.036373494319215126,
+              "paired_mdd_iid_r0.7": 0.02485484951400744,
+              "paired_mdd_clustered_r0.7": 0.04027322386611136,
+              "auprc_expected_binormal": 0.21731656485935552,
+              "auprc_sd_iid": 0.017055121797435492,
+              "auprc_half_width_iid": 0.033427424474917596,
+              "auprc_half_width_clustered": 0.05416035683767273
+            },
+            "0.90": {
+              "hm_se_iid": 0.00882930591266577,
+              "hm_half_width_iid": 0.01730512159731146,
+              "hm_half_width_clustered": 0.028040225769959803,
+              "paired_mdd_iid_r0.7": 0.019160464210628024,
+              "paired_mdd_clustered_r0.7": 0.031046516449021316,
+              "auprc_expected_binormal": 0.44740014256444,
+              "auprc_sd_iid": 0.022158653876706944,
+              "auprc_half_width_iid": 0.04343016354423446,
+              "auprc_half_width_clustered": 0.07036716684048457
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.033317709119896094,
+            "half_width_clustered": 0.05384759838703675
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.0073502192025443926,
+            "half_width_clustered": 0.011907668046991993
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8469006211180125,
+              "sd_study_bootstrap": 0.008000257852268858,
+              "sd_patient_cluster_bootstrap": 0.00814870031641159,
+              "variance_ratio": 1.0374536972042778,
+              "half_width_patient_cluster_bootstrap": 0.015971159140976857
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8591931836279663,
+              "sd_study_bootstrap": 0.007834565574757953,
+              "sd_patient_cluster_bootstrap": 0.008337962499021216,
+              "variance_ratio": 1.132635149596073,
+              "half_width_patient_cluster_bootstrap": 0.016342106202527167
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8652693103997452,
+              "sd_study_bootstrap": 0.007721558201903635,
+              "sd_patient_cluster_bootstrap": 0.00907837577967882,
+              "variance_ratio": 1.3823130633047174,
+              "half_width_patient_cluster_bootstrap": 0.01779328956629122
+            }
+          ]
+        },
+        "Edema": {
+          "positives": 1402,
+          "negatives": 10525,
+          "prevalence": 0.11754841955227635,
+          "patients_with_positive": 549,
+          "icc_label": 0.34350464462208913,
+          "icc_label_anova_estimator_for_reference": 0.08139235580613441,
+          "design_effect": 4.474733660129606,
+          "effective_n": 2665.4100346286414,
+          "effective_positives": 313.31473702937495,
+          "effective_negatives": 2352.0952975992664,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.007297880426108016,
+              "hm_half_width_iid": 0.014303582798651534,
+              "hm_half_width_clustered": 0.030261340377261615,
+              "paired_mdd_iid_r0.7": 0.015837119939099187,
+              "paired_mdd_clustered_r0.7": 0.033505764522003434,
+              "auprc_expected_binormal": 0.39664677217939526,
+              "auprc_sd_iid": 0.012167557137083543,
+              "auprc_half_width_iid": 0.023847973768517033,
+              "auprc_half_width_clustered": 0.05044696935590785
+            },
+            "0.90": {
+              "hm_se_iid": 0.005584596117265354,
+              "hm_half_width_iid": 0.01094560725804232,
+              "hm_half_width_clustered": 0.02315728790098264,
+              "paired_mdd_iid_r0.7": 0.012119124095833739,
+              "paired_mdd_clustered_r0.7": 0.025640061732413455,
+              "auprc_expected_binormal": 0.6318491144173092,
+              "auprc_sd_iid": 0.01232351758074616,
+              "auprc_half_width_iid": 0.024153650621108653,
+              "auprc_half_width_clustered": 0.05109358491181127
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.020925382947872627,
+            "half_width_clustered": 0.044171883053488036
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.007641213767792774,
+            "half_width_clustered": 0.01615940405955474
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8507288874732737,
+              "sd_study_bootstrap": 0.0050530086535984006,
+              "sd_patient_cluster_bootstrap": 0.005289888575143874,
+              "variance_ratio": 1.09595561116909,
+              "half_width_patient_cluster_bootstrap": 0.010367991089511896
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8427631378316013,
+              "sd_study_bootstrap": 0.005555959448388281,
+              "sd_patient_cluster_bootstrap": 0.007400100758765222,
+              "variance_ratio": 1.774014362588639,
+              "half_width_patient_cluster_bootstrap": 0.014503930969147363
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8576072865028243,
+              "sd_study_bootstrap": 0.004914316403013442,
+              "sd_patient_cluster_bootstrap": 0.007837974469920963,
+              "variance_ratio": 2.5437911955783363,
+              "half_width_patient_cluster_bootstrap": 0.015362147672789508
+            }
+          ]
+        },
+        "Enlarged Cardiomediastinum": {
+          "positives": 344,
+          "negatives": 11583,
+          "prevalence": 0.028842122914395908,
+          "patients_with_positive": 255,
+          "icc_label": 0.047830289651474,
+          "icc_label_anova_estimator_for_reference": -0.051516140725777364,
+          "design_effect": 1.4838290253937314,
+          "effective_n": 8037.988067280994,
+          "effective_positives": 231.83263982096605,
+          "effective_negatives": 7806.155427460028,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.014458083781805221,
+              "hm_half_width_iid": 0.028337323497800895,
+              "hm_half_width_clustered": 0.03451903192654342,
+              "paired_mdd_iid_r0.7": 0.03137546706340143,
+              "paired_mdd_clustered_r0.7": 0.03821993807410269,
+              "auprc_expected_binormal": 0.1529957606876152,
+              "auprc_sd_iid": 0.01691906426095352,
+              "auprc_half_width_iid": 0.033160756603587686,
+              "auprc_half_width_clustered": 0.04039395357640728
+            },
+            "0.90": {
+              "hm_se_iid": 0.011164461811602308,
+              "hm_half_width_iid": 0.021881943057513332,
+              "hm_half_width_clustered": 0.026655455231632326,
+              "paired_mdd_iid_r0.7": 0.02422798270759463,
+              "paired_mdd_clustered_r0.7": 0.02951327981786827,
+              "auprc_expected_binormal": 0.36144169267131915,
+              "auprc_sd_iid": 0.02438965123827868,
+              "auprc_half_width_iid": 0.047802838022518945,
+              "auprc_half_width_clustered": 0.05822984206859854
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.04216597771572369,
+            "half_width_clustered": 0.05130196935437587
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.007283934669120464,
+            "half_width_clustered": 0.008872432880149066
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8388729774388689,
+              "sd_study_bootstrap": 0.011008176449852464,
+              "sd_patient_cluster_bootstrap": 0.009842335814356921,
+              "variance_ratio": 0.7994026675283972,
+              "half_width_patient_cluster_bootstrap": 0.01929062371988827
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8658074985594365,
+              "sd_study_bootstrap": 0.009534494715146186,
+              "sd_patient_cluster_bootstrap": 0.00990276361959818,
+              "variance_ratio": 1.0787416827973824,
+              "half_width_patient_cluster_bootstrap": 0.019409060041825937
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8460281105629943,
+              "sd_study_bootstrap": 0.009791585967698024,
+              "sd_patient_cluster_bootstrap": 0.010345513237305272,
+              "variance_ratio": 1.1163438879623007,
+              "half_width_patient_cluster_bootstrap": 0.020276833346700714
+            }
+          ]
+        },
+        "Fracture": {
+          "positives": 263,
+          "negatives": 11664,
+          "prevalence": 0.022050809088622454,
+          "patients_with_positive": 176,
+          "icc_label": 0.21806182958258155,
+          "icc_label_anova_estimator_for_reference": 0.32574544994927845,
+          "design_effect": 3.2058123262747795,
+          "effective_n": 3720.4298898742527,
+          "effective_positives": 82.03848922922181,
+          "effective_negatives": 3638.391400645031,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.01651335741811112,
+              "hm_half_width_iid": 0.03236558580333513,
+              "hm_half_width_clustered": 0.057954630933161395,
+              "paired_mdd_iid_r0.7": 0.03583561346007292,
+              "paired_mdd_clustered_r0.7": 0.06416814961921523,
+              "auprc_expected_binormal": 0.12591259547929343,
+              "auprc_sd_iid": 0.015431738800365205,
+              "auprc_half_width_iid": 0.03024565226754514,
+              "auprc_half_width_clustered": 0.05415418222580521
+            },
+            "0.90": {
+              "hm_se_iid": 0.012759760640731867,
+              "hm_half_width_iid": 0.025008671307186182,
+              "hm_half_width_clustered": 0.044781356392040304,
+              "paired_mdd_iid_r0.7": 0.02768993842904555,
+              "paired_mdd_clustered_r0.7": 0.049582522239333536,
+              "auprc_expected_binormal": 0.31613894024104794,
+              "auprc_sd_iid": 0.02921823294909726,
+              "auprc_half_width_iid": 0.057266684272132155,
+              "auprc_half_width_clustered": 0.10253475203999647
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.0481873181104823,
+            "half_width_clustered": 0.08565608527696188
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.00725860282554377,
+            "half_width_clustered": 0.012994303814149292
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8373781470528407,
+              "sd_study_bootstrap": 0.012270741022839466,
+              "sd_patient_cluster_bootstrap": 0.011442793673592782,
+              "variance_ratio": 0.8696060524460282,
+              "half_width_patient_cluster_bootstrap": 0.022427463482764632
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8489923172010202,
+              "sd_study_bootstrap": 0.012142589069433296,
+              "sd_patient_cluster_bootstrap": 0.015465717613480685,
+              "variance_ratio": 1.6222491553533025,
+              "half_width_patient_cluster_bootstrap": 0.0303122495174889
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8921079842692996,
+              "sd_study_bootstrap": 0.00867359205021993,
+              "sd_patient_cluster_bootstrap": 0.013314400641984102,
+              "variance_ratio": 2.356379622885903,
+              "half_width_patient_cluster_bootstrap": 0.026095745734025812
+            }
+          ]
+        },
+        "Lung Lesion": {
+          "positives": 345,
+          "negatives": 11582,
+          "prevalence": 0.02892596629496101,
+          "patients_with_positive": 214,
+          "icc_label": 0.17853882151966874,
+          "icc_label_anova_estimator_for_reference": 0.20938090535414258,
+          "design_effect": 2.8060159083344507,
+          "effective_n": 4250.510470940072,
+          "effective_positives": 122.95012261879138,
+          "effective_negatives": 4127.560348321281,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.014437352869776833,
+              "hm_half_width_iid": 0.028296691656858584,
+              "hm_half_width_clustered": 0.04740345793355853,
+              "paired_mdd_iid_r0.7": 0.03133047894067665,
+              "paired_mdd_clustered_r0.7": 0.05248574845825233,
+              "auprc_expected_binormal": 0.1542071876944664,
+              "auprc_sd_iid": 0.01735375969180298,
+              "auprc_half_width_iid": 0.03401274399229675,
+              "auprc_half_width_clustered": 0.0569753149638157
+            },
+            "0.90": {
+              "hm_se_iid": 0.011148364290502092,
+              "hm_half_width_iid": 0.021850392495916533,
+              "hm_half_width_clustered": 0.03660456495631997,
+              "paired_mdd_iid_r0.7": 0.02419304949993693,
+              "paired_mdd_clustered_r0.7": 0.04052906839441922,
+              "auprc_expected_binormal": 0.3626032030343997,
+              "auprc_sd_iid": 0.025912830513919294,
+              "auprc_half_width_iid": 0.05078821454477236,
+              "auprc_half_width_clustered": 0.08507618558483884
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.042105124586231016,
+            "half_width_clustered": 0.07021540121151768
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.0072842490673326685,
+            "half_width_clustered": 0.012200367373708727
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8540606488328967,
+              "sd_study_bootstrap": 0.010346386363396479,
+              "sd_patient_cluster_bootstrap": 0.010619649854868157,
+              "variance_ratio": 1.0535205490854722,
+              "half_width_patient_cluster_bootstrap": 0.0208141312439676
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8452799071022251,
+              "sd_study_bootstrap": 0.010133994252612842,
+              "sd_patient_cluster_bootstrap": 0.013085397410321687,
+              "variance_ratio": 1.6672953024105481,
+              "half_width_patient_cluster_bootstrap": 0.025646907647624197
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8557589362804352,
+              "sd_study_bootstrap": 0.009615068984825715,
+              "sd_patient_cluster_bootstrap": 0.012356398233132435,
+              "variance_ratio": 1.6515015452373945,
+              "half_width_patient_cluster_bootstrap": 0.02421809551557393
+            }
+          ]
+        },
+        "Lung Opacity": {
+          "positives": 2590,
+          "negatives": 9337,
+          "prevalence": 0.21715435566362035,
+          "patients_with_positive": 1104,
+          "icc_label": 0.29140579645552217,
+          "icc_label_anova_estimator_for_reference": 0.0474628466392182,
+          "design_effect": 3.947725876646754,
+          "effective_n": 3021.2330776449294,
+          "effective_positives": 656.0739222856014,
+          "effective_negatives": 2365.159155359328,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.005505871529261781,
+              "hm_half_width_iid": 0.010791309900857561,
+              "hm_half_width_clustered": 0.021443811478791375,
+              "paired_mdd_iid_r0.7": 0.011948283979310527,
+              "paired_mdd_clustered_r0.7": 0.023742877509896846,
+              "auprc_expected_binormal": 0.552640965531956,
+              "auprc_sd_iid": 0.009573694863617274,
+              "auprc_half_width_iid": 0.01876409713166596,
+              "auprc_half_width_clustered": 0.03728216863953365
+            },
+            "0.90": {
+              "hm_se_iid": 0.004163888644833229,
+              "hm_half_width_iid": 0.00816107177950842,
+              "hm_half_width_clustered": 0.016217373065132094,
+              "paired_mdd_iid_r0.7": 0.00903604882937842,
+              "paired_mdd_clustered_r0.7": 0.01795609435377455,
+              "auprc_expected_binormal": 0.7523389617498676,
+              "auprc_sd_iid": 0.007103645398410384,
+              "auprc_half_width_iid": 0.013922889139828035,
+              "auprc_half_width_clustered": 0.027663228196821564
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.015399874781148551,
+            "half_width_clustered": 0.03056847830892701
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.008112697989457051,
+            "half_width_clustered": 0.01611474621880019
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8521158193644003,
+              "sd_study_bootstrap": 0.004279563907839227,
+              "sd_patient_cluster_bootstrap": 0.004091252707753758,
+              "variance_ratio": 0.9139313588496562,
+              "half_width_patient_cluster_bootstrap": 0.00801870795884934
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8516989119966522,
+              "sd_study_bootstrap": 0.0042301001879039915,
+              "sd_patient_cluster_bootstrap": 0.004409899928385237,
+              "variance_ratio": 1.0868163457660658,
+              "half_width_patient_cluster_bootstrap": 0.008643245035060828
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8454925664200592,
+              "sd_study_bootstrap": 0.004352572538255871,
+              "sd_patient_cluster_bootstrap": 0.00629538339088381,
+              "variance_ratio": 2.0919549729812217,
+              "half_width_patient_cluster_bootstrap": 0.012338724715003907
+            }
+          ]
+        },
+        "No Finding": {
+          "positives": 4130,
+          "negatives": 7797,
+          "prevalence": 0.3462731617338811,
+          "patients_with_positive": 2439,
+          "icc_label": -0.14178651706660467,
+          "icc_label_anova_estimator_for_reference": 0.367895256607193,
+          "design_effect": 1.0,
+          "effective_n": 11927.0,
+          "effective_positives": 4130.0,
+          "effective_negatives": 7797.0,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.004543152851201286,
+              "hm_half_width_iid": 0.008904415964614979,
+              "hm_half_width_clustered": 0.008904415964614979,
+              "paired_mdd_iid_r0.7": 0.009859089544511299,
+              "paired_mdd_clustered_r0.7": 0.009859089544511299,
+              "auprc_expected_binormal": 0.6865853031202329,
+              "auprc_sd_iid": 0.006509708473434602,
+              "auprc_half_width_iid": 0.012758794157787034,
+              "auprc_half_width_clustered": 0.012758794157787034
+            },
+            "0.90": {
+              "hm_se_iid": 0.0033723860649853598,
+              "hm_half_width_iid": 0.006609755229336059,
+              "hm_half_width_clustered": 0.006609755229336059,
+              "paired_mdd_iid_r0.7": 0.007318410205934688,
+              "paired_mdd_clustered_r0.7": 0.007318410205934688,
+              "auprc_expected_binormal": 0.8380840755305079,
+              "auprc_sd_iid": 0.005041989762967368,
+              "auprc_half_width_iid": 0.009882118345835685,
+              "auprc_half_width_clustered": 0.009882118345835685
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.012196764841446715,
+            "half_width_clustered": 0.012196764841446715
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.00887763934264191,
+            "half_width_clustered": 0.00887763934264191
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.853045204882613,
+              "sd_study_bootstrap": 0.0036647698538649445,
+              "sd_patient_cluster_bootstrap": 0.0036212677891202423,
+              "variance_ratio": 0.9764002246710384,
+              "half_width_patient_cluster_bootstrap": 0.007097554445050662
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8514755007591235,
+              "sd_study_bootstrap": 0.0035669964092640777,
+              "sd_patient_cluster_bootstrap": 0.004782076966093237,
+              "variance_ratio": 1.7973298165757998,
+              "half_width_patient_cluster_bootstrap": 0.009372698624841315
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8506904157897696,
+              "sd_study_bootstrap": 0.0036032975488254335,
+              "sd_patient_cluster_bootstrap": 0.005874877540337521,
+              "variance_ratio": 2.6582595583007946,
+              "half_width_patient_cluster_bootstrap": 0.0115145483926448
+            }
+          ]
+        },
+        "Pleural Effusion": {
+          "positives": 2799,
+          "negatives": 9128,
+          "prevalence": 0.23467762220172717,
+          "patients_with_positive": 766,
+          "icc_label": 0.7400239903054718,
+          "icc_label_anova_estimator_for_reference": 0.23279684614565999,
+          "design_effect": 8.48573944683278,
+          "effective_n": 1405.534552967171,
+          "effective_positives": 329.8475068127033,
+          "effective_negatives": 1075.687046154468,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.005322569706254029,
+              "hm_half_width_iid": 0.010432044929461832,
+              "hm_half_width_clustered": 0.030398628355741225,
+              "paired_mdd_iid_r0.7": 0.011550500953756426,
+              "paired_mdd_clustered_r0.7": 0.03365777162483805,
+              "auprc_expected_binormal": 0.5753120197422331,
+              "auprc_sd_iid": 0.009039583379407622,
+              "auprc_half_width_iid": 0.01771725785888581,
+              "auprc_half_width_clustered": 0.051610890480614256
+            },
+            "0.90": {
+              "hm_se_iid": 0.004016077718460054,
+              "hm_half_width_iid": 0.007871367687295497,
+              "hm_half_width_clustered": 0.02293768411801548,
+              "paired_mdd_iid_r0.7": 0.008715284548162356,
+              "paired_mdd_clustered_r0.7": 0.025396913459782153,
+              "auprc_expected_binormal": 0.766979744655471,
+              "auprc_sd_iid": 0.006882605173180478,
+              "auprc_half_width_iid": 0.013489658259242797,
+              "auprc_half_width_clustered": 0.03929576916382232
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.01481413025013133,
+            "half_width_clustered": 0.04305650505274712
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.008205031963559078,
+            "half_width_clustered": 0.023884999688760424
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8491302609326794,
+              "sd_study_bootstrap": 0.004001998623557417,
+              "sd_patient_cluster_bootstrap": 0.004209864523252424,
+              "variance_ratio": 1.10657886295283,
+              "half_width_patient_cluster_bootstrap": 0.008251182845367636
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8389563506936715,
+              "sd_study_bootstrap": 0.004446791098897915,
+              "sd_patient_cluster_bootstrap": 0.007233056575653983,
+              "variance_ratio": 2.645758919007077,
+              "half_width_patient_cluster_bootstrap": 0.014176530386422418
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8547660379520794,
+              "sd_study_bootstrap": 0.003875524059700292,
+              "sd_patient_cluster_bootstrap": 0.006485387699455444,
+              "variance_ratio": 2.8003416015162883,
+              "half_width_patient_cluster_bootstrap": 0.012711126316711745
+            }
+          ]
+        },
+        "Pleural Other": {
+          "positives": 116,
+          "negatives": 11811,
+          "prevalence": 0.009725832145552109,
+          "patients_with_positive": 82,
+          "icc_label": 0.07623791602984345,
+          "icc_label_anova_estimator_for_reference": 0.04645203211059165,
+          "design_effect": 1.7711873977671293,
+          "effective_n": 6733.90066744825,
+          "effective_positives": 65.49278757642298,
+          "effective_negatives": 6668.4078798718265,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.024805846435422982,
+              "hm_half_width_iid": 0.048618565619460326,
+              "hm_half_width_clustered": 0.06470632844866536,
+              "paired_mdd_iid_r0.7": 0.05383113208915368,
+              "paired_mdd_clustered_r0.7": 0.07164372024027912,
+              "auprc_expected_binormal": 0.06803760846464525,
+              "auprc_sd_iid": 0.016761782818217438,
+              "auprc_half_width_iid": 0.03285249064038846,
+              "auprc_half_width_clustered": 0.04372205406901878
+            },
+            "0.90": {
+              "hm_se_iid": 0.01918944871658699,
+              "hm_half_width_iid": 0.03761062836768886,
+              "hm_half_width_clustered": 0.05005596667365663,
+              "paired_mdd_iid_r0.7": 0.041642995382956,
+              "paired_mdd_clustered_r0.7": 0.0554226419378638,
+              "auprc_expected_binormal": 0.20715185783770526,
+              "auprc_sd_iid": 0.03786051951315503,
+              "auprc_half_width_iid": 0.0742052546817598,
+              "auprc_half_width_clustered": 0.09875677898870099
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.07225783877730069,
+            "half_width_clustered": 0.09560889999001654
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.007213297490419164,
+            "half_width_clustered": 0.009599359596549553
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8453385067689676,
+              "sd_study_bootstrap": 0.02114136169567444,
+              "sd_patient_cluster_bootstrap": 0.02175456892720462,
+              "variance_ratio": 1.0588514881757454,
+              "half_width_patient_cluster_bootstrap": 0.042638171596515215
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8461340830727638,
+              "sd_study_bootstrap": 0.014685817360484141,
+              "sd_patient_cluster_bootstrap": 0.014766642051453172,
+              "variance_ratio": 1.0110374658606884,
+              "half_width_patient_cluster_bootstrap": 0.028942086593442877
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8549430834493853,
+              "sd_study_bootstrap": 0.01711130311249512,
+              "sd_patient_cluster_bootstrap": 0.018286062732110062,
+              "variance_ratio": 1.1420213986619796,
+              "half_width_patient_cluster_bootstrap": 0.03584002437397583
+            }
+          ]
+        },
+        "Pneumonia": {
+          "positives": 820,
+          "negatives": 11107,
+          "prevalence": 0.0687515720633856,
+          "patients_with_positive": 527,
+          "icc_label": 0.08333570698943932,
+          "icc_label_anova_estimator_for_reference": -0.023306135428328427,
+          "design_effect": 1.8429853590057745,
+          "effective_n": 6471.565246961156,
+          "effective_positives": 444.93028443935174,
+          "effective_negatives": 6026.6349625218045,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.009440793787251734,
+              "hm_half_width_iid": 0.018503615808482896,
+              "hm_half_width_clustered": 0.025120690672891258,
+              "paired_mdd_iid_r0.7": 0.020487453178065426,
+              "paired_mdd_clustered_r0.7": 0.027813967782749877,
+              "auprc_expected_binormal": 0.2844127822875357,
+              "auprc_sd_iid": 0.015663743975334012,
+              "auprc_half_width_iid": 0.030700374054710915,
+              "auprc_half_width_clustered": 0.04167778303889083
+            },
+            "0.90": {
+              "hm_se_iid": 0.007261588612413252,
+              "hm_half_width_iid": 0.01423245215087616,
+              "hm_half_width_clustered": 0.01932215717696746,
+              "paired_mdd_iid_r0.7": 0.015758363125787305,
+              "paired_mdd_clustered_r0.7": 0.021393753229618007,
+              "auprc_expected_binormal": 0.5243178229708277,
+              "auprc_sd_iid": 0.01627282092528271,
+              "auprc_half_width_iid": 0.031894142940423864,
+              "auprc_half_width_clustered": 0.04329840305246647
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.027349857112225567,
+            "half_width_clustered": 0.03709696478764745
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.007438353833773605,
+            "half_width_clustered": 0.010097411699855414
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8456412897162194,
+              "sd_study_bootstrap": 0.007589120598224852,
+              "sd_patient_cluster_bootstrap": 0.006701350816591183,
+              "variance_ratio": 0.77972561098006,
+              "half_width_patient_cluster_bootstrap": 0.013134406248286799
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8551087316941415,
+              "sd_study_bootstrap": 0.00634704299259458,
+              "sd_patient_cluster_bootstrap": 0.006690193868754184,
+              "variance_ratio": 1.1110523588633159,
+              "half_width_patient_cluster_bootstrap": 0.013112539032348889
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8493120137377659,
+              "sd_study_bootstrap": 0.007049575961091522,
+              "sd_patient_cluster_bootstrap": 0.009863468939435873,
+              "variance_ratio": 1.957642448786513,
+              "half_width_patient_cluster_bootstrap": 0.019332043883923795
+            }
+          ]
+        },
+        "Pneumothorax": {
+          "positives": 535,
+          "negatives": 11392,
+          "prevalence": 0.044856208602330847,
+          "patients_with_positive": 197,
+          "icc_label": 0.48040598522961736,
+          "icc_label_anova_estimator_for_reference": 0.13069618161911978,
+          "design_effect": 5.85956412391908,
+          "effective_n": 2035.4756339833018,
+          "effective_positives": 91.30371964291662,
+          "effective_negatives": 1944.1719143403852,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.011630520102936866,
+              "hm_half_width_iid": 0.02279540052322534,
+              "hm_half_width_clustered": 0.055189887768576855,
+              "paired_mdd_iid_r0.7": 0.025239375143139557,
+              "paired_mdd_clustered_r0.7": 0.06110698866991391,
+              "auprc_expected_binormal": 0.2123530413476696,
+              "auprc_sd_iid": 0.016288341367224138,
+              "auprc_half_width_iid": 0.03192456244765321,
+              "auprc_half_width_clustered": 0.07727830881574793
+            },
+            "0.90": {
+              "hm_se_iid": 0.008967152906421264,
+              "hm_half_width_iid": 0.017575296740449345,
+              "hm_half_width_clustered": 0.042551971169557425,
+              "paired_mdd_iid_r0.7": 0.01945960577583372,
+              "paired_mdd_clustered_r0.7": 0.04711411682958924,
+              "auprc_expected_binormal": 0.4449038751785362,
+              "auprc_sd_iid": 0.021371992294955348,
+              "auprc_half_width_iid": 0.041888335175980014,
+              "auprc_half_width_clustered": 0.10139715170144481
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.03384126794515618,
+            "half_width_clustered": 0.08128138688476325
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.007344733689755204,
+            "half_width_clustered": 0.017772677116670393
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8505508046308936,
+              "sd_study_bootstrap": 0.008331511809106249,
+              "sd_patient_cluster_bootstrap": 0.009330931441895087,
+              "variance_ratio": 1.2543027330034033,
+              "half_width_patient_cluster_bootstrap": 0.018288289568326767
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8611617925023627,
+              "sd_study_bootstrap": 0.008090253132064105,
+              "sd_patient_cluster_bootstrap": 0.011914802619444442,
+              "variance_ratio": 2.1689497174755368,
+              "half_width_patient_cluster_bootstrap": 0.0233525840170146
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8420209624068046,
+              "sd_study_bootstrap": 0.009095570453425624,
+              "sd_patient_cluster_bootstrap": 0.013511356035765568,
+              "variance_ratio": 2.206673054459651,
+              "half_width_patient_cluster_bootstrap": 0.02648177121239839
+            }
+          ]
+        },
+        "Support Devices": {
+          "positives": 3416,
+          "negatives": 8511,
+          "prevalence": 0.2864089880103966,
+          "patients_with_positive": 900,
+          "icc_label": 0.7917636559845482,
+          "icc_label_anova_estimator_for_reference": 0.23794076309223886,
+          "design_effect": 9.009113906868766,
+          "effective_n": 1323.881585169721,
+          "effective_positives": 379.17158505405945,
+          "effective_negatives": 944.7100001156615,
+          "auroc": {
+            "0.80": {
+              "hm_se_iid": 0.004894119975417032,
+              "hm_half_width_iid": 0.009592298887835436,
+              "hm_half_width_clustered": 0.028801763557189382,
+              "paired_mdd_iid_r0.7": 0.010620722801888435,
+              "paired_mdd_clustered_r0.7": 0.03188970136599527,
+              "auprc_expected_binormal": 0.6305535811087235,
+              "auprc_sd_iid": 0.007861354844645506,
+              "auprc_half_width_iid": 0.015407972365194663,
+              "auprc_half_width_clustered": 0.04624731564427299
+            },
+            "0.90": {
+              "hm_se_iid": 0.0036664207397058717,
+              "hm_half_width_iid": 0.007186052601994212,
+              "hm_half_width_clustered": 0.021577729258510522,
+              "paired_mdd_iid_r0.7": 0.007956494435589047,
+              "paired_mdd_clustered_r0.7": 0.02389115308317419,
+              "auprc_expected_binormal": 0.8039456413134082,
+              "auprc_sd_iid": 0.005577621977136159,
+              "auprc_half_width_iid": 0.010931938194565961,
+              "auprc_half_width_clustered": 0.032812415826356425
+            }
+          },
+          "sensitivity_at_0.80": {
+            "half_width_iid": 0.013410416199474003,
+            "half_width_clustered": 0.04017195090491194
+          },
+          "specificity_at_0.80": {
+            "half_width_iid": 0.008497181561026797,
+            "half_width_clustered": 0.025484243006751665
+          },
+          "cluster_bootstrap_simulation": [
+            {
+              "tau2": 0.0,
+              "auc_point": 0.8489316897240298,
+              "sd_study_bootstrap": 0.0036459884566321897,
+              "sd_patient_cluster_bootstrap": 0.0037030106313244338,
+              "variance_ratio": 1.0315240052453074,
+              "half_width_patient_cluster_bootstrap": 0.007257767471764818
+            },
+            {
+              "tau2": 0.3,
+              "auc_point": 0.8527081773497694,
+              "sd_study_bootstrap": 0.003563801969467152,
+              "sd_patient_cluster_bootstrap": 0.004967424858941636,
+              "variance_ratio": 1.942833063272584,
+              "half_width_patient_cluster_bootstrap": 0.009735973819434566
+            },
+            {
+              "tau2": 0.6,
+              "auc_point": 0.8460422274851913,
+              "sd_study_bootstrap": 0.003737462232969623,
+              "sd_patient_cluster_bootstrap": 0.007144302156216449,
+              "variance_ratio": 3.653978624383844,
+              "half_width_patient_cluster_bootstrap": 0.01400257492085609
+            }
+          ]
+        }
+      }
+    }
+  },
+  "train": {
+    "full_studies": 203164,
+    "subset_studies": 93963,
+    "labels": [
+      {
+        "label": "Atelectasis",
+        "full_positives": 41245,
+        "full_prevalence": 0.20301332913311412,
+        "subset_positives": 19076,
+        "subset_prevalence": 0.20301608079776082,
+        "rel_deviation": 1.3554108286603343e-05,
+        "val_positives": 2281
+      },
+      {
+        "label": "Cardiomegaly",
+        "full_positives": 39787,
+        "full_prevalence": 0.1958368608611762,
+        "subset_positives": 18401,
+        "subset_prevalence": 0.1958324021157264,
+        "rel_deviation": -2.2767651759689178e-05,
+        "val_positives": 2311
+      },
+      {
+        "label": "Consolidation",
+        "full_positives": 9577,
+        "full_prevalence": 0.047139256954972335,
+        "subset_positives": 4429,
+        "subset_prevalence": 0.04713557464108213,
+        "rel_deviation": -7.811565408680008e-05,
+        "val_positives": 552
+      },
+      {
+        "label": "Edema",
+        "full_positives": 24303,
+        "full_prevalence": 0.11962257092792031,
+        "subset_positives": 11240,
+        "subset_prevalence": 0.1196215531645435,
+        "rel_deviation": -8.508121577034194e-06,
+        "val_positives": 1402
+      },
+      {
+        "label": "Enlarged Cardiomediastinum",
+        "full_positives": 6390,
+        "full_prevalence": 0.031452422673308264,
+        "subset_positives": 2956,
+        "subset_prevalence": 0.03145919138384257,
+        "rel_deviation": 0.00021520474287830958,
+        "val_positives": 344
+      },
+      {
+        "label": "Fracture",
+        "full_positives": 3865,
+        "full_prevalence": 0.01902403969207143,
+        "subset_positives": 1787,
+        "subset_prevalence": 0.0190181241552526,
+        "rel_deviation": -0.0003109506137803389,
+        "val_positives": 263
+      },
+      {
+        "label": "Lung Lesion",
+        "full_positives": 5485,
+        "full_prevalence": 0.02699789332755803,
+        "subset_positives": 2537,
+        "subset_prevalence": 0.026999989357513063,
+        "rel_deviation": 7.763679667894813e-05,
+        "val_positives": 345
+      },
+      {
+        "label": "Lung Opacity",
+        "full_positives": 45880,
+        "full_prevalence": 0.22582741036797857,
+        "subset_positives": 21219,
+        "subset_prevalence": 0.22582293030235306,
+        "rel_deviation": -1.9838449275072747e-05,
+        "val_positives": 2590
+      },
+      {
+        "label": "No Finding",
+        "full_positives": 67634,
+        "full_prevalence": 0.3329034671496919,
+        "subset_positives": 31281,
+        "subset_prevalence": 0.33290763385587946,
+        "rel_deviation": 1.2516259512872373e-05,
+        "val_positives": 4130
+      },
+      {
+        "label": "Pleural Effusion",
+        "full_positives": 48373,
+        "full_prevalence": 0.23809828512925518,
+        "subset_positives": 22372,
+        "subset_prevalence": 0.23809371773996146,
+        "rel_deviation": -1.918278954104929e-05,
+        "val_positives": 2799
+      },
+      {
+        "label": "Pleural Other",
+        "full_positives": 1712,
+        "full_prevalence": 0.008426689767872262,
+        "subset_positives": 792,
+        "subset_prevalence": 0.00842884965358705,
+        "rel_deviation": 0.0002563148489247378,
+        "val_positives": 116
+      },
+      {
+        "label": "Pneumonia",
+        "full_positives": 14446,
+        "full_prevalence": 0.07110511704829596,
+        "subset_positives": 6681,
+        "subset_prevalence": 0.07110245522173622,
+        "rel_deviation": -3.7435091456644134e-05,
+        "val_positives": 820
+      },
+      {
+        "label": "Pneumothorax",
+        "full_positives": 9454,
+        "full_prevalence": 0.04653383473450021,
+        "subset_positives": 4372,
+        "subset_prevalence": 0.04652895288571033,
+        "rel_deviation": -0.00010490966020166618,
+        "val_positives": 535
+      },
+      {
+        "label": "Support Devices",
+        "full_positives": 60192,
+        "full_prevalence": 0.2962729617451911,
+        "subset_positives": 27839,
+        "subset_prevalence": 0.2962761938209721,
+        "rel_deviation": 1.0909114898550869e-05,
+        "val_positives": 3416
+      }
+    ],
+    "labels_below_1000_subset_positives": [
+      "Pleural Other"
+    ],
+    "labels_below_1000_full_positives": []
+  }
+}
