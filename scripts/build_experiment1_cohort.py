@@ -26,6 +26,12 @@ def main() -> None:
         "build", help="Build and freeze the canonical cohort"
     )
     build_parser.add_argument("--config", required=True, type=Path)
+    build_parser.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="CPU processes for image hashing/pair statistics (default: cores-4, max 16). Does not change results.",
+    )
 
     plan_parser = subparsers.add_parser(
         "plan-download", help="Create the cohort JPG download list for all splits"
@@ -49,7 +55,9 @@ def main() -> None:
 
     args = parser.parse_args()
     if args.command == "build":
-        result = build_experiment1_cohort(CohortConfig.from_json(args.config))
+        result = build_experiment1_cohort(
+            CohortConfig.from_json(args.config), workers=args.workers
+        )
     elif args.command == "plan-download":
         result = plan_experiment1_download(
             CohortConfig.from_json(args.config),

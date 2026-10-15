@@ -182,6 +182,51 @@ Configs in this directory:
   `reports_root=data/mimic-cxr-reports`, ledger enabled).
 - `cohort_config.sensitivity_single_image.json`: sensitivity condition A, with
   output in `locked_cohort_sensitivity_single_image/`.
+- `cohort_config.dryrun.json`: the primary config plus the prespecified train
+  subset, with output in `locked_cohort_dryrun/`. It is a dry run, not the
+  locked cohort.
+
+### Optional population restrictions
+
+- `train_subset_manifest` + `train_subset_manifest_sha256`: a CSV of
+  `(subject_id, study_id)` pairs, such as
+  `download_plan_B/train_subset_manifest.csv` from `scripts/make_train_subset.py`.
+  The hash is required, and the build fails before doing any work if the file's
+  SHA-256 differs. The subset is applied after the carve-out and image
+  selection, and before the label, report and image checks. It restricts
+  final-split **train** rows only. Train studies outside the subset are logged
+  as `train_not_in_prespecified_subset`. This reason is counted, but it is not
+  an image-availability failure. Val and test are never subset; a manifest pair
+  that maps to val or test fails the build. The gate check
+  `train_subset_manifest_fully_matched` requires every manifest study to be
+  among the selected train candidates. Provenance (path, SHA-256, and the
+  sibling `train_subset_summary.json` seed/fraction) is recorded in
+  `protocol.json` and in `cohort_summary.json` (`train_subset`).
+- `holdout_subject_ids_csv` + `holdout_subject_ids_sha256` (default null): a
+  subject list, for example a future MS-CXR holdout. Those subjects are removed
+  from train and val and logged as `holdout_subject_removed`. They are applied
+  after the carve-out, so the carve-out itself does not change. The official
+  test split is never modified; holdout subjects found in test are counted.
+  When set, this adds the gate check `holdout_subjects_absent_from_train_val`.
+
+### Near-duplicate review statistics
+
+`near_duplicate_review.csv` lists cross-split pairs first. Each pair carries
+statistics computed locally:
+
+- `pixel_correlation_256`, `ssim_256` and `mean_abs_diff_256`, computed on the
+  stored files converted to grayscale and resized to 256×256;
+- `same_subject`, `same_study`, `same_view`, `same_study_date` and
+  `study_date_gap_days`, from the official metadata `StudyDate`;
+- `same_original_dimensions`, from the ledger.
+
+`proposed_rule_bucket` applies a **proposed, unapplied** rule
+(`PROPOSED_NEAR_DUPLICATE_RULE`): r ≥ 0.98 → `confirmed_duplicate`,
+r ≤ 0.90 → `not_duplicate`, otherwise `manual`. Bucket counts are written to
+`near_duplicate_rule_proposal.json`. Decisions still come only from
+`near_duplicate_review_csv`. Cross-split and within-split pairs are capped
+separately at `max_near_duplicate_pairs`; only cross-split truncation fails the
+gate.
 
 The local `mimic_preprossed_annotations.json` covers official-train studies
 only. It has no official split, view position, labels, or pixels, so it cannot

@@ -10,9 +10,15 @@ from PIL import Image
 from CXRayGPT1.cohort import (
     CohortConfig,
     MIMIC_CXR_LABELS,
+    apply_train_subset,
     assign_validation_carveout,
     build_experiment1_cohort,
     clean_report_target,
+    compute_image_hashes,
+    image_dhash,
+    near_duplicate_pair_statistics,
+    proposed_near_duplicate_bucket,
+    sha256_file,
     extract_report_sections,
     is_lateral_view_sentence,
     plan_experiment1_download,
@@ -706,6 +712,263 @@ class LedgerBuildTests(unittest.TestCase):
             self.assertEqual(
                 plan.set_index("dicom_id").loc["pa-3", "report_target_source"], "fallback"
             )
+
+
+def _sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+class PopulationRestrictionTests(unittest.TestCase):
+    """train_subset_manifest and holdout_subject_ids_csv."""
+
+    def _rows(self):
+        rows = []
+        for patient in range(6):
+            subject = 10000200 + patient
+            for study in range(2):
+                study_id = 50000200 + patient * 10 + study
+                rows.append((subject, study_id, f"tr-{patient}-{study}", "train", "PA"))
+                rows.append((subject, study_id, f"trlat-{patient}-{study}", "train", "LATERAL"))
+        rows.append((10000300, 50000300, "va-0", "validate", "AP"))
+        rows.append((10000301, 50000301, "va-1", "validate", "AP"))
+        rows.append((10000400, 50000400, "te-0", "test", "PA"))
+        rows.append((10000401, 50000401, "te-1", "test", "PA"))
+        return rows
+
+    def _setup(self, root, subset_patients=(0, 1, 2)):
+        rows = self._rows()
+        _write_synthetic_tables(root, rows)
+        subset = [
+            {"subject_id": subject, "study_id": study, "dicom_id": dicom}
+            for subject, study, dicom, split, view in rows
+            if split == "train" and view == "PA" and subject - 10000200 in subset_patients
+        ]
+        pd.DataFrame(subset).to_csv(root / "subset.csv", index=False)
+        # Train images outside the subset were never downloaded.
+        for subject, study, dicom, split, _ in rows:
+            if split == "train" and subject - 10000200 not in subset_patients:
+                (
+                    root / "images" / "files" / f"p{str(subject)[:2]}" / f"p{subject}"
+                    / f"s{study}" / f"{dicom}.jpg"
+                ).unlink()
+        return rows
+
+    def _config(self, root, **overrides):
+        values = dict(
+            metadata_csv=str(root / "metadata.csv"),
+            split_csv=str(root / "split.csv"),
+            labels_csv=str(root / "labels.csv"),
+            image_root=str(root / "images"),
+            output_dir=str(root / "output"),
+            reports_root=str(root / "reports"),
+            val_carveout_fraction=0.0,
+            near_duplicate_hamming=0,
+            train_subset_manifest=str(root / "subset.csv"),
+            train_subset_manifest_sha256=_sha(root / "subset.csv"),
+        )
+        values.update(overrides)
+        return CohortConfig(**values)
+
+    def test_train_subset_restricts_train_only_and_is_not_missing_image(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._setup(root)
+            summary = build_experiment1_cohort(self._config(root), workers=1)
+            manifest = pd.read_csv(root / "output" / "manifest.csv", dtype=str)
+            exclusions = pd.read_csv(root / "output" / "exclusions.csv", dtype=str)
+            train = manifest[manifest["split"] == "train"]
+            self.assertEqual(train["subject_id"].nunique(), 3)
+            self.assertEqual(len(train), 6)
+            self.assertEqual(set(manifest.loc[manifest["split"] == "val", "dicom_id"]), {"va-0", "va-1"})
+            self.assertEqual(set(manifest.loc[manifest["split"] == "test", "dicom_id"]), {"te-0", "te-1"})
+            subset_rows = exclusions[exclusions["reason"] == "train_not_in_prespecified_subset"]
+            self.assertEqual(len(subset_rows), 6)
+            self.assertTrue((subset_rows["dicom_id"].str.startswith("tr-")).all())
+            self.assertNotIn("missing_image_file", set(exclusions["reason"]))
+            self.assertEqual(summary["exclusions"]["train_not_in_prespecified_subset"], 6)
+            self.assertEqual(summary["image_availability_exclusions"], 0)
+            self.assertTrue(summary["gate_checks"]["no_missing_or_unverified_images"])
+            self.assertTrue(summary["gate_checks"]["train_subset_manifest_fully_matched"])
+            info = summary["train_subset"]
+            self.assertTrue(info["sha256_verified"])
+            self.assertEqual(info["unique_studies"], 6)
+            self.assertEqual(info["train_rows_excluded"], 6)
+            self.assertEqual(info["patients_split_by_subset"], 0)
+            stages = [item["stage"] for item in summary["flow"]]
+            self.assertLess(
+                stages.index("prespecified_train_subset"), stages.index("image_availability_checks")
+            )
+            protocol = json.loads((root / "output" / "protocol.json").read_text())
+            self.assertEqual(protocol["train_subset"]["sha256"], _sha(root / "subset.csv"))
+            self.assertEqual(protocol["train_subset"]["exclusion_reason"], "train_not_in_prespecified_subset")
+            self.assertIsNone(protocol["holdout_subject_ids_csv"])
+            for name in ["cohort_flow.png", "split_label_prevalence.png", "duplicate_overlap_audit.png"]:
+                self.assertTrue((root / "output" / "figures" / name).is_file())
+
+    def test_manifest_hash_mismatch_fails_before_build(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._setup(root)
+            config = self._config(root, train_subset_manifest_sha256="0" * 64)
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                build_experiment1_cohort(config)
+            self.assertFalse((root / "output").exists())
+
+    def test_manifest_requires_hash_and_valid_format(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._setup(root)
+            with self.assertRaisesRegex(ValueError, "required"):
+                build_experiment1_cohort(self._config(root, train_subset_manifest_sha256=None))
+            with self.assertRaisesRegex(ValueError, "64-character"):
+                build_experiment1_cohort(self._config(root, train_subset_manifest_sha256="abc"))
+            with self.assertRaisesRegex(ValueError, "is not"):
+                build_experiment1_cohort(
+                    self._config(root, train_subset_manifest=None)
+                )
+
+    def test_manifest_with_val_or_test_study_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._setup(root)
+            subset = pd.read_csv(root / "subset.csv", dtype=str)
+            subset = pd.concat(
+                [subset, pd.DataFrame([{"subject_id": "10000400", "study_id": "50000400", "dicom_id": "te-0"}])]
+            )
+            subset.to_csv(root / "subset.csv", index=False)
+            config = self._config(root, train_subset_manifest_sha256=_sha(root / "subset.csv"))
+            with self.assertRaisesRegex(ValueError, "not train"):
+                build_experiment1_cohort(config)
+
+    def test_unmatched_manifest_study_fails_gate(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._setup(root)
+            subset = pd.read_csv(root / "subset.csv", dtype=str)
+            subset = pd.concat(
+                [subset, pd.DataFrame([{"subject_id": "19999999", "study_id": "59999999", "dicom_id": "x"}])]
+            )
+            subset.to_csv(root / "subset.csv", index=False)
+            config = self._config(root, train_subset_manifest_sha256=_sha(root / "subset.csv"))
+            summary = build_experiment1_cohort(config, workers=1)
+            self.assertFalse(summary["gate_checks"]["train_subset_manifest_fully_matched"])
+            self.assertEqual(summary["train_subset"]["manifest_pairs_not_in_split_table"], 1)
+
+    def test_apply_train_subset_keeps_val_test(self):
+        frame = pd.DataFrame(
+            [
+                ("1", "11", "a", "train"),
+                ("1", "12", "b", "train"),
+                ("2", "21", "c", "train"),
+                ("3", "31", "d", "val"),
+                ("4", "41", "e", "test"),
+            ],
+            columns=["subject_id", "study_id", "dicom_id", "split"],
+        )
+        lookup = {(row.subject_id, row.study_id): row.split for row in frame.itertuples()}
+        kept, excluded, info = apply_train_subset(frame, {("1", "11")}, lookup)
+        self.assertEqual(sorted(kept["dicom_id"]), ["a", "d", "e"])
+        self.assertEqual({row["dicom_id"] for row in excluded}, {"b", "c"})
+        self.assertEqual(info["patients_split_by_subset"], 1)
+
+    def test_holdout_removes_train_val_but_never_test(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._setup(root)
+            pd.DataFrame({"subject_id": ["10000200", "10000300", "10000400"]}).to_csv(
+                root / "holdout.csv", index=False
+            )
+            config = self._config(
+                root,
+                holdout_subject_ids_csv=str(root / "holdout.csv"),
+                holdout_subject_ids_sha256=_sha(root / "holdout.csv"),
+            )
+            summary = build_experiment1_cohort(config, workers=1)
+            manifest = pd.read_csv(root / "output" / "manifest.csv", dtype=str)
+            exclusions = pd.read_csv(root / "output" / "exclusions.csv", dtype=str)
+            held = exclusions[exclusions["reason"] == "holdout_subject_removed"]
+            self.assertEqual(set(held["subject_id"]), {"10000200", "10000300"})
+            self.assertNotIn("10000200", set(manifest["subject_id"]))
+            self.assertNotIn("10000300", set(manifest["subject_id"]))
+            self.assertIn("10000400", set(manifest.loc[manifest["split"] == "test", "subject_id"]))
+            self.assertEqual(summary["subject_holdout"]["holdout_subjects_in_test_kept"], 1)
+            self.assertTrue(summary["gate_checks"]["holdout_subjects_absent_from_train_val"])
+            self.assertTrue(summary["gate_checks"]["official_test_untouched"])
+            # Subject 10000200 was in the subset; its studies are now unmatched.
+            self.assertFalse(summary["gate_checks"]["train_subset_manifest_fully_matched"])
+            bad = CohortConfig(**{**config.__dict__, "holdout_subject_ids_sha256": "f" * 64})
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                build_experiment1_cohort(bad)
+
+
+class ImageStatisticTests(unittest.TestCase):
+    def _images(self, root):
+        base = Image.new("L", (128, 160))
+        base.putdata([(x * 7 + y * 3) % 256 for y in range(160) for x in range(128)])
+        paths = {}
+        paths["a"] = root / "a.png"
+        base.save(paths["a"])
+        paths["b"] = root / "b.png"
+        base.point(lambda value: min(255, value + 2)).save(paths["b"])
+        other = Image.new("L", (128, 160))
+        other.putdata([((x // 9) * 37 + (y // 5) * 91) % 256 for y in range(160) for x in range(128)])
+        paths["c"] = root / "c.png"
+        other.save(paths["c"])
+        return paths
+
+    def test_parallel_hashes_match_serial(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            paths = []
+            for index in range(300):
+                image = Image.new("L", (16, 16), color=index % 256)
+                image.putpixel((index % 16, 0), 255 - index % 256)
+                path = root / f"{index}.png"
+                image.save(path)
+                paths.append(str(path))
+            serial = compute_image_hashes(paths, workers=1)
+            parallel = compute_image_hashes(paths, workers=3)
+            self.assertEqual(serial, parallel)
+            self.assertEqual(serial[0][5], sha256_file(Path(paths[5])))
+            self.assertEqual(serial[1][7], f"{image_dhash(Path(paths[7])):016x}")
+
+    def test_pair_statistics_and_proposed_buckets(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            paths = self._images(root)
+            frame = pd.DataFrame(
+                [
+                    ("a", "1", "11", str(paths["a"]), "PA", "21800101"),
+                    ("b", "2", "21", str(paths["b"]), "PA", "21800101"),
+                    ("c", "1", "12", str(paths["c"]), "AP", "21800111"),
+                ],
+                columns=["dicom_id", "subject_id", "study_id", "image_path", "view_position", "StudyDate"],
+            )
+            pairs = [
+                {"left_dicom_id": "a", "right_dicom_id": "b", "left_subject_id": "1",
+                 "right_subject_id": "2", "left_split": "train", "right_split": "test",
+                 "hamming_distance": 0, "cross_split": True},
+                {"left_dicom_id": "a", "right_dicom_id": "c", "left_subject_id": "1",
+                 "right_subject_id": "1", "left_split": "train", "right_split": "train",
+                 "hamming_distance": 3, "cross_split": False},
+            ]
+            stats = near_duplicate_pair_statistics(pairs, frame, workers=1)
+            self.assertGreater(stats[0]["pixel_correlation_256"], 0.99)
+            self.assertGreater(stats[0]["ssim_256"], 0.9)
+            self.assertEqual(stats[0]["proposed_rule_bucket"], "confirmed_duplicate")
+            self.assertFalse(stats[0]["same_subject"])
+            self.assertTrue(stats[0]["same_study_date"])
+            self.assertTrue(stats[1]["same_subject"])
+            self.assertFalse(stats[1]["same_study"])
+            self.assertEqual(stats[1]["study_date_gap_days"], 10)
+            self.assertFalse(stats[1]["same_view"])
+            self.assertLess(stats[1]["pixel_correlation_256"], 0.9)
+            self.assertEqual(stats[1]["proposed_rule_bucket"], "not_duplicate")
+            self.assertEqual(stats[0]["decision"] if "decision" in stats[0] else "", "")
+        self.assertEqual(proposed_near_duplicate_bucket(0.98), "confirmed_duplicate")
+        self.assertEqual(proposed_near_duplicate_bucket(0.95), "manual")
+        self.assertEqual(proposed_near_duplicate_bucket(0.90), "not_duplicate")
+        self.assertEqual(proposed_near_duplicate_bucket(float("nan")), "manual")
 
 
 if __name__ == "__main__":
