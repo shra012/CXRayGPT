@@ -108,9 +108,11 @@ def git_info() -> dict:
     def run(*cmd):
         return subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
 
+    status = run("git", "status", "--porcelain", "--untracked-files=no")
     return {
         "commit": run("git", "rev-parse", "HEAD"),
-        "dirty": bool(run("git", "status", "--porcelain", "--untracked-files=no")),
+        "dirty": bool(status),
+        "dirty_paths": [line[3:] for line in status.splitlines()],
         "script_sha256": sha256_file(__file__),
     }
 
