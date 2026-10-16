@@ -1,0 +1,201 @@
+{
+  "check": "A6 train-subset escalation (protocol A6, amendment A16, DESIGN.md section 7)",
+  "created_utc": "2026-10-16T23:44:28Z",
+  "split": "val (full, 11,218 studies); no test data read",
+  "rule": {
+    "macro_auroc_9_delta_gt": 0.005,
+    "any_primary_label_auroc_delta_gt": 0.01,
+    "delta": "(b) full locked train minus (a) 50% prefix; best-epoch full-val point estimates (xraybench evaluate, uncalibrated scores; AUROC is calibration-invariant)"
+  },
+  "runs": {
+    "a": {
+      "run_id": "a6_prefix50_densenet121_224_seed20261015",
+      "train_subset": {
+        "type": "study_list",
+        "path": "experiments/experiment2/subsets/a6_train_prefix50.csv",
+        "sha256": "ee1dd546b798fea7cdd94803fe7d40c5844add1adc3ae8ab093eaf4a31ddf09f",
+        "checksums_file": "experiments/experiment2/subsets/checksums.sha256",
+        "n_studies": 43882,
+        "n_patients": 14003,
+        "unit": "study_id"
+      },
+      "best_epoch": 4,
+      "epochs_run": 8,
+      "code_commit": "d11f0d0c4a477c916d9677aaef30a4d77c261d8a",
+      "val_predictions_sha256": "310d7a7524059c26c43b5f38cc59671c61fdcc13028f0490485e1a48db4fabd0",
+      "macro_auroc_9": {
+        "point": 0.8287283164807621,
+        "ci_low": 0.8225240805330243,
+        "ci_high": 0.8345283659690599,
+        "se_boot": 0.003063306439353638
+      },
+      "macro_auroc_14": {
+        "point": 0.7954425246971345,
+        "ci_low": 0.7877670637279369,
+        "ci_high": 0.8026808368537416,
+        "se_boot": 0.0038214544538912607
+      },
+      "per_label_auroc_9": {
+        "Atelectasis": 0.8101099857669009,
+        "Cardiomegaly": 0.8081537845050899,
+        "Consolidation": 0.8219376527100287,
+        "Edema": 0.8834235429925462,
+        "Lung Opacity": 0.7540990228608261,
+        "No Finding": 0.8600414489538001,
+        "Pleural Effusion": 0.9154332162047359,
+        "Pneumonia": 0.7129456609900607,
+        "Support Devices": 0.8924105333428701
+      },
+      "harness_load_check": {
+        "model_id": "densenet121_224",
+        "seeds": [
+          20261015
+        ],
+        "n_val_studies_per_seed": {
+          "20261015": 11218
+        },
+        "pass": true
+      }
+    },
+    "b": {
+      "run_id": "c1_densenet121_224_seed20261015",
+      "train_subset": {
+        "type": "full_locked_train",
+        "train_fraction": 1.0,
+        "subset_seed": 20261015,
+        "unit": "patient",
+        "n_studies": 87765,
+        "n_patients": 27380
+      },
+      "best_epoch": 3,
+      "epochs_run": 7,
+      "code_commit": "387c2474edb4cb6d129edb0924cd99ce6191c553",
+      "val_predictions_sha256": "4338e9a9e642668827b338a2ad53823ab05a484dbfedc7de8ca0b935fca3063c",
+      "macro_auroc_9": {
+        "point": 0.835939803855775,
+        "ci_low": 0.829775730439595,
+        "ci_high": 0.8415311403746311,
+        "se_boot": 0.003025558733061972
+      },
+      "macro_auroc_14": {
+        "point": 0.8107899477593491,
+        "ci_low": 0.8027631926470672,
+        "ci_high": 0.8178215597569932,
+        "se_boot": 0.003908933886195339
+      },
+      "per_label_auroc_9": {
+        "Atelectasis": 0.814667919529807,
+        "Cardiomegaly": 0.8164229814659141,
+        "Consolidation": 0.8204116040645523,
+        "Edema": 0.8843552436592422,
+        "Lung Opacity": 0.7655197819958323,
+        "No Finding": 0.8647942112702567,
+        "Pleural Effusion": 0.9188685863568581,
+        "Pneumonia": 0.732339458624889,
+        "Support Devices": 0.906078447734624
+      },
+      "harness_load_check": {
+        "model_id": "densenet121_224",
+        "seeds": [
+          20261015
+        ],
+        "n_val_studies_per_seed": {
+          "20261015": 11218
+        },
+        "pass": true
+      }
+    }
+  },
+  "delta_macro_auroc_9": 0.0072114873750129815,
+  "delta_per_label_auroc_9": {
+    "Atelectasis": 0.004557933762906141,
+    "Cardiomegaly": 0.008269196960824177,
+    "Consolidation": -0.0015260486454764521,
+    "Edema": 0.0009317006666960115,
+    "Lung Opacity": 0.011420759135006175,
+    "No Finding": 0.004752762316456605,
+    "Pleural Effusion": 0.0034353701521221414,
+    "Pneumonia": 0.01939379763482829,
+    "Support Devices": 0.013667914391753855
+  },
+  "delta_macro_auroc_14_informational": 0.015347423062214594,
+  "labels_over_threshold": [
+    "Lung Opacity",
+    "Pneumonia",
+    "Support Devices"
+  ],
+  "macro_over_threshold": true,
+  "triggered": true,
+  "decision": "TRIGGERED: stop Phase 1; escalation (remainder download, cohort rebuild) needs a user decision",
+  "paired_bootstrap_delta_informational": {
+    "note": "informational only; the prespecified A6 rule uses point estimates. xraybench compare --split val, paired patient cluster bootstrap B=2000 seed 20261015, 95% percentile CI, delta = (b) - (a)",
+    "macro_auroc_9": {
+      "point": 0.0072114873750129815,
+      "ci_low": 0.005074347828032933,
+      "ci_high": 0.009324164815569332,
+      "p_value": 0.0004997501249375312
+    },
+    "macro_auroc_14": {
+      "point": 0.015347423062214594,
+      "ci_low": 0.010763240208016943,
+      "ci_high": 0.0195704539131613,
+      "p_value": 0.0004997501249375312
+    },
+    "per_label_auroc_9": {
+      "Atelectasis": {
+        "point": 0.004557933762906141,
+        "ci_low": -0.0004913472068429896,
+        "ci_high": 0.009545737939575309,
+        "p_value": 0.07446276861569215
+      },
+      "Cardiomegaly": {
+        "point": 0.008269196960824177,
+        "ci_low": 0.0033055019882077415,
+        "ci_high": 0.013296938582456067,
+        "p_value": 0.0004997501249375312
+      },
+      "Consolidation": {
+        "point": -0.0015260486454764521,
+        "ci_low": -0.011276322037798318,
+        "ci_high": 0.0076639876937176854,
+        "p_value": 0.7251374312843578
+      },
+      "Edema": {
+        "point": 0.0009317006666960115,
+        "ci_low": -0.003726222777747736,
+        "ci_high": 0.0057159506010372495,
+        "p_value": 0.6861569215392304
+      },
+      "Lung Opacity": {
+        "point": 0.011420759135006175,
+        "ci_low": 0.0054941861487191905,
+        "ci_high": 0.01713397397470589,
+        "p_value": 0.0004997501249375312
+      },
+      "No Finding": {
+        "point": 0.004752762316456605,
+        "ci_low": 0.001633611264387322,
+        "ci_high": 0.0076832384012320305,
+        "p_value": 0.004497751124437781
+      },
+      "Pleural Effusion": {
+        "point": 0.0034353701521221414,
+        "ci_low": 0.0008052768241317569,
+        "ci_high": 0.006165252999585196,
+        "p_value": 0.006496751624187906
+      },
+      "Pneumonia": {
+        "point": 0.01939379763482829,
+        "ci_low": 0.008260654902643846,
+        "ci_high": 0.030807911202903153,
+        "p_value": 0.0004997501249375312
+      },
+      "Support Devices": {
+        "point": 0.013667914391753855,
+        "ci_low": 0.01044051104261701,
+        "ci_high": 0.01708382065975191,
+        "p_value": 0.0004997501249375312
+      }
+    }
+  }
+}
