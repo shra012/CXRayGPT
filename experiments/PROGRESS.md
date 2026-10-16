@@ -74,3 +74,21 @@ train 27,380 pts / 87,765 studies; val 3,596 / 11,218 (official 1,583 + carve-ou
 - Condition-A sensitivity cohort (locked_cohort_sensitivity_single_image/): train 11,166 / 39,078; val 1,427 / 4,887; test 248 / 1,597; 99.9% AP; 20/20 gate checks pass; manifest sha256 8fe6c380...1fc2.
 - Deliverables: experiments/experiment1/EXPERIMENT1_REPORT.md, FREEZE.md, EVALUATION_PROTOCOL.md (FROZEN), figures/cohort_flow.png, split_label_prevalence.png, duplicate_overlap_audit.png.
 - Open for Exp 2: MDD for 9-label macro-AUROC from val inter-model correlation before any test access; train-subset escalation check (A6).
+
+## Experiment 2 — Fair baselines and factorial ablation (STARTED 2026-10-16)
+Parallel, non-overlapping:
+- [CPU] architecture + trainable-module/loss-path matrix + weight contamination audit + design draft -> experiments/experiment2/{ARCHITECTURE,CONTAMINATION,DESIGN_DRAFT}.md
+- [CPU] shared evaluation harness (xraybench/metrics, stats, report_metrics, evaluate; test-access guard)
+- [GPU, only GPU job] data loader (xraybench/data.py), DenseNet/ConvNeXt trainer, GPU throughput/VRAM benchmark, smoke run (val only)
+Next: user decisions on design/compute -> MDD on val -> baselines x3 seeds -> XRayGPT reproduction -> ablation variants.
+
+### Experiment 2 decisions (user, 2026-10-16)
+- D1 two co-primaries at alpha 0.025 each: P-cls (system classifier vs DenseNet-121, macro-AUROC 9 labels); P-rep (system vs XRayGPT recipe retrained, CheXbert F1-14 vs target_original labels).
+- D2 generators on fixed 40% patient-level prefix of train (~146 GPU-h); CNNs on full train.
+- D3 generators trained with cross-fitted predicted labels in prompt.
+- D4 external: LLaVA-Rad + released XRayGPT (inference only). CheXagent, MAIRA-2, legacy checkpoints excluded.
+- Defaults: val checkpoint subset ~2,500; separate checkpoint per endpoint; escalation binds classifiers; 150 GPU-h ceiling.
+Audit: ARCHITECTURE.md / CONTAMINATION.md / DESIGN_DRAFT.md done (LoRA cannot directly affect classifier; legacy checkpoints must be retrained).
+Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]; eval harness [CPU]; data loader + GPU benchmark [GPU].
+- DONE: data loader (xraybench/data.py, manifest sha check, test guard), CNN trainer, GPU benchmark (BENCHMARK.md): DenseNet-121 224 ~4.8 min/epoch, 512 ~19 min/epoch; thermal throttling ~30% sustained; smoke val macro-AUROC-9 0.768 (sanity only). 22 tests.
+- CNN settings prespecified: P-cls comparator DenseNet-121 224 px; secondary ConvNeXt-T 224 + DenseNet-121 512 (3 seeds each); escalation check first.

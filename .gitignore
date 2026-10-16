@@ -34,3 +34,10 @@ __pycache__/
 .pytest_cache/
 .codex
 *:Zone.Identifier
+
+# Experiment 2+ training runs, checkpoints and per-study predictions (MIMIC-derived)
+experiments/**/runs/
+experiments/**/predictions/
+*.ckpt
+# External model weights and reference code (large / third-party licences)
+models_external/
