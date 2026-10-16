@@ -1,0 +1,1 @@
+###Patient: <Img><ImageHere></Img> Describe the given chest x-ray image in detail. ###Doctor: 

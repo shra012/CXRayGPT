@@ -25,6 +25,8 @@ experiments/**/*.npz
 experiments/**/*.npy
 experiments/**/*.u8
 experiments/**/*.txt
+# Experiment 2 prompt templates are code (no MIMIC data; hashes recorded per P3)
+!experiments/experiment2/prompts/*.txt
 experiments/**/*.log
 experiments/**/locked_cohort*/
 

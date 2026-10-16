@@ -1,0 +1,28 @@
+Vendored code: xraybench/third_party/xraygpt/
+
+Source: XRayGPT, https://github.com/mbzuai-oryx/XrayGPT, commit
+d0baa6a075671090bc3581def91d75e4501931e8 (2024-08-08); local reference clone in
+models_external/XrayGPT-src (read-only, git-ignored).
+
+Files
+- eva_vit.py  <- xraygpt/models/eva_vit.py (sha256 4baa6c42...0472). EVA ViT-g/14 as used by
+  BLIP-2 / MiniGPT-4. Based on EVA, BEiT, timm, DeiT and DINO code. Changes: no xraygpt or
+  timm-registry imports; create_eva_vit_g() loads weights from an explicit local path with
+  torch.load(weights_only=True) instead of downloading them. Model code unchanged.
+- qformer.py  <- xraygpt/models/Qformer.py (sha256 9d1375ff...f95e). BLIP-2 Q-Former (BERT with
+  cross-attention), Salesforce LAVIS. Unchanged apart from a provenance header.
+- The BLIP-2 initialisation (init_Qformer, fp32 LayerNorm, the MiniGPT-4 removal of the
+  Q-Former text heads) is re-implemented in xraybench/visual_backbone.py after
+  xraygpt/models/blip2.py and mini_gpt4.py.
+
+Licences
+- The XRayGPT repository is released under CC BY-NC-SA 4.0
+  (https://creativecommons.org/licenses/by-nc-sa/4.0/): attribution, non-commercial use only,
+  derivatives under the same licence. It ships no LICENSE file.
+- The individual files carry Salesforce LAVIS BSD-3-Clause headers
+  (Copyright (c) 2022-2023, salesforce.com, inc.; https://opensource.org/licenses/BSD-3-Clause).
+- Because the vendored copies come from the XRayGPT repository, this directory is treated as
+  CC BY-NC-SA 4.0 (the more restrictive of the two): research use only, keep this notice,
+  share modifications under the same terms.
+
+Weights are not vendored (see experiments/experiment2/EXTERNAL_MODELS.md section 3).

@@ -180,6 +180,17 @@ were the GPT-cleaned `mimic_preprossed_annotations.json` summaries.
 | `prerained_minigpt4_7b_weights.pth` (repo root) | 37,907,201 | `017a9ed588a11ed383711003cf50cf675191420a04689f682fb56fa9bbb8dcbb` | MiniGPT-4 7B stage-2 checkpoint (README link `https://drive.google.com/file/d/1RY9jV0dyqLX-o38LrumkKRh6Jtaop58R`) |
 | HF cache `bert-base-uncased` | config + tokenizer | snapshot `86b5e0934494bd15c9632b12f734a8a67f723594` | Q-Former BertConfig/BertTokenizer |
 
+Re-verified 2026-10-16 for the Phase 2-5 code (CPU, `sha256sum`): the three weight files above plus
+`xraygpt_release/xraygpt_pretrained1.pth` match the recorded hashes, so **no download was
+needed**. Upstream loads them from the LAVIS URLs (`eva_vit.create_eva_vit_g`,
+`mini_gpt4.MiniGPT4.__init__` `q_former_model`); the legacy code used the same torch-hub cache.
+`xraybench/visual_backbone.py` loads them from the local paths with `torch.load(weights_only=True)`
+and checks these hashes before use (`EVA_VIT_G_SHA256`, `BLIP2_QFORMER_SHA256`,
+`MINIGPT4_PROJ_SHA256`, `XRAYGPT_RELEASE_SHA256`). CPU load check: EVA ViT-g (39 blocks) loads
+with 0 missing keys (17 unexpected = block 39 + head, dropped as upstream); the Q-Former loads
+with 0 missing / 0 unexpected keys, 105,162,240 parameters incl. the 32 query tokens; outputs
+1 x 257 x 1408 (ViT) and 1 x 32 x 768 (Q-Former).
+
 ## 4. LLaVA-Rad (EXT)
 
 ### 4.1 Sources and terms

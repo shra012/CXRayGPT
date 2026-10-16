@@ -146,3 +146,27 @@ LLaVA-Rad's own pins (transformers 4.31.0, peft 0.4.0, bitsandbytes 0.41.0, open
   checkpoint additionally needs `torch.serialization.add_safe_globals([_codecs.encode,
   numpy.core.multiarray.scalar, numpy.dtype, <numpy dtype classes>])`, because its pickle
   holds numpy scalars in the optimizer and scaler state.
+
+## 8. Phase 2-5 code: tests and how to run them (2026-10-16)
+
+The Experiment 2 Phase 2-5 code (`scripts/cache_visual_features.py`,
+`train_cached_classifier.py`, `train_generator.py`, `generate_reports.py`, `smoke_qlora.py`;
+`xraybench/{visual_backbone,visual_features,cached_classifiers,generator,generator_prompts,
+generator_data,rag_hook,external_models,run_records}.py`; vendored EVA ViT-g / Q-Former in
+`xraybench/third_party/xraygpt/` with its `NOTICE`) has CPU tests on synthetic data and tiny
+random models only:
+
+```bash
+# base env: the whole suite; the LLM tests skip cleanly (no transformers 4.x / peft there)
+CUDA_VISIBLE_DEVICES= python3 -m pytest -q tests/
+# xrb-llm env (no pytest installed; the tests are unittest-based): every Experiment 2 test
+CUDA_VISIBLE_DEVICES= PYTHONPATH=.:tests /home/shravan/anaconda3/envs/xrb-llm/bin/python \
+    -m unittest discover -s tests -p 'test_exp2_*.py'
+```
+
+`tests/test_exp2_generator_llm.py` needs transformers 4.x + peft and the local
+`Vicuna_Radiology_fp16/tokenizer.model` (tokenizer only; the LLM is a 2-layer random LLaMA).
+The vendored Q-Former imports transformers-4.x BERT helpers, so the C5 Q-Former test also runs
+only in `xrb-llm`. Set `HF_HUB_OFFLINE=1`; `bert-base-uncased` is read from the HF cache, with
+the identical transformers default `BertConfig` as an offline fallback (recorded in the cache
+metadata).

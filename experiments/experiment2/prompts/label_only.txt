@@ -1,0 +1,1 @@
+###Patient: Classifier predicts: {labels}. Write the findings and impression of this chest x-ray report. ###Doctor: 

@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Generate reports for val (or, in Phase 7 only, test) with a trained generator or an external model.
+
+Sources
+-------
+``--source trained``  a ``train_generator.py`` checkpoint (``--run-dir`` + ``--checkpoint ckpt50|ckpt100``).
+                      ``--inference-variant`` selects the inference-only rows that reuse a
+                      checkpoint: ``G2+inj`` (G2 checkpoint, injected prompt; legacy zero-shot
+                      injection) and ``G5`` (G1 checkpoint, injected prompt + evidence block from
+                      the legacy retriever; ``--rag-top-k {3,5} --rag-chunking {sentence600,char400}``).
+``--source g0a``      released XRayGPT (P5): released ``llama_proj`` + Vicuna_Radiology fp16.
+``--source ext``      LLaVA-Rad (P5): own preprocessing from the JPEGs, batch 1, fp16.
+
+Decoding is fixed (P3 / P5): greedy; 160 new tokens for trained generators, 300 for G0a, 256 for
+EXT; stop at ``###`` (or ``</s>``/EOS). Injected labels come from the C4-lab label set of the
+checkpoint's seed (``--labels-dir``; the ``val`` file, or ``test`` in Phase 7), hash-checked.
+
+Populations: by default the val selection subset (``val_selection_subset.csv``, 2,500 studies,
+sha256-verified, A13); ``--full-split`` for full val (G1 and G0b selected checkpoints only,
+section 8). External models: at most 500 val-subset studies (A15; ``--limit``).
+
+Test (Phase 7 only): ``--split test --test-run --reason "..."`` passes through
+``xraybench.evaluate.guard_split_access`` (one logged access per invocation) and reads the
+separate test feature cache.
+
+Output (git-ignored, local only): ``<out-dir>/<name>.csv`` in the xraybench generation
+prediction format (``study_id, subject_id, split, model_id, seed, generated_report`` +
+``n_new_tokens, stop_reason``) and ``<name>.json`` with aggregates only (counts, empty-output
+rate, token statistics, generation rate *g* in new tokens/s, peak VRAM, hashes). Text is never
+printed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Dict, List
+
+import numpy as np
+import pandas as pd
+import torch
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+
+from xraybench import generator as gm  # noqa: E402
+from xraybench import generator_data as gd  # noqa: E402
+from xraybench import generator_prompts as gp  # noqa: E402
+from xraybench import run_records as rr  # noqa: E402
+from xraybench import visual_backbone as vb  # noqa: E402
+from xraybench import visual_features as vf  # noqa: E402
+from xraybench.data import DEFAULT_IMAGE_ROOT, DEFAULT_MANIFEST, check_split_access, load_manifest, load_study_list  # noqa: E402
+
+SUBSETS = REPO_ROOT / "experiments" / "experiment2" / "subsets"
+VAL_SUBSET = SUBSETS / "val_selection_subset.csv"
+CHECKSUMS = SUBSETS / "checksums.sha256"
+DEFAULT_OUT = rr.RUNS_DIR / "generations"
+EXTERNAL_VAL_LIMIT = 500
+GEN_COLUMNS = ["study_id", "subject_id", "split", "model_id", "seed", "generated_report", "n_new_tokens", "stop_reason"]
+MODULE_FILES = [Path(__file__)] + [REPO_ROOT / "xraybench" / f for f in (
+    "generator.py", "generator_prompts.py", "generator_data.py", "external_models.py", "rag_hook.py",
+    "visual_features.py")]
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--source", required=True, choices=("trained", "g0a", "ext"))
+    p.add_argument("--run-dir", type=Path, default=None)
+    p.add_argument("--checkpoint", default=None, help="checkpoint tag, e.g. ckpt50 / ckpt100")
+    p.add_argument("--inference-variant", default=None, choices=("G2+inj", "G5"))
+    p.add_argument("--labels-dir", type=Path, default=None)
+    p.add_argument("--rag-top-k", type=int, default=None)
+    p.add_argument("--rag-chunking", default=None)
+    p.add_argument("--split", default="val", choices=("val", "test"))
+    p.add_argument("--study-list", type=Path, default=None, help=f"default for val: {VAL_SUBSET.name}")
+    p.add_argument("--full-split", action="store_true")
+    p.add_argument("--limit", type=int, default=None, help="first N studies of the list (pipeline checks)")
+    p.add_argument("--test-run", action="store_true")
+    p.add_argument("--reason", default=None)
+    p.add_argument("--batch-size", type=int, default=None, help="default 16 (trained), 1 (g0a/ext)")
+    p.add_argument("--llm-path", type=Path, default=vb.VICUNA_RADIOLOGY_PATH)
+    p.add_argument("--no-4bit", action="store_true", help="CPU tests only")
+    p.add_argument("--precision", default="bf16", choices=("bf16", "fp16"), help="4-bit compute dtype (trained)")
+    p.add_argument("--device", default="cuda")
+    p.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    p.add_argument("--manifest-sha256", default=None, help="tests only: expected manifest sha256 (default: the frozen hash)")
+    p.add_argument("--image-root", type=Path, default=DEFAULT_IMAGE_ROOT)
+    p.add_argument("--checksums", type=Path, default=CHECKSUMS)
+    p.add_argument("--cache-root", type=Path, default=None)
+    p.add_argument("--transform", default=vb.DEFAULT_TRANSFORM, choices=vb.TRANSFORMS)
+    p.add_argument("--feature-precision", default="fp16", choices=("fp16", "fp32"))
+    p.add_argument("--smoke", action="store_true", help="allow smoke checkpoints (G-SMOKE)")
+    p.add_argument("--max-new-tokens", type=int, default=None, help="--smoke only")
+    p.add_argument("--smoke-label-source", default=None, choices=("manifest_uzero",),
+                   help="--smoke only: prompt labels = U-Zero reference labels (C4-lab labels do not exist yet)")
+    p.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
+    p.add_argument("--name", default=None)
+    return p.parse_args(argv)
+
+
+def population(args, frame: pd.DataFrame) -> Dict[str, object]:
+    split_rows = frame[frame["split"] == args.split]
+    if args.full_split:
+        ids, info = split_rows["study_id"].astype(str).tolist(), {"type": "full_split"}
+    else:
+        path = args.study_list or (VAL_SUBSET if args.split == "val" else None)
+        if path is None:
+            ids, info = split_rows["study_id"].astype(str).tolist(), {"type": "full_split"}
+        else:
+            ids, sha = load_study_list(path, checksums_path=args.checksums)
+            known = set(split_rows["study_id"].astype(str))
+            if not set(ids) <= known:
+                raise SystemExit(f"{path.name}: studies outside split {args.split}")
+            info = {"type": "study_list", "name": Path(path).stem, "sha256": sha}
+    if args.limit is not None:
+        ids = ids[: args.limit]
+        info["limit"] = args.limit
+    info["n_studies"] = len(ids)
+    return {"ids": ids, "info": info}
+
+
+def smoke_val_labels(frame: pd.DataFrame, ids: List[str]) -> gp.InjectedLabels:
+    from xraybench import LABEL_COLUMNS
+
+    lab = frame.set_index("study_id").loc[ids, list(LABEL_COLUMNS)].to_numpy().astype(int)
+    df = pd.DataFrame({"study_id": ids})
+    for j, c in enumerate(gp.PRED_COLUMNS):
+        df[c] = lab[:, j]
+    return gp.InjectedLabels.from_frame(df, "val", seed=-1, source="SMOKE:manifest_uzero")
+
+
+def load_trained(args, *, split: str):
+    if args.run_dir is None or args.checkpoint is None:
+        raise SystemExit("--source trained needs --run-dir and --checkpoint")
+    rec = json.loads((args.run_dir / "run_record.json").read_text())
+    ckpts = {c["tag"]: c for c in rec.get("checkpoints", [])}
+    if args.checkpoint not in ckpts:
+        raise SystemExit(f"checkpoint {args.checkpoint!r} not in {sorted(ckpts)}")
+    ck = ckpts[args.checkpoint]
+    path = REPO_ROOT / ck["path"] if not Path(ck["path"]).is_absolute() else Path(ck["path"])
+    if rr.sha256_file(path) != ck["sha256"]:
+        raise SystemExit(f"checkpoint sha256 changed: {path}")
+    payload = gm.load_checkpoint(path)
+    if payload.get("smoke") and not args.smoke:
+        raise SystemExit("this is a smoke checkpoint; pass --smoke (pipeline checks only)")
+    base = gp.VARIANTS[payload["variant"]]
+    infer = base
+    if args.inference_variant:
+        infer = gp.INFERENCE_VARIANTS[args.inference_variant]
+        if infer.base != base.name:
+            raise SystemExit(f"{infer.name} reuses a {infer.base} checkpoint, not {base.name}")
+    tok = gm.load_tokenizer(args.llm_path)
+    quant = not args.no_4bit
+    dtype = {"bf16": torch.bfloat16, "fp16": torch.float16}[args.precision]
+    # Non-quantised weights in fp32, as after prepare_model_for_kbit_training in training.
+    llm = gm.load_vicuna(args.llm_path, quantize_4bit=quant, compute_dtype=dtype, for_training=False,
+                         device_map={"": 0} if (quant and args.device.startswith("cuda")) else None,
+                         torch_dtype=torch.float32)
+    if not quant:
+        llm = llm.to(args.device)
+    if base.lora:
+        llm = gm.attach_lora(llm)
+    model = gm.XRayGenerator(llm, tok, base)
+    model.load_trainable_state_dict(payload["trainable_state"])
+    for mod in (model.llama_proj, model.classifier):
+        if mod is not None:
+            mod.to(args.device)
+    model.eval()
+    seed = int(payload["seed"])
+    info = {"run_id": rec["run_id"], "checkpoint": args.checkpoint, "checkpoint_sha256": ck["sha256"],
+            "step": payload["step"], "total_steps": payload["total_steps"], "base_variant": base.name,
+            "smoke": bool(payload.get("smoke"))}
+    return model, infer, seed, info
+
+
+def main(argv=None) -> int:
+    args = parse_args(argv)
+    if args.device.startswith("cuda") and not torch.cuda.is_available():
+        raise SystemExit("CUDA requested but not available")
+    if args.max_new_tokens is not None and not args.smoke:
+        raise SystemExit("decoding is fixed a priori (P3/P5); --max-new-tokens needs --smoke")
+    if args.smoke_label_source and (not args.smoke or args.split != "val"):
+        raise SystemExit("--smoke-label-source is for --smoke val pipeline checks only")
+    access_id = None
+    if args.split == "test":
+        from xraybench.evaluate import guard_split_access
+
+        access_id = guard_split_access("test", args.test_run, args.reason, experiment="experiment2",
+                                       analysis="generation", model_id=args.inference_variant or args.source,
+                                       config_hash=rr.sha256_file(Path(__file__)))
+    allow_test = args.split == "test" and args.test_run
+    check_split_access(args.split, allow_test)
+    frame, manifest_sha = load_manifest(args.manifest, expected_sha256=args.manifest_sha256)
+    pop = population(args, frame)
+    ids = pop["ids"]
+    if args.source in ("g0a", "ext") and args.split == "val":
+        if pop["info"].get("name") != VAL_SUBSET.stem or len(ids) > EXTERNAL_VAL_LIMIT:
+            raise SystemExit(f"A15: external models get at most {EXTERNAL_VAL_LIMIT} val-selection-subset studies "
+                             "(pipeline check); use --limit")
+    subjects = gd.subjects_for(frame, ids)
+
+    record: Dict[str, object] = {"created_utc": rr.utc_stamp(), "experiment": "experiment2", "split": args.split,
+                                 "population": pop["info"], "manifest_sha256": manifest_sha,
+                                 "code": rr.git_info(MODULE_FILES), "hardware": rr.hardware_info(),
+                                 "test_access_id": access_id, "smoke": bool(args.smoke)}
+    if torch.cuda.is_available() and args.device.startswith("cuda"):
+        torch.cuda.reset_peak_memory_stats()
+    results: List[Dict[str, object]] = []
+    t_load = time.time()
+    if args.source == "ext":
+        from xraybench.external_models import LlavaRadAdapter
+
+        adapter = LlavaRadAdapter(device=args.device)
+        model_id, seed, bs = "EXT", 0, 1
+        record["model"] = {"model_id": model_id, **adapter.record()}
+        record["load_seconds"] = time.time() - t_load
+        paths = frame.set_index("study_id").loc[ids, "relative_image_path"].tolist()
+        t0 = time.time()
+        for s in range(0, len(ids)):
+            results += adapter.generate([args.image_root / paths[s]])
+        gen_s = time.time() - t0
+    else:
+        if args.source == "g0a":
+            from xraybench.external_models import build_g0a
+
+            model, g0a_info = build_g0a(args.llm_path)
+            variant, seed, model_id = gp.INFERENCE_VARIANTS["G0a"], 0, "G0a"
+            record["model"] = {"model_id": model_id, **g0a_info}
+            bs = args.batch_size or 1
+        else:
+            model, variant, seed, ck_info = load_trained(args, split=args.split)
+            model_id = variant.name
+            record["model"] = {"model_id": model_id, **ck_info}
+            bs = args.batch_size or 16
+        record["load_seconds"] = time.time() - t_load
+        labels = None
+        if variant.needs_labels_infer:
+            if args.smoke_label_source == "manifest_uzero":
+                labels = smoke_val_labels(frame, ids)
+                record["injected_labels"] = {"source": "SMOKE manifest_uzero (pipeline check only)"}
+            elif args.labels_dir is None:
+                raise SystemExit(f"{variant.name} injects labels: pass --labels-dir (C4-lab, seed {seed})")
+            else:
+                labels = gp.InjectedLabels.from_labels_dir(args.labels_dir, args.split, seed=seed)
+                record["injected_labels"] = {"labels_dir": rr.repo_rel(args.labels_dir), "sha256": labels.sha256}
+        evidence_fn = None
+        if variant.rag:
+            from xraybench.rag_hook import EvidenceRetriever, RagConfig
+
+            if args.rag_top_k is None or args.rag_chunking is None:
+                raise SystemExit("G5 needs --rag-top-k and --rag-chunking (grid of DESIGN section 2)")
+            evidence_fn = EvidenceRetriever(RagConfig(args.rag_top_k, args.rag_chunking))
+            record["rag"] = evidence_fn.record
+            model_id = f"G5_{evidence_fn.cfg.name}"
+            record["model"]["model_id"] = model_id
+        prompts = gp.PromptBuilder(variant, "infer", labels=labels, evidence_fn=evidence_fn)
+        record["prompts"] = prompts.describe()
+        cache = None
+        if variant.use_image:
+            cache = vf.locate_cache(args.split, "qformer", ids, manifest_sha=manifest_sha, transform=args.transform,
+                                    precision=args.feature_precision, cache_root=args.cache_root,
+                                    subset_names=(None,), allow_test=allow_test)
+            record["features"] = cache.describe()
+        data = gd.GeneratorStudySet(ids, subjects, np.zeros((len(ids), 14), np.float32), prompts, cache, None)
+        max_new = args.max_new_tokens or variant.max_new_tokens
+        record["decoding"] = {"greedy": True, "max_new_tokens": max_new, "stop": ["###", "eos"],
+                              "repetition_penalty": 1.0, "batch_size": bs, "padding": "left",
+                              "postprocess": variant.postprocess}
+        amp = {"bf16": torch.bfloat16, "fp16": torch.float16}[args.precision] if args.device.startswith("cuda") else None
+        t0 = time.time()
+        for s in range(0, len(ids), bs):
+            b = data.batch(np.arange(s, min(len(ids), s + bs)))
+            with torch.autocast(torch.device(args.device).type, dtype=amp, enabled=amp is not None and args.source == "trained"):
+                results += model.generate(b.prompts, b.qformer, max_new_tokens=max_new)
+            if (s // bs) % 10 == 0:
+                done = s + len(b.study_ids)
+                print(f"  {done}/{len(ids)} generated, {sum(r['n_new_tokens'] for r in results) / (time.time() - t0):.0f} "
+                      "new tok/s", flush=True)
+        gen_s = time.time() - t0
+    name = args.name or "_".join(str(x) for x in (model_id, f"seed{seed}", args.split,
+                                                  pop["info"].get("name", "full"),
+                                                  record["model"].get("checkpoint") or args.source))
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    out_csv = args.out_dir / f"{name}.csv"
+    df = pd.DataFrame({"study_id": ids, "subject_id": subjects, "split": args.split, "model_id": model_id, "seed": seed,
+                       "generated_report": [r["text"] for r in results],
+                       "n_new_tokens": [r["n_new_tokens"] for r in results],
+                       "stop_reason": [r["stop_reason"] for r in results]})[GEN_COLUMNS]
+    df.to_csv(out_csv, index=False)
+    n_new = np.array([r["n_new_tokens"] for r in results], dtype=float)
+    record.update({
+        "output": {"path": rr.repo_rel(out_csv), "sha256": rr.sha256_file(out_csv), "columns": GEN_COLUMNS},
+        "aggregates": {"n": len(df), "empty_output_rate": float((df["generated_report"].str.strip() == "").mean()),
+                       "mean_new_tokens": float(n_new.mean()) if len(n_new) else None,
+                       "median_new_tokens": float(np.median(n_new)) if len(n_new) else None,
+                       "stop_reason_counts": df["stop_reason"].value_counts().to_dict()},
+        "generation_seconds": gen_s, "new_tokens_per_s_g": float(n_new.sum() / max(gen_s, 1e-9)),
+        "seconds_per_study": gen_s / max(len(df), 1), "peak_vram": rr.peak_vram(), "finished_utc": rr.utc_stamp(),
+    })
+    rr.write_record(args.out_dir / f"{name}.json", record)
+    print(f"[done] {model_id} seed {seed} {args.split}: {len(df)} reports, empty rate "
+          f"{record['aggregates']['empty_output_rate']:.3f}, g = {record['new_tokens_per_s_g']:.0f} new tok/s; "
+          f"record {args.out_dir / (name + '.json')}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

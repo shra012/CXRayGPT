@@ -1,0 +1,1 @@
+You are an experienced Doctor, give the following medical scan: <Img>ImageContent</Img>. You will be able to see the medical scan once I provide it to you. Please answer my questions.###Patient: <Img><ImageHere></Img> Describe the given chest x-ray image in detail. ###Doctor: 
