@@ -2,15 +2,33 @@
 
 | Revision-plan ask | Legacy project state | Bridge now implemented | Remaining gate item |
 |---|---|---|---|
-| Exact 14-output schema | 14 outputs existed, but labels were inferred from report keywords and `No Finding` could be assigned only as a fallback name | Official CheXpert columns are read by name; raw values and the model-compatible 14-element binary vector are both frozen. `No Finding` may coexist with `Support Devices`, as it does in the official data. | Run the final cohort build |
-| Explicit uncertainty/missing policy | Not recorded | Primary U-Zero/missing-zero policy is in `protocol.json`; raw `-1`, `0`, `1`, and blank values remain available | Add U-Ones only as a declared sensitivity analysis |
-| Patient-disjoint official splits | Test was the first half of validation rows; patient IDs were omitted from the model manifest | Official split is mandatory. A seeded 5% patient-level train→val carve-out (seed 20261015) enlarges validation; `official_split`/`split`/`split_source` record provenance. Official test is untouched (gate-checked). Source and final patient/study/image overlaps are audited and gate-checked | None for planning: final-split patient overlap is 0 in `download_plan_B` |
-| Subject/study/image/view manifest | Only `image_path` survived in the legacy manifest | Canonical IDs, chosen view, study image/frontal/lateral counts, `study_has_lateral`, dataset version, input condition and its role are retained | Download JPGs listed in `download_plan_B/selected_image_paths.txt` |
-| Prespecified image condition | One apparent frontal image was chosen from a mixed study | Primary (2026-10-15): `one_frontal_per_study`, one frontal image per study chosen PA > AP > AP AXIAL, then lowest `dicom_id`. Sensitivity: `single_frontal_single_image_study` (subset of primary images; ~99.9% AP) | Review cohort size/prevalence after the real build |
-| Input-supportable report targets | Full derived caption/report was used even when it mentioned priors | FINDINGS/IMPRESSION extracted with a documented header rule, plus a declared `unlabeled_body_fallback` for free-text reports with no FINDINGS/IMPRESSION header. Sentences needing priors (`comparison`) or the lateral view (`lateral_view`) are removed and logged separately; empty targets are excluded with a specific reason | Reports are in place and the plan with report targets is done. Review the comparison rule, which removes whole sentences: 48 test, 156 val, and 2,525 train targets become empty |
-| Exact and near-duplicate audit | None | Identifier checks, image SHA-256 (from the download ledger's `sha256_original` when images are stored resized), stored-file verification against `sha256_stored`, normalized report SHA-256. Near duplicates: validated two-stage method (protocol amendment v3, 2026-10-16: multi-view descriptor kNN + symmetric ECC registration, confirmed by registered NCC and band-pass NCC), frozen rule with prespecified acceptance criterion; replaces the dHash queue (amendment v1 2026-10-15; v2 superseded). Missing/unverified images are logged and fail `no_missing_or_unverified_images` | See `near_duplicate_validation/AMENDMENT.md` and the dry-run result below |
-| Natural validation/test prevalence | Not demonstrable from saved artifacts | Full split prevalence and label co-occurrence tables are emitted | Inspect real-cohort outputs before freezing |
-| Frozen reproducibility bundle | Small configs/checkpoints existed, without cohort provenance | Manifest, exclusions, protocol, data dictionary, audit tables, figures, input hashes, and output hashes are emitted | Put the final config and outputs under version control with a code commit ID |
+| Exact 14-output schema | 14 outputs existed, but labels were inferred from report keywords and `No Finding` could be assigned only as a fallback name | Official CheXpert columns are read by name; raw values and the model-compatible 14-element binary vector are both frozen. `No Finding` may coexist with `Support Devices`, as it does in the official data. | Done: locked build 2026-10-16 |
+| Explicit uncertainty/missing policy | Not recorded | Primary U-Zero/missing-zero policy is in `protocol.json`; raw `-1`, `0`, `1`, and blank values remain available | Done (protocol: U-Ones = declared sensitivity) |
+| Patient-disjoint official splits | Test was the first half of validation rows; patient IDs were omitted from the model manifest | Official split is mandatory. A seeded 5% patient-level train→val carve-out (seed 20261015) enlarges validation; `official_split`/`split`/`split_source` record provenance. Official test is untouched (gate-checked). Source and final patient/study/image overlaps are audited and gate-checked | Done: final patient/study/image overlap 0 in `locked_cohort` |
+| Subject/study/image/view manifest | Only `image_path` survived in the legacy manifest | Canonical IDs, chosen view, study image/frontal/lateral counts, `study_has_lateral`, dataset version, input condition and its role are retained | Done (val/test + train subset downloaded and verified) |
+| Prespecified image condition | One apparent frontal image was chosen from a mixed study | Primary (2026-10-15): `one_frontal_per_study`, one frontal image per study chosen PA > AP > AP AXIAL, then lowest `dicom_id`. Sensitivity: `single_frontal_single_image_study` (subset of primary images; ~99.9% AP) | Done (`EXPERIMENT1_REPORT.md`) |
+| Input-supportable report targets | Full derived caption/report was used even when it mentioned priors | FINDINGS/IMPRESSION extracted with a documented header rule, plus a declared `unlabeled_body_fallback` for free-text reports with no FINDINGS/IMPRESSION header. Sentences needing priors (`comparison`) or the lateral view (`lateral_view`) are removed and logged separately; empty targets are excluded with a specific reason | Done: primary target `target_gilbert_v2_valsel` (precomputed, checksum-verified); sensitivity `target_gilbert_v2`, `target_original` as manifest columns |
+| Exact and near-duplicate audit | None | Identifier checks, image SHA-256 (from the download ledger's `sha256_original` when images are stored resized), stored-file verification against `sha256_stored`, normalized report SHA-256. Near duplicates: validated two-stage method (protocol amendment v3, 2026-10-16: multi-view descriptor kNN + symmetric ECC registration, confirmed by registered NCC and band-pass NCC), frozen rule with prespecified acceptance criterion; replaces the dHash queue (amendment v1 2026-10-15; v2 superseded). Missing/unverified images are logged and fail `no_missing_or_unverified_images` | Done: v3 frozen; locked build 6 cross-split confirmed, 0 pending |
+| Natural validation/test prevalence | Not demonstrable from saved artifacts | Full split prevalence and label co-occurrence tables are emitted | Done (`EXPERIMENT1_REPORT.md` section 2) |
+| Frozen reproducibility bundle | Small configs/checkpoints existed, without cohort provenance | Manifest, exclusions, protocol, data dictionary, audit tables, figures, input hashes, and output hashes are emitted | Done: code commit `5b3077f`, `FREEZE.md` |
+
+## Locked cohort (2026-10-16): FROZEN
+
+`cohort_config.json` → `locked_cohort/` (git-ignored), code commit
+`5b3077f96774cb0489a121d9a2711c57921f5fcb`. `completion_gate_passed: true`, 20/20 gate
+checks. Manifest SHA-256 `ed6a787c…e733`. Full aggregates: `EXPERIMENT1_REPORT.md`;
+checksums and reproducibility: `FREEZE.md`.
+
+| Split | Patients | Studies = images |
+|---|---:|---:|
+| train | 27,380 | 87,765 |
+| val (official 483 / 1,583 + carve-out 3,113 / 9,635) | 3,596 | 11,218 |
+| test | 289 | 2,986 |
+
+Same rows as the dry run. The 1,279 candidates absent from the precomputed target file
+(`missing_precomputed_report_target`) are exactly the studies with an empty rule-based
+target. Near duplicates: 6 cross-split and 147 within-split pairs confirmed (145 images
+removed), 0 cross-split pending. Runtime 78 min on 16 workers.
 
 ## Decisions recorded 2026-10-15
 
@@ -61,7 +79,8 @@
   labelled study of every chosen patient. Gate check
   `train_subset_patient_level`.
 - **Precomputed report targets option** (`report_targets_file`, column,
-  SHA-256) is implemented and tested but disabled (null) everywhere.
+  SHA-256) was implemented and tested, disabled in the dry run; enabled in the
+  locked configs (see above).
 
 ### Dry-run build with all of the above (`cohort_config.dryrun.json`)
 

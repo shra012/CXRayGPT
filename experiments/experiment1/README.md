@@ -179,10 +179,18 @@ exactly one report source:
 
 Configs in this directory:
 
-- `cohort_config.json`: the primary analysis (`one_frontal_per_study`,
-  `reports_root=data/mimic-cxr-reports`, ledger enabled).
-- `cohort_config.sensitivity_single_image.json`: sensitivity condition A, with
-  output in `locked_cohort_sensitivity_single_image/`.
+- `cohort_config.json`: the **locked** primary analysis (`one_frontal_per_study`,
+  `reports_root=data/mimic-cxr-reports`, ledger enabled, prespecified train
+  subset, MS-CXR holdout, precomputed primary + sensitivity report targets),
+  output in `locked_cohort/`. Frozen 2026-10-16; see `FREEZE.md`.
+- `cohort_config.sensitivity_single_image.json`: sensitivity condition A with
+  the same subset, holdout and targets, output in
+  `locked_cohort_sensitivity_single_image/`. Because condition-A studies are a
+  subset of the primary studies the train subset was drawn from, manifest
+  studies from which condition A selects no image are counted
+  (`manifest_pairs_not_selected_by_input_condition`) and do not fail
+  `train_subset_manifest_fully_matched`; under the primary condition that check
+  is unchanged.
 - `cohort_config.dryrun.json`: the primary config plus the prespecified train
   subset, with output in `locked_cohort_dryrun/`. It is a dry run, not the
   locked cohort.
@@ -229,7 +237,27 @@ All three set the MS-CXR subject holdout and `near_duplicate_validation_json`.
   `4cfa0f39…`): MS-CXR is the planned Experiment 4 localization test set, so its
   subjects must be unseen by training and by validation/prompt tuning.
 
-### Optional precomputed report targets (prepared, not enabled)
+### Precomputed report targets (enabled in the locked configs, 2026-10-16)
+
+**Locked setting (user decision 2026-10-16).** `cohort_config.json` and
+`cohort_config.sensitivity_single_image.json` set
+`report_targets_file = report_targets/targets_v2_valsel.csv.gz`, column
+`target_gilbert_v2_valsel` (SHA-256 `6e0793dd…`). They also set
+`sensitivity_report_targets`, a list of `{file, column, sha256}` entries:
+`target_gilbert_v2` (`targets_v2.csv.gz`, Rule 3) and `target_original`
+(`targets_v1.csv.gz`). Each sensitivity column is attached to the manifest under
+its own name, on the rows that the primary target defines; a missing or blank
+sensitivity value never adds or removes a row (counts per split are in
+`cohort_summary.json`, `sensitivity_report_targets`). All three targets already
+have lateral-view sentences removed, and the builder does not re-apply its own
+comparison/lateral removal to a precomputed target: the
+`removed_*_sentences` columns are rule-based provenance only.
+
+The target files cover the 215,340 studies whose rule-based target was non-empty
+(`download_plan_B_reports`). Candidate studies outside the file are excluded as
+`missing_precomputed_report_target`; `cohort_summary.json`
+(`precomputed_report_targets.missing_from_file_by_rule_target_by_split`) shows
+whether their rule-based target was also empty.
 
 `report_targets_file` (csv or csv.gz with `subject_id`, `study_id` and the
 column named by `report_targets_column`) plus the mandatory
@@ -366,6 +394,12 @@ The build writes:
 Do not train or tune until `cohort_summary.json` says
 `completion_gate_passed: true` (which requires zero unresolved cross-split
 near-duplicate pairs).
+
+**Locked result (2026-10-16):** both the primary (`locked_cohort/`) and the
+condition-A (`locked_cohort_sensitivity_single_image/`) builds pass all 20 gate
+checks, and an independent rebuild of the primary cohort reproduced the manifest
+and exclusion log byte for byte. Results: `EXPERIMENT1_REPORT.md`; checksums and
+provenance: `FREEZE.md`; evaluation rules: `EVALUATION_PROTOCOL.md` (FROZEN).
 
 For adjudication of manual-band pairs, write a CSV with `left_dicom_id`,
 `right_dicom_id` and `decision` (`not_duplicate` or `confirmed_duplicate`) for

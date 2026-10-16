@@ -1,11 +1,11 @@
 # Revision plan progress tracker
 
-Source plan: `Experimental_Revision_Plan.docx`. Gates are sequential; current focus: Experiment 1.
+Source plan: `Experimental_Revision_Plan.docx`. Gates are sequential; Experiment 1 gate PASSED 2026-10-16; next: Experiment 2.
 
 Hardware: RTX 3080 Laptop 16 GB VRAM, 23 GB RAM, ~290 GB free disk (2026-10-15).
 Rule: one GPU job at a time; CPU/data prep may run in parallel.
 
-## Experiment 1 — Leakage-free cohort (IN PROGRESS)
+## Experiment 1 — Leakage-free cohort (DONE 2026-10-16; gate PASSED; cohort FROZEN)
 
 Decisions (2026-10-15):
 - Primary input condition: `one_frontal_per_study` (one frontal per study, PA > AP > AP AXIAL, lowest dicom_id tiebreak).
@@ -19,12 +19,12 @@ Candidate counts (all studies with >=1 frontal): train 213,366 studies / 63,169 
 | Step | Status |
 |---|---|
 | 1. Label set / policy defined (13 CheXpert obs + No Finding, U-zero, missing-zero) | done; audit 2026-10-15 passes (experiments/experiment1/label_audit/, LABEL_DEFINITIONS.md). 0 No Finding/positive conflicts; CheXpert-NegBio kappa 0.92-0.99; radiologist subset 596 test studies (secondary reference, pending your approval) |
-| 2. Manifest from official metadata/split, overlap gate | code done; extending for condition B |
-| 3. Exact + near-duplicate audit | code done; needs images |
+| 2. Manifest from official metadata/split, overlap gate | done: locked build, patient/study/image overlap 0 |
+| 3. Exact + near-duplicate audit | done: 0 exact dups; near-dup v3, 6 cross-split + 147 within-split confirmed (145 images removed), 0 pending |
 | 4. Primary input condition prespecified | done (B) |
-| 5. Input-supportable report targets | code extending (lateral-view sentences); needs official reports |
-| 6. Full cohort, natural val/test prevalence | pending build |
-| 7. Freeze + checksum manifests | pending build |
+| 5. Input-supportable report targets | done: primary target_gilbert_v2_valsel (precomputed, sha-verified); sensitivity target_gilbert_v2, target_original |
+| 6. Full cohort, natural val/test prevalence | done: prespecified train subset; val/test natural prevalence |
+| 7. Freeze + checksum manifests | done: FREEZE.md, EVALUATION_PROTOCOL.md FROZEN, reproduced byte-identically |
 | Downloader (reports + JPG, resumable, hash+resize) | done — scripts/download_mimic_jpg.py, 27 offline tests pass |
 | PhysioNet credentials (~/.netrc) | done; direct physionet.org throttled ~15 KB/s/conn (requires Wget UA) |
 | AWS route | PhysioNet access point s3://arn:aws:s3:us-east-1:724665945834:accesspoint/mimic-cxr-jpg-v2-1-0-01/mimic-cxr-jpg/2.1.0 — ~8 img/s; downloader `--s3-uri` added. NOTE: linked account is a Pluralsight sandbox (DUA risk; unlink after use) |
@@ -34,7 +34,7 @@ Candidate counts (all studies with >=1 frontal): train 213,366 studies / 63,169 
 | Download val+test JPGs (14,968) | done 2026-10-15: 14,968 ok, all SHA-256 verified, 3.1 GB stored |
 | Train subset design + power analysis | done (scripts/make_train_subset.py, POWER_ANALYSIS.md): 93,963 studies / 27,752 pts, max prevalence dev 0.03% |
 | Download train subset JPGs (93,963) | done 2026-10-15: all 108,931 images ok + SHA-256 verified (23 GB). User may unlink AWS from PhysioNet |
-| dHash review queue adjudication | pending build |
+| dHash review queue adjudication | superseded by near-dup v3 (0 cross-split manual pairs) |
 
 ## Versioning
 - git repo initialised 2026-10-15 (commit 0862b54). Code/docs/configs/figures/checksums only; data, manifests, weights excluded (DUA/size).
@@ -66,3 +66,11 @@ Remaining after these: user picks report-target variant -> final locked build ->
 
 ## Dry-run cohort (with MS-CXR holdout)
 train 27,380 pts / 87,765 studies; val 3,596 / 11,218 (official 1,583 + carve-out 9,635); test 289 / 2,986.
+
+## Locked cohort 2026-10-16 (Experiment 1 complete)
+- Code commit 5b3077f (configs + sensitivity_report_targets option; 80 tests pass); docs/freeze in the following commit.
+- locked_cohort/: train 27,380 pts / 87,765 studies; val 3,596 / 11,218 (official 483 / 1,583 + carve-out 3,113 / 9,635); test 289 / 2,986. 20/20 gate checks pass. Manifest sha256 ed6a787c...e733.
+- Independent rebuild from scratch: manifest, exclusions and 13 other outputs byte-identical; protocol.json / cohort_summary.json identical after removing output_dir / runtime fields.
+- Condition-A sensitivity cohort (locked_cohort_sensitivity_single_image/): train 11,166 / 39,078; val 1,427 / 4,887; test 248 / 1,597; 99.9% AP; 20/20 gate checks pass; manifest sha256 8fe6c380...1fc2.
+- Deliverables: experiments/experiment1/EXPERIMENT1_REPORT.md, FREEZE.md, EVALUATION_PROTOCOL.md (FROZEN), figures/cohort_flow.png, split_label_prevalence.png, duplicate_overlap_audit.png.
+- Open for Exp 2: MDD for 9-label macro-AUROC from val inter-model correlation before any test access; train-subset escalation check (A6).
