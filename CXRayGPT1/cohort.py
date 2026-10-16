@@ -298,6 +298,14 @@ PRECOMPUTED_TARGET_REASONS = (
     "missing_precomputed_report_target",
     "empty_precomputed_report_target",
 )
+SENSITIVITY_TARGETS_RULE = (
+    "Optional (sensitivity_report_targets, default null; requires report_targets_file). "
+    "Each entry {file, column, sha256} is a checksum-verified csv/csv.gz keyed by "
+    "(subject_id, study_id) with one row per study. After the report-target filter, "
+    "its column is attached to the manifest under the same column name. Rows are "
+    "defined by the primary target only: a missing or blank sensitivity value never "
+    "excludes a row (it is stored as an empty string and counted per split)."
+)
 
 TRAIN_SUBSET_LEFTOVER_REASON = "train_subset_patient_study_not_in_manifest"
 
@@ -394,6 +402,11 @@ class CohortConfig:
     report_targets_file: Optional[str] = None
     report_targets_column: Optional[str] = None
     report_targets_sha256: Optional[str] = None
+    # Optional sensitivity target variants (default null). A list of
+    # {"file", "column", "sha256"}; each column is added to the manifest under its
+    # own name for the rows defined by the primary target. Requires
+    # report_targets_file. See SENSITIVITY_TARGETS_RULE.
+    sensitivity_report_targets: Optional[List[Dict[str, str]]] = None
 
     @classmethod
     def from_json(cls, path: Path) -> "CohortConfig":
@@ -434,6 +447,32 @@ def _validate_config(config: CohortConfig, require_report_source: bool = True) -
     if bool(config.report_targets_file) != bool(config.report_targets_column):
         raise ValueError(
             "report_targets_file and report_targets_column must be set together"
+        )
+    if config.sensitivity_report_targets:
+        _validate_sensitivity_targets(config)
+
+
+def _validate_sensitivity_targets(config: CohortConfig) -> None:
+    if not config.report_targets_file:
+        raise ValueError(
+            "sensitivity_report_targets requires report_targets_file (the primary target defines the rows)"
+        )
+    columns = [str(config.report_targets_column)]
+    for entry in config.sensitivity_report_targets or []:
+        if not isinstance(entry, dict) or set(entry) != {"file", "column", "sha256"}:
+            raise ValueError(
+                "each sensitivity_report_targets entry must have exactly the keys file, column, sha256"
+            )
+        if not all(str(entry[key] or "").strip() for key in entry):
+            raise ValueError("sensitivity_report_targets entries must not be blank")
+        if not _SHA256_RE.fullmatch(str(entry["sha256"]).strip().lower()):
+            raise ValueError("sensitivity_report_targets sha256 must be a 64-character hex SHA-256")
+        if not re.fullmatch(r"[A-Za-z]\w*", str(entry["column"])):
+            raise ValueError("sensitivity_report_targets column must be an identifier")
+        columns.append(str(entry["column"]))
+    if len(set(columns)) != len(columns):
+        raise ValueError(
+            "sensitivity_report_targets columns must be distinct from each other and from report_targets_column"
         )
 
 
@@ -1120,6 +1159,65 @@ def apply_precomputed_report_targets(
     return merged, counts
 
 
+def attach_sensitivity_report_targets(
+    frame: pd.DataFrame, column: str, targets: pd.DataFrame
+) -> pd.DataFrame:
+    """Add ``column`` (sensitivity target text) without changing the rows of ``frame``.
+
+    ``targets`` comes from ``load_precomputed_report_targets``. Missing studies get "".
+    """
+    if column in frame.columns:
+        raise ValueError(f"sensitivity target column {column!r} collides with an existing column")
+    lookup = targets.rename(columns={"precomputed_report_target": column})
+    merged = frame.merge(
+        lookup, on=["subject_id", "study_id"], how="left", validate="many_to_one"
+    )
+    if len(merged) != len(frame):
+        raise ValueError("sensitivity target merge changed the row count")
+    merged.index = frame.index
+    merged[column] = merged[column].fillna("").astype(str)
+    return merged
+
+
+def _sensitivity_target_counts(
+    frame: pd.DataFrame, column: str, present: pd.Series
+) -> Dict[str, Dict[str, int]]:
+    """Per final split: rows, rows absent from the file, rows with a blank value."""
+    counts = {}
+    for split in ["train", "val", "test"]:
+        mask = frame["split"] == split
+        counts[split] = {
+            "rows": int(mask.sum()),
+            "missing_from_file": int((mask & ~present).sum()),
+            "empty_value": int((mask & present & (frame[column].str.len() == 0)).sum()),
+        }
+    return counts
+
+
+def _code_version() -> Dict[str, object]:
+    """Git commit of the code that ran the build (None outside a git checkout)."""
+    import subprocess
+
+    root = Path(__file__).resolve().parents[1]
+
+    def run(*args: str) -> Optional[str]:
+        try:
+            return subprocess.run(
+                ["git", "-C", str(root), *args],
+                check=True, capture_output=True, text=True, timeout=30,
+            ).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return None
+
+    commit = run("rev-parse", "HEAD")
+    status = run("status", "--porcelain", "--untracked-files=no")
+    return {
+        "git_commit": commit,
+        "git_tracked_files_modified": None if status is None else bool(status),
+        "note": "Tracked-file modifications at build start (untracked files ignored).",
+    }
+
+
 def load_holdout_subjects(
     path: Path, expected_sha256: Optional[str]
 ) -> Tuple[set, Dict[str, object]]:
@@ -1181,6 +1279,7 @@ def apply_train_subset(
     split_lookup: Dict[Tuple[str, str], str],
     labelled_pairs: Optional[set] = None,
     holdout_subjects: Optional[set] = None,
+    not_selected_pairs: Optional[set] = None,
 ) -> Tuple[pd.DataFrame, List[Dict[str, object]], Dict[str, object]]:
     """Restrict final-split train rows to the prespecified, patient-level subset.
 
@@ -1196,6 +1295,11 @@ def apply_train_subset(
       pair that maps to val/test raises.
     * Manifest studies of ``holdout_subjects`` (already removed upstream) are
       counted separately and do not count as unmatched.
+    * ``not_selected_pairs``: studies that the input condition selected no image
+      from. Manifest studies among them are counted
+      (``manifest_pairs_not_selected_by_input_condition``); they are expected only
+      for the sensitivity condition, whose studies are a subset of the primary
+      condition's studies that the manifest was drawn from.
     """
     misplaced = Counter(
         split_lookup[pair] for pair in pairs if split_lookup.get(pair, "train") != "train"
@@ -1255,6 +1359,9 @@ def apply_train_subset(
         "manifest_subjects_removed_by_holdout": len({pair[0] for pair in holdout_pairs}),
         "manifest_pairs_not_among_selected_train_candidates": len(
             pairs - kept_train_pairs - holdout_pairs
+        ),
+        "manifest_pairs_not_selected_by_input_condition": len(
+            (pairs - kept_train_pairs - holdout_pairs) & (not_selected_pairs or set())
         ),
     }
     return kept, exclusions, info
@@ -1726,6 +1833,14 @@ def build_experiment1_cohort(
             str(config.report_targets_column),
             config.report_targets_sha256,
         )
+    sensitivity_targets = []
+    for entry in config.sensitivity_report_targets or []:
+        table, info = load_precomputed_report_targets(
+            Path(entry["file"]), str(entry["column"]), entry["sha256"]
+        )
+        info = {**info, "rule": SENSITIVITY_TARGETS_RULE}
+        sensitivity_targets.append((str(entry["column"]), table, info))
+    code_version = _code_version()
 
     output_dir = Path(config.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -1851,8 +1966,14 @@ def build_experiment1_cohort(
     frame = frame.loc[~missing_metadata].drop(columns="_metadata_join").copy()
     frame["view_position"] = frame["ViewPosition"].map(_normalise_view)
 
+    pre_selection_pairs = set(
+        zip(frame["subject_id"].astype(str), frame["study_id"].astype(str))
+    )
     frame, selection_exclusions = select_input_images(frame, config.input_condition)
     exclusions.extend(selection_exclusions)
+    not_selected_pairs = pre_selection_pairs - set(
+        zip(frame["subject_id"].astype(str), frame["study_id"].astype(str))
+    )
     stage("input_condition_selection", frame)
 
     holdout_result = None
@@ -1874,6 +1995,7 @@ def build_experiment1_cohort(
             split_lookup,
             labelled_pairs=labelled_pairs,
             holdout_subjects=holdout_subjects,
+            not_selected_pairs=not_selected_pairs,
         )
         exclusions.extend(subset_exclusions)
         stage("prespecified_train_subset", frame)
@@ -1932,10 +2054,22 @@ def build_experiment1_cohort(
     frame = _attach_report_sources(frame, config)
     frame = _apply_report_cleaning(frame, config)
     precomputed_target_counts = None
+    precomputed_missing_by_rule_target = None
     if precomputed_targets is not None:
         frame, precomputed_target_counts = apply_precomputed_report_targets(
             frame, precomputed_targets
         )
+        # Provenance of studies absent from the targets file: was the rule-based
+        # (section rule + sentence removal) target empty as well?
+        missing = frame["precomputed_target_status"] == PRECOMPUTED_TARGET_REASONS[0]
+        rule_empty = frame["rule_report_target"].fillna("").str.len() == 0
+        precomputed_missing_by_rule_target = {
+            split: {
+                "rule_target_empty": int((missing & rule_empty & (frame["split"] == split)).sum()),
+                "rule_target_nonempty": int((missing & ~rule_empty & (frame["split"] == split)).sum()),
+            }
+            for split in ["train", "val", "test"]
+        }
     sentence_log = [
         {
             "subject_id": row.subject_id,
@@ -1981,6 +2115,16 @@ def build_experiment1_cohort(
             )
         frame = frame.loc[~missing_report].copy()
     stage("report_target_filter", frame)
+    # Sensitivity target variants: extra columns on the rows the primary target
+    # defined; they never add or remove rows.
+    for column, table, _ in sensitivity_targets:
+        keys = set(zip(table["subject_id"], table["study_id"]))
+        present = [
+            key in keys
+            for key in zip(frame["subject_id"].astype(str), frame["study_id"].astype(str))
+        ]
+        frame = attach_sensitivity_report_targets(frame, column, table)
+        frame[f"_present_{column}"] = present
     mark("labels_and_report_targets")
 
     image_root = Path(config.image_root)
@@ -2469,6 +2613,7 @@ def build_experiment1_cohort(
             Path(config.train_subset_manifest or ""),
             Path(config.holdout_subject_ids_csv or ""),
             Path(config.report_targets_file or ""),
+            *[Path(entry["file"]) for entry in config.sensitivity_report_targets or []],
         ]
         if str(path) not in {"", "."} and path.is_file()
     }
@@ -2523,9 +2668,15 @@ def build_experiment1_cohort(
         ),
     }
     if train_subset_result is not None:
-        gate_checks["train_subset_manifest_fully_matched"] = (
-            train_subset_result["manifest_pairs_not_among_selected_train_candidates"] == 0
-        )
+        # The manifest was drawn from primary-condition studies. Under the primary
+        # condition every manifest study must be selected; under the sensitivity
+        # condition (a subset of the primary studies) manifest studies from which
+        # the condition selected no image are expected and are not unmatched.
+        unmatched = train_subset_result["manifest_pairs_not_among_selected_train_candidates"]
+        if INPUT_CONDITIONS[config.input_condition] != "primary":
+            unmatched -= train_subset_result["manifest_pairs_not_selected_by_input_condition"]
+        train_subset_result["manifest_pairs_unmatched_for_gate"] = int(unmatched)
+        gate_checks["train_subset_manifest_fully_matched"] = unmatched == 0
         gate_checks["train_subset_patient_level"] = bool(
             train_subset_result["patient_level_ok"]
         )
@@ -2566,10 +2717,24 @@ def build_experiment1_cohort(
         ),
         "subject_holdout_prevalence_shift": holdout_shift_summary,
         "precomputed_report_targets": (
-            {**precomputed_targets_info, "candidate_status_counts": precomputed_target_counts}
+            {
+                **precomputed_targets_info,
+                "candidate_status_counts": precomputed_target_counts,
+                "missing_from_file_by_rule_target_by_split": precomputed_missing_by_rule_target,
+            }
             if precomputed_targets_info is not None
             else None
         ),
+        "sensitivity_report_targets": [
+            {
+                **info,
+                "final_cohort_counts": _sensitivity_target_counts(
+                    frame, column, frame[f"_present_{column}"].astype(bool)
+                ),
+            }
+            for column, _, info in sensitivity_targets
+        ],
+        "code_version": code_version,
         "subject_holdout": (
             {**holdout_info, **holdout_result} if holdout_info is not None else None
         ),
@@ -2647,6 +2812,7 @@ def build_experiment1_cohort(
         "report_target",
         "report_target_sha256",
         *(["report_target_origin"] if "report_target_origin" in frame.columns else []),
+        *[column for column, _, _ in sensitivity_targets],
         "removed_comparison_sentences",
         "comparison_sentence_count",
         "removed_lateral_view_sentences",
@@ -2738,6 +2904,11 @@ def build_experiment1_cohort(
             if precomputed_targets_info is not None
             else {"file": None, "rule": "Targets from report_section_rule + sentence_removal (no precomputed targets file)."}
         ),
+        "sensitivity_report_targets": [
+            {key: info[key] for key in ["path", "sha256", "sha256_verified", "column", "rows", "rule"]}
+            for _, _, info in sensitivity_targets
+        ],
+        "code_version": code_version,
         "near_duplicate_policy": {
             "amendment": NEAR_DUPLICATE_AMENDMENT,
             "rule": NEAR_DUPLICATE_METHOD_RULE,
@@ -2771,10 +2942,11 @@ def build_experiment1_cohort(
             "subject holdout (optional)",
             "prespecified train subset (optional)",
             "official labels and No Finding consistency",
-            "report target extraction and sentence removal",
+            "report target extraction and sentence removal (replaced by report_targets_file when set)",
+            "sensitivity report-target columns (optional; never change rows)",
             "image file / ledger / stored-hash checks",
             "exact image-hash duplicates",
-            "dHash near-duplicate review decisions",
+            "two-stage near-duplicate decisions (amendment v3) and optional review overrides",
         ],
     }
     data_dictionary = {
@@ -2795,9 +2967,26 @@ def build_experiment1_cohort(
         "report_sections_present": "Canonical names of known report section headers found.",
         "report_target_sections": "Sections used for the target (findings, findings_impression, impression, unlabeled_body_fallback, last_paragraph, or unsectioned).",
         "report_target_source": "Collapsed target source: findings, impression, both, fallback (unlabeled_body_fallback), last_paragraph, unsectioned, or none.",
-        "report_target": "Current-study FINDINGS/IMPRESSION after removal of comparison- and lateral-view-dependent sentences.",
-        "removed_comparison_sentences": "JSON list of sentences removed with reason 'comparison'.",
-        "removed_lateral_view_sentences": "JSON list of sentences removed with reason 'lateral_view'.",
+        "report_target": (
+            f"Primary report target: column {config.report_targets_column!r} of the checksum-verified "
+            "report_targets_file (see protocol report_targets_file); the rule-based sentence "
+            "removal below is NOT applied to it."
+            if config.report_targets_file
+            else "Current-study FINDINGS/IMPRESSION after removal of comparison- and lateral-view-dependent sentences."
+        ),
+        "report_target_origin": "'report_targets_file' when the target comes from report_targets_file (column absent otherwise).",
+        **{
+            column: f"Sensitivity report target {column!r} from {Path(info['path']).name} (sha256 {info['sha256']}); same rows as report_target; '' if absent/blank."
+            for column, _, info in sensitivity_targets
+        },
+        "removed_comparison_sentences": (
+            "JSON list of sentences removed with reason 'comparison' by the rule-based cleaning"
+            + (" (provenance only: report_target comes from report_targets_file)." if config.report_targets_file else ".")
+        ),
+        "removed_lateral_view_sentences": (
+            "JSON list of sentences removed with reason 'lateral_view' by the rule-based cleaning"
+            + (" (provenance only: report_target comes from report_targets_file)." if config.report_targets_file else ".")
+        ),
         "image_sha256": "Exact-duplicate key: ledger sha256_original when image_hash_ledger is set, else SHA-256 of the stored file.",
         "image_sha256_source": "'ledger_sha256_original', 'stored_file', or 'NOT_COMPUTED'.",
         "image_sha256_stored": "SHA-256 of the stored (possibly resized) file.",

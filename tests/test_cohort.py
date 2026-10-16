@@ -889,6 +889,44 @@ class PopulationRestrictionTests(unittest.TestCase):
         self.assertEqual(held["manifest_pairs_removed_by_holdout"], 1)
         self.assertEqual(held["manifest_pairs_not_among_selected_train_candidates"], 0)
 
+    def test_sensitivity_condition_tolerates_unselected_manifest_studies(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._setup(root)
+            # Every train study has PA + LATERAL, so condition A selects none of them.
+            summary = build_experiment1_cohort(
+                self._config(root, input_condition="single_frontal_single_image_study"),
+                workers=1,
+            )
+            info = summary["train_subset"]
+            self.assertEqual(info["manifest_pairs_not_among_selected_train_candidates"], 6)
+            self.assertEqual(info["manifest_pairs_not_selected_by_input_condition"], 6)
+            self.assertEqual(info["manifest_pairs_unmatched_for_gate"], 0)
+            self.assertTrue(summary["gate_checks"]["train_subset_manifest_fully_matched"])
+            # Primary condition: nothing is unselected, the strict check is unchanged.
+            primary = build_experiment1_cohort(
+                self._config(root, output_dir=str(root / "primary")), workers=1
+            )
+            self.assertEqual(
+                primary["train_subset"]["manifest_pairs_not_selected_by_input_condition"], 0
+            )
+            # An unknown manifest study still fails the sensitivity gate.
+            subset = pd.read_csv(root / "subset.csv", dtype=str)
+            pd.concat(
+                [subset, pd.DataFrame([{"subject_id": "19999999", "study_id": "59999999", "dicom_id": "x"}])]
+            ).to_csv(root / "subset.csv", index=False)
+            failing = build_experiment1_cohort(
+                self._config(
+                    root,
+                    input_condition="single_frontal_single_image_study",
+                    output_dir=str(root / "failing"),
+                    train_subset_manifest_sha256=_sha(root / "subset.csv"),
+                ),
+                workers=1,
+            )
+            self.assertEqual(failing["train_subset"]["manifest_pairs_unmatched_for_gate"], 1)
+            self.assertFalse(failing["gate_checks"]["train_subset_manifest_fully_matched"])
+
     def test_holdout_removes_train_val_but_never_test(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -1008,6 +1046,106 @@ class PrecomputedReportTargetTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing columns"):
                 build_experiment1_cohort(
                     CohortConfig(**{**with_file.__dict__, "report_targets_column": "nope"})
+                )
+
+    def _with_primary(self, root, config, **overrides):
+        values = {
+            **config.__dict__,
+            "output_dir": str(root / "output_primary"),
+            "report_targets_file": str(root / "targets.csv.gz"),
+            "report_targets_column": "target_v2",
+            "report_targets_sha256": _sha(root / "targets.csv.gz"),
+        }
+        values.update(overrides)
+        return CohortConfig(**values)
+
+    def test_sensitivity_targets_add_columns_without_changing_rows(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config = self._setup(root)
+            # Sensitivity A: blank for va-0, missing for te-0, extra unrelated row.
+            pd.DataFrame(
+                {
+                    "subject_id": ["10000801", "10000901", "10000803"],
+                    "study_id": ["50000801", "50000901", "50000803"],
+                    "target_s": ["Sens one.", "", "Not in cohort."],
+                }
+            ).to_csv(root / "sens_a.csv.gz", index=False, compression="gzip")
+            pd.DataFrame(
+                {
+                    "subject_id": ["10000801", "10000901", "10000951"],
+                    "study_id": ["50000801", "50000901", "50000951"],
+                    "target_o": ["Orig one.", "Orig two.", "Orig three."],
+                }
+            ).to_csv(root / "sens_b.csv", index=False)
+            primary_only = build_experiment1_cohort(self._with_primary(root, config), workers=1)
+            self.assertEqual(primary_only["sensitivity_report_targets"], [])
+            sensitivity = [
+                {"file": str(root / "sens_a.csv.gz"), "column": "target_s", "sha256": _sha(root / "sens_a.csv.gz")},
+                {"file": str(root / "sens_b.csv"), "column": "target_o", "sha256": _sha(root / "sens_b.csv")},
+            ]
+            with_sens = self._with_primary(
+                root, config, output_dir=str(root / "output_sens"), sensitivity_report_targets=sensitivity
+            )
+            summary = build_experiment1_cohort(with_sens, workers=1)
+            base = pd.read_csv(root / "output_primary" / "manifest.csv", dtype=str, keep_default_na=False)
+            manifest = pd.read_csv(root / "output_sens" / "manifest.csv", dtype=str, keep_default_na=False)
+            # Rows (and every primary column) are unchanged.
+            self.assertEqual(list(manifest["dicom_id"]), list(base["dicom_id"]))
+            pd.testing.assert_frame_equal(manifest[base.columns], base)
+            indexed = manifest.set_index("dicom_id")
+            self.assertEqual(indexed.loc["tr-0", "target_s"], "Sens one.")
+            self.assertEqual(indexed.loc["va-0", "target_s"], "")
+            self.assertEqual(indexed.loc["te-0", "target_s"], "")
+            self.assertEqual(indexed.loc["te-0", "target_o"], "Orig three.")
+            self.assertEqual(indexed.loc["tr-0", "report_target"], "Lungs are clear.")
+            counts = {item["column"]: item["final_cohort_counts"] for item in summary["sensitivity_report_targets"]}
+            self.assertEqual(counts["target_s"]["val"], {"rows": 1, "missing_from_file": 0, "empty_value": 1})
+            self.assertEqual(counts["target_s"]["test"], {"rows": 1, "missing_from_file": 1, "empty_value": 0})
+            self.assertEqual(counts["target_o"]["train"], {"rows": 1, "missing_from_file": 0, "empty_value": 0})
+            self.assertEqual(
+                summary["precomputed_report_targets"]["missing_from_file_by_rule_target_by_split"]["train"],
+                {"rule_target_empty": 0, "rule_target_nonempty": 1},
+            )
+            protocol = json.loads((root / "output_sens" / "protocol.json").read_text())
+            self.assertEqual(
+                [item["column"] for item in protocol["sensitivity_report_targets"]], ["target_s", "target_o"]
+            )
+            self.assertEqual(protocol["sensitivity_report_targets"][0]["sha256"], _sha(root / "sens_a.csv.gz"))
+            self.assertIn("git_commit", protocol["code_version"])
+            dictionary = json.loads((root / "output_sens" / "data_dictionary.json").read_text())
+            self.assertIn("target_s", dictionary)
+            self.assertIn("NOT applied", dictionary["report_target"])
+            self.assertIn(str((root / "sens_b.csv").resolve()), summary["input_checksums"])
+
+            bad_sha = [{**sensitivity[0], "sha256": "0" * 64}]
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                build_experiment1_cohort(self._with_primary(root, config, sensitivity_report_targets=bad_sha))
+            with self.assertRaisesRegex(ValueError, "requires report_targets_file"):
+                build_experiment1_cohort(
+                    CohortConfig(**{**config.__dict__, "sensitivity_report_targets": sensitivity})
+                )
+            for bad, message in [
+                ([{**sensitivity[0], "column": "target_v2"}], "distinct"),
+                ([sensitivity[0], sensitivity[0]], "distinct"),
+                ([{"file": "x", "column": "y"}], "exactly the keys"),
+                ([{**sensitivity[0], "column": "bad column"}], "identifier"),
+                ([{**sensitivity[0], "sha256": "abc"}], "64-character"),
+            ]:
+                with self.assertRaisesRegex(ValueError, message):
+                    build_experiment1_cohort(self._with_primary(root, config, sensitivity_report_targets=bad))
+            collide = root / "sens_c.csv"
+            pd.DataFrame({"subject_id": ["10000801"], "study_id": ["50000801"], "split": ["x"]}).to_csv(
+                collide, index=False
+            )
+            with self.assertRaisesRegex(ValueError, "collides"):
+                build_experiment1_cohort(
+                    self._with_primary(
+                        root, config,
+                        sensitivity_report_targets=[
+                            {"file": str(collide), "column": "split", "sha256": _sha(collide)}
+                        ],
+                    )
                 )
 
     def test_duplicate_target_rows_are_rejected(self):
