@@ -92,3 +92,11 @@ Audit: ARCHITECTURE.md / CONTAMINATION.md / DESIGN_DRAFT.md done (LoRA cannot di
 Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]; eval harness [CPU]; data loader + GPU benchmark [GPU].
 - DONE: data loader (xraybench/data.py, manifest sha check, test guard), CNN trainer, GPU benchmark (BENCHMARK.md): DenseNet-121 224 ~4.8 min/epoch, 512 ~19 min/epoch; thermal throttling ~30% sustained; smoke val macro-AUROC-9 0.768 (sanity only). 22 tests.
 - CNN settings prespecified: P-cls comparator DenseNet-121 224 px; secondary ConvNeXt-T 224 + DenseNet-121 512 (3 seeds each); escalation check first.
+- DONE (d4539d1): DESIGN.md (17 variants, families, credit rule, 7 GPU phases ~119-151 GPU-h, gates), PROTOCOL_AMENDMENTS A11-A16 + P1-P4; subsets: generator train 40% 11,235 pts/35,106 studies, A6 50% prefix, 5 cross-fit folds, val selection 2,500. Defaults accepted: injected labels from separately trained C4-lab (cross-fitted); C1-40 kept as data-matched check.
+- DONE (e9f3a40): eval harness, data loader, trainer, benchmark (144 tests).
+- RUNNING: Phase 1 CNN (A6 check first; stops for user if triggered), GPU.
+- DONE (387c247): xrb-llm env (torch 2.4.1, transformers 4.44.2, peft 0.12, bnb 0.44.1; 4-bit QLoRA test OK); external weights downloaded + hashed (XRayGPT release projection, LLaVA-Rad + Vicuna-7B-v1.5); P5 external inference settings prespecified. Licences research-only: never share models_external/.
+- RUNNING [CPU]: generator / feature-cache / cached-classifier / cross-fit code + G-SMOKE script (not run).
+- Phase 1: A6 TRIGGERED (val macro-AUROC-9 0.8287 (50%) vs 0.8359 (100%), delta +0.0072, CI [+0.0051,+0.0093]). User 2026-10-16: do NOT escalate -> deviation D-E2-1 (experiments/experiment2/DEVIATIONS.md). Throttling: ~30% slower than benchmark.
+- NEXT GPU: G-SMOKE (QLoRA speed test), then remaining Phase 1 CNN runs (C1 seeds 2-3, C1-40, C2, C1-512).
+- GitHub push to git@github.com:shra012/CXRayGPT.git (private, empty) blocked by auto-mode classifier -> user to push or grant permission.
