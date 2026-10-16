@@ -193,6 +193,66 @@ def patient_subset(frame: pd.DataFrame, fraction: float, seed: int) -> pd.DataFr
     return frame[frame["subject_id"].isin(keep)]
 
 
+class StudyListError(ValueError):
+    """Raised when a study-ID list fails its checksum or does not fit the split."""
+
+
+def checksum_for(checksums_path: str | os.PathLike, name: str) -> str | None:
+    """Return the SHA-256 listed for ``name`` (basename) in a ``sha256sum``-style file."""
+    for line in Path(checksums_path).read_text().splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1].lstrip("*") == name:
+            return parts[0]
+    return None
+
+
+def load_study_list(
+    path: str | os.PathLike,
+    *,
+    checksums_path: str | os.PathLike | None = None,
+    expected_sha256: str | None = None,
+) -> tuple[list[str], str]:
+    """Read the ``study_id`` column of a frozen subset CSV and verify its SHA-256.
+
+    The expected hash is ``expected_sha256`` or the entry for the file's basename in
+    ``checksums_path``; one of them is required. Only the ``study_id`` column is read.
+    Returns (study_ids as strings, sha256).
+    """
+    path = Path(path)
+    if expected_sha256 is None:
+        if checksums_path is None:
+            raise StudyListError("a study list needs checksums_path or expected_sha256")
+        expected_sha256 = checksum_for(checksums_path, path.name)
+        if expected_sha256 is None:
+            raise StudyListError(f"{path.name} is not listed in {checksums_path}")
+    actual = sha256_file(path)
+    if actual != expected_sha256:
+        raise StudyListError(
+            f"study list SHA-256 mismatch for {path.name}: expected {expected_sha256[:16]}..., got {actual[:16]}..."
+        )
+    ids = pd.read_csv(path, usecols=["study_id"], dtype={"study_id": "string"})["study_id"]
+    if ids.isna().any():
+        raise StudyListError(f"{path.name}: blank study_id")
+    if ids.duplicated().any():
+        raise StudyListError(f"{path.name}: duplicate study_id rows")
+    if len(ids) == 0:
+        raise StudyListError(f"{path.name}: empty study list")
+    return ids.tolist(), actual
+
+
+def restrict_to_studies(frame: pd.DataFrame, study_ids: Sequence[str]) -> pd.DataFrame:
+    """Rows of ``frame`` whose study_id is listed (frame order kept).
+
+    Raises :class:`StudyListError` if any listed study is not in ``frame``."""
+    wanted = pd.Index(pd.Series(list(study_ids), dtype="string"))
+    if wanted.duplicated().any():
+        raise StudyListError("duplicate study_id in the study list")
+    present = wanted.isin(frame["study_id"].astype("string"))
+    if not present.all():
+        raise StudyListError(f"{int((~present).sum())} of {len(wanted)} listed studies are not in this split")
+    return frame[frame["study_id"].astype("string").isin(wanted)]
+
+
 # --------------------------------------------------------------------------- transforms
 
 
@@ -381,6 +441,7 @@ class LockedCohortDataset(Dataset):
         cache_dir: str | os.PathLike | None = None,
         subset_fraction: float | None = None,
         subset_seed: int | None = None,
+        subset_study_ids: Sequence[str] | None = None,
         verify_manifest_sha: bool = True,
         expected_sha256: str | None = None,
         frame: pd.DataFrame | None = None,
@@ -395,7 +456,13 @@ class LockedCohortDataset(Dataset):
         full_split = frame[frame["split"] == split].reset_index(drop=True)
         cache_rows = np.arange(len(full_split))
         rows = full_split
-        if subset_fraction is not None and subset_fraction < 1:
+        if subset_study_ids is not None:
+            if subset_fraction is not None and subset_fraction < 1:
+                raise ValueError("subset_study_ids and subset_fraction are mutually exclusive")
+            rows = restrict_to_studies(full_split, subset_study_ids)
+            cache_rows = rows.index.to_numpy()
+            rows = rows.reset_index(drop=True)
+        elif subset_fraction is not None and subset_fraction < 1:
             if subset_seed is None:
                 raise ValueError("subset_seed is required with subset_fraction")
             rows = patient_subset(full_split, subset_fraction, subset_seed)

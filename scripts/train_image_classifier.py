@@ -48,6 +48,8 @@ from xraybench.data import (  # noqa: E402
     AugmentConfig,
     EpochSampler,
     LockedCohortDataset,
+    StudyListError,
+    load_study_list,
     loader_generator,
     normalize_batch,
     seed_everything,
@@ -57,6 +59,7 @@ from xraybench.data import (  # noqa: E402
 from xraybench.models_cnn import build_model, count_parameters, weights_record  # noqa: E402
 
 DEFAULT_RUNS_DIR = REPO_ROOT / "experiments" / "experiment2" / "runs"
+DEFAULT_SUBSET_CHECKSUMS = REPO_ROOT / "experiments" / "experiment2" / "subsets" / "checksums.sha256"
 DEFAULTS = {  # per-architecture optimiser defaults (AdamW)
     "densenet121": {"lr": 1e-4, "weight_decay": 1e-5},
     "convnext_tiny": {"lr": 1e-4, "weight_decay": 0.05},
@@ -79,6 +82,12 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--seed", type=int, default=20261015)
     p.add_argument("--train-fraction", type=float, default=1.0, help="patient-level train subsample (smoke)")
     p.add_argument("--subset-seed", type=int, default=20261015)
+    p.add_argument("--train-study-list", type=Path, default=None,
+                   help="restrict TRAIN rows to the study_ids of this frozen subset CSV (e.g. "
+                        "experiments/experiment2/subsets/generator_train_40pct.csv); its SHA-256 must match "
+                        "--study-list-checksums and every listed study must be in locked train")
+    p.add_argument("--study-list-checksums", type=Path, default=DEFAULT_SUBSET_CHECKSUMS,
+                   help="sha256sum-style file that lists the study-list CSV by basename")
     p.add_argument("--workers", type=int, default=10)
     p.add_argument("--cache-dir", type=Path, default=None, help="use the uint8 memmap cache if present")
     p.add_argument("--no-augment", action="store_true")
@@ -140,6 +149,40 @@ def macro_auroc(y: np.ndarray, p: np.ndarray) -> dict:
         "macro_auroc_14": float(np.mean(allv)) if allv else float("nan"),
         "per_label_auroc": per,
     }
+
+
+def load_train_study_list(args) -> dict | None:
+    """Verify (SHA-256 vs the checksums file) and read ``--train-study-list``; None if unset."""
+    if args.train_study_list is None:
+        return None
+    if args.train_fraction < 1:
+        raise SystemExit("--train-study-list and --train-fraction < 1 are mutually exclusive")
+    path = Path(args.train_study_list).resolve()
+    try:
+        ids, sha = load_study_list(path, checksums_path=args.study_list_checksums)
+    except (StudyListError, OSError) as exc:
+        raise SystemExit(f"--train-study-list refused: {exc}") from exc
+    return {"path": _repo_rel(path), "sha256": sha, "study_ids": ids,
+            "checksums_file": _repo_rel(Path(args.study_list_checksums).resolve())}
+
+
+def _repo_rel(path: Path) -> str:
+    try:
+        return str(path.relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path)
+
+
+def subset_record(args, study_list: dict | None, train_ds) -> dict:
+    """Run-record entry describing which train rows were used."""
+    if study_list is not None:
+        if len(train_ds) != len(study_list["study_ids"]):
+            raise SystemExit("study list and train dataset sizes disagree")
+        return {"type": "study_list", "path": study_list["path"], "sha256": study_list["sha256"],
+                "checksums_file": study_list["checksums_file"], "n_studies": len(train_ds),
+                "n_patients": len(set(train_ds.subject_ids)), "unit": "study_id"}
+    return {"type": "patient_fraction" if args.train_fraction < 1 else "full_locked_train",
+            "train_fraction": args.train_fraction, "subset_seed": args.subset_seed, "unit": "patient"}
 
 
 def lr_lambda_factory(total_steps: int, warmup_steps: int):
@@ -226,7 +269,9 @@ def main(argv=None) -> int:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = args.run_id or f"{model_id}_seed{args.seed}_{stamp}"
     run_dir = args.runs_dir / run_id
-    run_dir.mkdir(parents=True, exist_ok=False)
+    if run_dir.exists():
+        raise SystemExit(f"run directory already exists: {run_dir}")
+    study_list = load_train_study_list(args)  # checksum verified before any data is read
 
     if sha256_file(PROTOCOL_PATH) != PROTOCOL_SHA256:
         raise SystemExit("EVALUATION_PROTOCOL.md does not match its frozen SHA-256")
@@ -238,16 +283,22 @@ def main(argv=None) -> int:
     torch.backends.cudnn.allow_tf32 = True
 
     augment = None if args.no_augment else AugmentConfig()
-    train_ds = LockedCohortDataset(
-        "train", image_size=args.image_size, train=not args.no_augment, augment=augment,
-        augment_seed=args.seed, normalize=False, cache_dir=args.cache_dir,
-        subset_fraction=args.train_fraction if args.train_fraction < 1 else None,
-        subset_seed=args.subset_seed,
-    )
+    try:
+        train_ds = LockedCohortDataset(
+            "train", image_size=args.image_size, train=not args.no_augment, augment=augment,
+            augment_seed=args.seed, normalize=False, cache_dir=args.cache_dir,
+            subset_fraction=args.train_fraction if args.train_fraction < 1 else None,
+            subset_seed=args.subset_seed,
+            subset_study_ids=study_list["study_ids"] if study_list else None,
+        )
+    except StudyListError as exc:  # a listed study is not in locked train
+        raise SystemExit(f"--train-study-list refused: {exc}") from exc
     val_ds = LockedCohortDataset(
         "val", image_size=args.image_size, normalize=False, return_ids=False, cache_dir=args.cache_dir
     )
     assert train_ds.split == "train" and val_ds.split == "val"  # no test access in this script
+    subset_info = subset_record(args, study_list, train_ds)
+    run_dir.mkdir(parents=True, exist_ok=False)
     train_loader, train_sampler = make_loader(
         train_ds, batch_size=args.batch_size, shuffle=True, seed=args.seed, workers=args.workers, drop_last=True
     )
@@ -279,7 +330,7 @@ def main(argv=None) -> int:
         "seed": args.seed,
         "dataloader_seed": args.seed,
         "augment_seed": args.seed,
-        "subset": {"train_fraction": args.train_fraction, "subset_seed": args.subset_seed, "unit": "patient"},
+        "subset": subset_info,
         "hardware": hardware_info(),
         "precision": args.precision,
         "channels_last": args.channels_last,
