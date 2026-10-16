@@ -65,7 +65,7 @@ for p in (PROJECT_ROOT, PROJECT_ROOT / "scripts"):
 
 from CXRayGPT1.cohort import SENTENCE_SPLIT_RE, _read_original_report  # noqa: E402
 from chexbert_label import (  # noqa: E402
-    CONDITIONS, NEGATIVE, POSITIVE, UNCERTAIN, CheXbertLabeler, normalise,
+    CONDITIONS, NEGATIVE, POSITIVE, UNCERTAIN, CheXbertLabeler,
 )
 from remove_priors_gilbert import VramMonitor, section_bodies  # noqa: E402
 

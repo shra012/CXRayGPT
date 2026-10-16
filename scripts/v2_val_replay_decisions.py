@@ -14,7 +14,7 @@ the criteria that were applied on test during tuning:
      fewest failed criteria then lowest residual. Candidates are only configurations
      reachable through the R1-R4 path (as was done on test).
 """
-import json, sys
+import json
 from pathlib import Path
 D = Path("/home/shravan/Workspace/XRayGpt/experiments/experiment1/report_targets/v2_iterations")
 CFG = {"iter0": "replay_iter0", "iter1": "replay_iter1", "iter2": "replay_iter2", "iter3": "replay_iter3",

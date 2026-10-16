@@ -1,5 +1,4 @@
 """Synthetic tests for GILBERT post-processing and CXR-PRO validation (no model/GPU)."""
-import gzip
 import importlib.util
 import json
 import sys

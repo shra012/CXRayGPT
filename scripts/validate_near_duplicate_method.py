@@ -306,7 +306,6 @@ def main():
         help="recalibrate from <out-dir>/near_duplicate_validation_rows.csv; value = the JSON of the run that measured them",
     )
     args = parser.parse_args()
-    from threadpoolctl import threadpool_limits
 
     started = time.perf_counter()
     timings = {}

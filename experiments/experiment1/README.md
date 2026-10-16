@@ -363,8 +363,8 @@ image per labelled study with a frontal image:
 
 Final splits have zero patient overlap. Of the 64,586 official-train patients,
 3,229 were carved out; 3,160 of them have a selected study. The older
-`download_plan/` folder is the superseded condition-A/annotations plan and is
-kept for provenance only.
+`download_plan/` folder (superseded condition-A/annotations plan) was removed
+on 2026-10-16; it remains in git history at commit 0862b54.
 
 ## Run
 
