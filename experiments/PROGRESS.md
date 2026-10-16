@@ -41,6 +41,28 @@ Candidate counts (all studies with >=1 frontal): train 213,366 studies / 63,169 
 - Environment captured: experiments/environment/ENVIRONMENT.md + frozen pip lists.
 
 ## In flight (2026-10-15)
-- CheXbert label-preservation check of report-target cleaning + all-blank report characterisation (GPU, only GPU job).
-- Cohort builder train-subset support + dry-run build with duplicate/near-duplicate audit (CPU).
-- Pending user: MS-CXR holdout before freeze (needs MS-CXR DUA); MIMIC-IV access for age/sex.
+- DONE: CheXbert label-preservation check (CheXbert sha256 6550703c…, StanfordAIMI/RRG_scorers@6646433b). Test reports losing >=1 positive: regex 40.6%, GILBERT 7.8%, GILBERT+regex 17.9%; residual temporal: 60.7/47.5/27.5%. GILBERT best but creates verbless fragments (spurious positives 15%).
+- DONE: all-blank studies (2,275): 88.7% explicit normal statement, 9.8% other (mostly findings outside 14 classes, e.g. hyperinflation), 1.5% non-diagnostic/technical. Not empty reports -> S2 sensitivity justified.
+- DONE 2026-10-16: target_gilbert_v2 (test: residual temporal 23.8%, lost positive 1.8%, spurious 1.6%, 0 empty; kappa vs official labels 0.687 = original 0.684). ISSUE: rule iterations were selected on test aggregates (protocol violation; my prompt). Val replay done: Rule 3 not adopted on val -> RECOMMENDED PRIMARY = target_gilbert_v2_valsel (val: residual 12.8%, lost 5.0%, spurious 5.8%; test checked: 19.0/7.1/8.4); Rule-3 v2 and original = sensitivity. See experiments/experiment1/DEVIATIONS.md. Rule 3 is CheXbert-guided (circularity caveat). Peak VRAM 16.16 GB with spill -> smaller batches next time.
+- DONE (commit a4c5e68): train-subset + optional holdout support; dry-run build: train 27,708 pts/92,748 studies, val 3,640/11,767, test 289/2,993; zero overlap; 0 exact image dups; all 107,508 hashes verified. Gate fails only on near-dup check: 64-bit dHash<=4 gives 5.86M pairs (method not discriminative; no evidence of real cross-split dups: 0 shared subjects, max SSIM 0.77).
+- DONE (commit 7c87856): near-duplicate amendment v3 (multi-view kNN + bidirectional ECC NCC + band-pass NCC). Eval half: stage-1 recall 99.81%, end-to-end 99.19% (LB 99.02), hard-negative confirm 0/4,000. Dry-run passes all 20 gate checks; 78 tests pass.
+- DONE 2026-10-15: MS-CXR 1.1.0 downloaded (checksums OK); holdout file holdout_ms_cxr_subjects.csv (851 subjects, sha256 4cfa0f39…). Removes 369 pts / 5,394 studies from train+val; 96 test pts stay in test. All 1,047 MS-CXR images downloaded for Exp 4.
+- Pending user: MIMIC-IV access for age/sex (Exp 7; not cohort-changing).
+
+## Session 2026-10-16 — finishing Experiment 1
+Previous agents were interrupted. Status at restart:
+- Near-dup v1 validation: stage 2 OK (sensitivity 99.5%, hard-negative false-confirm 0.025%), stage 1 recall 88% (< 99% target). cohort.py integration partial, 5 tests failing.
+- GILBERT v2 targets built; CheXbert evaluation died at ~400k/689k texts.
+Running (parallel, non-colliding):
+- [CPU] near-dup stage-1 fix + cohort.py integration + MS-CXR holdout in configs + dry-run rebuild + commit.
+- [GPU, only GPU job] GILBERT v2 evaluation (resumable) + recommendation.
+- [docs] EVALUATION_PROTOCOL.md draft (plan step 7).
+Remaining after these: user picks report-target variant -> final locked build -> freeze checksums -> Experiment 1 report table + gate sign-off.
+
+## Decisions 2026-10-16
+- Primary report target: target_gilbert_v2_valsel (user). Sensitivity: v2 with Rule 3, original targets.
+- Protocol: CheXbert F1-14 = primary report metric; generated reports scored vs labels of ORIGINAL report text (user).
+- Weak-label deviation rule moot: all 9 primary labels have >=188 test positives / >=95 patients in dry-run.
+
+## Dry-run cohort (with MS-CXR holdout)
+train 27,380 pts / 87,765 studies; val 3,596 / 11,218 (official 1,583 + carve-out 9,635); test 289 / 2,986.

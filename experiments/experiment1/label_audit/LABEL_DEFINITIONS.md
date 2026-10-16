@@ -315,8 +315,9 @@ All values are overall, n = 218,132.
    - Also report each model's score against CheXpert labels on the **same 596 studies**,
      so that the effect of the reference is isolated from the effect of the subset.
    - Prespecify the handling of the 2 radiologist rows that have No Finding = 1 together
-     with a positive pathology. The suggestion is to set No Finding = 0 there, matching
-     the cohort's exclusivity rule, and to report the result unchanged as well.
+     with a positive pathology. The audit suggested setting No Finding = 0 there.
+     **Superseded 2026-10-15 by user decision:** these 2 rows are excluded from S1
+     (see `../PRESPECIFIED_ANALYSES.md`).
    - The 9 radiologist-labelled official-validate studies sit in condition-B val. They
      must not be used as test evidence.
 3. **All-zero studies.** Run an additional sensitivity analysis that drops the 2,288

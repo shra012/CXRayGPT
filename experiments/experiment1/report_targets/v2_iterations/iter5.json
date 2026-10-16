@@ -1,0 +1,327 @@
+{
+ "tag": "iter5",
+ "limit": 3000,
+ "created": "2026-10-16T00:42:25",
+ "rules_module_sha256": "d5621d8745a568525b629165cc6e2861cbe468cba7ea3cfb53e9b36e7c2cb414",
+ "tradeoff": {
+  "target_regex": {
+   "all": {
+    "residual_core_temporal_rows_pct": 60.77,
+    "residual_comparison_term_rows_pct": 42.97,
+    "reports_any_lost_positive_pct": 40.533,
+    "reports_any_lost_positive_no_resolution_terms_pct": 30.2,
+    "pooled_lost_positive_rate_pct_13": 24.913,
+    "reports_any_spurious_positive_pct": 5.533,
+    "reports_any_spurious_from_blank_or_negative_pct": 3.9,
+    "reports_any_uncertain_to_positive_pct": 1.867,
+    "reports_any_uncertain_change_pct": 19.233,
+    "reports_any_label_change_pct": 52.433,
+    "reports_with_new_verbless_fragment_pct": 0.0,
+    "reports_with_new_verbless_fragment_robust_pct": 0.0,
+    "empty_rows": 0
+   },
+   "test": {
+    "residual_core_temporal_rows_pct": 60.71,
+    "residual_comparison_term_rows_pct": 42.93,
+    "reports_any_lost_positive_pct": 40.595,
+    "reports_any_lost_positive_no_resolution_terms_pct": 30.237,
+    "pooled_lost_positive_rate_pct_13": 24.955,
+    "reports_any_spurious_positive_pct": 5.546,
+    "reports_any_spurious_from_blank_or_negative_pct": 3.909,
+    "reports_any_uncertain_to_positive_pct": 1.871,
+    "reports_any_uncertain_change_pct": 19.211,
+    "reports_any_label_change_pct": 52.489,
+    "reports_with_new_verbless_fragment_pct": 0.0,
+    "reports_with_new_verbless_fragment_robust_pct": 0.0,
+    "empty_rows": 0
+   }
+  },
+  "target_gilbert": {
+   "all": {
+    "residual_core_temporal_rows_pct": 47.43,
+    "residual_comparison_term_rows_pct": 41.53,
+    "reports_any_lost_positive_pct": 7.8,
+    "reports_any_lost_positive_no_resolution_terms_pct": 5.467,
+    "pooled_lost_positive_rate_pct_13": 3.393,
+    "reports_any_spurious_positive_pct": 15.133,
+    "reports_any_spurious_from_blank_or_negative_pct": 7.167,
+    "reports_any_uncertain_to_positive_pct": 8.633,
+    "reports_any_uncertain_change_pct": 17.133,
+    "reports_any_label_change_pct": 28.767,
+    "reports_with_new_verbless_fragment_pct": 39.8,
+    "reports_with_new_verbless_fragment_robust_pct": 36.467,
+    "empty_rows": 1
+   },
+   "test": {
+    "residual_core_temporal_rows_pct": 47.51,
+    "residual_comparison_term_rows_pct": 41.6,
+    "reports_any_lost_positive_pct": 7.818,
+    "reports_any_lost_positive_no_resolution_terms_pct": 5.479,
+    "pooled_lost_positive_rate_pct_13": 3.4,
+    "reports_any_spurious_positive_pct": 15.135,
+    "reports_any_spurious_from_blank_or_negative_pct": 7.183,
+    "reports_any_uncertain_to_positive_pct": 8.62,
+    "reports_any_uncertain_change_pct": 17.073,
+    "reports_any_label_change_pct": 28.7,
+    "reports_with_new_verbless_fragment_pct": 39.793,
+    "reports_with_new_verbless_fragment_robust_pct": 36.452,
+    "empty_rows": 1
+   }
+  },
+  "target_combo": {
+   "all": {
+    "residual_core_temporal_rows_pct": 27.43,
+    "residual_comparison_term_rows_pct": 18.57,
+    "reports_any_lost_positive_pct": 17.933,
+    "reports_any_lost_positive_no_resolution_terms_pct": 12.667,
+    "pooled_lost_positive_rate_pct_13": 8.821,
+    "reports_any_spurious_positive_pct": 15.467,
+    "reports_any_spurious_from_blank_or_negative_pct": 7.3,
+    "reports_any_uncertain_to_positive_pct": 8.833,
+    "reports_any_uncertain_change_pct": 22.567,
+    "reports_any_label_change_pct": 41.033,
+    "reports_with_new_verbless_fragment_pct": 39.2,
+    "reports_with_new_verbless_fragment_robust_pct": 35.933,
+    "empty_rows": 1
+   },
+   "test": {
+    "residual_core_temporal_rows_pct": 27.46,
+    "residual_comparison_term_rows_pct": 18.58,
+    "reports_any_lost_positive_pct": 17.942,
+    "reports_any_lost_positive_no_resolution_terms_pct": 12.663,
+    "pooled_lost_positive_rate_pct_13": 8.827,
+    "reports_any_spurious_positive_pct": 15.469,
+    "reports_any_spurious_from_blank_or_negative_pct": 7.317,
+    "reports_any_uncertain_to_positive_pct": 8.821,
+    "reports_any_uncertain_change_pct": 22.486,
+    "reports_any_label_change_pct": 40.996,
+    "reports_with_new_verbless_fragment_pct": 39.191,
+    "reports_with_new_verbless_fragment_robust_pct": 35.917,
+    "empty_rows": 1
+   }
+  },
+  "target_gilbert_v2": {
+   "all": {
+    "residual_core_temporal_rows_pct": 19.0,
+    "residual_comparison_term_rows_pct": 10.43,
+    "reports_any_lost_positive_pct": 7.067,
+    "reports_any_lost_positive_no_resolution_terms_pct": 4.8,
+    "pooled_lost_positive_rate_pct_13": 3.157,
+    "reports_any_spurious_positive_pct": 8.367,
+    "reports_any_spurious_from_blank_or_negative_pct": 4.567,
+    "reports_any_uncertain_to_positive_pct": 4.233,
+    "reports_any_uncertain_change_pct": 21.467,
+    "reports_any_label_change_pct": 31.233,
+    "reports_with_new_verbless_fragment_pct": 25.4,
+    "reports_with_new_verbless_fragment_robust_pct": 24.9,
+    "empty_rows": 0
+   },
+   "test": {
+    "residual_core_temporal_rows_pct": 18.98,
+    "residual_comparison_term_rows_pct": 10.42,
+    "reports_any_lost_positive_pct": 7.083,
+    "reports_any_lost_positive_no_resolution_terms_pct": 4.811,
+    "pooled_lost_positive_rate_pct_13": 3.164,
+    "reports_any_spurious_positive_pct": 8.386,
+    "reports_any_spurious_from_blank_or_negative_pct": 4.577,
+    "reports_any_uncertain_to_positive_pct": 4.243,
+    "reports_any_uncertain_change_pct": 21.45,
+    "reports_any_label_change_pct": 31.24,
+    "reports_with_new_verbless_fragment_pct": 25.426,
+    "reports_with_new_verbless_fragment_robust_pct": 24.925,
+    "empty_rows": 0
+   }
+  }
+ },
+ "acceptance": {
+  "residual_temporal_test_le_25": true,
+  "lost_positive_reports_test_le_6": false,
+  "spurious_reports_test_le_8": false,
+  "empties_zero": true
+ },
+ "actions": {
+  "unchanged": 6730,
+  "edited_label_preserved": 5205,
+  "fragment_kept_label_preserved": 715,
+  "fragment_dropped": 651,
+  "fragment_repaired_from_original": 299,
+  "reverted_to_original:edit:pos": 173,
+  "label_changed_repaired_from_original": 109,
+  "dropped_temporal_only": 75,
+  "reverted_to_original:edit:unc_only": 66,
+  "reverted_to_original:edit:unc_only_EC": 64,
+  "reverted_to_original:edit:neg_only": 61,
+  "partial_single_rule:edit:pos": 29,
+  "partial_template:edit:pos": 26,
+  "reverted_to_original:fragment:pos": 17,
+  "partial_single_rule:edit:neg_only": 17,
+  "gilbert_without_phrase_rules": 17,
+  "partial_single_rule:fragment:pos": 14,
+  "partial_template:edit:neg_only": 12,
+  "partial_safe_rules:edit:unc_only_EC": 10,
+  "partial_safe_rules:edit:pos": 9,
+  "partial_rule_subset:edit:pos": 8,
+  "partial_single_rule:edit:unc_only": 6,
+  "partial_safe_rules:fragment:pos": 3,
+  "partial_rule_subset:edit:neg_only": 3,
+  "partial_template:edit:unc_only": 2,
+  "partial_rule_subset:edit:unc_only_EC": 1,
+  "partial_single_rule:edit:unc_only_EC": 1,
+  "partial_safe_rules:edit:unc_only": 1,
+  "partial_safe_rules:edit:neg_only": 1
+ },
+ "phrase_rule_hits": {
+  "trailing_temporal": 745,
+  "stable_predicate": 172,
+  "change_adjective": 118,
+  "trailing_change_participle": 89,
+  "prior_adjective": 88,
+  "trailing_bare_prior": 63,
+  "persistent_adj": 56,
+  "interval_word": 48,
+  "resolved_sentence": 39,
+  "persists": 29,
+  "no_change_clause": 22,
+  "interval_presence": 20,
+  "change_is_predicate": 19,
+  "persist": 19,
+  "no_new": 18,
+  "previously": 10,
+  "since_clause": 10,
+  "trailing_comma_change": 7,
+  "prenominal_stable": 7,
+  "previously_participle": 6,
+  "no_comparison_available": 3,
+  "again": 3,
+  "change_predicate": 3,
+  "as_before": 3,
+  "in_the_interval": 2,
+  "on_prior_clause": 2,
+  "no_longer_participle": 2,
+  "resolution_of_sentence": 2,
+  "similar_to_prior": 1
+ },
+ "report_repair": {
+  "rounds": 0
+ },
+ "refined_from": {
+  "reverted_to_original": 76,
+  "partial_safe_rules": 3
+ },
+ "per_term_test": {
+  "improv*": 1.8,
+  "worsen*": 0.23,
+  "decreas*": 1.17,
+  "increas*": 3.31,
+  "stable": 3.44,
+  "unchanged": 2.71,
+  "again": 0.63,
+  "redemonstrat*": 0.07,
+  "persist*": 0.4,
+  "resolv*": 1.7,
+  "interval": 0.4,
+  "previous*": 0.13,
+  "prior": 0.3,
+  "compar*": 2.37,
+  "since": 0.63,
+  "no longer": 0.4,
+  "new": 2.24
+ },
+ "per_label_test": {
+  "Enlarged Cardiomediastinum": {
+   "lost_positive": 24,
+   "lost_positive_rate_pct": 11.321,
+   "spurious_positive": 85
+  },
+  "Cardiomegaly": {
+   "lost_positive": 23,
+   "lost_positive_rate_pct": 2.102,
+   "spurious_positive": 15
+  },
+  "Lung Opacity": {
+   "lost_positive": 50,
+   "lost_positive_rate_pct": 4.669,
+   "spurious_positive": 53
+  },
+  "Lung Lesion": {
+   "lost_positive": 9,
+   "lost_positive_rate_pct": 5.263,
+   "spurious_positive": 10
+  },
+  "Edema": {
+   "lost_positive": 21,
+   "lost_positive_rate_pct": 2.983,
+   "spurious_positive": 24
+  },
+  "Consolidation": {
+   "lost_positive": 5,
+   "lost_positive_rate_pct": 2.513,
+   "spurious_positive": 5
+  },
+  "Pneumonia": {
+   "lost_positive": 14,
+   "lost_positive_rate_pct": 6.364,
+   "spurious_positive": 11
+  },
+  "Atelectasis": {
+   "lost_positive": 13,
+   "lost_positive_rate_pct": 1.54,
+   "spurious_positive": 18
+  },
+  "Pneumothorax": {
+   "lost_positive": 2,
+   "lost_positive_rate_pct": 2.778,
+   "spurious_positive": 1
+  },
+  "Pleural Effusion": {
+   "lost_positive": 22,
+   "lost_positive_rate_pct": 2.011,
+   "spurious_positive": 18
+  },
+  "Pleural Other": {
+   "lost_positive": 4,
+   "lost_positive_rate_pct": 4.211,
+   "spurious_positive": 0
+  },
+  "Fracture": {
+   "lost_positive": 3,
+   "lost_positive_rate_pct": 2.19,
+   "spurious_positive": 2
+  },
+  "Support Devices": {
+   "lost_positive": 38,
+   "lost_positive_rate_pct": 2.941,
+   "spurious_positive": 29
+  },
+  "No Finding": {
+   "lost_positive": 9,
+   "lost_positive_rate_pct": 4.523,
+   "spurious_positive": 45
+  }
+ },
+ "runtime_s": {
+  "gilbert_s": 0.1,
+  "gilbert_sentences_forwarded": 0,
+  "chexbert_sentences_s": 35.1,
+  "refine_candidates_labelled": 319,
+  "chexbert_reports_s": 16.7,
+  "spans_s": 3.7,
+  "total": 100.6
+ },
+ "vram": {
+  "nvidia_smi_5s": {
+   "peak_memory_used_mib": 1635,
+   "at": "2026-10-16T00:41:17",
+   "phase": "during",
+   "memory_total_mib": 16384,
+   "baseline_before_mib": 312,
+   "max_utilization_gpu_pct": 8,
+   "n_samples": 16
+  },
+  "torch": {
+   "max_memory_allocated_mib": 440.7,
+   "max_memory_reserved_mib": 472.0
+  },
+  "note": "nvidia-smi values are whole-GPU (include display/other processes)"
+ }
+}

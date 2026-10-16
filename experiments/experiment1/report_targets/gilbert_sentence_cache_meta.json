@@ -1,0 +1,13 @@
+{
+ "file_sha256": {
+  ".gitattributes": "983f034a5d3898b49e1c02cf4941beaf38849e8f01912ad6d8697e96270ee997",
+  "README.md": "51da4e5ca981ac0f7992cf2e9f1bf1a2dd8fb311ee2ac28f69ae4e0c068ca843",
+  "config.json": "c93619a4aa6a084487eb6b8b087a84dde4190fcf997cec5a677dec4c4a56901a",
+  "pytorch_model.bin": "da2b38762ed6c31f929accce794aab5d489802786fb938d7f0e5d8ddd46d5030",
+  "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+  "tokenizer_config.json": "e4cf4585623145d853fa166bde1c66bdd5e386e974218b06a9cc282c21a5f1e4",
+  "vocab.txt": "eeaa9875b23b04b4c54ef759d03db9d1ba1554838f8fb26c5d96fa551df93d02"
+ },
+ "dtype": "fp32",
+ "n": 582471
+}

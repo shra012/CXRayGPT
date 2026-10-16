@@ -1,0 +1,805 @@
+{
+  "status": "all_blank_characterisation",
+  "created": "2026-10-15T16:18:38",
+  "population": {
+    "targets_v1_rows": 215340,
+    "rows_in_official_chexpert_csv": 215340,
+    "rows_absent_from_chexpert_csv": 0,
+    "rows_all_14_official_labels_blank": 2275,
+    "all_blank_by_split": {
+      "train": 2126,
+      "val": 129,
+      "test": 20,
+      "all": 2275
+    },
+    "all_blank_pct_of_split": {
+      "train": 1.06,
+      "val": 1.096,
+      "test": 0.668
+    },
+    "missing_report_files": 0
+  },
+  "category_definitions": {
+    "a_normal": "explicit normal statement (NORMAL_RULES) in target, or elsewhere in the report outside INDICATION/HISTORY/COMPARISON/EXAMINATION (rule prefix full_report:)",
+    "b_devices_only": "every target sentence is a device/line/tube statement (DEVICE_RE) or filler",
+    "c_nondiagnostic": "NONDIAG_RE anywhere outside INDICATION/HISTORY (refer elsewhere, outside films, wrong body part, no report, uninterpretable, ...)",
+    "c_technical": "every target sentence is technical-limitation (TECHNICAL_RE), device or filler",
+    "d_other": "anything else (sub-rule = first OTHER_OBS keyword in target, else unclassified)",
+    "priority": "c_nondiagnostic > a_normal(target) > b_devices_only > a_normal(full report) > c_technical > d_other",
+    "negation_scope": "normal match rejected if preceding 60 chars of the same sentence match NEG_GUARD_RE or the rest of the sentence matches EXCEPTION_RE"
+  },
+  "lexicon": {
+    "normal_rules": {
+      "no_acute_process": "\\bno\\b(?:\\s+(?:evidence|signs?|radiographic\\s+evidence|findings?)\\s+(?:of|for|to\\s+suggest))?(?:\\s+(?:an?|any))?(?:\\s+(?:acute|active|significant|definite|focal|major|gross|obvious|other|radiographic(?:ally)?|evident|appreciable|visible|superimposed|detectable|convincing|apparent|discrete|acute\\s+or\\s+chronic))*(?:\\s+(?:cardio-?pulmonary|intra-?thoracic|thoracic|chest|pulmonary|lung|cardiac|osseous|parenchymal|pleural|mediastinal))?(?:\\s+or\\s+(?:cardio-?pulmonary|intra-?thoracic|thoracic|chest|pulmonary|lung|cardiac|osseous|parenchymal|pleural|mediastinal))?\\s+(?:process(?:es)?|abnormalit(?:y|ies)|disease|pathology)\\b",
+      "no_acute_findings": "\\bno\\b(?:\\s+(?:an?|any))?(?:\\s+(?:acute|active|significant|definite|focal|major|gross|obvious|other|radiographic(?:ally)?|evident|appreciable|visible|superimposed|detectable|convincing|apparent|discrete|acute\\s+or\\s+chronic))+(?:\\s+(?:cardio-?pulmonary|intra-?thoracic|thoracic|chest|pulmonary|lung|cardiac|osseous|parenchymal|pleural|mediastinal))?\\s+(?:findings?|changes?|complications?|injur(?:y|ies)|issues?)\\b|\\bno\\s+(?:cardio-?pulmonary|intra-?thoracic|thoracic|chest|pulmonary|lung|cardiac|osseous|parenchymal|pleural|mediastinal)\\s+(?:findings?|complications?|injur(?:y|ies))\\b|\\bnothing\\s+acute\\b",
+      "lungs_clear": "\\b(?:lungs?|lung\\s+fields?|lung\\s+parenchyma|lung\\s+bases)\\b[^.;:]{0,40}?\\b(?:clear|normal|unremarkable|well[-\\s]aerated)\\b|\\bclear\\s+lungs?\\b",
+      "normal_study": "\\b(?:normal|unremarkable|negative)\\s+(?:\\w+\\s+){0,2}?(?:chest|study|radiographs?|x-?rays?|exam(?:ination)?|films?|cxr|radiography|frontal\\s+view)\\b|\\b(?:chest|study|radiographs?|exam(?:ination)?|films?|cxr|x-?rays?)\\s+(?:is|was|are|appears?|looks?|remains?)?\\s*(?:essentially\\s+|otherwise\\s+|entirely\\s+|completely\\s+|grossly\\s+)?(?:normal|unremarkable|negative|within\\s+normal\\s+limits)\\b|\\bwithin\\s+normal\\s+limits\\b|^\\W*(?:essentially\\s+)?(?:normal|unremarkable|negative)(?:\\s+(?:study|exam|chest))?\\W*$",
+      "normal_structures": "\\b(?:heart|cardiac|cardiomediastinal|mediastinal|hilar|mediastinum)\\b[^.;:]{0,40}?\\b(?:normal|unremarkable|within\\s+normal\\s+limits)\\b"
+    },
+    "neg_guard": "\\b(?:not|cannot|can\\s*not|can't|unable|difficult|without|nor|question(?:able)?|r/o|rule\\s+out|evaluate|eval|assess(?:ment)?\\s+for|if|whether|limited\\s+assessment)\\b|\\?",
+    "exception": "\\b(?:except|other\\s+than|aside\\s+from|apart\\s+from|but|however|although|save\\s+for)\\b",
+    "device": "\\b(?:(?:endo)?tracheal\\s+tube|et\\s+tube|ett|tracheostomy|trach|(?:naso|oro)gastric|ng\\s*tube|og\\s*tube|ngt|ogt|enteric\\s+tube|feeding\\s+tube|dobhoff|picc|central\\s+(?:venous\\s+)?(?:line|catheter)|catheters?|lines?|port-?a-?cath|port|pacemaker|pacer|icd|aicd|defibrillator|leads?|pacing\\s+wires?|wires?|electrodes?|swan(?:-ganz)?|chest\\s+tubes?|pigtail|drains?|stents?|clips?|staples?|sutures?|sternotomy|cabg|valve\\s+(?:replacement|prosthesis)|prosthe\\w+|hardware|screws?|plates?|rods?|coils?|filter|lvad|iabp|intra-?aortic\\s+balloon|balloon\\s+pump|impella|ecmo|cannula\\w*|tubes?|devices?|monitoring|loop\\s+recorder|esophageal\\s+(?:probe|temperature\\s+probe)|tip)\\b",
+    "technical": "\\b(?:rotat(?:ed|ion)|limited|suboptimal|sub-?optimal|under-?penetrat\\w*|over-?penetrat\\w*|under-?exposed|over-?exposed|motion|blur\\w*|poor(?:ly)?\\s+(?:inspirat\\w*|penetrat\\w*|position\\w*|inspiratory|quality|technique)|inspiratory\\s+effort|lordotic|positioning|oblique(?:ly)?|cut\\s+off|excluded\\s+from|not\\s+(?:included|imaged|visualized)|partially\\s+(?:imaged|visualized|excluded)|obscur\\w*|overlying\\s+(?:soft\\s+tissue|arm|chin|hand|material)|artifacts?|technically|incomplete|degraded)\\b",
+    "nondiagnostic": "\\b(?:see\\s+(?:the\\s+)?(?:separate|dedicated|subsequent|accompanying|attached|official|full|ct|chest\\s+ct|cta|report)|please\\s+(?:see|refer)|refer\\s+to\\s+(?:the\\s+)?(?:separate|dedicated|full|official|ct|report|attending|final)|reported\\s+separately|dictated\\s+(?:separately|under|elsewhere)|separate(?:ly)?\\s+(?:dictated|reported)|(?:no|without)\\s+(?:dictated\\s+|formal\\s+|radiology\\s+)?report|report\\s+(?:to\\s+follow|not\\s+available|pending)|wrong\\s+(?:patient|study|exam\\w*|body\\s+part|side)|not\\s+(?:a\\s+)?chest|(?:outside|external|foreign|osh)\\s+(?:hospital\\s+)?(?:films?|stud(?:y|ies)|images?|exam\\w*|institution)|uninterpretable|non-?interpretable|non-?diagnostic|in\\s+error|erroneous(?:ly)?|duplicate|cancel+ed|no\\s+images?|images?\\s+(?:not|un)available|(?:abdom\\w+|kub|pelvi\\w+|spine|knee|hip|hand|wrist|ankle|foot|shoulder|skull|sinus)\\s+(?:radiograph|films?|x-?rays?|views?|series|study|exam\\w*)|(?:radiograph|films?|x-?rays?|views?|series|study|exam\\w*)\\s+of\\s+the\\s+(?:abdomen|pelvis|spine|knee|hip|hand|wrist|ankle|foot|shoulder|skull)|teaching\\s+file|for\\s+(?:the\\s+)?record)\\b",
+    "other_observations": {
+      "low_lung_volumes": "\\blow\\s+(?:lung\\s+)?volumes?\\b|\\bpoor\\s+inspiration\\b",
+      "hyperinflation_copd": "\\bhyper-?(?:inflat|expan)\\w*|\\bemphysema\\w*|\\bcopd\\b|\\bflattened\\s+diaphragm",
+      "degenerative_skeletal": "\\bdegenerative|\\bspondyl\\w*|\\bscoliosis|\\bkyphos\\w*|\\bosteopen\\w*|\\bosteophyt\\w*|\\bspine\\b|\\bvertebra\\w*|\\bdish\\b|\\barthrit\\w*",
+      "calcification_granuloma": "\\bcalcifi\\w*|\\bgranulom\\w*",
+      "aorta_vascular": "\\baort\\w*|\\btortu\\w*|\\bvascular\\b|\\bhila\\w*|\\bpulmonary\\s+arter\\w*",
+      "diaphragm": "\\bhemidiaphragm|\\bdiaphragm\\w*",
+      "scarring_chronic": "\\bscar\\w*|\\bfibros\\w*|\\bfibrotic|\\bchronic\\b|\\bbronchiectas\\w*|\\binterstitial",
+      "hernia_abdomen": "\\bhernia\\w*|\\bbowel\\b|\\bgas\\b|\\bfree\\s+air|\\bsubdiaphragm\\w*|\\bstomach|\\bcolon",
+      "nodule_mass": "\\bnodul\\w*|\\bmass\\w*|\\bopacit\\w*|\\blesion",
+      "postsurgical": "\\bpost-?(?:surgical|operative)|\\bsurgical|\\bresect\\w*|\\blobectomy|\\bpneumonectomy|\\bmastectomy",
+      "soft_tissue_other": "\\bsoft\\s+tissue|\\bbreast|\\bthyroid|\\bgoiter|\\bskin\\s+fold"
+    }
+  },
+  "category_counts": {
+    "a_normal": {
+      "train": 1886,
+      "val": 117,
+      "test": 14,
+      "all": 2017,
+      "all_pct": 88.66
+    },
+    "b_devices_only": {
+      "train": 1,
+      "val": 0,
+      "test": 0,
+      "all": 1,
+      "all_pct": 0.04
+    },
+    "c_nondiagnostic": {
+      "train": 31,
+      "val": 2,
+      "test": 0,
+      "all": 33,
+      "all_pct": 1.45
+    },
+    "c_technical": {
+      "train": 1,
+      "val": 0,
+      "test": 0,
+      "all": 1,
+      "all_pct": 0.04
+    },
+    "d_other": {
+      "train": 207,
+      "val": 10,
+      "test": 6,
+      "all": 223,
+      "all_pct": 9.8
+    },
+    "total": {
+      "train": 2126,
+      "val": 129,
+      "test": 20,
+      "all": 2275
+    }
+  },
+  "category_by_report_target_source": {
+    "both": {
+      "a_normal": 1831,
+      "b_devices_only": 0,
+      "c_nondiagnostic": 32,
+      "c_technical": 0,
+      "d_other": 158
+    },
+    "fallback": {
+      "a_normal": 0,
+      "b_devices_only": 0,
+      "c_nondiagnostic": 0,
+      "c_technical": 0,
+      "d_other": 1
+    },
+    "findings": {
+      "a_normal": 8,
+      "b_devices_only": 0,
+      "c_nondiagnostic": 0,
+      "c_technical": 0,
+      "d_other": 7
+    },
+    "impression": {
+      "a_normal": 178,
+      "b_devices_only": 1,
+      "c_nondiagnostic": 1,
+      "c_technical": 1,
+      "d_other": 57
+    }
+  },
+  "flag_overlap_counts": {
+    "has_nondiagnostic": 33,
+    "has_normal_target": 2034,
+    "has_normal_full_report": 2045,
+    "has_device_sentence": 387,
+    "has_technical": 190
+  },
+  "matched_rule_counts_top30": {
+    "a_normal": {
+      "no_acute_process": 1435,
+      "lungs_clear": 284,
+      "normal_structures": 164,
+      "normal_study": 69,
+      "no_acute_findings": 54,
+      "full_report:lungs_clear": 5,
+      "full_report:no_acute_process": 2,
+      "full_report:normal_structures": 2,
+      "full_report:no_acute_findings": 1,
+      "full_report:normal_study": 1
+    },
+    "b_devices_only": {
+      "devices_only": 1
+    },
+    "c_nondiagnostic": {
+      "nondiagnostic:refer_elsewhere:target": 10,
+      "nondiagnostic:wrong_patient_or_body_part:full_report": 9,
+      "nondiagnostic:wrong_patient_or_body_part:target": 6,
+      "nondiagnostic:outside_study:full_report": 5,
+      "nondiagnostic:outside_study:target": 2,
+      "nondiagnostic:refer_elsewhere:full_report": 1
+    },
+    "c_technical": {
+      "technical_only": 1
+    },
+    "d_other": {
+      "other_obs:hyperinflation_copd": 59,
+      "other_obs:aorta_vascular": 40,
+      "unclassified": 34,
+      "other_obs:low_lung_volumes": 16,
+      "other_obs:calcification_granuloma": 15,
+      "other_obs:diaphragm": 13,
+      "other_obs:hernia_abdomen": 13,
+      "other_obs:degenerative_skeletal": 11,
+      "other_obs:nodule_mass": 10,
+      "other_obs:scarring_chronic": 7,
+      "other_obs:postsurgical": 4,
+      "other_obs:soft_tissue_other": 1
+    }
+  },
+  "impression_section_analysis": {
+    "rows_with_impression_section": 2259,
+    "impression_sentences_distribution": {
+      "1": 488,
+      "2": 1397,
+      "3": 239,
+      "4": 60,
+      "5": 45,
+      "6": 20,
+      "7": 4,
+      "8": 4,
+      "9": 1,
+      "13": 1
+    },
+    "normal_rule_matched_in_impression": {
+      "no_acute_process": 1346,
+      "none": 779,
+      "lungs_clear": 63,
+      "no_acute_findings": 52,
+      "normal_study": 30,
+      "normal_structures": 5
+    },
+    "rows_with_non_normal_impression_sentence": 2166,
+    "non_normal_impression_sentence_content_rows": {
+      "hyperinflation_copd": 853,
+      "hernia_abdomen": 366,
+      "recommendation_or_correlation": 314,
+      "no_lexicon_hit": 249,
+      "aorta_vascular": 213,
+      "calcification_granuloma": 175,
+      "diaphragm": 164,
+      "degenerative_skeletal": 131,
+      "scarring_chronic": 130,
+      "notification": 80,
+      "device": 42,
+      "soft_tissue_other": 42,
+      "postsurgical": 35,
+      "nodule_mass": 34,
+      "low_lung_volumes": 32
+    },
+    "chexbert_on_impression": {
+      "rows": 2259,
+      "any_positive_13": 111,
+      "any_positive_13_pct": 4.91,
+      "any_negative_13": 67,
+      "any_negative_13_pct": 2.97,
+      "any_uncertain_13": 9,
+      "any_uncertain_13_pct": 0.4,
+      "any_pos_or_neg_13": 172,
+      "any_pos_or_neg_13_pct": 7.61,
+      "any_nonblank_13": 178,
+      "any_nonblank_13_pct": 7.88,
+      "support_devices_positive": 20,
+      "support_devices_positive_pct": 0.89,
+      "no_finding_head_positive": 2,
+      "no_finding_head_positive_pct": 0.09,
+      "no_finding_by_rule": 2158,
+      "no_finding_by_rule_pct": 95.53,
+      "all_14_blank": 2079,
+      "all_14_blank_pct": 92.03
+    },
+    "note": "OTHER_OBS/DEVICE/NOTIFY/RECOMMEND lexicon hits in impression sentences without a normal-statement match; a row can hit several"
+  },
+  "chexbert": {
+    "weights_sha256": "6550703c92d640e1e04d8105a7a185d76ece0f25fcbf033d292785bf22c0fde1",
+    "full_report_texts_truncated_at_512_tokens": 0,
+    "definitions": {
+      "any_pos_or_neg_13": ">=1 of the 13 non-'No Finding' labels positive or negative",
+      "no_finding_head_positive": "CheXbert No Finding head predicts positive",
+      "no_finding_by_rule": "CheXpert rule: no positive/uncertain among the 12 pathologies (Support Devices ignored)"
+    },
+    "full_report": {
+      "overall": {
+        "rows": 2275,
+        "any_positive_13": 1163,
+        "any_positive_13_pct": 51.12,
+        "any_negative_13": 2171,
+        "any_negative_13_pct": 95.43,
+        "any_uncertain_13": 573,
+        "any_uncertain_13_pct": 25.19,
+        "any_pos_or_neg_13": 2254,
+        "any_pos_or_neg_13_pct": 99.08,
+        "any_nonblank_13": 2259,
+        "any_nonblank_13_pct": 99.3,
+        "support_devices_positive": 186,
+        "support_devices_positive_pct": 8.18,
+        "no_finding_head_positive": 19,
+        "no_finding_head_positive_pct": 0.84,
+        "no_finding_by_rule": 903,
+        "no_finding_by_rule_pct": 39.69,
+        "all_14_blank": 15,
+        "all_14_blank_pct": 0.66
+      },
+      "by_split": {
+        "train": {
+          "rows": 2126,
+          "any_positive_13": 1086,
+          "any_positive_13_pct": 51.08,
+          "any_negative_13": 2028,
+          "any_negative_13_pct": 95.39,
+          "any_uncertain_13": 534,
+          "any_uncertain_13_pct": 25.12,
+          "any_pos_or_neg_13": 2106,
+          "any_pos_or_neg_13_pct": 99.06,
+          "any_nonblank_13": 2111,
+          "any_nonblank_13_pct": 99.29,
+          "support_devices_positive": 165,
+          "support_devices_positive_pct": 7.76,
+          "no_finding_head_positive": 18,
+          "no_finding_head_positive_pct": 0.85,
+          "no_finding_by_rule": 846,
+          "no_finding_by_rule_pct": 39.79,
+          "all_14_blank": 14,
+          "all_14_blank_pct": 0.66
+        },
+        "val": {
+          "rows": 129,
+          "any_positive_13": 61,
+          "any_positive_13_pct": 47.29,
+          "any_negative_13": 124,
+          "any_negative_13_pct": 96.12,
+          "any_uncertain_13": 33,
+          "any_uncertain_13_pct": 25.58,
+          "any_pos_or_neg_13": 128,
+          "any_pos_or_neg_13_pct": 99.22,
+          "any_nonblank_13": 128,
+          "any_nonblank_13_pct": 99.22,
+          "support_devices_positive": 14,
+          "support_devices_positive_pct": 10.85,
+          "no_finding_head_positive": 1,
+          "no_finding_head_positive_pct": 0.78,
+          "no_finding_by_rule": 54,
+          "no_finding_by_rule_pct": 41.86,
+          "all_14_blank": 1,
+          "all_14_blank_pct": 0.78
+        },
+        "test": {
+          "rows": 20,
+          "any_positive_13": 16,
+          "any_positive_13_pct": 80.0,
+          "any_negative_13": 19,
+          "any_negative_13_pct": 95.0,
+          "any_uncertain_13": 6,
+          "any_uncertain_13_pct": 30.0,
+          "any_pos_or_neg_13": 20,
+          "any_pos_or_neg_13_pct": 100.0,
+          "any_nonblank_13": 20,
+          "any_nonblank_13_pct": 100.0,
+          "support_devices_positive": 7,
+          "support_devices_positive_pct": 35.0,
+          "no_finding_head_positive": 0,
+          "no_finding_head_positive_pct": 0.0,
+          "no_finding_by_rule": 3,
+          "no_finding_by_rule_pct": 15.0,
+          "all_14_blank": 0,
+          "all_14_blank_pct": 0.0
+        }
+      },
+      "by_category": {
+        "a_normal": {
+          "rows": 2017,
+          "any_positive_13": 980,
+          "any_positive_13_pct": 48.59,
+          "any_negative_13": 1967,
+          "any_negative_13_pct": 97.52,
+          "any_uncertain_13": 483,
+          "any_uncertain_13_pct": 23.95,
+          "any_pos_or_neg_13": 2005,
+          "any_pos_or_neg_13_pct": 99.41,
+          "any_nonblank_13": 2009,
+          "any_nonblank_13_pct": 99.6,
+          "support_devices_positive": 118,
+          "support_devices_positive_pct": 5.85,
+          "no_finding_head_positive": 19,
+          "no_finding_head_positive_pct": 0.94,
+          "no_finding_by_rule": 841,
+          "no_finding_by_rule_pct": 41.7,
+          "all_14_blank": 7,
+          "all_14_blank_pct": 0.35
+        },
+        "b_devices_only": {
+          "rows": 1,
+          "any_positive_13": 1,
+          "any_positive_13_pct": 100.0,
+          "any_negative_13": 1,
+          "any_negative_13_pct": 100.0,
+          "any_uncertain_13": 0,
+          "any_uncertain_13_pct": 0.0,
+          "any_pos_or_neg_13": 1,
+          "any_pos_or_neg_13_pct": 100.0,
+          "any_nonblank_13": 1,
+          "any_nonblank_13_pct": 100.0,
+          "support_devices_positive": 1,
+          "support_devices_positive_pct": 100.0,
+          "no_finding_head_positive": 0,
+          "no_finding_head_positive_pct": 0.0,
+          "no_finding_by_rule": 0,
+          "no_finding_by_rule_pct": 0.0,
+          "all_14_blank": 0,
+          "all_14_blank_pct": 0.0
+        },
+        "c_nondiagnostic": {
+          "rows": 33,
+          "any_positive_13": 20,
+          "any_positive_13_pct": 60.61,
+          "any_negative_13": 31,
+          "any_negative_13_pct": 93.94,
+          "any_uncertain_13": 8,
+          "any_uncertain_13_pct": 24.24,
+          "any_pos_or_neg_13": 33,
+          "any_pos_or_neg_13_pct": 100.0,
+          "any_nonblank_13": 33,
+          "any_nonblank_13_pct": 100.0,
+          "support_devices_positive": 7,
+          "support_devices_positive_pct": 21.21,
+          "no_finding_head_positive": 0,
+          "no_finding_head_positive_pct": 0.0,
+          "no_finding_by_rule": 13,
+          "no_finding_by_rule_pct": 39.39,
+          "all_14_blank": 0,
+          "all_14_blank_pct": 0.0
+        },
+        "c_technical": {
+          "rows": 1,
+          "any_positive_13": 1,
+          "any_positive_13_pct": 100.0,
+          "any_negative_13": 0,
+          "any_negative_13_pct": 0.0,
+          "any_uncertain_13": 0,
+          "any_uncertain_13_pct": 0.0,
+          "any_pos_or_neg_13": 1,
+          "any_pos_or_neg_13_pct": 100.0,
+          "any_nonblank_13": 1,
+          "any_nonblank_13_pct": 100.0,
+          "support_devices_positive": 0,
+          "support_devices_positive_pct": 0.0,
+          "no_finding_head_positive": 0,
+          "no_finding_head_positive_pct": 0.0,
+          "no_finding_by_rule": 0,
+          "no_finding_by_rule_pct": 0.0,
+          "all_14_blank": 0,
+          "all_14_blank_pct": 0.0
+        },
+        "d_other": {
+          "rows": 223,
+          "any_positive_13": 161,
+          "any_positive_13_pct": 72.2,
+          "any_negative_13": 172,
+          "any_negative_13_pct": 77.13,
+          "any_uncertain_13": 82,
+          "any_uncertain_13_pct": 36.77,
+          "any_pos_or_neg_13": 214,
+          "any_pos_or_neg_13_pct": 95.96,
+          "any_nonblank_13": 215,
+          "any_nonblank_13_pct": 96.41,
+          "support_devices_positive": 60,
+          "support_devices_positive_pct": 26.91,
+          "no_finding_head_positive": 0,
+          "no_finding_head_positive_pct": 0.0,
+          "no_finding_by_rule": 49,
+          "no_finding_by_rule_pct": 21.97,
+          "all_14_blank": 8,
+          "all_14_blank_pct": 3.59
+        }
+      },
+      "per_label_class_counts": {
+        "Enlarged Cardiomediastinum": {
+          "positive": 192,
+          "negative": 1272,
+          "uncertain": 249
+        },
+        "Cardiomegaly": {
+          "positive": 263,
+          "negative": 1048,
+          "uncertain": 62
+        },
+        "Lung Opacity": {
+          "positive": 288,
+          "negative": 112,
+          "uncertain": 4
+        },
+        "Lung Lesion": {
+          "positive": 101,
+          "negative": 32,
+          "uncertain": 17
+        },
+        "Edema": {
+          "positive": 45,
+          "negative": 463,
+          "uncertain": 40
+        },
+        "Consolidation": {
+          "positive": 15,
+          "negative": 1143,
+          "uncertain": 49
+        },
+        "Pneumonia": {
+          "positive": 118,
+          "negative": 212,
+          "uncertain": 166
+        },
+        "Atelectasis": {
+          "positive": 244,
+          "negative": 1,
+          "uncertain": 67
+        },
+        "Pneumothorax": {
+          "positive": 13,
+          "negative": 1798,
+          "uncertain": 8
+        },
+        "Pleural Effusion": {
+          "positive": 84,
+          "negative": 1820,
+          "uncertain": 27
+        },
+        "Pleural Other": {
+          "positive": 79,
+          "negative": 1,
+          "uncertain": 12
+        },
+        "Fracture": {
+          "positive": 105,
+          "negative": 79,
+          "uncertain": 7
+        },
+        "Support Devices": {
+          "positive": 186,
+          "negative": 1,
+          "uncertain": 0
+        },
+        "No Finding": {
+          "positive": 19,
+          "negative": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "target_original": {
+      "overall": {
+        "rows": 2275,
+        "any_positive_13": 902,
+        "any_positive_13_pct": 39.65,
+        "any_negative_13": 2008,
+        "any_negative_13_pct": 88.26,
+        "any_uncertain_13": 399,
+        "any_uncertain_13_pct": 17.54,
+        "any_pos_or_neg_13": 2082,
+        "any_pos_or_neg_13_pct": 91.52,
+        "any_nonblank_13": 2092,
+        "any_nonblank_13_pct": 91.96,
+        "support_devices_positive": 154,
+        "support_devices_positive_pct": 6.77,
+        "no_finding_head_positive": 34,
+        "no_finding_head_positive_pct": 1.49,
+        "no_finding_by_rule": 1246,
+        "no_finding_by_rule_pct": 54.77,
+        "all_14_blank": 179,
+        "all_14_blank_pct": 7.87
+      },
+      "by_split": {
+        "train": {
+          "rows": 2126,
+          "any_positive_13": 843,
+          "any_positive_13_pct": 39.65,
+          "any_negative_13": 1873,
+          "any_negative_13_pct": 88.1,
+          "any_uncertain_13": 371,
+          "any_uncertain_13_pct": 17.45,
+          "any_pos_or_neg_13": 1941,
+          "any_pos_or_neg_13_pct": 91.3,
+          "any_nonblank_13": 1951,
+          "any_nonblank_13_pct": 91.77,
+          "support_devices_positive": 139,
+          "support_devices_positive_pct": 6.54,
+          "no_finding_head_positive": 31,
+          "no_finding_head_positive_pct": 1.46,
+          "no_finding_by_rule": 1163,
+          "no_finding_by_rule_pct": 54.7,
+          "all_14_blank": 171,
+          "all_14_blank_pct": 8.04
+        },
+        "val": {
+          "rows": 129,
+          "any_positive_13": 47,
+          "any_positive_13_pct": 36.43,
+          "any_negative_13": 121,
+          "any_negative_13_pct": 93.8,
+          "any_uncertain_13": 21,
+          "any_uncertain_13_pct": 16.28,
+          "any_pos_or_neg_13": 125,
+          "any_pos_or_neg_13_pct": 96.9,
+          "any_nonblank_13": 125,
+          "any_nonblank_13_pct": 96.9,
+          "support_devices_positive": 11,
+          "support_devices_positive_pct": 8.53,
+          "no_finding_head_positive": 3,
+          "no_finding_head_positive_pct": 2.33,
+          "no_finding_by_rule": 76,
+          "no_finding_by_rule_pct": 58.91,
+          "all_14_blank": 4,
+          "all_14_blank_pct": 3.1
+        },
+        "test": {
+          "rows": 20,
+          "any_positive_13": 12,
+          "any_positive_13_pct": 60.0,
+          "any_negative_13": 14,
+          "any_negative_13_pct": 70.0,
+          "any_uncertain_13": 7,
+          "any_uncertain_13_pct": 35.0,
+          "any_pos_or_neg_13": 16,
+          "any_pos_or_neg_13_pct": 80.0,
+          "any_nonblank_13": 16,
+          "any_nonblank_13_pct": 80.0,
+          "support_devices_positive": 4,
+          "support_devices_positive_pct": 20.0,
+          "no_finding_head_positive": 0,
+          "no_finding_head_positive_pct": 0.0,
+          "no_finding_by_rule": 7,
+          "no_finding_by_rule_pct": 35.0,
+          "all_14_blank": 4,
+          "all_14_blank_pct": 20.0
+        }
+      },
+      "by_category": {
+        "a_normal": {
+          "rows": 2017,
+          "any_positive_13": 761,
+          "any_positive_13_pct": 37.73,
+          "any_negative_13": 1850,
+          "any_negative_13_pct": 91.72,
+          "any_uncertain_13": 326,
+          "any_uncertain_13_pct": 16.16,
+          "any_pos_or_neg_13": 1884,
+          "any_pos_or_neg_13_pct": 93.41,
+          "any_nonblank_13": 1892,
+          "any_nonblank_13_pct": 93.8,
+          "support_devices_positive": 95,
+          "support_devices_positive_pct": 4.71,
+          "no_finding_head_positive": 33,
+          "no_finding_head_positive_pct": 1.64,
+          "no_finding_by_rule": 1143,
+          "no_finding_by_rule_pct": 56.67,
+          "all_14_blank": 121,
+          "all_14_blank_pct": 6.0
+        },
+        "b_devices_only": {
+          "rows": 1,
+          "any_positive_13": 1,
+          "any_positive_13_pct": 100.0,
+          "any_negative_13": 0,
+          "any_negative_13_pct": 0.0,
+          "any_uncertain_13": 0,
+          "any_uncertain_13_pct": 0.0,
+          "any_pos_or_neg_13": 1,
+          "any_pos_or_neg_13_pct": 100.0,
+          "any_nonblank_13": 1,
+          "any_nonblank_13_pct": 100.0,
+          "support_devices_positive": 1,
+          "support_devices_positive_pct": 100.0,
+          "no_finding_head_positive": 0,
+          "no_finding_head_positive_pct": 0.0,
+          "no_finding_by_rule": 1,
+          "no_finding_by_rule_pct": 100.0,
+          "all_14_blank": 0,
+          "all_14_blank_pct": 0.0
+        },
+        "c_nondiagnostic": {
+          "rows": 33,
+          "any_positive_13": 16,
+          "any_positive_13_pct": 48.48,
+          "any_negative_13": 30,
+          "any_negative_13_pct": 90.91,
+          "any_uncertain_13": 4,
+          "any_uncertain_13_pct": 12.12,
+          "any_pos_or_neg_13": 32,
+          "any_pos_or_neg_13_pct": 96.97,
+          "any_nonblank_13": 32,
+          "any_nonblank_13_pct": 96.97,
+          "support_devices_positive": 6,
+          "support_devices_positive_pct": 18.18,
+          "no_finding_head_positive": 1,
+          "no_finding_head_positive_pct": 3.03,
+          "no_finding_by_rule": 17,
+          "no_finding_by_rule_pct": 51.52,
+          "all_14_blank": 1,
+          "all_14_blank_pct": 3.03
+        },
+        "c_technical": {
+          "rows": 1,
+          "any_positive_13": 0,
+          "any_positive_13_pct": 0.0,
+          "any_negative_13": 0,
+          "any_negative_13_pct": 0.0,
+          "any_uncertain_13": 0,
+          "any_uncertain_13_pct": 0.0,
+          "any_pos_or_neg_13": 0,
+          "any_pos_or_neg_13_pct": 0.0,
+          "any_nonblank_13": 0,
+          "any_nonblank_13_pct": 0.0,
+          "support_devices_positive": 0,
+          "support_devices_positive_pct": 0.0,
+          "no_finding_head_positive": 0,
+          "no_finding_head_positive_pct": 0.0,
+          "no_finding_by_rule": 1,
+          "no_finding_by_rule_pct": 100.0,
+          "all_14_blank": 1,
+          "all_14_blank_pct": 100.0
+        },
+        "d_other": {
+          "rows": 223,
+          "any_positive_13": 124,
+          "any_positive_13_pct": 55.61,
+          "any_negative_13": 128,
+          "any_negative_13_pct": 57.4,
+          "any_uncertain_13": 69,
+          "any_uncertain_13_pct": 30.94,
+          "any_pos_or_neg_13": 165,
+          "any_pos_or_neg_13_pct": 73.99,
+          "any_nonblank_13": 167,
+          "any_nonblank_13_pct": 74.89,
+          "support_devices_positive": 52,
+          "support_devices_positive_pct": 23.32,
+          "no_finding_head_positive": 0,
+          "no_finding_head_positive_pct": 0.0,
+          "no_finding_by_rule": 84,
+          "no_finding_by_rule_pct": 37.67,
+          "all_14_blank": 56,
+          "all_14_blank_pct": 25.11
+        }
+      },
+      "per_label_class_counts": {
+        "Enlarged Cardiomediastinum": {
+          "positive": 139,
+          "negative": 1202,
+          "uncertain": 263
+        },
+        "Cardiomegaly": {
+          "positive": 227,
+          "negative": 856,
+          "uncertain": 32
+        },
+        "Lung Opacity": {
+          "positive": 261,
+          "negative": 72,
+          "uncertain": 3
+        },
+        "Lung Lesion": {
+          "positive": 60,
+          "negative": 23,
+          "uncertain": 8
+        },
+        "Edema": {
+          "positive": 6,
+          "negative": 413,
+          "uncertain": 13
+        },
+        "Consolidation": {
+          "positive": 7,
+          "negative": 1069,
+          "uncertain": 28
+        },
+        "Pneumonia": {
+          "positive": 13,
+          "negative": 132,
+          "uncertain": 20
+        },
+        "Atelectasis": {
+          "positive": 214,
+          "negative": 4,
+          "uncertain": 57
+        },
+        "Pneumothorax": {
+          "positive": 3,
+          "negative": 1652,
+          "uncertain": 6
+        },
+        "Pleural Effusion": {
+          "positive": 58,
+          "negative": 1676,
+          "uncertain": 22
+        },
+        "Pleural Other": {
+          "positive": 59,
+          "negative": 1,
+          "uncertain": 16
+        },
+        "Fracture": {
+          "positive": 67,
+          "negative": 69,
+          "uncertain": 1
+        },
+        "Support Devices": {
+          "positive": 154,
+          "negative": 1,
+          "uncertain": 0
+        },
+        "No Finding": {
+          "positive": 34,
+          "negative": 0,
+          "uncertain": 0
+        }
+      }
+    }
+  },
+  "vram": {
+    "nvidia_smi": {
+      "peak_memory_used_mib": 2029,
+      "at": "2026-10-15T16:18:38",
+      "phase": "after",
+      "memory_total_mib": 16384,
+      "baseline_before_mib": 984,
+      "max_utilization_gpu_pct": 0,
+      "n_samples": 2
+    },
+    "torch": {
+      "max_memory_allocated_mib": 418.9,
+      "max_memory_reserved_mib": 472.0
+    }
+  },
+  "runtime_s": {
+    "inference": 5.5,
+    "total": 9.4
+  }
+}
