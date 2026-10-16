@@ -20,29 +20,37 @@ Prespecified design decisions (2026-10-15):
 * Optional ``train_subset_manifest``: a prespecified, checksum-verified list of
   (subject_id, study_id) pairs restricts the *train* split only (val/test are never
   subset). Train studies outside it are logged as ``train_not_in_prespecified_subset``.
+* Near-duplicate audit (amendment v1 2026-10-15, v3 2026-10-16): two-stage,
+  crop/shift/rotation-tolerant method in ``CXRayGPT1.near_duplicates`` (exact kNN
+  on multi-view global descriptors, then symmetric ECC registration confirmed by
+  registered NCC and band-pass NCC) with thresholds frozen after validation and a
+  prespecified acceptance criterion; it replaces the 64-bit dHash queue.
 * Optional ``holdout_subject_ids_csv`` (default null): checksum-verified subjects
   removed from train and val (logged as ``holdout_subject_removed``); the official
-  test split is never modified.
+  test split is never modified. Used for the MS-CXR holdout (user decision
+  2026-10-15).
+* Optional ``report_targets_file`` (default null): checksum-verified precomputed
+  report targets replace the rule-based targets (see PRECOMPUTED_TARGETS_RULE).
 """
 
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import math
-import multiprocessing
 import os
 import re
 import time
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
 from PIL import Image
+
+from . import near_duplicates as nd
 
 
 DESIGN_DECISION_DATE = "2026-10-15"
@@ -276,18 +284,66 @@ HOLDOUT_RULE = (
     "number of holdout subjects present in test is reported."
 )
 
-# Objective statistics for dHash near-duplicate candidate pairs. The rule below is a
-# PROPOSAL reported for information only; it is not applied to any decision.
-NEAR_DUPLICATE_STAT_SIZE = 256
-PROPOSED_NEAR_DUPLICATE_RULE = {
-    "status": "proposed_not_applied",
-    "statistic": "pixel_correlation_256 (Pearson r of stored images, grayscale, bilinear-resized to 256x256)",
-    "confirmed_duplicate": "pixel_correlation_256 >= 0.98",
-    "not_duplicate": "pixel_correlation_256 <= 0.90",
-    "manual": "0.90 < pixel_correlation_256 < 0.98, or statistic unavailable",
-    "confirmed_threshold": 0.98,
-    "not_duplicate_threshold": 0.90,
+PRECOMPUTED_TARGETS_RULE = (
+    "Optional (report_targets_file, default null). The report target of every "
+    "candidate study is replaced by column report_targets_column of a "
+    "checksum-verified csv/csv.gz keyed by (subject_id, study_id); the file must "
+    "have one row per study. The section rule and sentence removal still run and "
+    "their logs are kept for provenance, but they no longer define the target. "
+    "Studies absent from the file are excluded as "
+    "'missing_precomputed_report_target'; blank values as "
+    "'empty_precomputed_report_target'. Default behaviour is unchanged when unset."
+)
+PRECOMPUTED_TARGET_REASONS = (
+    "missing_precomputed_report_target",
+    "empty_precomputed_report_target",
+)
+
+TRAIN_SUBSET_LEFTOVER_REASON = "train_subset_patient_study_not_in_manifest"
+
+NEAR_DUPLICATE_AMENDMENT = {
+    "date": nd.AMENDMENT_DATE,
+    "v2_date": nd.AMENDMENT_V2_DATE,
+    "v3_date": nd.AMENDMENT_V3_DATE,
+    "version": nd.AMENDMENT_VERSION,
+    "timing": "before any model comparison (v1 2026-10-15, v2 and v3 2026-10-16)",
+    "replaces": "64-bit dHash of the stored file with a Hamming radius (near_duplicate_hamming) and a manual review queue capped at max_near_duplicate_pairs",
+    "rationale": [
+        "Dry run (condition B + prespecified train subset, 107,508 images): 64-bit dHash at Hamming <= 4 produced 5,856,230 candidate pairs (1,375,845 cross-split, 4,480,385 within-split). The queue was truncated and could not be reviewed, so the gate could not pass.",
+        "Full screen of every dHash candidate: no cross-split pair reached a 256 px pixel correlation of 0.98 or an SSIM of 0.9 (max SSIM 0.77), so the radius mostly selects ordinary anatomical similarity.",
+        "Synthetic positive control (300 cohort images): re-encoding, downscaling, gamma and windowing keep r256 >= 0.996, but a 3-8% crop, a 2% shift or a 2 deg rotation drops the median r to 0.80-0.95 and SSIM to 0.45-0.73. Unregistered pixel statistics, and the proposed r <= 0.90 rule, would miss geometric variants, so verification must be registration-tolerant.",
+        "v2 passed validation, but the v2 dry-run build auto-confirmed 266 cross-split pairs (different patients by construction; registered NCC median 0.986, SSIM 0.67-0.86) and 962 within-split pairs. Raw NCC is dominated by low-frequency anatomy; v3 additionally requires the band-pass (difference-of-Gaussians) NCC of the same alignment to reach a calibrated threshold.",
+        "v1 (single centre-crop descriptor, one registration direction) failed its own stage-1 target: evaluation-half recall 88.0% at k=20 (crop 10%: 13%, crop 6%: 61%, shift 5%: 72%, crop 5% + rot 3 deg: 74%), and stage 2 missed 15% of crop+rotation copies when the original was the registration template. v2 adds query-side descriptor variants (zoom, offset, rotation) with a symmetric pair score, and scores stage 2 in both registration directions. See near_duplicate_validation/AMENDMENT.md.",
+    ],
+    "method": nd.METHOD_NAME,
 }
+NEAR_DUPLICATE_METHOD_RULE = (
+    "Stage 1: every stored image is resized to a 256x256 grayscale array. Descriptor "
+    "of a crop: area-resize to 64x64, histogram equalization, area-downsample to "
+    "16x16, zero-mean, L2 norm. The index holds each image's base descriptor (10% "
+    "centre crop per side); a query uses 16 variants (near_duplicates."
+    "DESCRIPTOR_VARIANTS: 4 centred zoom levels, 8 diagonally offset crops, 4 crops "
+    "rotated by +-3 deg) and its similarity to an index image is the max cosine over "
+    "variants. Exact search returns the k nearest neighbours among images of other "
+    "splits (gating) and of the same split (reported), excluding identical "
+    "image_sha256. Pair score = max(s(i->j), s(j->i)); a neighbour pair is a "
+    "candidate if its pair score is >= stage1_min_cosine. Stage 2: coarse-to-fine "
+    "affine ECC (64/128 px; warp applied at 256 px) registers each image onto the other; NCC and mean "
+    "SSIM are taken on the overlap within the central 80% (implausible warps fall "
+    "back to identity; per direction score = max(registered NCC, identity NCC)); the "
+    "pair score is the max over the two directions, and bandpass_ncc is the NCC of the "
+    "difference-of-Gaussians band (sigma 1.5 and 5 px) of that alignment. Decision "
+    "(near_duplicates.decide): score < stage2_not_duplicate_below -> not_duplicate; "
+    "score < stage2_confirmed_at_or_above -> manual; otherwise bandpass_ncc >= "
+    "stage2_bandpass_confirmed_at_or_above -> confirmed_duplicate, bandpass_ncc < "
+    "stage2_bandpass_not_duplicate_below -> not_duplicate, else manual. A reviewed "
+    "near_duplicate_review_csv overrides any pair. Unresolved (manual) cross-split "
+    "pairs fail the gate. Confirmed cross-split pairs drop both images; confirmed "
+    "within-split pairs drop the larger dicom_id. The rule must be validated: the "
+    "validation summary's frozen_rule must equal near_duplicates.FROZEN_RULE and its "
+    "prespecified acceptance criterion must pass (gate check "
+    "near_duplicate_rule_validated)."
+)
 
 
 @dataclass(frozen=True)
@@ -308,9 +364,14 @@ class CohortConfig:
     lateral_view_policy: str = "remove_sentence"
     require_report_target: bool = True
     compute_image_hashes: bool = True
+    # Legacy (pre-amendment dHash queue); retained for config compatibility and
+    # recorded in protocol.json, but unused by the two-stage method.
     near_duplicate_hamming: int = 4
     max_near_duplicate_pairs: int = 10000
     near_duplicate_review_csv: Optional[str] = None
+    # Output of scripts/validate_near_duplicate_method.py whose frozen_rule must
+    # equal near_duplicates.FROZEN_RULE; required for the completion gate.
+    near_duplicate_validation_json: Optional[str] = None
     val_carveout_fraction: float = 0.05
     val_carveout_seed: int = 20261015
     image_hash_ledger: Optional[str] = None
@@ -325,6 +386,14 @@ class CohortConfig:
     # and val, never from test. SHA-256 mandatory when set. See HOLDOUT_RULE.
     holdout_subject_ids_csv: Optional[str] = None
     holdout_subject_ids_sha256: Optional[str] = None
+    holdout_rationale: Optional[str] = None
+    # Optional precomputed report targets (default null = targets come from the
+    # section rule + sentence removal above). A csv/csv.gz with subject_id,
+    # study_id and ``report_targets_column``; SHA-256 mandatory when set. See
+    # PRECOMPUTED_TARGETS_RULE.
+    report_targets_file: Optional[str] = None
+    report_targets_column: Optional[str] = None
+    report_targets_sha256: Optional[str] = None
 
     @classmethod
     def from_json(cls, path: Path) -> "CohortConfig":
@@ -352,6 +421,7 @@ def _validate_config(config: CohortConfig, require_report_source: bool = True) -
     for path_field, hash_field in [
         ("train_subset_manifest", "train_subset_manifest_sha256"),
         ("holdout_subject_ids_csv", "holdout_subject_ids_sha256"),
+        ("report_targets_file", "report_targets_sha256"),
     ]:
         path_value = getattr(config, path_field)
         hash_value = getattr(config, hash_field)
@@ -361,6 +431,10 @@ def _validate_config(config: CohortConfig, require_report_source: bool = True) -
             raise ValueError(f"{hash_field} is set but {path_field} is not")
         if hash_value and not _SHA256_RE.fullmatch(str(hash_value).strip().lower()):
             raise ValueError(f"{hash_field} must be a 64-character hex SHA-256")
+    if bool(config.report_targets_file) != bool(config.report_targets_column):
+        raise ValueError(
+            "report_targets_file and report_targets_column must be set together"
+        )
 
 
 def _slug(label: str) -> str:
@@ -690,7 +764,15 @@ def _report_target_stats(frame: pd.DataFrame) -> Dict[str, object]:
                     Counter(
                         _report_exclusion_reason(row)
                         for row in empty[
-                            ["report_source_text", "report_target_sections"]
+                            [
+                                column
+                                for column in [
+                                    "report_source_text",
+                                    "report_target_sections",
+                                    "precomputed_target_status",
+                                ]
+                                if column in empty.columns
+                            ]
                         ].to_dict("records")
                     ).items()
                 )
@@ -700,6 +782,9 @@ def _report_target_stats(frame: pd.DataFrame) -> Dict[str, object]:
 
 
 def _report_exclusion_reason(row: Dict[str, object]) -> str:
+    status = row.get("precomputed_target_status")
+    if status in PRECOMPUTED_TARGET_REASONS:
+        return str(status)
     if not str(row.get("report_source_text", "")).strip():
         return "missing_report_source"
     if not str(row.get("report_target_sections", "")).strip():
@@ -965,6 +1050,76 @@ def load_train_subset_manifest(
     return pairs, info
 
 
+def load_precomputed_report_targets(
+    path: Path, column: str, expected_sha256: Optional[str]
+) -> Tuple[pd.DataFrame, Dict[str, object]]:
+    """Read precomputed targets (subject_id, study_id, ``column``) after the checksum.
+
+    Returns a frame with subject_id, study_id and ``precomputed_report_target``
+    (normalized IDs, NaN -> "") and provenance (counts only, never text).
+    """
+    path = Path(path)
+    actual = verify_input_sha256(path, expected_sha256, "report_targets_file")
+    table = pd.read_csv(path, dtype=str, keep_default_na=False)
+    missing = {"subject_id", "study_id", column} - set(table.columns)
+    if missing:
+        raise ValueError(f"report_targets_file missing columns: {sorted(missing)}")
+    table = pd.DataFrame(
+        {
+            "subject_id": table["subject_id"].map(_normalise_id),
+            "study_id": table["study_id"].map(_normalise_id),
+            "precomputed_report_target": table[column].fillna("").astype(str).str.strip(),
+        }
+    )
+    if (table["subject_id"] == "").any() or (table["study_id"] == "").any():
+        raise ValueError("report_targets_file has blank subject_id/study_id values")
+    duplicated = table.duplicated(["subject_id", "study_id"])
+    if duplicated.any():
+        raise ValueError(
+            f"report_targets_file has {int(duplicated.sum())} duplicate (subject_id, study_id) rows"
+        )
+    info = {
+        "path": str(path.resolve()),
+        "sha256": actual,
+        "sha256_verified": True,
+        "column": column,
+        "rows": int(len(table)),
+        "empty_targets": int((table["precomputed_report_target"] == "").sum()),
+        "rule": PRECOMPUTED_TARGETS_RULE,
+    }
+    return table, info
+
+
+def apply_precomputed_report_targets(
+    frame: pd.DataFrame, targets: pd.DataFrame
+) -> Tuple[pd.DataFrame, Dict[str, int]]:
+    """Replace ``report_target`` with the precomputed one; record why rows are empty.
+
+    Adds ``rule_report_target`` (the section-rule target kept for provenance),
+    ``report_target_origin`` and ``precomputed_target_status``
+    (ok / missing_precomputed_report_target / empty_precomputed_report_target).
+    """
+    merged = frame.merge(
+        targets, on=["subject_id", "study_id"], how="left", validate="many_to_one"
+    )
+    present = merged["precomputed_report_target"].notna()
+    text = merged["precomputed_report_target"].fillna("")
+    merged["rule_report_target"] = merged["report_target"]
+    merged["report_target"] = text
+    merged["report_target_origin"] = "report_targets_file"
+    merged["precomputed_target_status"] = np.where(
+        ~present,
+        PRECOMPUTED_TARGET_REASONS[0],
+        np.where(text.str.len() == 0, PRECOMPUTED_TARGET_REASONS[1], "ok"),
+    )
+    merged = merged.drop(columns="precomputed_report_target")
+    counts = {
+        status: int((merged["precomputed_target_status"] == status).sum())
+        for status in ["ok", *PRECOMPUTED_TARGET_REASONS]
+    }
+    return merged, counts
+
+
 def load_holdout_subjects(
     path: Path, expected_sha256: Optional[str]
 ) -> Tuple[set, Dict[str, object]]:
@@ -1006,18 +1161,41 @@ def apply_subject_holdout(
         "holdout_subjects_in_test_kept": int(
             subject[in_holdout & (frame["split"] == "test")].nunique()
         ),
+        "holdout_test_studies_kept": int(
+            frame.loc[in_holdout & (frame["split"] == "test"), ["subject_id", "study_id"]]
+            .drop_duplicates()
+            .shape[0]
+        ),
+        "holdout_subjects_removed_by_split": {
+            split: int(subject[drop & (frame["split"] == split)].nunique())
+            for split in ["train", "val"]
+        },
         "holdout_subjects_not_in_candidates": len(subjects - set(subject)),
     }
     return frame.loc[~drop].copy(), exclusions, info
 
 
 def apply_train_subset(
-    frame: pd.DataFrame, pairs: set, split_lookup: Dict[Tuple[str, str], str]
+    frame: pd.DataFrame,
+    pairs: set,
+    split_lookup: Dict[Tuple[str, str], str],
+    labelled_pairs: Optional[set] = None,
+    holdout_subjects: Optional[set] = None,
 ) -> Tuple[pd.DataFrame, List[Dict[str, object]], Dict[str, object]]:
-    """Restrict final-split train rows to the manifest's (subject_id, study_id) pairs.
+    """Restrict final-split train rows to the prespecified, patient-level subset.
 
-    ``split_lookup`` maps every (subject_id, study_id) in the split table (after the
-    carve-out) to its final split. A manifest pair that maps to val/test raises.
+    * Train rows of subjects absent from the manifest are excluded
+      (``train_not_in_prespecified_subset``).
+    * Train rows of manifest subjects whose study is not in the manifest
+      ("leftover" studies) are excluded (``train_subset_patient_study_not_in_manifest``),
+      so the subset is applied patient-level. The subset design
+      (scripts/make_train_subset.py) only sampled studies with an official label
+      row, so leftover studies are expected to lack one; ``patient_level_ok`` is
+      true when every leftover study lacks an official label row (``labelled_pairs``).
+    * ``split_lookup`` maps (subject_id, study_id) to the final split; a manifest
+      pair that maps to val/test raises.
+    * Manifest studies of ``holdout_subjects`` (already removed upstream) are
+      counted separately and do not count as unmatched.
     """
     misplaced = Counter(
         split_lookup[pair] for pair in pairs if split_lookup.get(pair, "train") != "train"
@@ -1027,38 +1205,124 @@ def apply_train_subset(
             "train_subset_manifest contains studies whose final split is not train: "
             f"{dict(misplaced)}"
         )
-    keys = list(zip(frame["subject_id"].astype(str), frame["study_id"].astype(str)))
-    in_subset = pd.Series([key in pairs for key in keys], index=frame.index)
+    subset_subjects = {subject for subject, _ in pairs}
+    holdout_subjects = holdout_subjects or set()
+    subjects = frame["subject_id"].astype(str)
+    keys = list(zip(subjects, frame["study_id"].astype(str)))
+    in_pairs = pd.Series([key in pairs for key in keys], index=frame.index)
     is_train = frame["split"] == "train"
-    drop = is_train & ~in_subset
-    exclusions = [
-        {**row, "reason": TRAIN_SUBSET_EXCLUSION_REASON}
-        for row in frame.loc[
-            drop, ["subject_id", "study_id", "dicom_id", "split"]
-        ].to_dict("records")
-    ]
-    kept = frame.loc[~drop].copy()
-    kept_train_pairs = set(
-        zip(
-            kept.loc[kept["split"] == "train", "subject_id"].astype(str),
-            kept.loc[kept["split"] == "train", "study_id"].astype(str),
+    subject_in = subjects.isin(subset_subjects)
+    drop_patient = is_train & ~subject_in
+    leftover = is_train & subject_in & ~in_pairs
+    exclusions = []
+    for mask, reason in [
+        (drop_patient, TRAIN_SUBSET_EXCLUSION_REASON),
+        (leftover, TRAIN_SUBSET_LEFTOVER_REASON),
+    ]:
+        exclusions.extend(
+            {**row, "reason": reason}
+            for row in frame.loc[
+                mask, ["subject_id", "study_id", "dicom_id", "split"]
+            ].to_dict("records")
         )
+    leftover_keys = [key for key, flag in zip(keys, leftover) if flag]
+    leftover_labelled = (
+        sum(key in labelled_pairs for key in leftover_keys)
+        if labelled_pairs is not None
+        else None
     )
-    train_subjects_kept = set(kept.loc[kept["split"] == "train", "subject_id"].astype(str))
-    dropped_subjects = set(frame.loc[drop, "subject_id"].astype(str))
+    kept = frame.loc[~(drop_patient | leftover)].copy()
+    kept_train = kept["split"] == "train"
+    kept_train_pairs = set(
+        zip(kept.loc[kept_train, "subject_id"].astype(str), kept.loc[kept_train, "study_id"].astype(str))
+    )
+    holdout_pairs = {pair for pair in pairs if pair[0] in holdout_subjects}
     info = {
+        "application": "patient-level",
         "train_candidate_studies_before": int(is_train.sum()),
-        "train_candidate_patients_before": int(frame.loc[is_train, "subject_id"].nunique()),
-        "train_rows_excluded": int(drop.sum()),
+        "train_candidate_patients_before": int(subjects[is_train].nunique()),
+        "train_rows_excluded_patient_not_in_subset": int(drop_patient.sum()),
+        "train_rows_excluded_leftover_study_of_subset_patient": int(leftover.sum()),
+        "leftover_patients": int(subjects[leftover].nunique()),
+        "leftover_studies_with_official_labels": leftover_labelled,
+        "patient_level_ok": (leftover_labelled == 0) if leftover_labelled is not None else None,
         "train_studies_kept": len(kept_train_pairs),
-        "train_patients_kept": len(train_subjects_kept),
+        "train_patients_kept": int(kept.loc[kept_train, "subject_id"].nunique()),
         "manifest_pairs_not_in_split_table": int(
             sum(pair not in split_lookup for pair in pairs)
         ),
-        "manifest_pairs_not_among_selected_train_candidates": len(pairs - kept_train_pairs),
-        "patients_split_by_subset": len(train_subjects_kept & dropped_subjects),
+        "manifest_pairs_removed_by_holdout": len(holdout_pairs),
+        "manifest_subjects_removed_by_holdout": len({pair[0] for pair in holdout_pairs}),
+        "manifest_pairs_not_among_selected_train_candidates": len(
+            pairs - kept_train_pairs - holdout_pairs
+        ),
     }
     return kept, exclusions, info
+
+
+def holdout_prevalence_shift(
+    before: pd.DataFrame,
+    after: pd.DataFrame,
+    labels: pd.DataFrame,
+    uncertainty_policy: str,
+    missing_policy: str,
+) -> pd.DataFrame:
+    """Per split (train, val) and label: prevalence before vs after the holdout.
+
+    Both frames are study-level candidates (one row per selected image) after the
+    train subset; labels are the official table under the primary binary policy.
+    Rows without official labels are ignored.
+    """
+    records = []
+    table = labels[["subject_id", "study_id", *MIMIC_CXR_LABELS]]
+    for name, part in [("before_holdout", before), ("after_holdout", after)]:
+        merged = part[["subject_id", "study_id", "split"]].merge(
+            table, on=["subject_id", "study_id"], how="inner"
+        )
+        for split in ["train", "val"]:
+            rows = merged[merged["split"] == split]
+            for label in MIMIC_CXR_LABELS:
+                binary = rows[label].map(
+                    lambda value: _map_label(value, uncertainty_policy, missing_policy)
+                )
+                records.append(
+                    {
+                        "population": name,
+                        "split": split,
+                        "label": label,
+                        "n": int(len(rows)),
+                        "positive": int(binary.sum()),
+                        "prevalence": float(binary.mean()) if len(rows) else math.nan,
+                    }
+                )
+    frame = pd.DataFrame(records)
+    wide = frame.pivot_table(
+        index=["split", "label"], columns="population", values=["prevalence", "n", "positive"]
+    )
+    wide.columns = [f"{value}_{population}" for value, population in wide.columns]
+    wide = wide.reset_index()
+    wide["abs_difference"] = (
+        wide["prevalence_after_holdout"] - wide["prevalence_before_holdout"]
+    ).abs()
+    wide["rel_difference"] = wide["abs_difference"] / wide["prevalence_before_holdout"].where(
+        wide["prevalence_before_holdout"] > 0
+    )
+    return wide
+
+
+def _peak_memory_mb() -> Dict[str, Optional[float]]:
+    """Peak resident set size (MB) of this process and of its largest child."""
+    try:
+        import resource
+    except ImportError:  # pragma: no cover - non-POSIX
+        return {"main_process": None, "largest_child_process": None}
+    scale = 1024.0 if os.uname().sysname != "Darwin" else 1024.0 * 1024.0
+    return {
+        "main_process": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / scale, 1),
+        "largest_child_process": round(
+            resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / scale, 1
+        ),
+    }
 
 
 def default_hash_workers() -> int:
@@ -1066,145 +1330,99 @@ def default_hash_workers() -> int:
     return max(1, min(16, (os.cpu_count() or 1) - 4))
 
 
-def _hash_image_file(path: str) -> Tuple[str, str]:
-    data = Path(path).read_bytes()
-    with Image.open(io.BytesIO(data)) as image:
-        dhash = f"{_dhash_image(image):016x}"
-    return hashlib.sha256(data).hexdigest(), dhash
+def near_duplicate_pair_metadata(
+    frame: pd.DataFrame, left: Sequence[int], right: Sequence[int]
+) -> pd.DataFrame:
+    """Metadata comparisons for candidate pairs given positional row indices."""
+    left = np.asarray(left, dtype=np.int64)
+    right = np.asarray(right, dtype=np.int64)
+
+    def column(name: str) -> np.ndarray:
+        if name in frame.columns:
+            return frame[name].astype(str).to_numpy()
+        return np.full(len(frame), "", dtype=object)
+
+    subject, study, view = column("subject_id"), column("study_id"), column("view_position")
+    split, dicom = column("split"), column("dicom_id")
+    dates = pd.to_datetime(
+        pd.Series(column("StudyDate")).str.split(".").str[0], format="%Y%m%d", errors="coerce"
+    ).to_numpy()
+    width, height = column("ledger_width_original"), column("ledger_height_original")
+    gap = (dates[left] - dates[right]).astype("timedelta64[D]").astype("float64")
+    result = pd.DataFrame(
+        {
+            "left_dicom_id": dicom[left],
+            "right_dicom_id": dicom[right],
+            "left_subject_id": subject[left],
+            "right_subject_id": subject[right],
+            "left_study_id": study[left],
+            "right_study_id": study[right],
+            "left_split": split[left],
+            "right_split": split[right],
+            "cross_split": split[left] != split[right],
+            "same_subject": subject[left] == subject[right],
+            "left_view": view[left],
+            "right_view": view[right],
+            "same_view": view[left] == view[right],
+            "study_date_gap_days": np.abs(gap),
+            "same_original_dimensions": (width[left] == width[right])
+            & (height[left] == height[right])
+            & (width[left] != ""),
+        }
+    )
+    result["same_study"] = result["same_subject"] & (
+        result["left_study_id"] == result["right_study_id"]
+    )
+    result["same_study_date"] = result["study_date_gap_days"] == 0
+    return result
 
 
-def _parallel_map(function, items: Sequence, workers: int, chunksize: int = 64) -> List:
-    items = list(items)
-    if workers <= 1 or len(items) < 4 * chunksize:
-        return [function(item) for item in items]
-    context = multiprocessing.get_context("fork" if os.name == "posix" else "spawn")
-    with context.Pool(processes=workers) as pool:
-        return pool.map(function, items, chunksize=chunksize)
-
-
-def compute_image_hashes(
-    paths: Sequence[str], workers: int = 1
-) -> Tuple[List[str], List[str]]:
-    """SHA-256 of the stored bytes and 64-bit dHash (hex) per file, in input order."""
-    results = _parallel_map(_hash_image_file, paths, workers)
-    return [item[0] for item in results], [item[1] for item in results]
-
-
-def _load_stat_image(path: str) -> np.ndarray:
-    with Image.open(path) as image:
-        resized = image.convert("L").resize(
-            (NEAR_DUPLICATE_STAT_SIZE, NEAR_DUPLICATE_STAT_SIZE), Image.BILINEAR
+def load_near_duplicate_validation(path: Path) -> Dict[str, object]:
+    """Read the validation summary; its frozen rule must match the code's."""
+    path = Path(path)
+    summary = json.loads(path.read_text())
+    frozen = summary.get("frozen_rule", {})
+    mismatched = {
+        key: (frozen.get(key), nd.FROZEN_RULE.get(key))
+        for key in [
+            "stage1_k",
+            "stage1_min_cosine",
+            "stage2_not_duplicate_below",
+            "stage2_confirmed_at_or_above",
+            "stage2_bandpass_not_duplicate_below",
+            "stage2_bandpass_confirmed_at_or_above",
+        ]
+        if frozen.get(key) != nd.FROZEN_RULE.get(key)
+    }
+    if mismatched:
+        raise ValueError(
+            f"near_duplicate_validation_json frozen_rule differs from near_duplicates.FROZEN_RULE: {mismatched}"
         )
-    return np.asarray(resized, dtype=np.float64)
-
-
-def _pair_image_statistics(paths: Tuple[str, str]) -> Dict[str, float]:
-    left, right = (_load_stat_image(path) for path in paths)
-    left_std, right_std = left.std(), right.std()
-    if left_std == 0 or right_std == 0:
-        correlation = math.nan
-    else:
-        correlation = float(np.corrcoef(left.ravel(), right.ravel())[0, 1])
-    try:
-        from skimage.metrics import structural_similarity
-
-        ssim = float(structural_similarity(left, right, data_range=255.0))
-    except ImportError:  # pragma: no cover - optional dependency
-        ssim = math.nan
+    if summary.get("method") != nd.METHOD_NAME:
+        raise ValueError(
+            f"near_duplicate_validation_json method {summary.get('method')!r} differs from {nd.METHOD_NAME!r}"
+        )
+    evaluation = summary.get("evaluation", {})
+    acceptance = summary.get("acceptance", {}) or {}
     return {
-        "pixel_correlation_256": correlation,
-        "ssim_256": ssim,
-        "mean_abs_diff_256": float(np.abs(left - right).mean()),
+        "path": str(path.resolve()),
+        "sha256": sha256_file(path),
+        "method": summary.get("method"),
+        "amendment_version": summary.get("amendment_version"),
+        "acceptance_criterion": summary.get("acceptance_criterion"),
+        "acceptance": acceptance,
+        "acceptance_passed": acceptance.get("passed") is True,
+        "seed": summary.get("seed"),
+        "index_images": summary.get("index_images"),
+        "calibration_rule": summary.get("calibration_rule"),
+        "evaluation_positive_pairs": evaluation.get("positives", {}).get("pairs"),
+        "evaluation_stage1_recall": evaluation.get("positives", {}).get("stage1_recall"),
+        "evaluation_end_to_end_sensitivity_not_auto_rejected": evaluation.get("positives", {}).get("end_to_end_sensitivity_not_auto_rejected"),
+        "evaluation_end_to_end_sensitivity_auto_confirmed": evaluation.get("positives", {}).get("end_to_end_sensitivity_auto_confirmed"),
+        "evaluation_hard_negative_pairs": evaluation.get("hard_negatives", {}).get("pairs"),
+        "evaluation_hard_negative_false_positive_auto_confirmed": evaluation.get("hard_negatives", {}).get("false_positive_auto_confirmed"),
+        "evaluation_hard_negative_manual_band": evaluation.get("hard_negatives", {}).get("manual_band"),
     }
-
-
-def proposed_near_duplicate_bucket(correlation: float) -> str:
-    """Bucket under PROPOSED_NEAR_DUPLICATE_RULE (reported only, never applied)."""
-    if correlation is None or not np.isfinite(correlation):
-        return "manual"
-    if correlation >= PROPOSED_NEAR_DUPLICATE_RULE["confirmed_threshold"]:
-        return "confirmed_duplicate"
-    if correlation <= PROPOSED_NEAR_DUPLICATE_RULE["not_duplicate_threshold"]:
-        return "not_duplicate"
-    return "manual"
-
-
-def near_duplicate_pair_statistics(
-    pairs: List[Dict[str, object]], frame: pd.DataFrame, workers: int = 1
-) -> List[Dict[str, object]]:
-    """Add objective, locally computed statistics to each candidate pair.
-
-    Pixel statistics come from the stored files; metadata comparisons (subject,
-    study, StudyDate, view, original dimensions) come from the manifest frame.
-    Nothing leaves the machine.
-    """
-    if not pairs:
-        return pairs
-    columns = {
-        "image_path": "image_path",
-        "study_id": "study_id",
-        "view_position": "view_position",
-        "StudyDate": "study_date",
-        "ledger_width_original": "width_original",
-        "ledger_height_original": "height_original",
-    }
-    available = [column for column in columns if column in frame.columns]
-    lookup = (
-        frame[["dicom_id", *available]]
-        .astype(str)
-        .drop_duplicates("dicom_id")
-        .set_index("dicom_id")
-        .rename(columns=columns)
-        .to_dict("index")
-    )
-    stats = _parallel_map(
-        _pair_image_statistics,
-        [
-            (
-                lookup[str(pair["left_dicom_id"])]["image_path"],
-                lookup[str(pair["right_dicom_id"])]["image_path"],
-            )
-            for pair in pairs
-        ],
-        workers,
-        chunksize=16,
-    )
-    enriched = []
-    for pair, stat in zip(pairs, stats):
-        left = lookup[str(pair["left_dicom_id"])]
-        right = lookup[str(pair["right_dicom_id"])]
-        row = dict(pair)
-        row["left_study_id"] = left.get("study_id", "")
-        row["right_study_id"] = right.get("study_id", "")
-        row.update(stat)
-        row["same_subject"] = str(pair["left_subject_id"]) == str(pair["right_subject_id"])
-        row["same_study"] = row["same_subject"] and row["left_study_id"] == row["right_study_id"]
-        row["left_view"] = left.get("view_position", "")
-        row["right_view"] = right.get("view_position", "")
-        row["same_view"] = row["left_view"] == row["right_view"]
-        left_date = pd.to_datetime(
-            str(left.get("study_date", "")).split(".")[0], format="%Y%m%d", errors="coerce"
-        )
-        right_date = pd.to_datetime(
-            str(right.get("study_date", "")).split(".")[0], format="%Y%m%d", errors="coerce"
-        )
-        if pd.isna(left_date) or pd.isna(right_date):
-            row["same_study_date"] = ""
-            row["study_date_gap_days"] = ""
-        else:
-            row["same_study_date"] = bool(left_date == right_date)
-            row["study_date_gap_days"] = int(abs((left_date - right_date).days))
-        if "width_original" in left:
-            row["same_original_dimensions"] = (
-                left.get("width_original") == right.get("width_original")
-                and left.get("height_original") == right.get("height_original")
-                and bool(left.get("width_original"))
-            )
-        row["proposed_rule_bucket"] = proposed_near_duplicate_bucket(
-            stat["pixel_correlation_256"]
-        )
-        enriched.append(row)
-    return enriched
 
 
 def _stage_counts(frame: pd.DataFrame) -> Dict[str, object]:
@@ -1221,45 +1439,6 @@ def _stage_counts(frame: pd.DataFrame) -> Dict[str, object]:
     for split in ["train", "val", "test"]:
         result[split] = counts(frame[frame["split"] == split])
     return result
-
-
-class _BKTree:
-    def __init__(self):
-        self.root = None
-
-    @staticmethod
-    def distance(left: int, right: int) -> int:
-        return (left ^ right).bit_count()
-
-    def add(self, value: int, row_index: int) -> None:
-        node = (value, row_index, {})
-        if self.root is None:
-            self.root = node
-            return
-        current = self.root
-        while True:
-            distance = self.distance(value, current[0])
-            child = current[2].get(distance)
-            if child is None:
-                current[2][distance] = node
-                return
-            current = child
-
-    def query(self, value: int, radius: int) -> Iterable[Tuple[int, int]]:
-        if self.root is None:
-            return []
-        pending = [self.root]
-        matches = []
-        while pending:
-            current = pending.pop()
-            distance = self.distance(value, current[0])
-            if distance <= radius:
-                matches.append((distance, current[1]))
-            lower, upper = distance - radius, distance + radius
-            pending.extend(
-                child for edge, child in current[2].items() if lower <= edge <= upper
-            )
-        return matches
 
 
 def _overlap_counts(frame: pd.DataFrame, column: str = "split") -> Dict[str, object]:
@@ -1340,7 +1519,7 @@ def _write_plots(
     stage_labels = {
         "split_table_after_carveout": "Official split table (after 5% train-to-val carve-out)",
         "input_condition_selection": f"Input condition: {summary.get('input_condition', '')}",
-        "subject_holdout": "Subject holdout removed from train/val",
+        "subject_holdout": "Subject holdout (MS-CXR) removed from train/val",
         "prespecified_train_subset": "Prespecified train subset (val/test not subset)",
         "official_label_checks": "Official CheXpert labels present and consistent",
         "report_target_filter": "Non-empty FINDINGS/IMPRESSION target",
@@ -1417,19 +1596,16 @@ def _write_plots(
     ]
     axes[0, 1].bar(["within split", "cross split"], exact, color=["#7aa6c2", "#d9534f"])
     axes[0, 1].set_title("Exact image SHA-256 duplicate groups")
-    near = [
-        audit.get("near_image_pairs_found_within_split", 0),
-        audit.get("near_image_pairs_found_cross_split", 0),
-        audit.get("pending_near_image_pairs_cross_split", 0),
-    ]
-    axes[1, 0].bar(
-        ["within split", "cross split", "cross split\npending"],
-        near,
-        color=["#7aa6c2", "#d9534f", "#f0ad4e"],
-    )
-    axes[1, 0].set_title(
-        f"dHash near-duplicate candidate pairs (Hamming <= {audit.get('near_duplicate_hamming', '')})"
-    )
+    stats = audit.get("near_pair_statistics", {})
+    decisions = ["confirmed_duplicate", "pending", "not_duplicate"]
+    width = 0.38
+    positions = np.arange(len(decisions))
+    for offset, kind, colour in [(-width / 2, "within_split", "#7aa6c2"), (width / 2, "cross_split", "#d9534f")]:
+        values = [stats.get(kind, {}).get("final_decisions", {}).get(name, 0) for name in decisions]
+        axes[1, 0].bar(positions + offset, values, width=width, color=colour, label=kind.replace("_", " "))
+    axes[1, 0].set_xticks(positions, ["confirmed\nduplicate", "pending\n(manual)", "not\nduplicate"])
+    axes[1, 0].legend()
+    axes[1, 0].set_title("Two-stage near-duplicate decisions (kNN + ECC)")
     reports = audit.get("report_hash_duplicates", {})
     axes[1, 1].bar(
         ["within split\ngroups", "cross split\ngroups"],
@@ -1508,7 +1684,7 @@ def _protocol_rules(config: CohortConfig) -> Dict[str, object]:
                 if config.image_hash_ledger
                 else "SHA-256 of the stored image file"
             ),
-            "near_duplicate_hash": "dHash of the stored (possibly resized) file",
+            "near_duplicate_hash": "Two-stage method on the stored (possibly resized) file (see near_duplicate_policy); dHash is recorded only",
             "missing_images": "Images absent from disk, absent from the ledger, whose last ledger row is not 'ok', an invalid sha256_original, or a stored-file SHA-256 that disagrees with the ledger are logged as exclusions; the gate check no_missing_or_unverified_images fails while any exist.",
             "ledger_ok_statuses": sorted(LEDGER_OK_STATUSES),
         },
@@ -1541,6 +1717,14 @@ def build_experiment1_cohort(
     if config.holdout_subject_ids_csv:
         holdout_subjects, holdout_info = load_holdout_subjects(
             Path(config.holdout_subject_ids_csv), config.holdout_subject_ids_sha256
+        )
+
+    precomputed_targets, precomputed_targets_info = None, None
+    if config.report_targets_file:
+        precomputed_targets, precomputed_targets_info = load_precomputed_report_targets(
+            Path(config.report_targets_file),
+            str(config.report_targets_column),
+            config.report_targets_sha256,
         )
 
     output_dir = Path(config.output_dir)
@@ -1672,6 +1856,7 @@ def build_experiment1_cohort(
     stage("input_condition_selection", frame)
 
     holdout_result = None
+    pre_holdout_frame = frame
     if holdout_subjects is not None:
         frame, holdout_exclusions, holdout_result = apply_subject_holdout(
             frame, holdout_subjects
@@ -1679,12 +1864,27 @@ def build_experiment1_cohort(
         exclusions.extend(holdout_exclusions)
         stage("subject_holdout", frame)
     train_subset_result = None
+    labelled_pairs = set(
+        zip(labels["subject_id"].astype(str), labels["study_id"].astype(str))
+    )
     if train_subset_pairs is not None:
         frame, subset_exclusions, train_subset_result = apply_train_subset(
-            frame, train_subset_pairs, split_lookup
+            frame,
+            train_subset_pairs,
+            split_lookup,
+            labelled_pairs=labelled_pairs,
+            holdout_subjects=holdout_subjects,
         )
         exclusions.extend(subset_exclusions)
         stage("prespecified_train_subset", frame)
+    holdout_shift = None
+    if holdout_subjects is not None:
+        before = pre_holdout_frame
+        if train_subset_pairs is not None:
+            before, _, _ = apply_train_subset(before, train_subset_pairs, split_lookup)
+        holdout_shift = holdout_prevalence_shift(
+            before, frame, labels, config.uncertainty_policy, config.missing_label_policy
+        )
     mark("selection_and_population_restrictions")
 
     label_columns = ["subject_id", "study_id", *MIMIC_CXR_LABELS]
@@ -1731,6 +1931,11 @@ def build_experiment1_cohort(
 
     frame = _attach_report_sources(frame, config)
     frame = _apply_report_cleaning(frame, config)
+    precomputed_target_counts = None
+    if precomputed_targets is not None:
+        frame, precomputed_target_counts = apply_precomputed_report_targets(
+            frame, precomputed_targets
+        )
     sentence_log = [
         {
             "subject_id": row.subject_id,
@@ -1757,6 +1962,11 @@ def build_experiment1_cohort(
                 "report_source_text",
                 "report_target_sections",
                 "report_sections_present",
+                *(
+                    ["precomputed_target_status"]
+                    if "precomputed_target_status" in frame.columns
+                    else []
+                ),
             ],
         ].to_dict("records"):
             reason = _report_exclusion_reason(row)
@@ -1806,6 +2016,8 @@ def build_experiment1_cohort(
     ]
     stored_hash_verified = 0
     stored_hash_unverifiable = 0
+    feature_cache_path = output_dir / "_near_duplicate_cache.u8"
+    descriptors, feature_cache = None, None
     if config.image_hash_ledger:
         ledger = load_image_hash_ledger(Path(config.image_hash_ledger))
         frame = frame.merge(
@@ -1844,9 +2056,10 @@ def build_experiment1_cohort(
         frame["image_sha256"] = frame["ledger_sha256_original"]
         frame["image_sha256_source"] = "ledger_sha256_original"
         if config.compute_image_hashes:
-            stored_hashes, dhashes = compute_image_hashes(
-                frame["image_path"].tolist(), workers
+            stored_hashes, dhashes, descriptors, feature_cache = nd.extract_features(
+                frame["image_path"].tolist(), feature_cache_path, workers
             )
+            frame["_feature_row"] = np.arange(len(frame))
             frame["image_sha256_stored"] = stored_hashes
             frame["image_dhash"] = dhashes
             verifiable = frame["ledger_sha256_stored"].map(
@@ -1870,9 +2083,10 @@ def build_experiment1_cohort(
         for column in ledger_columns:
             frame[column] = ""
         if config.compute_image_hashes:
-            stored_hashes, dhashes = compute_image_hashes(
-                frame["image_path"].tolist(), workers
+            stored_hashes, dhashes, descriptors, feature_cache = nd.extract_features(
+                frame["image_path"].tolist(), feature_cache_path, workers
             )
+            frame["_feature_row"] = np.arange(len(frame))
             frame["image_sha256"] = stored_hashes
             frame["image_dhash"] = dhashes
             frame["image_sha256_source"] = "stored_file"
@@ -1933,51 +2147,72 @@ def build_experiment1_cohort(
         if drop_indices:
             frame = frame.drop(index=sorted(drop_indices)).reset_index(drop=True)
 
-    near_found = Counter()
+    near_frame = pd.DataFrame()
+    stage1_counts: Dict[str, int] = {}
+    near_rule = dict(nd.FROZEN_RULE)
     if config.compute_image_hashes:
-        dhash_values = [int(value, 16) for value in frame["image_dhash"]]
-        sha_values = frame["image_sha256"].tolist()
-        dicom_values = frame["dicom_id"].astype(str).tolist()
-        subject_values = frame["subject_id"].astype(str).tolist()
-        split_values = frame["split"].tolist()
-        tree = _BKTree()
-        for index, value in enumerate(dhash_values):
-            for distance, other in tree.query(value, config.near_duplicate_hamming):
-                if sha_values[index] == sha_values[other]:
-                    continue
-                cross = split_values[other] != split_values[index]
-                kind = "cross_split" if cross else "within_split"
-                near_found["total"] += 1
-                near_found[kind] += 1
-                # Separate caps so cross-split pairs are never crowded out.
-                if near_found[kind] > config.max_near_duplicate_pairs:
-                    continue
-                near_pairs.append(
-                    {
-                        "left_dicom_id": dicom_values[other],
-                        "right_dicom_id": dicom_values[index],
-                        "left_subject_id": subject_values[other],
-                        "right_subject_id": subject_values[index],
-                        "left_split": split_values[other],
-                        "right_split": split_values[index],
-                        "hamming_distance": distance,
-                        "cross_split": cross,
-                    }
-                )
-            tree.add(value, index)
-        near_pairs.sort(
-            key=lambda pair: (
-                not pair["cross_split"],
-                pair["hamming_distance"],
-                pair["left_dicom_id"],
-                pair["right_dicom_id"],
-            )
+        if near_rule.get("stage2_confirmed_at_or_above") is None:
+            raise ValueError("near-duplicate thresholds are not frozen (near_duplicates.FROZEN_RULE)")
+        rows = frame["_feature_row"].to_numpy()
+        feature_count = len(descriptors)
+        # Avoid a second (N, V, D) copy when no feature row was dropped.
+        matrix = (
+            descriptors
+            if np.array_equal(rows, np.arange(feature_count))
+            else descriptors[rows]
         )
-        mark("near_duplicate_search")
-        near_pairs = near_duplicate_pair_statistics(near_pairs, frame, workers)
-        mark("near_duplicate_pair_statistics")
+        descriptors = None
+        split_values = frame["split"].astype(str).to_numpy()
+        sha_values = frame["image_sha256"].astype(str).to_numpy()
+        from threadpoolctl import threadpool_limits
+
+        parts = []
+        with threadpool_limits(limits=workers):
+            for mode, label in [("cross", "cross_split"), ("within", "within_split")]:
+                left, right, cosine = nd.knn_candidates(
+                    matrix, split_values, int(near_rule["stage1_k"]), mode,
+                    exclude_same=sha_values,
+                )
+                keep = cosine >= float(near_rule["stage1_min_cosine"])
+                stage1_counts[f"{label}_knn_pairs"] = int(len(left))
+                stage1_counts[f"{label}_candidates"] = int(keep.sum())
+                per_image = np.bincount(
+                    np.concatenate([left[keep], right[keep]]), minlength=len(matrix)
+                )
+                stage1_counts[f"{label}_candidates_per_image_mean"] = round(
+                    float(per_image.mean()) if len(per_image) else 0.0, 4
+                )
+                stage1_counts[f"{label}_candidates_per_image_max"] = int(
+                    per_image.max() if len(per_image) else 0
+                )
+                stage1_counts[f"{label}_images_with_candidate"] = int((per_image > 0).sum())
+                parts.append((left[keep], right[keep], cosine[keep]))
+        del matrix
+        left = np.concatenate([part[0] for part in parts])
+        right = np.concatenate([part[1] for part in parts])
+        cosine = np.concatenate([part[2] for part in parts])
+        mark("near_duplicate_stage1_knn")
+        scores = nd.score_pairs(
+            feature_cache_path, feature_count, list(zip(rows[left], rows[right])), workers
+        )
+        mark("near_duplicate_stage2_registration")
+        near_frame = near_duplicate_pair_metadata(frame, left, right)
+        near_frame["stage1_cosine"] = cosine
+        score_frame = pd.DataFrame(scores)
+        if score_frame.empty:
+            score_frame = pd.DataFrame(columns=list(nd.STAGE2_COLUMNS))
+        near_frame = pd.concat([near_frame, score_frame], axis=1)
+        near_frame["auto_decision"] = [
+            nd.decide(value, near_rule, band)
+            for value, band in zip(near_frame["registered_ncc"], near_frame["bandpass_ncc"])
+        ]
     else:
         frame["image_dhash"] = "NOT_COMPUTED"
+    feature_cache = None
+    if feature_cache_path.exists():
+        feature_cache_path.unlink()
+    if "_feature_row" in frame:
+        frame = frame.drop(columns="_feature_row")
 
     review_map: Dict[Tuple[str, str], str] = {}
     if config.near_duplicate_review_csv:
@@ -2000,22 +2235,34 @@ def build_experiment1_cohort(
             review_map[key] = str(row.decision)
 
     confirmed_drop_ids = set()
-    for pair in near_pairs:
-        key = tuple(sorted((str(pair["left_dicom_id"]), str(pair["right_dicom_id"]))))
-        decision = review_map.get(key, "pending")
-        pair["decision"] = decision
-        if decision == "confirmed_duplicate":
-            if pair["cross_split"]:
-                confirmed_drop_ids.update(
-                    [pair["left_dicom_id"], pair["right_dicom_id"]]
-                )
+    if len(near_frame):
+        keys = [
+            tuple(sorted((str(a), str(b))))
+            for a, b in zip(near_frame["left_dicom_id"], near_frame["right_dicom_id"])
+        ]
+        reviewed = [review_map.get(key) for key in keys]
+        near_frame["decision"] = [
+            review if review else (auto if auto != "manual" else "pending")
+            for review, auto in zip(reviewed, near_frame["auto_decision"])
+        ]
+        near_frame["decision_source"] = [
+            "manual_review" if review else ("frozen_rule" if auto != "manual" else "pending_manual")
+            for review, auto in zip(reviewed, near_frame["auto_decision"])
+        ]
+        near_frame = near_frame.sort_values(
+            ["cross_split", "registered_ncc", "left_dicom_id", "right_dicom_id"],
+            ascending=[False, False, True, True],
+        ).reset_index(drop=True)
+        confirmed = near_frame[near_frame["decision"] == "confirmed_duplicate"]
+        for pair in confirmed.itertuples():
+            if pair.cross_split:
+                confirmed_drop_ids.update([str(pair.left_dicom_id), str(pair.right_dicom_id)])
             else:
-                confirmed_drop_ids.add(
-                    max(str(pair["left_dicom_id"]), str(pair["right_dicom_id"]))
-                )
+                confirmed_drop_ids.add(max(str(pair.left_dicom_id), str(pair.right_dicom_id)))
+    near_pairs = near_frame.to_dict("records")
     if confirmed_drop_ids:
         victims = frame[frame["dicom_id"].astype(str).isin(confirmed_drop_ids)]
-        for row in victims[["subject_id", "study_id", "dicom_id"]].to_dict("records"):
+        for row in victims[["subject_id", "study_id", "dicom_id", "split"]].to_dict("records"):
             exclusions.append({**row, "reason": "confirmed_near_image_duplicate"})
         frame = (
             frame.loc[~frame["dicom_id"].astype(str).isin(confirmed_drop_ids)]
@@ -2140,42 +2387,75 @@ def build_experiment1_cohort(
         },
         "note": "Identical normalized targets across splits are common short normal statements; they are reported, not excluded (images and patients are disjoint).",
     }
-    near_buckets = Counter(
-        (
-            "cross_split" if pair["cross_split"] else "within_split",
-            pair.get("proposed_rule_bucket", "manual"),
-        )
-        for pair in near_pairs
-    )
-    def _quantiles(values: List[float]) -> Dict[str, float]:
-        values = [value for value in values if value is not None and np.isfinite(value)]
+    def _quantiles(values) -> Dict[str, float]:
+        values = [float(value) for value in values if value is not None and np.isfinite(value)]
         if not values:
             return {}
-        quantiles = np.quantile(values, [0.0, 0.05, 0.25, 0.5, 0.75, 0.95, 1.0])
+        quantiles = np.quantile(values, [0.0, 0.5, 0.9, 0.99, 1.0])
         return {
             name: round(float(value), 4)
-            for name, value in zip(["min", "p05", "p25", "median", "p75", "p95", "max"], quantiles)
+            for name, value in zip(["min", "median", "p90", "p99", "max"], quantiles)
         }
+
     near_pair_statistics = {}
     for kind, flag in [("cross_split", True), ("within_split", False)]:
-        subset_pairs = [pair for pair in near_pairs if bool(pair["cross_split"]) == flag]
+        part = near_frame[near_frame["cross_split"] == flag] if len(near_frame) else near_frame
         near_pair_statistics[kind] = {
-            "pairs": len(subset_pairs),
-            "hamming_distance": dict(
-                sorted(Counter(int(pair["hamming_distance"]) for pair in subset_pairs).items())
-            ),
-            "pixel_correlation_256": _quantiles(
-                [pair.get("pixel_correlation_256", math.nan) for pair in subset_pairs]
-            ),
-            "ssim_256": _quantiles([pair.get("ssim_256", math.nan) for pair in subset_pairs]),
-            "same_subject": sum(bool(pair.get("same_subject")) for pair in subset_pairs),
-            "same_study": sum(bool(pair.get("same_study")) for pair in subset_pairs),
-            "same_study_date": sum(pair.get("same_study_date") is True for pair in subset_pairs),
-            "same_view": sum(bool(pair.get("same_view")) for pair in subset_pairs),
-            "proposed_rule_buckets": {
-                bucket: near_buckets.get((kind, bucket), 0)
-                for bucket in ["confirmed_duplicate", "not_duplicate", "manual"]
+            "stage1_knn_pairs": stage1_counts.get(f"{kind}_knn_pairs", 0),
+            "stage1_candidates": stage1_counts.get(f"{kind}_candidates", 0),
+            "stage1_candidates_per_image_mean": stage1_counts.get(f"{kind}_candidates_per_image_mean", 0),
+            "stage1_candidates_per_image_max": stage1_counts.get(f"{kind}_candidates_per_image_max", 0),
+            "stage1_images_with_candidate": stage1_counts.get(f"{kind}_images_with_candidate", 0),
+            "stage2_auto_decisions": {
+                decision: int((part["auto_decision"] == decision).sum()) if len(part) else 0
+                for decision in ["confirmed_duplicate", "manual", "not_duplicate"]
             },
+            "final_decisions": {
+                decision: int((part["decision"] == decision).sum()) if len(part) else 0
+                for decision in ["confirmed_duplicate", "pending", "not_duplicate"]
+            },
+            "stage1_cosine": _quantiles(part["stage1_cosine"]) if len(part) else {},
+            "registered_ncc": _quantiles(part["registered_ncc"]) if len(part) else {},
+            "registered_ssim": _quantiles(part["registered_ssim"]) if len(part) else {},
+            "bandpass_ncc": _quantiles(part["bandpass_ncc"]) if len(part) else {},
+            "bandpass_ncc_of_pairs_at_or_above_T_hi": (
+                _quantiles(
+                    part.loc[
+                        part["registered_ncc"] >= float(near_rule["stage2_confirmed_at_or_above"]),
+                        "bandpass_ncc",
+                    ]
+                )
+                if len(part)
+                else {}
+            ),
+            "pairs_at_or_above_T_hi": int(
+                (part["registered_ncc"] >= float(near_rule["stage2_confirmed_at_or_above"])).sum()
+            )
+            if len(part)
+            else 0,
+            "ecc_converged": int(part["ecc_converged"].sum()) if len(part) else 0,
+            "warp_plausible": int(part["warp_plausible"].sum()) if len(part) else 0,
+            "same_subject": int(part["same_subject"].sum()) if len(part) else 0,
+            "same_study_date": int(part["same_study_date"].sum()) if len(part) else 0,
+            "same_view": int(part["same_view"].sum()) if len(part) else 0,
+        }
+    validation_info = (
+        load_near_duplicate_validation(Path(config.near_duplicate_validation_json))
+        if config.near_duplicate_validation_json
+        else None
+    )
+    holdout_shift_summary = None
+    if holdout_shift is not None:
+        holdout_shift_summary = {
+            split: {
+                "n_before": int(part["n_before_holdout"].max()),
+                "n_after": int(part["n_after_holdout"].max()),
+                "max_abs_prevalence_difference": round(float(part["abs_difference"].max()), 6),
+                "max_abs_label": str(part.loc[part["abs_difference"].idxmax(), "label"]),
+                "max_rel_prevalence_difference": round(float(part["rel_difference"].max()), 6),
+                "max_rel_label": str(part.loc[part["rel_difference"].idxmax(), "label"]),
+            }
+            for split, part in holdout_shift.groupby("split")
         }
     input_checksums = {
         str(path.resolve()): sha256_file(path)
@@ -2188,6 +2468,7 @@ def build_experiment1_cohort(
             Path(config.image_hash_ledger or ""),
             Path(config.train_subset_manifest or ""),
             Path(config.holdout_subject_ids_csv or ""),
+            Path(config.report_targets_file or ""),
         ]
         if str(path) not in {"", "."} and path.is_file()
     }
@@ -2195,9 +2476,6 @@ def build_experiment1_cohort(
     zero_source_patient_overlap = all(
         item["count"] == 0 for item in source_subject_overlap.values()
     )
-    near_cross_truncated = near_found["cross_split"] > config.max_near_duplicate_pairs
-    near_within_truncated = near_found["within_split"] > config.max_near_duplicate_pairs
-    near_output_truncated = near_cross_truncated or near_within_truncated
     official_test_untouched = bool(
         ((frame["official_split"] == "test") == (frame["split"] == "test")).all()
         and (
@@ -2236,8 +2514,10 @@ def build_experiment1_cohort(
             else True
         ),
         "image_hashes_computed": bool(config.compute_image_hashes),
-        "cross_split_near_duplicates_cleared": pending_near_cross_split == 0
-        and not near_cross_truncated,
+        "cross_split_near_duplicates_cleared": bool(config.compute_image_hashes)
+        and pending_near_cross_split == 0,
+        "near_duplicate_rule_validated": validation_info is not None
+        and validation_info["acceptance_passed"],
         "all_primary_splits_nonempty": all(
             included_by_split[split]["images"] > 0 for split in ["train", "val", "test"]
         ),
@@ -2246,8 +2526,14 @@ def build_experiment1_cohort(
         gate_checks["train_subset_manifest_fully_matched"] = (
             train_subset_result["manifest_pairs_not_among_selected_train_candidates"] == 0
         )
+        gate_checks["train_subset_patient_level"] = bool(
+            train_subset_result["patient_level_ok"]
+        )
     if holdout_result is not None:
         holdout_set = holdout_subjects or set()
+        final_test = frame[(frame["split"] == "test") & frame["subject_id"].astype(str).isin(holdout_set)]
+        holdout_result["final_test_patients_from_holdout"] = int(final_test["subject_id"].nunique())
+        holdout_result["final_test_studies_from_holdout"] = int(len(final_test))
         gate_checks["holdout_subjects_absent_from_train_val"] = not bool(
             frame.loc[frame["split"].isin(["train", "val"]), "subject_id"]
             .astype(str)
@@ -2278,6 +2564,12 @@ def build_experiment1_cohort(
             if train_subset_info is not None
             else None
         ),
+        "subject_holdout_prevalence_shift": holdout_shift_summary,
+        "precomputed_report_targets": (
+            {**precomputed_targets_info, "candidate_status_counts": precomputed_target_counts}
+            if precomputed_targets_info is not None
+            else None
+        ),
         "subject_holdout": (
             {**holdout_info, **holdout_result} if holdout_info is not None else None
         ),
@@ -2302,20 +2594,15 @@ def build_experiment1_cohort(
         },
         "duplicate_audit": {
             "identifier_or_exact_image_groups": len(duplicate_rows),
+            "near_duplicate_method": nd.METHOD_NAME,
+            "near_duplicate_rule": near_rule,
             "near_image_pairs": len(near_pairs),
             "near_image_pairs_cross_split": near_cross_split,
             "pending_near_image_pairs_cross_split": pending_near_cross_split,
             "confirmed_near_image_pairs": sum(
                 row.get("decision") == "confirmed_duplicate" for row in near_pairs
             ),
-            "near_pair_output_truncated": near_output_truncated,
-            "near_pair_cross_split_truncated": near_cross_truncated,
-            "near_image_pairs_found_total": int(near_found["total"]),
-            "near_image_pairs_found_cross_split": int(near_found["cross_split"]),
-            "near_image_pairs_found_within_split": int(near_found["within_split"]),
-            "near_duplicate_hamming": int(config.near_duplicate_hamming),
             "near_pair_statistics": near_pair_statistics,
-            "proposed_near_duplicate_rule": PROPOSED_NEAR_DUPLICATE_RULE,
             "exact_image_hash_groups_within_split": int(exact_group_counts["within_split"]),
             "exact_image_hash_rows_within_split": int(exact_group_counts["rows_within_split"]),
             "exact_image_hash_groups_cross_split": int(exact_group_counts["cross_split"]),
@@ -2359,6 +2646,7 @@ def build_experiment1_cohort(
         "report_target_source",
         "report_target",
         "report_target_sha256",
+        *(["report_target_origin"] if "report_target_origin" in frame.columns else []),
         "removed_comparison_sentences",
         "comparison_sentence_count",
         "removed_lateral_view_sentences",
@@ -2387,19 +2675,8 @@ def build_experiment1_cohort(
     report_duplicate_table.to_csv(
         output_dir / "report_hash_duplicate_groups.csv", index=False
     )
-    (output_dir / "near_duplicate_rule_proposal.json").write_text(
-        json.dumps(
-            {
-                **PROPOSED_NEAR_DUPLICATE_RULE,
-                "bucket_counts": {
-                    kind: near_pair_statistics[kind]["proposed_rule_buckets"]
-                    for kind in near_pair_statistics
-                },
-                "note": "Not applied. Decisions are taken only from near_duplicate_review_csv.",
-            },
-            indent=2,
-        )
-    )
+    if holdout_shift is not None:
+        holdout_shift.to_csv(output_dir / "holdout_prevalence_shift.csv", index=False)
     final_dicoms = set(frame["dicom_id"].astype(str))
     sentence_frame = pd.DataFrame(
         sentence_log,
@@ -2447,12 +2724,46 @@ def build_experiment1_cohort(
                 "sha256_verified": True,
                 "unique_subjects": holdout_info["unique_subjects"],
                 "rule": HOLDOUT_RULE,
+                "rationale": config.holdout_rationale,
                 "exclusion_reason": HOLDOUT_EXCLUSION_REASON,
             }
             if holdout_info is not None
             else {"csv": None, "rule": "No subject holdout."}
         ),
-        "near_duplicate_policy": "dHash (64-bit, stored file) pairs with Hamming distance <= near_duplicate_hamming and different image_sha256 enter near_duplicate_review.csv with objective pixel statistics. Decisions come only from near_duplicate_review_csv; unresolved cross-split pairs fail the gate. Cross-split and within-split pairs are capped separately at max_near_duplicate_pairs.",
+        "report_targets_file": (
+            {
+                key: precomputed_targets_info[key]
+                for key in ["path", "sha256", "sha256_verified", "column", "rows", "rule"]
+            }
+            if precomputed_targets_info is not None
+            else {"file": None, "rule": "Targets from report_section_rule + sentence_removal (no precomputed targets file)."}
+        ),
+        "near_duplicate_policy": {
+            "amendment": NEAR_DUPLICATE_AMENDMENT,
+            "rule": NEAR_DUPLICATE_METHOD_RULE,
+            "frozen_thresholds": near_rule,
+            "parameters": {
+                "descriptor_size": nd.DESCRIPTOR_SIZE,
+                "descriptor_center_crop_per_side": nd.DESCRIPTOR_CROP,
+                "descriptor_variants_crop_offsetx_offsety_rotation": [
+                    list(item) for item in nd.DESCRIPTOR_VARIANTS
+                ],
+                "descriptor_source": "256x256 INTER_AREA resize of the stored grayscale file",
+                "equalize_size": nd.EQUALIZE_SIZE,
+                "stage2_size": nd.STAT_SIZE,
+                "ecc_levels": list(nd.ECC_LEVELS),
+                "ecc_iterations": nd.ECC_ITERATIONS,
+                "central_margin": nd.CENTRAL_MARGIN,
+                "bandpass_sigmas": list(nd.BANDPASS_SIGMAS),
+                "plausible_warp": {
+                    "max_scale_ratio": round(math.exp(nd.MAX_LOG_SCALE), 3),
+                    "max_rotation_deg": nd.MAX_ROTATION_DEG,
+                    "max_translation_frac": nd.MAX_TRANSLATION_FRAC,
+                },
+            },
+            "validation": validation_info,
+            "legacy_fields_unused": ["near_duplicate_hamming", "max_near_duplicate_pairs"],
+        },
         "pipeline_order": [
             "split table + validation carve-out",
             "metadata join and identifier checks",
@@ -2491,12 +2802,15 @@ def build_experiment1_cohort(
         "image_sha256_source": "'ledger_sha256_original', 'stored_file', or 'NOT_COMPUTED'.",
         "image_sha256_stored": "SHA-256 of the stored (possibly resized) file.",
         "ledger_*": "Values copied from the download ledger (blank without a ledger).",
-        "image_dhash": "64-bit perceptual difference hash of the stored file used to create the manual near-duplicate review queue.",
-        "near_duplicate_review.csv:pixel_correlation_256": "Pearson r between the two stored images, grayscale, bilinear-resized to 256x256.",
-        "near_duplicate_review.csv:ssim_256": "skimage structural_similarity on the same 256x256 arrays (data_range 255).",
-        "near_duplicate_review.csv:mean_abs_diff_256": "Mean absolute grey-level difference (0-255) on the same arrays.",
+        "image_dhash": "64-bit perceptual difference hash of the stored file (legacy; recorded only, no longer used for near-duplicate decisions).",
         "near_duplicate_review.csv:same_subject/same_study/same_view/same_study_date/study_date_gap_days/same_original_dimensions": "Metadata comparisons of the two images (StudyDate from the official metadata table; dimensions from the download ledger).",
-        "near_duplicate_review.csv:proposed_rule_bucket": "Bucket under PROPOSED_NEAR_DUPLICATE_RULE; informational only, never applied. 'decision' stays 'pending' until a reviewed CSV is supplied.",
+        "near_duplicate_review.csv:stage1_cosine": "Stage-1 symmetric pair score: max over query variants of the descriptor cosine, max over both query directions.",
+        "near_duplicate_review.csv:registered_ncc_forward/registered_ncc_backward/direction": "Stage-2 registered NCC with the right image registered onto the left (forward) and vice versa; registered_ncc is the larger.",
+        "near_duplicate_review.csv:registered_ncc/registered_ssim/identity_ncc/overlap_fraction/ecc_converged/warp_*": "Stage-2 ECC-registered statistics at 256 px (see protocol near_duplicate_policy).",
+        "near_duplicate_review.csv:bandpass_ncc": "NCC of the difference-of-Gaussians band (sigma 1.5/5 px at 256 px) of the chosen alignment; confirmation statistic (amendment v3).",
+        "near_duplicate_review.csv:auto_decision": "Frozen-rule decision (confirmed_duplicate / not_duplicate / manual).",
+        "near_duplicate_review.csv:decision/decision_source": "Applied decision: manual_review (near_duplicate_review_csv) overrides; otherwise the frozen rule; 'pending' for unreviewed manual-band pairs.",
+        "holdout_prevalence_shift.csv": "Train/val label prevalence (primary binary policy) of study candidates after the train subset, before vs after the subject holdout.",
         "report_hash_duplicate_groups.csv": "One row per report_target_sha256 shared by more than one manifest row: rows, subjects, splits (no text).",
     }
     (output_dir / "cohort_summary.json").write_text(json.dumps(summary, indent=2))
@@ -2507,6 +2821,7 @@ def build_experiment1_cohort(
     _write_plots(output_dir, frame, summary, prevalence)
     mark("outputs_written")
     summary["runtime_seconds"] = {"workers": workers, **timings}
+    summary["peak_memory_mb"] = _peak_memory_mb()
     (output_dir / "cohort_summary.json").write_text(json.dumps(summary, indent=2))
 
     checksum_targets = sorted(
@@ -2649,6 +2964,13 @@ def plan_experiment1_download(
     else:
         candidate = _attach_report_sources(candidate, config)
         candidate = _apply_report_cleaning(candidate, config)
+        if config.report_targets_file:
+            targets, _ = load_precomputed_report_targets(
+                Path(config.report_targets_file),
+                str(config.report_targets_column),
+                config.report_targets_sha256,
+            )
+            candidate, _ = apply_precomputed_report_targets(candidate, targets)
         has_source = candidate["report_source_text"].str.strip().str.len() > 0
         has_target = candidate["report_target"].str.len() > 0
         target_stats = _report_target_stats(candidate)

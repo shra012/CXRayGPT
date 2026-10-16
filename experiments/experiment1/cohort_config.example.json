@@ -20,5 +20,14 @@
   "near_duplicate_review_csv": null,
   "val_carveout_fraction": 0.05,
   "val_carveout_seed": 20261015,
-  "image_hash_ledger": "/path/to/mimic-cxr-jpg/2.1.0/download_ledger.csv"
+  "image_hash_ledger": "/path/to/mimic-cxr-jpg/2.1.0/download_ledger.csv",
+  "train_subset_manifest": null,
+  "train_subset_manifest_sha256": null,
+  "holdout_subject_ids_csv": null,
+  "holdout_subject_ids_sha256": null,
+  "holdout_rationale": null,
+  "near_duplicate_validation_json": null,
+  "report_targets_file": null,
+  "report_targets_column": null,
+  "report_targets_sha256": null
 }

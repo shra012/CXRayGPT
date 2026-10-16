@@ -21,6 +21,9 @@ mimic-cxr-2.0.0-*.csv/
 experiments/**/*.csv
 experiments/**/*.csv.gz
 experiments/**/*.parquet
+experiments/**/*.npz
+experiments/**/*.npy
+experiments/**/*.u8
 experiments/**/*.txt
 experiments/**/*.log
 experiments/**/locked_cohort*/

@@ -23,6 +23,11 @@
   "image_hash_ledger": "/home/shravan/Workspace/XRayGpt/data/mimic-cxr-jpg/2.1.0/download_ledger.csv",
   "train_subset_manifest": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/download_plan_B/train_subset_manifest.csv",
   "train_subset_manifest_sha256": "e3e35c0654fdd070876733bb4ca9c215bc9628cb824495183887a83f833b294b",
-  "holdout_subject_ids_csv": null,
-  "holdout_subject_ids_sha256": null
+  "holdout_subject_ids_csv": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/holdout_ms_cxr_subjects.csv",
+  "holdout_subject_ids_sha256": "4cfa0f39db8729fbd73e930d5ae0b7e6abc984305db51b756c73dc545cf63e8d",
+  "holdout_rationale": "User decision 2026-10-15: MS-CXR 1.1.0 (MIMIC-CXR-derived phrase grounding, 851 subjects) is the planned Experiment 4 localization test set, so its subjects are removed from train and from validation/prompt tuning. The official test split is never modified; MS-CXR subjects in test are kept and counted. The train subset is not refilled.",
+  "near_duplicate_validation_json": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/near_duplicate_validation/near_duplicate_validation.json",
+  "report_targets_file": null,
+  "report_targets_column": null,
+  "report_targets_sha256": null
 }

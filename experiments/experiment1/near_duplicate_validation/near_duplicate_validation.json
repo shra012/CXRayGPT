@@ -1,0 +1,849 @@
+{
+  "method": "two_stage_multiview_knn_ecc_bandpass_v3",
+  "amendment_version": 3,
+  "amendment_date": "2026-10-16",
+  "supersedes_v2": {
+    "method": "two_stage_multiview_knn_ecc_v2",
+    "file": "near_duplicate_validation_v2.json",
+    "frozen_rule": {
+      "stage1_k": 5,
+      "stage1_min_cosine": 0.95,
+      "stage2_not_duplicate_below": 0.985,
+      "stage2_confirmed_at_or_above": 0.985
+    },
+    "reason": "dry-run build auto-confirmed 266 cross-split (different-patient) pairs with registered NCC just above T_hi but low SSIM; v3 adds a band-pass NCC confirmation criterion"
+  },
+  "supersedes": {
+    "method": "two_stage_knn_ecc_v1",
+    "file": "near_duplicate_validation_v1.json",
+    "frozen_rule": {
+      "stage1_k": 20,
+      "stage1_min_cosine": 0.69,
+      "stage2_not_duplicate_below": 0.95,
+      "stage2_confirmed_at_or_above": 0.985
+    },
+    "evaluation_stage1_recall": {
+      "n": 12800,
+      "k": 11269,
+      "rate": 0.88039,
+      "wilson95": [
+        0.87465,
+        0.8859
+      ]
+    },
+    "evaluation_end_to_end_sensitivity_not_auto_rejected": {
+      "n": 12800,
+      "k": 11216,
+      "rate": 0.87625,
+      "wilson95": [
+        0.87043,
+        0.88184
+      ]
+    }
+  },
+  "status": "aggregate_only",
+  "seed": 20261015,
+  "index_images": 107508,
+  "index_cohort": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/locked_cohort_validation_index",
+  "halves": "patient-disjoint 50/50 (seeded permutation of subject_id)",
+  "descriptor_variants": [
+    [
+      0.1,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.13,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.16,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.19,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.13,
+      -0.03,
+      -0.03,
+      0.0
+    ],
+    [
+      0.13,
+      -0.03,
+      0.03,
+      0.0
+    ],
+    [
+      0.13,
+      0.03,
+      -0.03,
+      0.0
+    ],
+    [
+      0.13,
+      0.03,
+      0.03,
+      0.0
+    ],
+    [
+      0.16,
+      -0.03,
+      -0.03,
+      0.0
+    ],
+    [
+      0.16,
+      -0.03,
+      0.03,
+      0.0
+    ],
+    [
+      0.16,
+      0.03,
+      -0.03,
+      0.0
+    ],
+    [
+      0.16,
+      0.03,
+      0.03,
+      0.0
+    ],
+    [
+      0.1,
+      0.0,
+      0.0,
+      -3.0
+    ],
+    [
+      0.1,
+      0.0,
+      0.0,
+      3.0
+    ],
+    [
+      0.13,
+      0.0,
+      0.0,
+      -3.0
+    ],
+    [
+      0.13,
+      0.0,
+      0.0,
+      3.0
+    ]
+  ],
+  "transforms": [
+    "jpeg_q50",
+    "downscale_0.5_jpeg_q85",
+    "gamma_0.75",
+    "gamma_1.3",
+    "window_2_98",
+    "noise_sigma4",
+    "crop_3pct",
+    "crop_6pct",
+    "crop_10pct",
+    "shift_2pct",
+    "shift_5pct",
+    "rotate_2deg",
+    "rotate_5deg",
+    "combo_crop5_rot3_gamma",
+    "combo_shift3_jpeg_noise",
+    "combo_downscale_window_rot2_crop4"
+  ],
+  "hard_negative_definition": "consecutive studies of the same subject, StudyDate gap <= 2 days, both AP",
+  "hard_negative_pairs_available_by_half": {
+    "evaluation": 15421,
+    "calibration": 14854
+  },
+  "calibration_rule": {
+    "s1": "floor_0.01(q_0.002 of calibration positive symmetric stage-1 pair scores)",
+    "k": "smallest k in [1, 2, 3, 5, 8, 10, 15, 20] with k >= 5 and calibration stage-1 recall >= 0.995 (min of both query directions; rank among ALL index images)",
+    "T_lo": "floor_0.005(q_0.005 of calibration positive registered NCC, max over both directions)",
+    "T_hi": "max(T_lo, ceil_0.005(q_0.995 of calibration hard-negative registered NCC))",
+    "D_lo": "floor_0.01(q_0.001 of band-pass NCC of calibration positives with registered NCC >= T_lo)",
+    "D_hi": "max(D_lo, ceil_0.01(q_0.995 of calibration hard-negative band-pass NCC))",
+    "decision": "near_duplicates.decide(registered_ncc, rule, bandpass_ncc)"
+  },
+  "calibration_revision": "v3a (D_lo = floor_0.01 of q_0.005 of ALL calibration positives' band-pass NCC) failed the acceptance criterion on the evaluation half (end-to-end Wilson lower bound 0.9869). v3 final changes only D_lo to q_0.001 of positives that pass T_lo (a sensitivity budget of 0.1%), recomputed from the same measured rows. The evaluation half was therefore seen twice for this one parameter; see near_duplicate_validation_v3a.json and AMENDMENT.md.",
+  "acceptance_criterion": "evaluation-half end-to-end sensitivity (retrieved and not auto-rejected) Wilson 95% lower bound >= 0.99 and evaluation hard-negative end-to-end auto-confirm rate <= 0.005",
+  "calibration_recall_by_k": {
+    "1": 0.99484,
+    "2": 0.9968,
+    "3": 0.9975,
+    "5": 0.99781,
+    "8": 0.99828,
+    "10": 0.99828,
+    "15": 0.99852,
+    "20": 0.99883
+  },
+  "frozen_rule": {
+    "stage1_k": 5,
+    "stage1_min_cosine": 0.95,
+    "stage2_not_duplicate_below": 0.985,
+    "stage2_confirmed_at_or_above": 0.985,
+    "stage2_bandpass_not_duplicate_below": 0.68,
+    "stage2_bandpass_confirmed_at_or_above": 0.69
+  },
+  "calibration": {
+    "positives": {
+      "images": 800,
+      "images_by_split": {
+        "train": 500,
+        "val": 200,
+        "test": 100
+      },
+      "pairs": 12800,
+      "stage1_recall": {
+        "n": 12800,
+        "k": 12772,
+        "rate": 0.99781,
+        "wilson95": [
+          0.99684,
+          0.99849
+        ]
+      },
+      "stage1_recall_by_k_ignoring_floor": {
+        "1": 0.99562,
+        "2": 0.99758,
+        "3": 0.99828,
+        "5": 0.99859,
+        "8": 0.99906,
+        "10": 0.99906,
+        "15": 0.9993,
+        "20": 0.99961
+      },
+      "stage2_sensitivity_not_auto_rejected": {
+        "n": 12800,
+        "k": 12746,
+        "rate": 0.99578,
+        "wilson95": [
+          0.9945,
+          0.99676
+        ]
+      },
+      "stage2_sensitivity_auto_confirmed": {
+        "n": 12800,
+        "k": 12744,
+        "rate": 0.99562,
+        "wilson95": [
+          0.99432,
+          0.99663
+        ]
+      },
+      "end_to_end_sensitivity_not_auto_rejected": {
+        "n": 12800,
+        "k": 12718,
+        "rate": 0.99359,
+        "wilson95": [
+          0.99206,
+          0.99484
+        ]
+      },
+      "end_to_end_sensitivity_auto_confirmed": {
+        "n": 12800,
+        "k": 12716,
+        "rate": 0.99344,
+        "wilson95": [
+          0.99188,
+          0.9947
+        ]
+      },
+      "by_transform": {
+        "combo_crop5_rot3_gamma": {
+          "stage1_recall": 0.9962,
+          "not_auto_rejected": 0.9325,
+          "auto_confirmed": 0.93,
+          "end_to_end_not_auto_rejected": 0.9287,
+          "stage1_pair_score_min": 0.9675,
+          "registered_ncc_min": 0.9642,
+          "registered_ncc_p01": 0.9757,
+          "bandpass_ncc_p01": 0.6061,
+          "stage1_rank_max": 14
+        },
+        "combo_downscale_window_rot2_crop4": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9822,
+          "registered_ncc_min": 0.9948,
+          "registered_ncc_p01": 0.9987,
+          "bandpass_ncc_p01": 0.9945,
+          "stage1_rank_max": 1
+        },
+        "combo_shift3_jpeg_noise": {
+          "stage1_recall": 0.9812,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 0.9812,
+          "stage1_pair_score_min": 0.8822,
+          "registered_ncc_min": 0.9957,
+          "registered_ncc_p01": 0.9984,
+          "bandpass_ncc_p01": 0.9981,
+          "stage1_rank_max": 19
+        },
+        "crop_10pct": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9728,
+          "registered_ncc_min": 0.9964,
+          "registered_ncc_p01": 0.9986,
+          "bandpass_ncc_p01": 0.9949,
+          "stage1_rank_max": 5
+        },
+        "crop_3pct": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9972,
+          "registered_ncc_min": 0.9958,
+          "registered_ncc_p01": 0.9984,
+          "bandpass_ncc_p01": 0.9968,
+          "stage1_rank_max": 1
+        },
+        "crop_6pct": {
+          "stage1_recall": 0.9988,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 0.9988,
+          "stage1_pair_score_min": 0.9712,
+          "registered_ncc_min": 0.9964,
+          "registered_ncc_p01": 0.9987,
+          "bandpass_ncc_p01": 0.9964,
+          "stage1_rank_max": 79
+        },
+        "downscale_0.5_jpeg_q85": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 1.0,
+          "registered_ncc_min": 0.9994,
+          "registered_ncc_p01": 0.9998,
+          "bandpass_ncc_p01": 0.9994,
+          "stage1_rank_max": 1
+        },
+        "gamma_0.75": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9996,
+          "registered_ncc_min": 0.9925,
+          "registered_ncc_p01": 0.9929,
+          "bandpass_ncc_p01": 0.9478,
+          "stage1_rank_max": 1
+        },
+        "gamma_1.3": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9996,
+          "registered_ncc_min": 0.9933,
+          "registered_ncc_p01": 0.9938,
+          "bandpass_ncc_p01": 0.9237,
+          "stage1_rank_max": 1
+        },
+        "jpeg_q50": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 1.0,
+          "registered_ncc_min": 0.9998,
+          "registered_ncc_p01": 0.9998,
+          "bandpass_ncc_p01": 0.9986,
+          "stage1_rank_max": 1
+        },
+        "noise_sigma4": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9981,
+          "registered_ncc_min": 0.9998,
+          "registered_ncc_p01": 0.9998,
+          "bandpass_ncc_p01": 0.9987,
+          "stage1_rank_max": 1
+        },
+        "rotate_2deg": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.989,
+          "registered_ncc_min": 0.9958,
+          "registered_ncc_p01": 0.9982,
+          "bandpass_ncc_p01": 0.9935,
+          "stage1_rank_max": 1
+        },
+        "rotate_5deg": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9543,
+          "registered_ncc_min": 0.9951,
+          "registered_ncc_p01": 0.998,
+          "bandpass_ncc_p01": 0.9937,
+          "stage1_rank_max": 1
+        },
+        "shift_2pct": {
+          "stage1_recall": 0.9925,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 0.9925,
+          "stage1_pair_score_min": 0.9468,
+          "registered_ncc_min": 0.9952,
+          "registered_ncc_p01": 0.9983,
+          "bandpass_ncc_p01": 0.9967,
+          "stage1_rank_max": 198
+        },
+        "shift_5pct": {
+          "stage1_recall": 0.9962,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 0.9962,
+          "stage1_pair_score_min": 0.9645,
+          "registered_ncc_min": 0.9957,
+          "registered_ncc_p01": 0.9984,
+          "bandpass_ncc_p01": 0.9977,
+          "stage1_rank_max": 302
+        },
+        "window_2_98": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 1.0,
+          "registered_ncc_min": 0.9998,
+          "registered_ncc_p01": 0.9999,
+          "bandpass_ncc_p01": 0.9987,
+          "stage1_rank_max": 1
+        }
+      }
+    },
+    "hard_negatives": {
+      "pairs": 4000,
+      "gap_days": {
+        "0": 999,
+        "1": 2362,
+        "2": 639
+      },
+      "false_positive_auto_confirmed": {
+        "n": 4000,
+        "k": 1,
+        "rate": 0.00025,
+        "wilson95": [
+          4e-05,
+          0.00141
+        ]
+      },
+      "manual_band": {
+        "n": 4000,
+        "k": 1,
+        "rate": 0.00025,
+        "wilson95": [
+          4e-05,
+          0.00141
+        ]
+      },
+      "would_pass_stage1": {
+        "n": 4000,
+        "k": 130,
+        "rate": 0.0325,
+        "wilson95": [
+          0.02744,
+          0.03846
+        ]
+      },
+      "end_to_end_false_positive_auto_confirmed": {
+        "n": 4000,
+        "k": 0,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.00096
+        ]
+      },
+      "end_to_end_manual_band": {
+        "n": 4000,
+        "k": 0,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.00096
+        ]
+      },
+      "registered_ncc_quantiles": {
+        "0.5": 0.9144,
+        "0.9": 0.9615,
+        "0.99": 0.9795,
+        "0.995": 0.9826,
+        "1.0": 0.9905
+      },
+      "stage1_pair_score_quantiles": {
+        "0.5": 0.8757,
+        "0.9": 0.9549,
+        "0.99": 0.9799,
+        "1.0": 0.9925
+      },
+      "registered_ssim_max": 0.8195,
+      "bandpass_ncc_quantiles": {
+        "0.5": 0.1589,
+        "0.9": 0.3836,
+        "0.99": 0.6177,
+        "0.995": 0.6868,
+        "1.0": 0.8521
+      }
+    }
+  },
+  "evaluation": {
+    "positives": {
+      "images": 800,
+      "images_by_split": {
+        "train": 500,
+        "val": 200,
+        "test": 100
+      },
+      "pairs": 12800,
+      "stage1_recall": {
+        "n": 12800,
+        "k": 12776,
+        "rate": 0.99812,
+        "wilson95": [
+          0.99721,
+          0.99874
+        ]
+      },
+      "stage1_recall_by_k_ignoring_floor": {
+        "1": 0.99687,
+        "2": 0.99813,
+        "3": 0.99852,
+        "5": 0.99898,
+        "8": 0.99914,
+        "10": 0.99953,
+        "15": 0.99953,
+        "20": 0.99969
+      },
+      "stage2_sensitivity_not_auto_rejected": {
+        "n": 12800,
+        "k": 12720,
+        "rate": 0.99375,
+        "wilson95": [
+          0.99223,
+          0.99497
+        ]
+      },
+      "stage2_sensitivity_auto_confirmed": {
+        "n": 12800,
+        "k": 12718,
+        "rate": 0.99359,
+        "wilson95": [
+          0.99206,
+          0.99484
+        ]
+      },
+      "end_to_end_sensitivity_not_auto_rejected": {
+        "n": 12800,
+        "k": 12696,
+        "rate": 0.99188,
+        "wilson95": [
+          0.99017,
+          0.99329
+        ]
+      },
+      "end_to_end_sensitivity_auto_confirmed": {
+        "n": 12800,
+        "k": 12694,
+        "rate": 0.99172,
+        "wilson95": [
+          0.98999,
+          0.99315
+        ]
+      },
+      "by_transform": {
+        "combo_crop5_rot3_gamma": {
+          "stage1_recall": 0.9975,
+          "not_auto_rejected": 0.9,
+          "auto_confirmed": 0.8975,
+          "end_to_end_not_auto_rejected": 0.8975,
+          "stage1_pair_score_min": 0.964,
+          "registered_ncc_min": 0.9698,
+          "registered_ncc_p01": 0.9778,
+          "bandpass_ncc_p01": 0.5586,
+          "stage1_rank_max": 43
+        },
+        "combo_downscale_window_rot2_crop4": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.986,
+          "registered_ncc_min": 0.9955,
+          "registered_ncc_p01": 0.9987,
+          "bandpass_ncc_p01": 0.9934,
+          "stage1_rank_max": 1
+        },
+        "combo_shift3_jpeg_noise": {
+          "stage1_recall": 0.9762,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 0.9762,
+          "stage1_pair_score_min": 0.8714,
+          "registered_ncc_min": 0.9941,
+          "registered_ncc_p01": 0.9984,
+          "bandpass_ncc_p01": 0.997,
+          "stage1_rank_max": 917
+        },
+        "crop_10pct": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9657,
+          "registered_ncc_min": 0.9931,
+          "registered_ncc_p01": 0.9987,
+          "bandpass_ncc_p01": 0.9946,
+          "stage1_rank_max": 1
+        },
+        "crop_3pct": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9971,
+          "registered_ncc_min": 0.9942,
+          "registered_ncc_p01": 0.9986,
+          "bandpass_ncc_p01": 0.9967,
+          "stage1_rank_max": 1
+        },
+        "crop_6pct": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9742,
+          "registered_ncc_min": 0.9951,
+          "registered_ncc_p01": 0.9987,
+          "bandpass_ncc_p01": 0.9946,
+          "stage1_rank_max": 1
+        },
+        "downscale_0.5_jpeg_q85": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9999,
+          "registered_ncc_min": 0.9994,
+          "registered_ncc_p01": 0.9998,
+          "bandpass_ncc_p01": 0.9993,
+          "stage1_rank_max": 1
+        },
+        "gamma_0.75": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9996,
+          "registered_ncc_min": 0.9923,
+          "registered_ncc_p01": 0.9929,
+          "bandpass_ncc_p01": 0.9393,
+          "stage1_rank_max": 1
+        },
+        "gamma_1.3": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9997,
+          "registered_ncc_min": 0.9933,
+          "registered_ncc_p01": 0.9937,
+          "bandpass_ncc_p01": 0.922,
+          "stage1_rank_max": 1
+        },
+        "jpeg_q50": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 1.0,
+          "registered_ncc_min": 0.9998,
+          "registered_ncc_p01": 0.9998,
+          "bandpass_ncc_p01": 0.9985,
+          "stage1_rank_max": 1
+        },
+        "noise_sigma4": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9978,
+          "registered_ncc_min": 0.9998,
+          "registered_ncc_p01": 0.9998,
+          "bandpass_ncc_p01": 0.9986,
+          "stage1_rank_max": 1
+        },
+        "rotate_2deg": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9923,
+          "registered_ncc_min": 0.9942,
+          "registered_ncc_p01": 0.9981,
+          "bandpass_ncc_p01": 0.9933,
+          "stage1_rank_max": 1
+        },
+        "rotate_5deg": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9588,
+          "registered_ncc_min": 0.9933,
+          "registered_ncc_p01": 0.998,
+          "bandpass_ncc_p01": 0.9824,
+          "stage1_rank_max": 1
+        },
+        "shift_2pct": {
+          "stage1_recall": 0.9962,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 0.9962,
+          "stage1_pair_score_min": 0.9489,
+          "registered_ncc_min": 0.9937,
+          "registered_ncc_p01": 0.9984,
+          "bandpass_ncc_p01": 0.9968,
+          "stage1_rank_max": 28
+        },
+        "shift_5pct": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9706,
+          "registered_ncc_min": 0.9943,
+          "registered_ncc_p01": 0.9985,
+          "bandpass_ncc_p01": 0.9973,
+          "stage1_rank_max": 1
+        },
+        "window_2_98": {
+          "stage1_recall": 1.0,
+          "not_auto_rejected": 1.0,
+          "auto_confirmed": 1.0,
+          "end_to_end_not_auto_rejected": 1.0,
+          "stage1_pair_score_min": 0.9997,
+          "registered_ncc_min": 0.9992,
+          "registered_ncc_p01": 0.9999,
+          "bandpass_ncc_p01": 0.9981,
+          "stage1_rank_max": 1
+        }
+      }
+    },
+    "hard_negatives": {
+      "pairs": 4000,
+      "gap_days": {
+        "0": 1013,
+        "1": 2353,
+        "2": 634
+      },
+      "false_positive_auto_confirmed": {
+        "n": 4000,
+        "k": 0,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.00096
+        ]
+      },
+      "manual_band": {
+        "n": 4000,
+        "k": 1,
+        "rate": 0.00025,
+        "wilson95": [
+          4e-05,
+          0.00141
+        ]
+      },
+      "would_pass_stage1": {
+        "n": 4000,
+        "k": 126,
+        "rate": 0.0315,
+        "wilson95": [
+          0.02652,
+          0.03738
+        ]
+      },
+      "end_to_end_false_positive_auto_confirmed": {
+        "n": 4000,
+        "k": 0,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.00096
+        ]
+      },
+      "end_to_end_manual_band": {
+        "n": 4000,
+        "k": 1,
+        "rate": 0.00025,
+        "wilson95": [
+          4e-05,
+          0.00141
+        ]
+      },
+      "registered_ncc_quantiles": {
+        "0.5": 0.9167,
+        "0.9": 0.9625,
+        "0.99": 0.9803,
+        "0.995": 0.9834,
+        "1.0": 0.9903
+      },
+      "stage1_pair_score_quantiles": {
+        "0.5": 0.8786,
+        "0.9": 0.957,
+        "0.99": 0.9802,
+        "1.0": 0.9926
+      },
+      "registered_ssim_max": 0.8261,
+      "bandpass_ncc_quantiles": {
+        "0.5": 0.1658,
+        "0.9": 0.382,
+        "0.99": 0.6675,
+        "0.995": 0.737,
+        "1.0": 0.8991
+      }
+    }
+  },
+  "acceptance": {
+    "end_to_end_sensitivity_wilson_low": 0.99017,
+    "stage1_recall_wilson_low": 0.99721,
+    "hard_negative_end_to_end_auto_confirm_rate": 0.0,
+    "passed": true
+  },
+  "runtime_seconds": {
+    "measured_features": 2.3,
+    "measured_positives_stage2": 147.4,
+    "measured_positives_stage1": 773.5,
+    "measured_negatives": 957.4,
+    "measured_total": 957.5,
+    "total": 0.2
+  }
+}

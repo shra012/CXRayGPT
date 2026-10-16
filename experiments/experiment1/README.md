@@ -90,11 +90,12 @@ recorded in `protocol.json` (`design_decision_date`, `input_conditions`,
   coexist with `Support Devices`, matching the official table semantics.
 - Exact duplicates: identifier checks, report hashes, and image SHA-256 (see
   decision 5). Exact cross-split image duplicates are all excluded. Within-split
-  duplicates retain one deterministic record. Perceptual dHash candidates enter
-  a manual review queue, and unresolved cross-split candidates fail the gate. A
-  review CSV may record each candidate as `not_duplicate` or
-  `confirmed_duplicate`; the latter is removed deterministically on the next
-  build.
+  duplicates retain one deterministic record. Near duplicates use the validated
+  two-stage method of protocol amendment v3 (see "Near-duplicate audit" below);
+  the original dHash queue was retired by that amendment. Pairs the frozen rule
+  cannot decide (manual band) need review, and unresolved cross-split pairs fail
+  the gate. A review CSV may record each pair as `not_duplicate` or
+  `confirmed_duplicate`; it overrides the rule on the next build.
 
 ## Report section rule
 
@@ -186,6 +187,8 @@ Configs in this directory:
   subset, with output in `locked_cohort_dryrun/`. It is a dry run, not the
   locked cohort.
 
+All three set the MS-CXR subject holdout and `near_duplicate_validation_json`.
+
 ### Optional population restrictions
 
 - `train_subset_manifest` + `train_subset_manifest_sha256`: a CSV of
@@ -198,35 +201,93 @@ Configs in this directory:
   as `train_not_in_prespecified_subset`. This reason is counted, but it is not
   an image-availability failure. Val and test are never subset; a manifest pair
   that maps to val or test fails the build. The gate check
-  `train_subset_manifest_fully_matched` requires every manifest study to be
-  among the selected train candidates. Provenance (path, SHA-256, and the
+  `train_subset_manifest_fully_matched` requires every manifest study (except
+  studies of holdout subjects, counted as `manifest_pairs_removed_by_holdout`)
+  to be among the selected train candidates. Provenance (path, SHA-256, and the
   sibling `train_subset_summary.json` seed/fraction) is recorded in
   `protocol.json` and in `cohort_summary.json` (`train_subset`).
+  **Patient-level application.** The subset was drawn by patient, but
+  `make_train_subset.py` listed only studies that have an official CheXpert
+  label row. A subset patient can therefore have extra candidate studies that
+  are not in the manifest (the first dry run found 2 such patients, 8 studies).
+  These are excluded as `train_subset_patient_study_not_in_manifest`, and the
+  gate check `train_subset_patient_level` requires every such study to lack an
+  official label row, so it could never enter the cohort anyway. The applied
+  subset is thus every labelled study of every chosen patient.
 - `holdout_subject_ids_csv` + `holdout_subject_ids_sha256` (default null): a
-  subject list, for example a future MS-CXR holdout. Those subjects are removed
-  from train and val and logged as `holdout_subject_removed`. They are applied
-  after the carve-out, so the carve-out itself does not change. The official
-  test split is never modified; holdout subjects found in test are counted.
-  When set, this adds the gate check `holdout_subjects_absent_from_train_val`.
+  subject list. Those subjects are removed from train and val and logged as
+  `holdout_subject_removed`. They are applied after the carve-out, so the
+  carve-out itself does not change, and the train subset is **not** refilled.
+  The official test split is never modified; holdout subjects found in test are
+  counted (`holdout_subjects_in_test_kept`, `final_test_patients_from_holdout`).
+  When set, this adds the gate check `holdout_subjects_absent_from_train_val`,
+  writes `holdout_prevalence_shift.csv` (train/val label prevalence of the
+  study candidates before vs after the holdout) and records its maximum
+  absolute and relative change in `subject_holdout_prevalence_shift`.
+  **Enabled (user decision 2026-10-15)** in all three configs with
+  `holdout_ms_cxr_subjects.csv` (851 MS-CXR 1.1.0 subjects, SHA-256
+  `4cfa0f39…`): MS-CXR is the planned Experiment 4 localization test set, so its
+  subjects must be unseen by training and by validation/prompt tuning.
 
-### Near-duplicate review statistics
+### Optional precomputed report targets (prepared, not enabled)
 
-`near_duplicate_review.csv` lists cross-split pairs first. Each pair carries
-statistics computed locally:
+`report_targets_file` (csv or csv.gz with `subject_id`, `study_id` and the
+column named by `report_targets_column`) plus the mandatory
+`report_targets_sha256`. Default null: targets come from the section rule and
+sentence removal above, unchanged. When set, the build verifies the checksum
+before any work, requires one row per study, and replaces each candidate's
+`report_target` with the file's value (manifest column `report_target_origin`
+= `report_targets_file`). Studies absent from the file are excluded as
+`missing_precomputed_report_target`, blank values as
+`empty_precomputed_report_target`. The section rule and sentence logs still run
+for provenance. The file's provenance and per-status counts are recorded in
+`protocol.json` (`report_targets_file`) and `cohort_summary.json`
+(`precomputed_report_targets`). This is intended for the GILBERT-based targets
+under evaluation; the comparison policy itself is not changed.
 
-- `pixel_correlation_256`, `ssim_256` and `mean_abs_diff_256`, computed on the
-  stored files converted to grayscale and resized to 256×256;
-- `same_subject`, `same_study`, `same_view`, `same_study_date` and
-  `study_date_gap_days`, from the official metadata `StudyDate`;
-- `same_original_dimensions`, from the ledger.
+### Near-duplicate audit (protocol amendment, v3)
 
-`proposed_rule_bucket` applies a **proposed, unapplied** rule
-(`PROPOSED_NEAR_DUPLICATE_RULE`): r ≥ 0.98 → `confirmed_duplicate`,
-r ≤ 0.90 → `not_duplicate`, otherwise `manual`. Bucket counts are written to
-`near_duplicate_rule_proposal.json`. Decisions still come only from
-`near_duplicate_review_csv`. Cross-split and within-split pairs are capped
-separately at `max_near_duplicate_pairs`; only cross-split truncation fails the
-gate.
+The 64-bit dHash queue was retired before any model comparison and replaced by
+a validated two-stage method in `CXRayGPT1/near_duplicates.py`:
+
+- **v1 (2026-10-15)** failed its stage-1 recall target.
+- **v2 (2026-10-16)** fixed recall, but on the dry run it auto-confirmed 266
+  cross-split pairs between different patients.
+- **v3 (2026-10-16)** adds a band-pass confirmation statistic.
+
+The full record, including both failures, is in
+`near_duplicate_validation/AMENDMENT.md`. The frozen v3 summary is
+`near_duplicate_validation/near_duplicate_validation.json`; the superseded
+records are `_v1`, `_v2` and `_v3a`.
+
+- **Stage 1.** Each image's base descriptor is indexed. Queries use 16
+  descriptor variants (zoom, diagonal offset, ±3° rotation) and take the
+  maximum cosine. The k = 5 nearest neighbours in other splits (gating) and in
+  the same split (reported) are paired, and the symmetric pair score must reach
+  0.95.
+- **Stage 2.** Affine ECC registration runs in both directions; the score is
+  the larger registered NCC. The pair is confirmed only when NCC ≥ 0.985 and
+  the band-pass (difference-of-Gaussians) NCC of the same alignment is ≥ 0.69.
+  Band-pass NCC < 0.68 is `not_duplicate`, values in between are `manual`, and
+  NCC < 0.985 is `not_duplicate`.
+- **Validation (evaluation half).** Stage-1 recall 99.81% (95% CI
+  99.72–99.87); end-to-end sensitivity 99.19% (99.02–99.33); hard negatives
+  confirmed end to end 0/4,000.
+- **Gate.** `near_duplicate_validation_json` must point at a validation summary
+  whose `frozen_rule` equals `near_duplicates.FROZEN_RULE` and whose
+  prespecified acceptance criterion passed (gate check
+  `near_duplicate_rule_validated`). The criterion is end-to-end sensitivity
+  Wilson lower bound ≥ 0.99 and hard-negative end-to-end auto-confirm rate
+  ≤ 0.5%.
+
+`near_duplicate_review.csv` (local, git-ignored) lists cross-split pairs first.
+Each pair carries the stage-1 score, the stage-2 statistics (both directions' NCC
+and the chosen alignment's SSIM and `bandpass_ncc`),
+`auto_decision`, the applied `decision` / `decision_source`, and metadata
+comparisons: `same_subject`, `same_study`, `same_view`, `same_study_date` and
+`study_date_gap_days` from the official metadata `StudyDate`, and
+`same_original_dimensions` from the ledger. Aggregates are in
+`cohort_summary.json` (`duplicate_audit.near_pair_statistics`).
 
 The local `mimic_preprossed_annotations.json` covers official-train studies
 only. It has no official split, view position, labels, or pixels, so it cannot
@@ -303,11 +364,14 @@ The build writes:
 - input checksums (including the ledger) and checksums for every output.
 
 Do not train or tune until `cohort_summary.json` says
-`completion_gate_passed: true` and any dHash review queue has been adjudicated.
+`completion_gate_passed: true` (which requires zero unresolved cross-split
+near-duplicate pairs).
 
-For adjudication, copy `near_duplicate_review.csv`, add a `decision` column with
-`not_duplicate` or `confirmed_duplicate`, and set `near_duplicate_review_csv` in
-the config to that reviewed file before rebuilding.
+For adjudication of manual-band pairs, write a CSV with `left_dicom_id`,
+`right_dicom_id` and `decision` (`not_duplicate` or `confirmed_duplicate`) for
+the reviewed pairs only (for example the `pending` rows of
+`near_duplicate_review.csv`), and set `near_duplicate_review_csv` in the config to
+that file before rebuilding. Any other decision value is rejected.
 
 To inventory the current legacy annotation export without claiming the gate is
 complete:

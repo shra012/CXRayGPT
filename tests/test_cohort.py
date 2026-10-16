@@ -4,9 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from PIL import Image
 
+from CXRayGPT1 import near_duplicates as nd
 from CXRayGPT1.cohort import (
     CohortConfig,
     MIMIC_CXR_LABELS,
@@ -14,10 +16,9 @@ from CXRayGPT1.cohort import (
     assign_validation_carveout,
     build_experiment1_cohort,
     clean_report_target,
-    compute_image_hashes,
     image_dhash,
-    near_duplicate_pair_statistics,
-    proposed_near_duplicate_bucket,
+    load_near_duplicate_validation,
+    load_precomputed_report_targets,
     sha256_file,
     extract_report_sections,
     is_lateral_view_sentence,
@@ -792,8 +793,9 @@ class PopulationRestrictionTests(unittest.TestCase):
             info = summary["train_subset"]
             self.assertTrue(info["sha256_verified"])
             self.assertEqual(info["unique_studies"], 6)
-            self.assertEqual(info["train_rows_excluded"], 6)
-            self.assertEqual(info["patients_split_by_subset"], 0)
+            self.assertEqual(info["train_rows_excluded_patient_not_in_subset"], 6)
+            self.assertEqual(info["leftover_patients"], 0)
+            self.assertTrue(summary["gate_checks"]["train_subset_patient_level"])
             stages = [item["stage"] for item in summary["flow"]]
             self.assertLess(
                 stages.index("prespecified_train_subset"), stages.index("image_availability_checks")
@@ -866,10 +868,26 @@ class PopulationRestrictionTests(unittest.TestCase):
             columns=["subject_id", "study_id", "dicom_id", "split"],
         )
         lookup = {(row.subject_id, row.study_id): row.split for row in frame.itertuples()}
-        kept, excluded, info = apply_train_subset(frame, {("1", "11")}, lookup)
+        kept, excluded, info = apply_train_subset(
+            frame, {("1", "11")}, lookup, labelled_pairs={("1", "11"), ("2", "21")}
+        )
         self.assertEqual(sorted(kept["dicom_id"]), ["a", "d", "e"])
-        self.assertEqual({row["dicom_id"] for row in excluded}, {"b", "c"})
-        self.assertEqual(info["patients_split_by_subset"], 1)
+        reasons = {row["dicom_id"]: row["reason"] for row in excluded}
+        self.assertEqual(reasons["c"], "train_not_in_prespecified_subset")
+        self.assertEqual(reasons["b"], "train_subset_patient_study_not_in_manifest")
+        self.assertEqual(info["leftover_patients"], 1)
+        # Leftover study 12 has no official label row -> patient-level subset holds.
+        self.assertEqual(info["leftover_studies_with_official_labels"], 0)
+        self.assertTrue(info["patient_level_ok"])
+        _, _, labelled = apply_train_subset(
+            frame, {("1", "11")}, lookup, labelled_pairs={("1", "11"), ("1", "12")}
+        )
+        self.assertFalse(labelled["patient_level_ok"])
+        _, _, held = apply_train_subset(
+            frame, {("1", "11"), ("9", "91")}, lookup, holdout_subjects={"9"}
+        )
+        self.assertEqual(held["manifest_pairs_removed_by_holdout"], 1)
+        self.assertEqual(held["manifest_pairs_not_among_selected_train_candidates"], 0)
 
     def test_holdout_removes_train_val_but_never_test(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -894,81 +912,337 @@ class PopulationRestrictionTests(unittest.TestCase):
             self.assertEqual(summary["subject_holdout"]["holdout_subjects_in_test_kept"], 1)
             self.assertTrue(summary["gate_checks"]["holdout_subjects_absent_from_train_val"])
             self.assertTrue(summary["gate_checks"]["official_test_untouched"])
-            # Subject 10000200 was in the subset; its studies are now unmatched.
-            self.assertFalse(summary["gate_checks"]["train_subset_manifest_fully_matched"])
+            # Subject 10000200 was in the subset; its studies count as removed by holdout.
+            self.assertTrue(summary["gate_checks"]["train_subset_manifest_fully_matched"])
+            self.assertEqual(summary["train_subset"]["manifest_pairs_removed_by_holdout"], 2)
+            self.assertEqual(summary["subject_holdout"]["holdout_test_studies_kept"], 1)
+            self.assertEqual(summary["subject_holdout"]["final_test_studies_from_holdout"], 1)
+            shift = pd.read_csv(root / "output" / "holdout_prevalence_shift.csv")
+            self.assertEqual(set(shift["split"]), {"train", "val"})
+            self.assertIn("train", summary["subject_holdout_prevalence_shift"])
             bad = CohortConfig(**{**config.__dict__, "holdout_subject_ids_sha256": "f" * 64})
             with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
                 build_experiment1_cohort(bad)
 
 
-class ImageStatisticTests(unittest.TestCase):
-    def _images(self, root):
-        base = Image.new("L", (128, 160))
-        base.putdata([(x * 7 + y * 3) % 256 for y in range(160) for x in range(128)])
-        paths = {}
-        paths["a"] = root / "a.png"
-        base.save(paths["a"])
-        paths["b"] = root / "b.png"
-        base.point(lambda value: min(255, value + 2)).save(paths["b"])
-        other = Image.new("L", (128, 160))
-        other.putdata([((x // 9) * 37 + (y // 5) * 91) % 256 for y in range(160) for x in range(128)])
-        paths["c"] = root / "c.png"
-        other.save(paths["c"])
-        return paths
+class PrecomputedReportTargetTests(unittest.TestCase):
+    """report_targets_file / report_targets_column / report_targets_sha256."""
 
-    def test_parallel_hashes_match_serial(self):
+    def _setup(self, root):
+        rows = [
+            (10000801, 50000801, "tr-0", "train", "PA"),
+            (10000802, 50000802, "tr-1", "train", "PA"),
+            (10000803, 50000803, "tr-2", "train", "PA"),
+            (10000901, 50000901, "va-0", "validate", "PA"),
+            (10000951, 50000951, "te-0", "test", "PA"),
+        ]
+        _write_synthetic_tables(root, rows)
+        pd.DataFrame(
+            {
+                "subject_id": ["10000801", "10000802", "10000901", "10000951", "19999999"],
+                "study_id": ["50000801", "50000802", "50000901", "50000951", "59999999"],
+                "target_v2": ["Lungs are clear.", "", "No effusion.", "Heart size normal.", "x"],
+            }
+        ).to_csv(root / "targets.csv.gz", index=False, compression="gzip")
+        return CohortConfig(
+            metadata_csv=str(root / "metadata.csv"),
+            split_csv=str(root / "split.csv"),
+            labels_csv=str(root / "labels.csv"),
+            image_root=str(root / "images"),
+            output_dir=str(root / "output"),
+            reports_root=str(root / "reports"),
+            val_carveout_fraction=0.0,
+            compute_image_hashes=False,
+        )
+
+    def test_default_is_unchanged_and_file_overrides_targets(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config = self._setup(root)
+            default = build_experiment1_cohort(config, workers=1)
+            self.assertIsNone(default["precomputed_report_targets"])
+            baseline = pd.read_csv(root / "output" / "manifest.csv", dtype=str)
+            self.assertNotIn("report_target_origin", baseline.columns)
+            self.assertEqual(len(baseline), 5)
+            protocol = json.loads((root / "output" / "protocol.json").read_text())
+            self.assertIsNone(protocol["report_targets_file"]["file"])
+
+            with_file = CohortConfig(
+                **{
+                    **config.__dict__,
+                    "output_dir": str(root / "output_file"),
+                    "report_targets_file": str(root / "targets.csv.gz"),
+                    "report_targets_column": "target_v2",
+                    "report_targets_sha256": _sha(root / "targets.csv.gz"),
+                }
+            )
+            summary = build_experiment1_cohort(with_file, workers=1)
+            manifest = pd.read_csv(root / "output_file" / "manifest.csv", dtype=str).set_index("dicom_id")
+            self.assertEqual(sorted(manifest.index), ["te-0", "tr-0", "va-0"])
+            self.assertEqual(manifest.loc["tr-0", "report_target"], "Lungs are clear.")
+            self.assertTrue((manifest["report_target_origin"] == "report_targets_file").all())
+            exclusions = pd.read_csv(root / "output_file" / "exclusions.csv", dtype=str)
+            reasons = dict(zip(exclusions["dicom_id"], exclusions["reason"]))
+            self.assertEqual(reasons["tr-1"], "empty_precomputed_report_target")
+            self.assertEqual(reasons["tr-2"], "missing_precomputed_report_target")
+            info = summary["precomputed_report_targets"]
+            self.assertEqual(info["rows"], 5)
+            self.assertEqual(info["column"], "target_v2")
+            self.assertEqual(
+                info["candidate_status_counts"],
+                {"ok": 3, "empty_precomputed_report_target": 1, "missing_precomputed_report_target": 1},
+            )
+            self.assertIn(str((root / "targets.csv.gz").resolve()), summary["input_checksums"])
+
+            bad = CohortConfig(**{**with_file.__dict__, "report_targets_sha256": "0" * 64})
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                build_experiment1_cohort(bad)
+            with self.assertRaisesRegex(ValueError, "report_targets_sha256 is required"):
+                build_experiment1_cohort(
+                    CohortConfig(**{**with_file.__dict__, "report_targets_sha256": None})
+                )
+            with self.assertRaisesRegex(ValueError, "set together"):
+                build_experiment1_cohort(
+                    CohortConfig(**{**with_file.__dict__, "report_targets_column": None})
+                )
+            with self.assertRaisesRegex(ValueError, "missing columns"):
+                build_experiment1_cohort(
+                    CohortConfig(**{**with_file.__dict__, "report_targets_column": "nope"})
+                )
+
+    def test_duplicate_target_rows_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "t.csv"
+            pd.DataFrame(
+                {"subject_id": ["1", "1"], "study_id": ["2", "2"], "t": ["a", "b"]}
+            ).to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                load_precomputed_report_targets(path, "t", _sha(path))
+
+
+def _smooth_field(seed, height=300, width=260):
+    """Deterministic smooth random image with chest-radiograph-like structure."""
+    rng = np.random.default_rng(seed)
+    coarse = rng.uniform(0, 255, size=(12, 10)).astype(np.float32)
+    image = Image.fromarray(coarse).resize((width, height), Image.BICUBIC)
+    base = np.asarray(image, dtype=np.float32)
+    detail = np.asarray(
+        Image.fromarray(rng.uniform(0, 255, size=(48, 40)).astype(np.float32)).resize(
+            (width, height), Image.BICUBIC
+        ),
+        dtype=np.float32,
+    )
+    return np.clip(0.7 * base + 0.3 * detail, 0, 255).astype(np.uint8)
+
+
+class NearDuplicateMethodTests(unittest.TestCase):
+    def test_extract_features_serial_parallel_and_cache(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             paths = []
             for index in range(300):
-                image = Image.new("L", (16, 16), color=index % 256)
-                image.putpixel((index % 16, 0), 255 - index % 256)
                 path = root / f"{index}.png"
-                image.save(path)
+                Image.fromarray(_smooth_field(index, 40, 36)).save(path)
                 paths.append(str(path))
-            serial = compute_image_hashes(paths, workers=1)
-            parallel = compute_image_hashes(paths, workers=3)
-            self.assertEqual(serial, parallel)
-            self.assertEqual(serial[0][5], sha256_file(Path(paths[5])))
-            self.assertEqual(serial[1][7], f"{image_dhash(Path(paths[7])):016x}")
+            sha1, dhash1, desc1, cache1 = nd.extract_features(paths, root / "c1.u8", workers=1)
+            sha2, dhash2, desc2, cache2 = nd.extract_features(paths, root / "c2.u8", workers=3)
+            self.assertEqual(sha1, sha2)
+            self.assertEqual(dhash1, dhash2)
+            np.testing.assert_allclose(desc1, desc2)
+            self.assertTrue(np.array_equal(np.asarray(cache1), np.asarray(cache2)))
+            self.assertEqual(sha1[5], sha256_file(Path(paths[5])))
+            self.assertEqual(dhash1[7], f"{image_dhash(Path(paths[7])):016x}")
+            self.assertEqual(desc1.shape, (300, len(nd.DESCRIPTOR_VARIANTS), nd.DESCRIPTOR_DIM))
+            np.testing.assert_allclose(np.linalg.norm(desc1, axis=2), 1.0, atol=1e-5)
+            self.assertTrue(
+                np.array_equal(np.asarray(cache1[9]), nd.stage2_array(nd.load_gray(paths[9])))
+            )
+            # Variant 0 is the base descriptor; variants come from the 256 px array.
+            np.testing.assert_allclose(desc1[9, 0], nd.stage1_descriptor(nd.load_gray(paths[9])), atol=1e-6)
+            np.testing.assert_allclose(desc1[9], nd.descriptor_variants(np.asarray(cache1[9])), atol=1e-6)
 
-    def test_pair_statistics_and_proposed_buckets(self):
+    def test_descriptor_variants_and_symmetric_scores(self):
+        self.assertEqual(nd.DESCRIPTOR_VARIANTS[0], (0.10, 0.0, 0.0, 0.0))
+        self.assertEqual(len(set(nd.DESCRIPTOR_VARIANTS)), len(nd.DESCRIPTOR_VARIANTS))
+        gray = _smooth_field(5)
+        variants = nd.descriptor_variants(nd.stage2_array(gray))
+        self.assertEqual(variants.shape, (len(nd.DESCRIPTOR_VARIANTS), nd.DESCRIPTOR_DIM))
+        # A non-square input is resized to the stage-2 array first.
+        np.testing.assert_allclose(nd.descriptor_variants(gray), variants, atol=1e-6)
+        stack = np.stack([nd.descriptor_variants(nd.stage2_array(_smooth_field(seed))) for seed in range(6)])
+        base = stack[:, 0]
+        single = nd.query_similarity(stack[2], base)
+        batch = nd.query_similarity(stack, base)
+        np.testing.assert_allclose(single, batch[2], atol=1e-6)
+        np.testing.assert_allclose(batch[np.arange(6), np.arange(6)], 1.0, atol=1e-5)
+        self.assertTrue((batch >= stack[:, 0] @ base.T - 1e-6).all())
+        left, right = np.array([0, 1, 2]), np.array([3, 4, 5])
+        np.testing.assert_allclose(
+            nd.pair_scores(stack, left, right), nd.pair_scores(stack, right, left), atol=1e-6
+        )
+        self.assertEqual(nd.neighbour_rank(stack[2], stack, 2), 1)
+        self.assertEqual(
+            nd.neighbour_rank(stack[2], stack, 3, exclude=2),
+            nd.neighbour_rank(stack[2], np.delete(stack, 2, 0), 2),
+        )
+
+    def test_query_variants_retrieve_zoomed_and_rotated_copies(self):
+        rng = np.random.default_rng(3)
+        originals = [_smooth_field(100 + seed) for seed in range(24)]
+        copies = {
+            0: "crop_10pct",
+            1: "shift_5pct",
+            2: "combo_crop5_rot3_gamma",
+            3: "rotate_5deg",
+        }
+        arrays = [nd.stage2_array(gray) for gray in originals]
+        arrays += [nd.stage2_array(nd.apply_transform(originals[i], name, rng)) for i, name in copies.items()]
+        arrays += [nd.stage2_array(_smooth_field(500 + seed)) for seed in range(8)]
+        stack = np.stack([nd.descriptor_variants(array) for array in arrays])
+        groups = ["train"] * 24 + ["test"] * (len(arrays) - 24)
+        left, right, score = nd.knn_candidates(stack, groups, 1, "cross", chunk=5)
+        pairs = dict(((a, b), c) for a, b, c in zip(left.tolist(), right.tolist(), score.tolist()))
+        for position, source in enumerate(copies):
+            with self.subTest(transform=copies[source]):
+                key = (source, 24 + position)
+                self.assertIn(key, pairs)
+                self.assertGreater(pairs[key], 0.9)
+        # Every pair is cross-split and scores are symmetric pair scores.
+        self.assertTrue(all(groups[a] != groups[b] for a, b in zip(left, right)))
+        np.testing.assert_allclose(score, nd.pair_scores(stack, left, right), atol=1e-6)
+
+    def test_knn_candidates_cross_and_within(self):
+        rng = np.random.default_rng(0)
+        base = rng.normal(size=(6, 8)).astype(np.float32)
+        descriptors = np.concatenate([base, base + 0.01 * rng.normal(size=base.shape)])
+        descriptors /= np.linalg.norm(descriptors, axis=1, keepdims=True)
+        groups = ["train"] * 6 + ["test"] * 6
+        left, right, cosine = nd.knn_candidates(descriptors, groups, 1, "cross", chunk=4)
+        pairs = set(zip(left.tolist(), right.tolist()))
+        self.assertEqual(pairs, {(index, index + 6) for index in range(6)})
+        self.assertTrue((cosine > 0.99).all())
+        left, right, _ = nd.knn_candidates(descriptors, groups, 2, "within")
+        for a, b in zip(left, right):
+            self.assertEqual(groups[a], groups[b])
+            self.assertNotEqual(a, b)
+        hashes = [str(index % 6) for index in range(12)]
+        left, _, _ = nd.knn_candidates(descriptors, groups, 1, "cross", exclude_same=hashes)
+        self.assertTrue(all(groups[a] == "train" for a in left))
+        self.assertEqual(nd.neighbour_rank(descriptors[6], descriptors, 0) <= 2, True)
+
+    def test_stage2_registration_tolerates_geometry(self):
+        rng = np.random.default_rng(1)
+        gray = _smooth_field(11)
+        reference = nd.stage2_array(gray)
+        for name in nd.POSITIVE_TRANSFORMS:
+            with self.subTest(transform=name):
+                moved = nd.stage2_array(nd.apply_transform(gray, name, rng))
+                self.assertGreater(nd.stage2_score(reference, moved)["registered_ncc"], 0.9)
+        crop = nd.stage2_array(nd.apply_transform(gray, "crop_10pct", rng))
+        result = nd.stage2_score(reference, crop)
+        self.assertGreater(result["registered_ncc"], 0.97)
+        self.assertTrue(result["warp_plausible"])
+        self.assertGreater(result["registered_ncc"], result["identity_ncc"])
+        other = nd.stage2_array(_smooth_field(99))
+        self.assertLess(nd.stage2_score(reference, other)["registered_ncc"], 0.9)
+        # Band-pass NCC: high for a copy, low for an unrelated image.
+        self.assertGreater(result["bandpass_ncc"], 0.9)
+        self.assertLess(nd.stage2_score(reference, other)["bandpass_ncc"], 0.5)
+        self.assertEqual(set(nd.STAGE2_COLUMNS), set(result))
+        # Symmetric: the score is the max over both registration directions.
+        forward = nd.stage2_score(reference, crop)
+        backward = nd.stage2_score(crop, reference)
+        self.assertAlmostEqual(forward["registered_ncc"], backward["registered_ncc"], places=6)
+        self.assertAlmostEqual(
+            forward["registered_ncc"],
+            max(forward["registered_ncc_forward"], forward["registered_ncc_backward"]),
+            places=6,
+        )
+        self.assertIn(forward["direction"], {"forward", "backward"})
+
+    def test_decide_and_wilson(self):
+        rule = {"stage2_not_duplicate_below": 0.9, "stage2_confirmed_at_or_above": 0.97}
+        self.assertEqual(nd.decide(0.97, rule), "confirmed_duplicate")
+        self.assertEqual(nd.decide(0.95, rule), "manual")
+        self.assertEqual(nd.decide(0.89, rule), "not_duplicate")
+        self.assertEqual(nd.decide(float("nan"), rule), "manual")
+        with self.assertRaises(ValueError):
+            nd.decide(0.5, {"stage2_not_duplicate_below": None, "stage2_confirmed_at_or_above": None})
+        banded = {**rule, "stage2_bandpass_not_duplicate_below": 0.6, "stage2_bandpass_confirmed_at_or_above": 0.75}
+        self.assertEqual(nd.decide(0.99, banded, 0.8), "confirmed_duplicate")
+        self.assertEqual(nd.decide(0.99, banded, 0.7), "manual")
+        self.assertEqual(nd.decide(0.99, banded, 0.5), "not_duplicate")
+        self.assertEqual(nd.decide(0.99, banded, float("nan")), "manual")
+        self.assertEqual(nd.decide(0.95, banded, 0.99), "manual")
+        self.assertEqual(nd.decide(0.80, banded, 0.99), "not_duplicate")
+        low, high = nd.wilson_interval(99, 100)
+        self.assertAlmostEqual(low, 0.9455, places=3)
+        self.assertAlmostEqual(high, 0.9982, places=3)
+
+    def test_validation_json_must_match_frozen_rule(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "validation.json"
+            frozen = {key: nd.FROZEN_RULE[key] for key in [
+                "stage1_k", "stage1_min_cosine", "stage2_not_duplicate_below", "stage2_confirmed_at_or_above",
+                "stage2_bandpass_not_duplicate_below", "stage2_bandpass_confirmed_at_or_above"]}
+            path.write_text(json.dumps({"method": nd.METHOD_NAME, "frozen_rule": frozen, "evaluation": {}}))
+            info = load_near_duplicate_validation(path)
+            self.assertEqual(info["sha256"], sha256_file(path))
+            self.assertFalse(info["acceptance_passed"])
+            path.write_text(json.dumps({
+                "method": nd.METHOD_NAME, "frozen_rule": frozen, "acceptance": {"passed": True}}))
+            self.assertTrue(load_near_duplicate_validation(path)["acceptance_passed"])
+            path.write_text(json.dumps({"method": "two_stage_knn_ecc_v1", "frozen_rule": frozen}))
+            with self.assertRaisesRegex(ValueError, "method"):
+                load_near_duplicate_validation(path)
+            path.write_text(json.dumps({"method": nd.METHOD_NAME, "frozen_rule": {**frozen, "stage1_k": 999}}))
+            with self.assertRaisesRegex(ValueError, "differs"):
+                load_near_duplicate_validation(path)
+
+    def test_build_auto_confirms_cross_split_duplicate(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            paths = self._images(root)
-            frame = pd.DataFrame(
-                [
-                    ("a", "1", "11", str(paths["a"]), "PA", "21800101"),
-                    ("b", "2", "21", str(paths["b"]), "PA", "21800101"),
-                    ("c", "1", "12", str(paths["c"]), "AP", "21800111"),
-                ],
-                columns=["dicom_id", "subject_id", "study_id", "image_path", "view_position", "StudyDate"],
-            )
-            pairs = [
-                {"left_dicom_id": "a", "right_dicom_id": "b", "left_subject_id": "1",
-                 "right_subject_id": "2", "left_split": "train", "right_split": "test",
-                 "hamming_distance": 0, "cross_split": True},
-                {"left_dicom_id": "a", "right_dicom_id": "c", "left_subject_id": "1",
-                 "right_subject_id": "1", "left_split": "train", "right_split": "train",
-                 "hamming_distance": 3, "cross_split": False},
+            rows = [
+                (10000501, 50000501, "tr-a", "train", "PA"),
+                (10000502, 50000502, "tr-b", "train", "PA"),
+                (10000503, 50000503, "tr-c", "train", "PA"),
+                (10000601, 50000601, "va-a", "validate", "PA"),
+                (10000701, 50000701, "te-a", "test", "PA"),
+                (10000702, 50000702, "te-b", "test", "PA"),
             ]
-            stats = near_duplicate_pair_statistics(pairs, frame, workers=1)
-            self.assertGreater(stats[0]["pixel_correlation_256"], 0.99)
-            self.assertGreater(stats[0]["ssim_256"], 0.9)
-            self.assertEqual(stats[0]["proposed_rule_bucket"], "confirmed_duplicate")
-            self.assertFalse(stats[0]["same_subject"])
-            self.assertTrue(stats[0]["same_study_date"])
-            self.assertTrue(stats[1]["same_subject"])
-            self.assertFalse(stats[1]["same_study"])
-            self.assertEqual(stats[1]["study_date_gap_days"], 10)
-            self.assertFalse(stats[1]["same_view"])
-            self.assertLess(stats[1]["pixel_correlation_256"], 0.9)
-            self.assertEqual(stats[1]["proposed_rule_bucket"], "not_duplicate")
-            self.assertEqual(stats[0]["decision"] if "decision" in stats[0] else "", "")
-        self.assertEqual(proposed_near_duplicate_bucket(0.98), "confirmed_duplicate")
-        self.assertEqual(proposed_near_duplicate_bucket(0.95), "manual")
-        self.assertEqual(proposed_near_duplicate_bucket(0.90), "not_duplicate")
-        self.assertEqual(proposed_near_duplicate_bucket(float("nan")), "manual")
+            _write_synthetic_tables(root, rows)
+            fields = {row[2]: _smooth_field(index + 30) for index, row in enumerate(rows)}
+            # te-b is a cropped, re-encoded copy of tr-a (a leaked duplicate).
+            fields["te-b"] = nd.apply_transform(fields["tr-a"], "crop_6pct", np.random.default_rng(0))
+            for subject, study, dicom, _, _ in rows:
+                path = root / "images" / "files" / f"p{str(subject)[:2]}" / f"p{subject}" / f"s{study}" / f"{dicom}.jpg"
+                Image.fromarray(fields[dicom]).save(path, quality=92)
+            config = CohortConfig(
+                metadata_csv=str(root / "metadata.csv"),
+                split_csv=str(root / "split.csv"),
+                labels_csv=str(root / "labels.csv"),
+                image_root=str(root / "images"),
+                output_dir=str(root / "output"),
+                reports_root=str(root / "reports"),
+                val_carveout_fraction=0.0,
+            )
+            summary = build_experiment1_cohort(config, workers=1)
+            review = pd.read_csv(root / "output" / "near_duplicate_review.csv", dtype=str)
+            pair = review[
+                ((review["left_dicom_id"] == "tr-a") & (review["right_dicom_id"] == "te-b"))
+                | ((review["left_dicom_id"] == "te-b") & (review["right_dicom_id"] == "tr-a"))
+            ]
+            self.assertEqual(len(pair), 1)
+            self.assertEqual(pair["decision"].iloc[0], "confirmed_duplicate")
+            self.assertEqual(pair["decision_source"].iloc[0], "frozen_rule")
+            exclusions = pd.read_csv(root / "output" / "exclusions.csv", dtype=str)
+            dropped = set(exclusions.loc[exclusions["reason"] == "confirmed_near_image_duplicate", "dicom_id"])
+            self.assertEqual(dropped, {"tr-a", "te-b"})
+            others = review.drop(pair.index)
+            self.assertTrue((others["decision"] != "confirmed_duplicate").all())
+            self.assertFalse(summary["gate_checks"]["near_duplicate_rule_validated"])
+            self.assertFalse((root / "output" / "_near_duplicate_cache.u8").exists())
+            self.assertTrue((root / "output" / "figures" / "duplicate_overlap_audit.png").is_file())
 
 
 if __name__ == "__main__":
