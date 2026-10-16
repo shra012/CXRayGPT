@@ -20,6 +20,12 @@ Examples::
     python3 scripts/evaluate_predictions.py mdd --a A_val.csv --b B_val.csv
     python3 scripts/evaluate_predictions.py chexbert-label --manifest-column target_original --split val --out ref_val.csv
 
+    # P6(7): score only the frozen 2,500-study val selection subset (evaluate/compare/mdd);
+    # the CSV's SHA-256 is checked against --study-list-checksums
+    # (default experiments/experiment2/subsets/checksums.sha256) and recorded in the outputs
+    python3 scripts/evaluate_predictions.py evaluate --split val --gen-labels gen_val.csv --ref-labels ref_val.csv \\
+        --study-list experiments/experiment2/subsets/val_selection_subset.csv
+
 See ``xraybench/evaluate.py`` for the prediction file format.
 """
 import sys

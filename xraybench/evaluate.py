@@ -24,8 +24,16 @@ labels always come from the locked manifest, never from the prediction file.
 Rules enforced
 --------------
 - Locked manifest SHA-256 must equal the frozen value (protocol 1).
-- Every study of the evaluated split (after optional ``--where`` subgroup filters) must be
-  present exactly once per seed; no extra or other-split rows.
+- Every study of the evaluated population (the split, restricted by an optional
+  ``--study-list`` and optional ``--where`` subgroup filters) must be present exactly once
+  per seed; no other-split rows (same-split rows outside the population are ignored).
+- Study-list filter (PROTOCOL_AMENDMENTS P6(7)): ``--study-list <csv>`` (column
+  ``study_id``) restricts the population to the listed studies. The CSV's SHA-256 must
+  match its basename's entry in ``--study-list-checksums`` (default
+  ``experiments/experiment2/subsets/checksums.sha256``); an unlisted file, a mismatch, or
+  any listed study absent from the evaluated split is refused. The list path and SHA-256
+  are recorded in the results JSON (``population.study_list``) and the runs.jsonl record
+  (``data.study_list``). Thresholds/calibration are still fit on the full val split.
 - Test-access guard: ``--split test`` is refused unless ``--test-run --reason "..."`` is
   given; every allowed test access is appended to ``experiments/test_access_log.csv``
   (timestamp, experiment, model, seeds, reason, git commit, config hash; no data).
@@ -90,6 +98,13 @@ class TestAccessError(PermissionError):
 
 class PredictionError(ValueError):
     pass
+
+
+class StudyListError(PredictionError):
+    """A study-ID list failed its checksum or does not fit the evaluated split."""
+
+
+DEFAULT_STUDY_LIST_CHECKSUMS = REPO_ROOT / "experiments" / "experiment2" / "subsets" / "checksums.sha256"
 
 
 # ----------------------------------------------------------------------- utils
@@ -232,6 +247,51 @@ def load_manifest(path: Path = LOCKED_MANIFEST, expected_sha256: Optional[str] =
     return df, info
 
 
+def _checksum_for(checksums_path, name: str) -> Optional[str]:
+    """SHA-256 listed for ``name`` (basename) in a ``sha256sum``-style file."""
+    for line in Path(checksums_path).read_text().splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1].lstrip("*") == name:
+            return parts[0]
+    return None
+
+
+def load_study_list(path, *, checksums_path=DEFAULT_STUDY_LIST_CHECKSUMS, expected_sha256: Optional[str] = None
+                    ) -> Tuple[np.ndarray, Dict[str, object]]:
+    """Read the ``study_id`` column of a frozen subset CSV after verifying its SHA-256.
+
+    Same rules as :func:`xraybench.data.load_study_list` (which is not imported here so that
+    the evaluation harness stays torch-free): the expected hash is ``expected_sha256`` or the
+    entry for the file's basename in ``checksums_path``; unlisted files, mismatches, blank,
+    non-integer or duplicate IDs and empty lists are refused. Returns (int64 study_ids in
+    file order, info with path / sha256 / checksums path / count)."""
+    path = Path(path)
+    if expected_sha256 is None:
+        if checksums_path is None:
+            raise StudyListError("a study list needs a checksums file or an expected SHA-256")
+        expected_sha256 = _checksum_for(checksums_path, path.name)
+        if expected_sha256 is None:
+            raise StudyListError(f"study list {path.name} is not listed in {checksums_path}")
+    actual = sha256_file(path)
+    if actual != expected_sha256:
+        raise StudyListError(f"study list SHA-256 mismatch for {path.name}: expected {expected_sha256[:16]}..., "
+                             f"got {actual[:16]}...")
+    raw = pd.read_csv(path, usecols=["study_id"], dtype={"study_id": "string"})["study_id"].str.strip()
+    if raw.isna().any() or (raw == "").any():
+        raise StudyListError(f"{path.name}: blank study_id")
+    if not raw.str.fullmatch(r"\d+").all():
+        raise StudyListError(f"{path.name}: non-integer study_id")
+    ids = raw.astype("int64").to_numpy()
+    if len(ids) == 0:
+        raise StudyListError(f"{path.name}: empty study list")
+    if pd.Index(ids).duplicated().any():
+        raise StudyListError(f"{path.name}: duplicate study_id rows")
+    info = {"path": str(path), "sha256": actual,
+            "checksums_path": str(checksums_path) if checksums_path is not None else None,
+            "n_listed": int(len(ids))}
+    return ids, info
+
+
 def read_table(path) -> pd.DataFrame:
     path = Path(path)
     if path.suffix == ".parquet":
@@ -240,10 +300,21 @@ def read_table(path) -> pd.DataFrame:
 
 
 def select_population(manifest: pd.DataFrame, split: str, where: Sequence[str] = (),
-                      exclude_all_blank: bool = False) -> Tuple[pd.DataFrame, Dict[str, object]]:
-    """Manifest rows of ``split`` (sorted by study_id), optional subgroup filters
-    ``col=v1,v2`` (string match) and S2(a) all-blank exclusion."""
+                      exclude_all_blank: bool = False, study_ids: Optional[Sequence[int]] = None
+                      ) -> Tuple[pd.DataFrame, Dict[str, object]]:
+    """Manifest rows of ``split`` (sorted by study_id), optionally restricted to
+    ``study_ids`` (a frozen study list; every listed study must be in ``split``), then
+    optional subgroup filters ``col=v1,v2`` (string match) and S2(a) all-blank exclusion."""
     pop = manifest[manifest["split"] == split]
+    if study_ids is not None:
+        wanted = np.asarray(study_ids, dtype=np.int64)
+        if pd.Index(wanted).duplicated().any():
+            raise StudyListError("duplicate study_id in the study list")
+        present = np.isin(wanted, pop["study_id"].to_numpy())
+        if not present.all():
+            raise StudyListError(f"{int((~present).sum())} of {len(wanted)} listed studies are not in split "
+                                 f"{split!r}")
+        pop = pop[pop["study_id"].isin(wanted)]
     applied = []
     for cond in where or ():
         col, _, vals = cond.partition("=")
@@ -259,6 +330,7 @@ def select_population(manifest: pd.DataFrame, split: str, where: Sequence[str] =
     if len(pop) == 0:
         raise ValueError("empty population")
     return pop, {"split": split, "where": applied, "exclude_all_blank": bool(exclude_all_blank),
+                 "study_list_applied": study_ids is not None,
                  "n_studies": int(len(pop)), "n_patients": int(pop["subject_id"].nunique())}
 
 
@@ -457,7 +529,7 @@ def load_run_configs(paths: Sequence[str]) -> Dict[str, object]:
 
 def build_run_record(*, experiment, analysis, model_ids, split, seeds, manifest_info, args_dict,
                      inputs_sha256, params=None, access_id=None, results_path=None, run_configs=None,
-                     scorers=None, boot=None) -> Dict[str, object]:
+                     scorers=None, boot=None, study_list=None) -> Dict[str, object]:
     """Protocol section 8 reproducibility record (no MIMIC text, no row-level data)."""
     protocol_sha = sha256_file(PROTOCOL_PATH) if PROTOCOL_PATH.exists() else None
     rc = run_configs or {"run_configs": [], "incomplete_fields": list(RUN_CONFIG_EXPECTED)}
@@ -467,7 +539,7 @@ def build_run_record(*, experiment, analysis, model_ids, split, seeds, manifest_
         "seeds": [int(s) for s in seeds],
         "code": git_state(),
         "data": {**manifest_info, "protocol_sha256": protocol_sha,
-                 "protocol_verified": protocol_sha == PROTOCOL_SHA256},
+                 "protocol_verified": protocol_sha == PROTOCOL_SHA256, "study_list": study_list},
         "model_and_run_setup": rc,
         "evaluation": {
             "bootstrap": boot.describe() if boot else None,
@@ -486,6 +558,12 @@ def build_run_record(*, experiment, analysis, model_ids, split, seeds, manifest_
 
 
 # ------------------------------------------------------------------------- CLI
+def _add_study_list_args(p: argparse.ArgumentParser):
+    p.add_argument("--study-list", help="P6(7): restrict the population to the study_id column of this frozen CSV")
+    p.add_argument("--study-list-checksums", default=str(DEFAULT_STUDY_LIST_CHECKSUMS),
+                   help="sha256sum-style file that must list the study-list CSV's basename and SHA-256")
+
+
 def _common(p: argparse.ArgumentParser):
     p.add_argument("--split", required=True, choices=SPLITS)
     p.add_argument("--experiment", default="experiment2")
@@ -505,6 +583,7 @@ def _common(p: argparse.ArgumentParser):
     p.add_argument("--test-access-log", default=str(TEST_ACCESS_LOG))
     p.add_argument("--test-run", action="store_true", help="required (with --reason) for --split test")
     p.add_argument("--reason", help="purpose of this test access (logged)")
+    _add_study_list_args(p)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -538,6 +617,7 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--out")
     m.add_argument("--runs-jsonl")
     m.add_argument("--test-access-log", default=str(TEST_ACCESS_LOG))
+    _add_study_list_args(m)
     lb = sub.add_parser("chexbert-label", help="GPU: CheXbert label codes for generated or reference text")
     lb.add_argument("--predictions", help="file with generated_report or generated_report_path")
     lb.add_argument("--manifest-column", choices=("target_original", "report_target", "target_gilbert_v2"))
@@ -548,6 +628,17 @@ def build_parser() -> argparse.ArgumentParser:
     lb.add_argument("--cache", help="hash->labels .npz cache (no text)")
     lb.add_argument("--weights")
     return ap
+
+
+def _study_list(args, inputs: Optional[Dict[str, str]] = None
+                ) -> Tuple[Optional[np.ndarray], Optional[Dict[str, object]]]:
+    """Verified study list of ``--study-list`` (checked before any split access) or (None, None)."""
+    if not getattr(args, "study_list", None):
+        return None, None
+    ids, info = load_study_list(args.study_list, checksums_path=args.study_list_checksums)
+    if inputs is not None:
+        inputs[args.study_list] = info["sha256"]
+    return ids, info
 
 
 def _manifest(args):
@@ -587,6 +678,7 @@ def cmd_evaluate(args) -> Dict[str, object]:
         raise SystemExit("need --predictions and/or --gen-labels")
     inputs = {p: sha256_file(p) for p in [args.predictions, args.val_predictions, args.gen_labels, args.ref_labels,
                                           *args.params, *args.run_config] if p}
+    study_ids, slist = _study_list(args, inputs)
     peek = read_table(args.predictions or args.gen_labels)
     model_id = str(_single(peek, "model_id", "input"))
     seeds = sorted(int(s) for s in peek["seed"].unique())
@@ -596,11 +688,11 @@ def cmd_evaluate(args) -> Dict[str, object]:
                                    log_path=Path(args.test_access_log))
     t0 = time.time()
     manifest, minfo = _manifest(args)
-    pop, pinfo = select_population(manifest, args.split, args.where, args.exclude_all_blank)
+    pop, pinfo = select_population(manifest, args.split, args.where, args.exclude_all_blank, study_ids)
     Y = reference_labels(pop, args.reference)
     sid = pop["subject_id"].to_numpy()
     boot = S.PatientBootstrap(sid, args.n_boot, args.boot_seed)
-    result: Dict[str, object] = {"population": {**pinfo, "reference_policy": args.reference,
+    result: Dict[str, object] = {"population": {**pinfo, "study_list": slist, "reference_policy": args.reference,
                                                 **population_summary(pop, Y)},
                                  "model_id": model_id, "seeds": seeds, "primary_endpoint": PRIMARY_ENDPOINT}
     params = None
@@ -639,7 +731,8 @@ def cmd_evaluate(args) -> Dict[str, object]:
     record = build_run_record(experiment=args.experiment, analysis="evaluate", model_ids=model_id, split=args.split,
                               seeds=seeds, manifest_info=minfo, args_dict=vars(args), inputs_sha256=inputs,
                               params=params, access_id=access_id, results_path=out,
-                              run_configs=load_run_configs(args.run_config), scorers=scorers, boot=boot)
+                              run_configs=load_run_configs(args.run_config), scorers=scorers, boot=boot,
+                              study_list=slist)
     result["record"] = record
     write_json(out, result)
     append_jsonl(Path(args.runs_jsonl) if args.runs_jsonl else RESULTS_DIR / args.experiment / "runs.jsonl", record)
@@ -652,6 +745,7 @@ def cmd_compare(args) -> Dict[str, object]:
     paths = [args.a, args.b, args.val_a, args.val_b, args.gen_labels_a, args.gen_labels_b, args.ref_labels,
              *args.params, *args.run_config]
     inputs = {p: sha256_file(p) for p in paths if p}
+    study_ids, slist = _study_list(args, inputs)
     ida = str(_single(read_table(args.a or args.gen_labels_a), "model_id", "A"))
     idb = str(_single(read_table(args.b or args.gen_labels_b), "model_id", "B"))
     access_id = guard_split_access(args.split, args.test_run, args.reason, model_id=f"{ida}|{idb}",
@@ -660,11 +754,12 @@ def cmd_compare(args) -> Dict[str, object]:
                                    log_path=Path(args.test_access_log))
     t0 = time.time()
     manifest, minfo = _manifest(args)
-    pop, pinfo = select_population(manifest, args.split, args.where, args.exclude_all_blank)
+    pop, pinfo = select_population(manifest, args.split, args.where, args.exclude_all_blank, study_ids)
     Y = reference_labels(pop, args.reference)
     sid = pop["subject_id"].to_numpy()
     boot = S.PatientBootstrap(sid, args.n_boot, args.boot_seed)
-    result: Dict[str, object] = {"population": {**pinfo, "reference_policy": args.reference}, "model_a": ida,
+    result: Dict[str, object] = {"population": {**pinfo, "study_list": slist, "reference_policy": args.reference},
+                                 "model_a": ida,
                                  "model_b": idb, "delta": "B - A"}
     params_all = []
     seeds_all = []
@@ -705,7 +800,7 @@ def cmd_compare(args) -> Dict[str, object]:
                               seeds=sorted(set(seeds_all)), manifest_info=minfo, args_dict=vars(args),
                               inputs_sha256=inputs, params=params_all[0] if params_all else None,
                               access_id=access_id, results_path=out, run_configs=load_run_configs(args.run_config),
-                              boot=boot)
+                              boot=boot, study_list=slist)
     record["evaluation"]["params_sha256_all"] = [p["sha256"] for p in params_all]
     result["record"] = record
     write_json(out, result)
@@ -715,8 +810,11 @@ def cmd_compare(args) -> Dict[str, object]:
 
 def cmd_mdd(args) -> Dict[str, object]:
     t0 = time.time()
+    inputs = {p: sha256_file(p) for p in (args.a, args.b)}
+    study_ids, slist = _study_list(args, inputs)
     manifest, minfo = _manifest(args)
-    pop, pinfo = select_population(manifest, "val")
+    pop, pinfo = select_population(manifest, "val", study_ids=study_ids)
+    pinfo["study_list"] = slist
     Y = reference_labels(pop)
     ida, Pa, _ = load_classification_predictions(args.a, pop, "val", manifest)
     idb, Pb, _ = load_classification_predictions(args.b, pop, "val", manifest)
@@ -736,10 +834,9 @@ def cmd_mdd(args) -> Dict[str, object]:
                     Path(args.test_access_log), args.experiment),
                 "runtime_seconds": round(time.time() - t0, 2)})
     out = Path(args.out) if args.out else _default_out(args, f"{ida}_vs_{idb}", "mdd_val")
-    inputs = {p: sha256_file(p) for p in (args.a, args.b)}
     record = build_run_record(experiment=args.experiment, analysis="mdd", model_ids=[ida, idb], split="val",
                               seeds=seeds, manifest_info=minfo, args_dict=vars(args), inputs_sha256=inputs,
-                              results_path=out)
+                              results_path=out, study_list=slist)
     res["record"] = record
     write_json(out, res)
     append_jsonl(Path(args.runs_jsonl) if args.runs_jsonl else RESULTS_DIR / args.experiment / "runs.jsonl", record)
