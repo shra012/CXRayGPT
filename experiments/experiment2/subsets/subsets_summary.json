@@ -1,0 +1,1295 @@
+{
+  "script": "scripts/make_experiment2_subsets.py",
+  "script_sha256": "420d519f41840e7ec2666ef020144d8182502aa24a743643be95240768845663",
+  "make_train_subset_sha256": "e9a1874f5ce4f4465e2aa441048a2da234c186fc631c3426de4aec802fbd9c82",
+  "inputs": {
+    "manifest": {
+      "path": "experiments/experiment1/locked_cohort/manifest.csv",
+      "sha256": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733"
+    },
+    "patient_order": {
+      "path": "experiments/experiment1/download_plan_B/train_subset_manifest.csv",
+      "sha256": "e3e35c0654fdd070876733bb4ca9c215bc9628cb824495183887a83f833b294b"
+    },
+    "freeze_md": {
+      "path": "experiments/experiment1/FREEZE.md",
+      "sha256": "d28d726940a74a7e12465986b2855ba0b525e64349bb5d18c0e2596e03191995"
+    }
+  },
+  "seed": 20261015,
+  "parent_counts": {
+    "train": {
+      "patients": 27380,
+      "studies": 87765
+    },
+    "val": {
+      "patients": 3596,
+      "studies": 11218,
+      "by_split_source": {
+        "official": {
+          "patients": 483,
+          "studies": 1583
+        },
+        "train_carveout": {
+          "patients": 3113,
+          "studies": 9635
+        }
+      }
+    }
+  },
+  "generator_train_40pct": {
+    "fraction": 0.4,
+    "target_studies": 35106,
+    "patients": 11235,
+    "studies": 35106,
+    "study_fraction_of_locked_train": 0.4,
+    "patient_fraction_of_locked_train": 0.410336,
+    "rule": "locked-train patients in frozen patient_rank order (train_subset_manifest.csv); smallest patient-boundary prefix with cumulative studies >= round(fraction * locked-train studies)",
+    "prevalence_vs_locked_train": {
+      "labels_u_zero": {
+        "atelectasis": {
+          "parent_positives": 17595,
+          "parent_prevalence": 0.200479,
+          "subset_positives": 7028,
+          "subset_prevalence": 0.200194,
+          "abs_deviation": -0.000285,
+          "rel_deviation": -0.001421,
+          "primary_label": true
+        },
+        "cardiomegaly": {
+          "parent_positives": 16676,
+          "parent_prevalence": 0.190007,
+          "subset_positives": 6723,
+          "subset_prevalence": 0.191506,
+          "abs_deviation": 0.001498,
+          "rel_deviation": 0.007886,
+          "primary_label": true
+        },
+        "consolidation": {
+          "parent_positives": 3904,
+          "parent_prevalence": 0.044482,
+          "subset_positives": 1564,
+          "subset_prevalence": 0.044551,
+          "abs_deviation": 6.8e-05,
+          "rel_deviation": 0.001537,
+          "primary_label": true
+        },
+        "edema": {
+          "parent_positives": 10043,
+          "parent_prevalence": 0.114431,
+          "subset_positives": 4031,
+          "subset_prevalence": 0.114824,
+          "abs_deviation": 0.000393,
+          "rel_deviation": 0.003435,
+          "primary_label": true
+        },
+        "enlarged_cardiomediastinum": {
+          "parent_positives": 2732,
+          "parent_prevalence": 0.031129,
+          "subset_positives": 1102,
+          "subset_prevalence": 0.031391,
+          "abs_deviation": 0.000262,
+          "rel_deviation": 0.008419,
+          "primary_label": false
+        },
+        "fracture": {
+          "parent_positives": 1682,
+          "parent_prevalence": 0.019165,
+          "subset_positives": 665,
+          "subset_prevalence": 0.018943,
+          "abs_deviation": -0.000222,
+          "rel_deviation": -0.011593,
+          "primary_label": false
+        },
+        "lung_lesion": {
+          "parent_positives": 2385,
+          "parent_prevalence": 0.027175,
+          "subset_positives": 951,
+          "subset_prevalence": 0.027089,
+          "abs_deviation": -8.5e-05,
+          "rel_deviation": -0.003145,
+          "primary_label": false
+        },
+        "lung_opacity": {
+          "parent_positives": 19378,
+          "parent_prevalence": 0.220794,
+          "subset_positives": 7748,
+          "subset_prevalence": 0.220703,
+          "abs_deviation": -9.1e-05,
+          "rel_deviation": -0.000413,
+          "primary_label": true
+        },
+        "no_finding": {
+          "parent_positives": 30240,
+          "parent_prevalence": 0.344556,
+          "subset_positives": 12071,
+          "subset_prevalence": 0.343844,
+          "abs_deviation": -0.000712,
+          "rel_deviation": -0.002067,
+          "primary_label": true
+        },
+        "pleural_effusion": {
+          "parent_positives": 20040,
+          "parent_prevalence": 0.228337,
+          "subset_positives": 7990,
+          "subset_prevalence": 0.227596,
+          "abs_deviation": -0.000741,
+          "rel_deviation": -0.003244,
+          "primary_label": true
+        },
+        "pleural_other": {
+          "parent_positives": 719,
+          "parent_prevalence": 0.008192,
+          "subset_positives": 294,
+          "subset_prevalence": 0.008375,
+          "abs_deviation": 0.000182,
+          "rel_deviation": 0.022253,
+          "primary_label": false
+        },
+        "pneumonia": {
+          "parent_positives": 6125,
+          "parent_prevalence": 0.069789,
+          "subset_positives": 2433,
+          "subset_prevalence": 0.069304,
+          "abs_deviation": -0.000484,
+          "rel_deviation": -0.006939,
+          "primary_label": true
+        },
+        "pneumothorax": {
+          "parent_positives": 3677,
+          "parent_prevalence": 0.041896,
+          "subset_positives": 1486,
+          "subset_prevalence": 0.042329,
+          "abs_deviation": 0.000433,
+          "rel_deviation": 0.010335,
+          "primary_label": false
+        },
+        "support_devices": {
+          "parent_positives": 25075,
+          "parent_prevalence": 0.285706,
+          "subset_positives": 9998,
+          "subset_prevalence": 0.284795,
+          "abs_deviation": -0.000912,
+          "rel_deviation": -0.00319,
+          "primary_label": true
+        }
+      },
+      "pa_share": {
+        "parent": 0.408101,
+        "subset": 0.407851,
+        "abs_deviation": -0.000251
+      },
+      "lateral_share": {
+        "parent": 0.498821,
+        "subset": 0.498262,
+        "abs_deviation": -0.000558
+      },
+      "studies_per_patient_mean": {
+        "parent": 3.2054,
+        "subset": 3.1247
+      },
+      "max_abs_rel_deviation_primary9": 0.007886,
+      "max_abs_rel_deviation_all14": 0.022253,
+      "worst_rel_label_all14": "pleural_other",
+      "max_abs_deviation_all14": 0.001498
+    }
+  },
+  "a6_train_prefix50": {
+    "fraction": 0.5,
+    "target_studies": 43882,
+    "patients": 14003,
+    "studies": 43882,
+    "rule": "same order and cut rule as generator_train_40pct",
+    "prevalence_vs_locked_train": {
+      "labels_u_zero": {
+        "atelectasis": {
+          "parent_positives": 17595,
+          "parent_prevalence": 0.200479,
+          "subset_positives": 8769,
+          "subset_prevalence": 0.199831,
+          "abs_deviation": -0.000647,
+          "rel_deviation": -0.003228,
+          "primary_label": true
+        },
+        "cardiomegaly": {
+          "parent_positives": 16676,
+          "parent_prevalence": 0.190007,
+          "subset_positives": 8386,
+          "subset_prevalence": 0.191103,
+          "abs_deviation": 0.001096,
+          "rel_deviation": 0.005768,
+          "primary_label": true
+        },
+        "consolidation": {
+          "parent_positives": 3904,
+          "parent_prevalence": 0.044482,
+          "subset_positives": 1954,
+          "subset_prevalence": 0.044529,
+          "abs_deviation": 4.6e-05,
+          "rel_deviation": 0.001036,
+          "primary_label": true
+        },
+        "edema": {
+          "parent_positives": 10043,
+          "parent_prevalence": 0.114431,
+          "subset_positives": 5062,
+          "subset_prevalence": 0.115355,
+          "abs_deviation": 0.000924,
+          "rel_deviation": 0.008077,
+          "primary_label": true
+        },
+        "enlarged_cardiomediastinum": {
+          "parent_positives": 2732,
+          "parent_prevalence": 0.031129,
+          "subset_positives": 1377,
+          "subset_prevalence": 0.03138,
+          "abs_deviation": 0.000251,
+          "rel_deviation": 0.008064,
+          "primary_label": false
+        },
+        "fracture": {
+          "parent_positives": 1682,
+          "parent_prevalence": 0.019165,
+          "subset_positives": 833,
+          "subset_prevalence": 0.018983,
+          "abs_deviation": -0.000182,
+          "rel_deviation": -0.009501,
+          "primary_label": false
+        },
+        "lung_lesion": {
+          "parent_positives": 2385,
+          "parent_prevalence": 0.027175,
+          "subset_positives": 1192,
+          "subset_prevalence": 0.027164,
+          "abs_deviation": -1.1e-05,
+          "rel_deviation": -0.000408,
+          "primary_label": false
+        },
+        "lung_opacity": {
+          "parent_positives": 19378,
+          "parent_prevalence": 0.220794,
+          "subset_positives": 9692,
+          "subset_prevalence": 0.220865,
+          "abs_deviation": 7.1e-05,
+          "rel_deviation": 0.000321,
+          "primary_label": true
+        },
+        "no_finding": {
+          "parent_positives": 30240,
+          "parent_prevalence": 0.344556,
+          "subset_positives": 15074,
+          "subset_prevalence": 0.343512,
+          "abs_deviation": -0.001044,
+          "rel_deviation": -0.003031,
+          "primary_label": true
+        },
+        "pleural_effusion": {
+          "parent_positives": 20040,
+          "parent_prevalence": 0.228337,
+          "subset_positives": 10026,
+          "subset_prevalence": 0.228476,
+          "abs_deviation": 0.000139,
+          "rel_deviation": 0.00061,
+          "primary_label": true
+        },
+        "pleural_other": {
+          "parent_positives": 719,
+          "parent_prevalence": 0.008192,
+          "subset_positives": 368,
+          "subset_prevalence": 0.008386,
+          "abs_deviation": 0.000194,
+          "rel_deviation": 0.023656,
+          "primary_label": false
+        },
+        "pneumonia": {
+          "parent_positives": 6125,
+          "parent_prevalence": 0.069789,
+          "subset_positives": 3048,
+          "subset_prevalence": 0.069459,
+          "abs_deviation": -0.00033,
+          "rel_deviation": -0.004723,
+          "primary_label": true
+        },
+        "pneumothorax": {
+          "parent_positives": 3677,
+          "parent_prevalence": 0.041896,
+          "subset_positives": 1846,
+          "subset_prevalence": 0.042067,
+          "abs_deviation": 0.000171,
+          "rel_deviation": 0.004091,
+          "primary_label": false
+        },
+        "support_devices": {
+          "parent_positives": 25075,
+          "parent_prevalence": 0.285706,
+          "subset_positives": 12541,
+          "subset_prevalence": 0.285789,
+          "abs_deviation": 8.3e-05,
+          "rel_deviation": 0.000291,
+          "primary_label": true
+        }
+      },
+      "pa_share": {
+        "parent": 0.408101,
+        "subset": 0.40675,
+        "abs_deviation": -0.001351
+      },
+      "lateral_share": {
+        "parent": 0.498821,
+        "subset": 0.497288,
+        "abs_deviation": -0.001533
+      },
+      "studies_per_patient_mean": {
+        "parent": 3.2054,
+        "subset": 3.1338
+      },
+      "max_abs_rel_deviation_primary9": 0.008077,
+      "max_abs_rel_deviation_all14": 0.023656,
+      "worst_rel_label_all14": "pleural_other",
+      "max_abs_deviation_all14": 0.001096
+    }
+  },
+  "cv_folds": {
+    "k": 5,
+    "unit": "patient",
+    "method": {
+      "swap_iterations": 20000,
+      "swaps_accepted": 1100,
+      "candidate_cap": 2000,
+      "objective_sum_z2_before": 248.321,
+      "objective_sum_z2_after": 2.4484,
+      "objective_expected_random_assignment_approx": 255,
+      "balanced_features": 51
+    },
+    "folds": {
+      "1": {
+        "patients": 2247,
+        "studies": 7033,
+        "max_abs_rel_deviation_primary9": 0.004231,
+        "max_abs_rel_deviation_all14": 0.032239,
+        "worst_rel_label_all14": "pleural_other",
+        "pa_share_abs_deviation": -5.9e-05,
+        "labels_u_zero": {
+          "atelectasis": {
+            "positives": 1408,
+            "prevalence": 0.200199,
+            "rel_deviation": 2.7e-05
+          },
+          "cardiomegaly": {
+            "positives": 1347,
+            "prevalence": 0.191526,
+            "rel_deviation": 0.000104
+          },
+          "consolidation": {
+            "positives": 312,
+            "prevalence": 0.044362,
+            "rel_deviation": -0.004231
+          },
+          "edema": {
+            "positives": 808,
+            "prevalence": 0.114887,
+            "rel_deviation": 0.000551
+          },
+          "enlarged_cardiomediastinum": {
+            "positives": 223,
+            "prevalence": 0.031708,
+            "rel_deviation": 0.010099
+          },
+          "fracture": {
+            "positives": 133,
+            "prevalence": 0.018911,
+            "rel_deviation": -0.001678
+          },
+          "lung_lesion": {
+            "positives": 190,
+            "prevalence": 0.027015,
+            "rel_deviation": -0.002728
+          },
+          "lung_opacity": {
+            "positives": 1553,
+            "prevalence": 0.220816,
+            "rel_deviation": 0.000513
+          },
+          "no_finding": {
+            "positives": 2418,
+            "prevalence": 0.343808,
+            "rel_deviation": -0.000106
+          },
+          "pleural_effusion": {
+            "positives": 1601,
+            "prevalence": 0.227641,
+            "rel_deviation": 0.000196
+          },
+          "pleural_other": {
+            "positives": 57,
+            "prevalence": 0.008105,
+            "rel_deviation": -0.032239
+          },
+          "pneumonia": {
+            "positives": 488,
+            "prevalence": 0.069387,
+            "rel_deviation": 0.001194
+          },
+          "pneumothorax": {
+            "positives": 297,
+            "prevalence": 0.042229,
+            "rel_deviation": -0.00235
+          },
+          "support_devices": {
+            "positives": 2003,
+            "prevalence": 0.2848,
+            "rel_deviation": 2e-05
+          }
+        }
+      },
+      "2": {
+        "patients": 2247,
+        "studies": 7020,
+        "max_abs_rel_deviation_primary9": 0.005585,
+        "max_abs_rel_deviation_all14": 0.088621,
+        "worst_rel_label_all14": "pleural_other",
+        "pa_share_abs_deviation": -1.6e-05,
+        "labels_u_zero": {
+          "atelectasis": {
+            "positives": 1405,
+            "prevalence": 0.200142,
+            "rel_deviation": -0.000256
+          },
+          "cardiomegaly": {
+            "positives": 1344,
+            "prevalence": 0.191453,
+            "rel_deviation": -0.000275
+          },
+          "consolidation": {
+            "positives": 311,
+            "prevalence": 0.044302,
+            "rel_deviation": -0.005585
+          },
+          "edema": {
+            "positives": 806,
+            "prevalence": 0.114815,
+            "rel_deviation": -7.7e-05
+          },
+          "enlarged_cardiomediastinum": {
+            "positives": 220,
+            "prevalence": 0.031339,
+            "rel_deviation": -0.001644
+          },
+          "fracture": {
+            "positives": 134,
+            "prevalence": 0.019088,
+            "rel_deviation": 0.007691
+          },
+          "lung_lesion": {
+            "positives": 190,
+            "prevalence": 0.027066,
+            "rel_deviation": -0.000881
+          },
+          "lung_opacity": {
+            "positives": 1550,
+            "prevalence": 0.220798,
+            "rel_deviation": 0.000429
+          },
+          "no_finding": {
+            "positives": 2414,
+            "prevalence": 0.343875,
+            "rel_deviation": 8.8e-05
+          },
+          "pleural_effusion": {
+            "positives": 1597,
+            "prevalence": 0.227493,
+            "rel_deviation": -0.000455
+          },
+          "pleural_other": {
+            "positives": 64,
+            "prevalence": 0.009117,
+            "rel_deviation": 0.088621
+          },
+          "pneumonia": {
+            "positives": 488,
+            "prevalence": 0.069516,
+            "rel_deviation": 0.003049
+          },
+          "pneumothorax": {
+            "positives": 298,
+            "prevalence": 0.04245,
+            "rel_deviation": 0.002863
+          },
+          "support_devices": {
+            "positives": 1999,
+            "prevalence": 0.284758,
+            "rel_deviation": -0.000129
+          }
+        }
+      },
+      "3": {
+        "patients": 2247,
+        "studies": 7015,
+        "max_abs_rel_deviation_primary9": 0.002407,
+        "max_abs_rel_deviation_all14": 0.012734,
+        "worst_rel_label_all14": "pleural_other",
+        "pa_share_abs_deviation": -1e-05,
+        "labels_u_zero": {
+          "atelectasis": {
+            "positives": 1404,
+            "prevalence": 0.200143,
+            "rel_deviation": -0.000255
+          },
+          "cardiomegaly": {
+            "positives": 1343,
+            "prevalence": 0.191447,
+            "rel_deviation": -0.000307
+          },
+          "consolidation": {
+            "positives": 312,
+            "prevalence": 0.044476,
+            "rel_deviation": -0.001676
+          },
+          "edema": {
+            "positives": 806,
+            "prevalence": 0.114897,
+            "rel_deviation": 0.000636
+          },
+          "enlarged_cardiomediastinum": {
+            "positives": 221,
+            "prevalence": 0.031504,
+            "rel_deviation": 0.003609
+          },
+          "fracture": {
+            "positives": 132,
+            "prevalence": 0.018817,
+            "rel_deviation": -0.006642
+          },
+          "lung_lesion": {
+            "positives": 189,
+            "prevalence": 0.026942,
+            "rel_deviation": -0.005431
+          },
+          "lung_opacity": {
+            "positives": 1547,
+            "prevalence": 0.220527,
+            "rel_deviation": -0.000796
+          },
+          "no_finding": {
+            "positives": 2412,
+            "prevalence": 0.343835,
+            "rel_deviation": -2.8e-05
+          },
+          "pleural_effusion": {
+            "positives": 1596,
+            "prevalence": 0.227512,
+            "rel_deviation": -0.000369
+          },
+          "pleural_other": {
+            "positives": 58,
+            "prevalence": 0.008268,
+            "rel_deviation": -0.012734
+          },
+          "pneumonia": {
+            "positives": 485,
+            "prevalence": 0.069138,
+            "rel_deviation": -0.002407
+          },
+          "pneumothorax": {
+            "positives": 297,
+            "prevalence": 0.042338,
+            "rel_deviation": 0.00021
+          },
+          "support_devices": {
+            "positives": 1998,
+            "prevalence": 0.284818,
+            "rel_deviation": 8.3e-05
+          }
+        }
+      },
+      "4": {
+        "patients": 2247,
+        "studies": 7029,
+        "max_abs_rel_deviation_primary9": 0.009109,
+        "max_abs_rel_deviation_all14": 0.009109,
+        "worst_rel_label_all14": "consolidation",
+        "pa_share_abs_deviation": 3.1e-05,
+        "labels_u_zero": {
+          "atelectasis": {
+            "positives": 1407,
+            "prevalence": 0.200171,
+            "rel_deviation": -0.000115
+          },
+          "cardiomegaly": {
+            "positives": 1347,
+            "prevalence": 0.191635,
+            "rel_deviation": 0.000673
+          },
+          "consolidation": {
+            "positives": 316,
+            "prevalence": 0.044957,
+            "rel_deviation": 0.009109
+          },
+          "edema": {
+            "positives": 807,
+            "prevalence": 0.11481,
+            "rel_deviation": -0.000118
+          },
+          "enlarged_cardiomediastinum": {
+            "positives": 220,
+            "prevalence": 0.031299,
+            "rel_deviation": -0.002923
+          },
+          "fracture": {
+            "positives": 134,
+            "prevalence": 0.019064,
+            "rel_deviation": 0.006401
+          },
+          "lung_lesion": {
+            "positives": 190,
+            "prevalence": 0.027031,
+            "rel_deviation": -0.00216
+          },
+          "lung_opacity": {
+            "positives": 1551,
+            "prevalence": 0.220657,
+            "rel_deviation": -0.000207
+          },
+          "no_finding": {
+            "positives": 2417,
+            "prevalence": 0.343861,
+            "rel_deviation": 4.9e-05
+          },
+          "pleural_effusion": {
+            "positives": 1600,
+            "prevalence": 0.227628,
+            "rel_deviation": 0.00014
+          },
+          "pleural_other": {
+            "positives": 59,
+            "prevalence": 0.008394,
+            "rel_deviation": 0.002288
+          },
+          "pneumonia": {
+            "positives": 488,
+            "prevalence": 0.069427,
+            "rel_deviation": 0.001764
+          },
+          "pneumothorax": {
+            "positives": 299,
+            "prevalence": 0.042538,
+            "rel_deviation": 0.00494
+          },
+          "support_devices": {
+            "positives": 2002,
+            "prevalence": 0.28482,
+            "rel_deviation": 8.9e-05
+          }
+        }
+      },
+      "5": {
+        "patients": 2247,
+        "studies": 7009,
+        "max_abs_rel_deviation_primary9": 0.003612,
+        "max_abs_rel_deviation_all14": 0.045961,
+        "worst_rel_label_all14": "pleural_other",
+        "pa_share_abs_deviation": 5.4e-05,
+        "labels_u_zero": {
+          "atelectasis": {
+            "positives": 1404,
+            "prevalence": 0.200314,
+            "rel_deviation": 0.0006
+          },
+          "cardiomegaly": {
+            "positives": 1342,
+            "prevalence": 0.191468,
+            "rel_deviation": -0.000196
+          },
+          "consolidation": {
+            "positives": 313,
+            "prevalence": 0.044657,
+            "rel_deviation": 0.002381
+          },
+          "edema": {
+            "positives": 804,
+            "prevalence": 0.11471,
+            "rel_deviation": -0.000993
+          },
+          "enlarged_cardiomediastinum": {
+            "positives": 218,
+            "prevalence": 0.031103,
+            "rel_deviation": -0.009168
+          },
+          "fracture": {
+            "positives": 132,
+            "prevalence": 0.018833,
+            "rel_deviation": -0.005791
+          },
+          "lung_lesion": {
+            "positives": 192,
+            "prevalence": 0.027393,
+            "rel_deviation": 0.011221
+          },
+          "lung_opacity": {
+            "positives": 1547,
+            "prevalence": 0.220716,
+            "rel_deviation": 6e-05
+          },
+          "no_finding": {
+            "positives": 2410,
+            "prevalence": 0.343844,
+            "rel_deviation": -2e-06
+          },
+          "pleural_effusion": {
+            "positives": 1596,
+            "prevalence": 0.227707,
+            "rel_deviation": 0.000487
+          },
+          "pleural_other": {
+            "positives": 56,
+            "prevalence": 0.00799,
+            "rel_deviation": -0.045961
+          },
+          "pneumonia": {
+            "positives": 484,
+            "prevalence": 0.069054,
+            "rel_deviation": -0.003612
+          },
+          "pneumothorax": {
+            "positives": 295,
+            "prevalence": 0.042089,
+            "rel_deviation": -0.005675
+          },
+          "support_devices": {
+            "positives": 1996,
+            "prevalence": 0.284777,
+            "rel_deviation": -6.3e-05
+          }
+        }
+      }
+    }
+  },
+  "val_selection_subset": {
+    "target_studies": 2500,
+    "studies": 2500,
+    "patients": 798,
+    "study_fraction_of_val": 0.222856,
+    "by_split_source": {
+      "official": {
+        "stratum_studies": 1583,
+        "stratum_patients": 483,
+        "allocated_studies": 353,
+        "selected_studies": 353,
+        "selected_patients": 103,
+        "initial_sample": {
+          "patients": 108,
+          "studies": 360
+        },
+        "refinement": {
+          "swap_iterations": 30000,
+          "swaps_accepted": 82,
+          "candidate_cap": 3000,
+          "objective_sum_z2_before_refinement": 31.3308,
+          "max_abs_z_before_refinement": 1.8383,
+          "objective_sum_z2_after_refinement": 7.8591,
+          "max_abs_z_after_refinement": 1.0355,
+          "expected_sum_z2_for_simple_random_sample_approx": 51
+        },
+        "balanced_features": 51
+      },
+      "train_carveout": {
+        "stratum_studies": 9635,
+        "stratum_patients": 3113,
+        "allocated_studies": 2147,
+        "selected_studies": 2147,
+        "selected_patients": 695,
+        "initial_sample": {
+          "patients": 694,
+          "studies": 2142
+        },
+        "refinement": {
+          "swap_iterations": 30000,
+          "swaps_accepted": 250,
+          "candidate_cap": 3000,
+          "objective_sum_z2_before_refinement": 84.2961,
+          "max_abs_z_before_refinement": 3.185,
+          "objective_sum_z2_after_refinement": 0.6603,
+          "max_abs_z_after_refinement": 0.3196,
+          "expected_sum_z2_for_simple_random_sample_approx": 51
+        },
+        "balanced_features": 51
+      }
+    },
+    "prevalence_vs_val": {
+      "labels_u_zero": {
+        "atelectasis": {
+          "parent_positives": 2126,
+          "parent_prevalence": 0.189517,
+          "subset_positives": 472,
+          "subset_prevalence": 0.1888,
+          "abs_deviation": -0.000717,
+          "rel_deviation": -0.003783,
+          "primary_label": true
+        },
+        "cardiomegaly": {
+          "parent_positives": 2134,
+          "parent_prevalence": 0.19023,
+          "subset_positives": 471,
+          "subset_prevalence": 0.1884,
+          "abs_deviation": -0.00183,
+          "rel_deviation": -0.00962,
+          "primary_label": true
+        },
+        "consolidation": {
+          "parent_positives": 499,
+          "parent_prevalence": 0.044482,
+          "subset_positives": 111,
+          "subset_prevalence": 0.0444,
+          "abs_deviation": -8.2e-05,
+          "rel_deviation": -0.001845,
+          "primary_label": true
+        },
+        "edema": {
+          "parent_positives": 1311,
+          "parent_prevalence": 0.116866,
+          "subset_positives": 287,
+          "subset_prevalence": 0.1148,
+          "abs_deviation": -0.002066,
+          "rel_deviation": -0.017676,
+          "primary_label": true
+        },
+        "enlarged_cardiomediastinum": {
+          "parent_positives": 322,
+          "parent_prevalence": 0.028704,
+          "subset_positives": 73,
+          "subset_prevalence": 0.0292,
+          "abs_deviation": 0.000496,
+          "rel_deviation": 0.017284,
+          "primary_label": false
+        },
+        "fracture": {
+          "parent_positives": 244,
+          "parent_prevalence": 0.021751,
+          "subset_positives": 55,
+          "subset_prevalence": 0.022,
+          "abs_deviation": 0.000249,
+          "rel_deviation": 0.011459,
+          "primary_label": false
+        },
+        "lung_lesion": {
+          "parent_positives": 328,
+          "parent_prevalence": 0.029239,
+          "subset_positives": 77,
+          "subset_prevalence": 0.0308,
+          "abs_deviation": 0.001561,
+          "rel_deviation": 0.053398,
+          "primary_label": false
+        },
+        "lung_opacity": {
+          "parent_positives": 2387,
+          "parent_prevalence": 0.212783,
+          "subset_positives": 531,
+          "subset_prevalence": 0.2124,
+          "abs_deviation": -0.000383,
+          "rel_deviation": -0.0018,
+          "primary_label": true
+        },
+        "no_finding": {
+          "parent_positives": 3996,
+          "parent_prevalence": 0.356213,
+          "subset_positives": 889,
+          "subset_prevalence": 0.3556,
+          "abs_deviation": -0.000613,
+          "rel_deviation": -0.001722,
+          "primary_label": true
+        },
+        "pleural_effusion": {
+          "parent_positives": 2542,
+          "parent_prevalence": 0.2266,
+          "subset_positives": 563,
+          "subset_prevalence": 0.2252,
+          "abs_deviation": -0.0014,
+          "rel_deviation": -0.006179,
+          "primary_label": true
+        },
+        "pleural_other": {
+          "parent_positives": 105,
+          "parent_prevalence": 0.00936,
+          "subset_positives": 25,
+          "subset_prevalence": 0.01,
+          "abs_deviation": 0.00064,
+          "rel_deviation": 0.068381,
+          "primary_label": false
+        },
+        "pneumonia": {
+          "parent_positives": 771,
+          "parent_prevalence": 0.068729,
+          "subset_positives": 171,
+          "subset_prevalence": 0.0684,
+          "abs_deviation": -0.000329,
+          "rel_deviation": -0.004784,
+          "primary_label": true
+        },
+        "pneumothorax": {
+          "parent_positives": 462,
+          "parent_prevalence": 0.041184,
+          "subset_positives": 101,
+          "subset_prevalence": 0.0404,
+          "abs_deviation": -0.000784,
+          "rel_deviation": -0.019032,
+          "primary_label": false
+        },
+        "support_devices": {
+          "parent_positives": 3100,
+          "parent_prevalence": 0.276342,
+          "subset_positives": 690,
+          "subset_prevalence": 0.276,
+          "abs_deviation": -0.000342,
+          "rel_deviation": -0.001236,
+          "primary_label": true
+        }
+      },
+      "pa_share": {
+        "parent": 0.408896,
+        "subset": 0.4088,
+        "abs_deviation": -9.6e-05
+      },
+      "lateral_share": {
+        "parent": 0.509627,
+        "subset": 0.5096,
+        "abs_deviation": -2.7e-05
+      },
+      "studies_per_patient_mean": {
+        "parent": 3.1196,
+        "subset": 3.1328
+      },
+      "max_abs_rel_deviation_primary9": 0.017676,
+      "max_abs_rel_deviation_all14": 0.068381,
+      "worst_rel_label_all14": "pleural_other",
+      "max_abs_deviation_all14": 0.002066
+    },
+    "prevalence_vs_val_by_split_source": {
+      "official": {
+        "labels_u_zero": {
+          "atelectasis": {
+            "parent_positives": 311,
+            "parent_prevalence": 0.196462,
+            "subset_positives": 66,
+            "subset_prevalence": 0.186969,
+            "abs_deviation": -0.009494,
+            "rel_deviation": -0.048323,
+            "primary_label": true
+          },
+          "cardiomegaly": {
+            "parent_positives": 326,
+            "parent_prevalence": 0.205938,
+            "subset_positives": 68,
+            "subset_prevalence": 0.192635,
+            "abs_deviation": -0.013304,
+            "rel_deviation": -0.0646,
+            "primary_label": true
+          },
+          "consolidation": {
+            "parent_positives": 62,
+            "parent_prevalence": 0.039166,
+            "subset_positives": 16,
+            "subset_prevalence": 0.045326,
+            "abs_deviation": 0.00616,
+            "rel_deviation": 0.157269,
+            "primary_label": true
+          },
+          "edema": {
+            "parent_positives": 219,
+            "parent_prevalence": 0.138345,
+            "subset_positives": 45,
+            "subset_prevalence": 0.127479,
+            "abs_deviation": -0.010866,
+            "rel_deviation": -0.078544,
+            "primary_label": true
+          },
+          "enlarged_cardiomediastinum": {
+            "parent_positives": 49,
+            "parent_prevalence": 0.030954,
+            "subset_positives": 10,
+            "subset_prevalence": 0.028329,
+            "abs_deviation": -0.002625,
+            "rel_deviation": -0.084812,
+            "primary_label": false
+          },
+          "fracture": {
+            "parent_positives": 17,
+            "parent_prevalence": 0.010739,
+            "subset_positives": 4,
+            "subset_prevalence": 0.011331,
+            "abs_deviation": 0.000592,
+            "rel_deviation": 0.055157,
+            "primary_label": false
+          },
+          "lung_lesion": {
+            "parent_positives": 63,
+            "parent_prevalence": 0.039798,
+            "subset_positives": 17,
+            "subset_prevalence": 0.048159,
+            "abs_deviation": 0.008361,
+            "rel_deviation": 0.210081,
+            "primary_label": false
+          },
+          "lung_opacity": {
+            "parent_positives": 327,
+            "parent_prevalence": 0.20657,
+            "subset_positives": 71,
+            "subset_prevalence": 0.201133,
+            "abs_deviation": -0.005437,
+            "rel_deviation": -0.026319,
+            "primary_label": true
+          },
+          "no_finding": {
+            "parent_positives": 531,
+            "parent_prevalence": 0.335439,
+            "subset_positives": 117,
+            "subset_prevalence": 0.331445,
+            "abs_deviation": -0.003994,
+            "rel_deviation": -0.011908,
+            "primary_label": true
+          },
+          "pleural_effusion": {
+            "parent_positives": 401,
+            "parent_prevalence": 0.253316,
+            "subset_positives": 87,
+            "subset_prevalence": 0.246459,
+            "abs_deviation": -0.006858,
+            "rel_deviation": -0.027071,
+            "primary_label": true
+          },
+          "pleural_other": {
+            "parent_positives": 13,
+            "parent_prevalence": 0.008212,
+            "subset_positives": 4,
+            "subset_prevalence": 0.011331,
+            "abs_deviation": 0.003119,
+            "rel_deviation": 0.379821,
+            "primary_label": false
+          },
+          "pneumonia": {
+            "parent_positives": 103,
+            "parent_prevalence": 0.065066,
+            "subset_positives": 23,
+            "subset_prevalence": 0.065156,
+            "abs_deviation": 8.9e-05,
+            "rel_deviation": 0.001375,
+            "primary_label": true
+          },
+          "pneumothorax": {
+            "parent_positives": 63,
+            "parent_prevalence": 0.039798,
+            "subset_positives": 11,
+            "subset_prevalence": 0.031161,
+            "abs_deviation": -0.008636,
+            "rel_deviation": -0.217006,
+            "primary_label": false
+          },
+          "support_devices": {
+            "parent_positives": 472,
+            "parent_prevalence": 0.298168,
+            "subset_positives": 104,
+            "subset_prevalence": 0.294618,
+            "abs_deviation": -0.00355,
+            "rel_deviation": -0.011908,
+            "primary_label": true
+          }
+        },
+        "pa_share": {
+          "parent": 0.397979,
+          "subset": 0.396601,
+          "abs_deviation": -0.001378
+        },
+        "lateral_share": {
+          "parent": 0.484523,
+          "subset": 0.484419,
+          "abs_deviation": -0.000104
+        },
+        "studies_per_patient_mean": {
+          "parent": 3.2774,
+          "subset": 3.4272
+        },
+        "max_abs_rel_deviation_primary9": 0.157269,
+        "max_abs_rel_deviation_all14": 0.379821,
+        "worst_rel_label_all14": "pleural_other",
+        "max_abs_deviation_all14": 0.013304
+      },
+      "train_carveout": {
+        "labels_u_zero": {
+          "atelectasis": {
+            "parent_positives": 1815,
+            "parent_prevalence": 0.188376,
+            "subset_positives": 406,
+            "subset_prevalence": 0.189101,
+            "abs_deviation": 0.000725,
+            "rel_deviation": 0.003851,
+            "primary_label": true
+          },
+          "cardiomegaly": {
+            "parent_positives": 1808,
+            "parent_prevalence": 0.187649,
+            "subset_positives": 403,
+            "subset_prevalence": 0.187704,
+            "abs_deviation": 5.5e-05,
+            "rel_deviation": 0.000291,
+            "primary_label": true
+          },
+          "consolidation": {
+            "parent_positives": 437,
+            "parent_prevalence": 0.045355,
+            "subset_positives": 95,
+            "subset_prevalence": 0.044248,
+            "abs_deviation": -0.001108,
+            "rel_deviation": -0.024422,
+            "primary_label": true
+          },
+          "edema": {
+            "parent_positives": 1092,
+            "parent_prevalence": 0.113337,
+            "subset_positives": 242,
+            "subset_prevalence": 0.112715,
+            "abs_deviation": -0.000621,
+            "rel_deviation": -0.005483,
+            "primary_label": true
+          },
+          "enlarged_cardiomediastinum": {
+            "parent_positives": 273,
+            "parent_prevalence": 0.028334,
+            "subset_positives": 63,
+            "subset_prevalence": 0.029343,
+            "abs_deviation": 0.001009,
+            "rel_deviation": 0.035613,
+            "primary_label": false
+          },
+          "fracture": {
+            "parent_positives": 227,
+            "parent_prevalence": 0.02356,
+            "subset_positives": 51,
+            "subset_prevalence": 0.023754,
+            "abs_deviation": 0.000194,
+            "rel_deviation": 0.00824,
+            "primary_label": false
+          },
+          "lung_lesion": {
+            "parent_positives": 265,
+            "parent_prevalence": 0.027504,
+            "subset_positives": 60,
+            "subset_prevalence": 0.027946,
+            "abs_deviation": 0.000442,
+            "rel_deviation": 0.016073,
+            "primary_label": false
+          },
+          "lung_opacity": {
+            "parent_positives": 2060,
+            "parent_prevalence": 0.213804,
+            "subset_positives": 460,
+            "subset_prevalence": 0.214252,
+            "abs_deviation": 0.000449,
+            "rel_deviation": 0.002098,
+            "primary_label": true
+          },
+          "no_finding": {
+            "parent_positives": 3465,
+            "parent_prevalence": 0.359626,
+            "subset_positives": 772,
+            "subset_prevalence": 0.359571,
+            "abs_deviation": -5.5e-05,
+            "rel_deviation": -0.000153,
+            "primary_label": true
+          },
+          "pleural_effusion": {
+            "parent_positives": 2141,
+            "parent_prevalence": 0.222211,
+            "subset_positives": 476,
+            "subset_prevalence": 0.221705,
+            "abs_deviation": -0.000506,
+            "rel_deviation": -0.002277,
+            "primary_label": true
+          },
+          "pleural_other": {
+            "parent_positives": 92,
+            "parent_prevalence": 0.009549,
+            "subset_positives": 21,
+            "subset_prevalence": 0.009781,
+            "abs_deviation": 0.000233,
+            "rel_deviation": 0.024357,
+            "primary_label": false
+          },
+          "pneumonia": {
+            "parent_positives": 668,
+            "parent_prevalence": 0.069331,
+            "subset_positives": 148,
+            "subset_prevalence": 0.068933,
+            "abs_deviation": -0.000397,
+            "rel_deviation": -0.005729,
+            "primary_label": true
+          },
+          "pneumothorax": {
+            "parent_positives": 399,
+            "parent_prevalence": 0.041412,
+            "subset_positives": 90,
+            "subset_prevalence": 0.041919,
+            "abs_deviation": 0.000507,
+            "rel_deviation": 0.012254,
+            "primary_label": false
+          },
+          "support_devices": {
+            "parent_positives": 2628,
+            "parent_prevalence": 0.272756,
+            "subset_positives": 586,
+            "subset_prevalence": 0.272939,
+            "abs_deviation": 0.000183,
+            "rel_deviation": 0.000672,
+            "primary_label": true
+          }
+        },
+        "pa_share": {
+          "parent": 0.41069,
+          "subset": 0.410806,
+          "abs_deviation": 0.000116
+        },
+        "lateral_share": {
+          "parent": 0.513752,
+          "subset": 0.51374,
+          "abs_deviation": -1.2e-05
+        },
+        "studies_per_patient_mean": {
+          "parent": 3.0951,
+          "subset": 3.0892
+        },
+        "max_abs_rel_deviation_primary9": 0.024422,
+        "max_abs_rel_deviation_all14": 0.035613,
+        "worst_rel_label_all14": "enlarged_cardiomediastinum",
+        "max_abs_deviation_all14": 0.001108
+      }
+    }
+  },
+  "structural_checks": {
+    "generator_patient_complete": true,
+    "generator_reaches_target_minimal": true,
+    "generator_nested_in_a6_prefix50": true,
+    "generator_train_split_only": true,
+    "folds_partition_generator_set": true,
+    "val_selection_exact_size": true,
+    "val_selection_patient_complete": true,
+    "val_selection_val_split_only": true
+  },
+  "acceptance_checks_prespecified": {
+    "thresholds": {
+      "max_rel_dev_primary9_subset": 0.05,
+      "max_rel_dev_primary9_fold": 0.1,
+      "max_abs_dev_pa_share": 0.01
+    },
+    "results": {
+      "generator_primary9_rel_dev_le_0.05": true,
+      "generator_pa_abs_dev_le_0.01": true,
+      "val_selection_primary9_rel_dev_le_0.05": true,
+      "val_selection_pa_abs_dev_le_0.01": true,
+      "every_fold_primary9_rel_dev_le_0.10": true
+    }
+  },
+  "all_checks_passed": true,
+  "outputs_sha256": {
+    "generator_train_40pct.csv": "bfe3101c696a9eda0d25eefdf77b0e7ea9a5ce92d682386a275c61f48869066b",
+    "a6_train_prefix50.csv": "ee1dd546b798fea7cdd94803fe7d40c5844add1adc3ae8ab093eaf4a31ddf09f",
+    "val_selection_subset.csv": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03"
+  }
+}
