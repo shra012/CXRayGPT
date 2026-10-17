@@ -306,6 +306,8 @@ def main(argv=None) -> int:
                 out = model.generate(b.prompts, b.qformer, max_new_tokens=max_new)
             for i, r in zip(idx, out):
                 slots[i] = r
+            if args.device.startswith("cuda"):
+                torch.cuda.empty_cache()      # KV caches differ per batch: release fragments between batches
             done += len(idx)
             if k % 10 == 0:
                 n_tok = sum(r["n_new_tokens"] for r in slots if r is not None)
