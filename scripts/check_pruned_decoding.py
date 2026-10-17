@@ -110,18 +110,18 @@ def gpu_used_mib() -> Optional[int]:
 class SmiSampler(threading.Thread):
     def __init__(self, every_s: float = 0.5):
         super().__init__(daemon=True)
-        self.every, self.peak, self.n, self._stop = every_s, None, 0, threading.Event()
+        self.every, self.peak, self.n, self._halt = every_s, None, 0, threading.Event()
 
     def run(self):
-        while not self._stop.is_set():
+        while not self._halt.is_set():
             v = gpu_used_mib()
             if v is not None:
                 self.peak = v if self.peak is None else max(self.peak, v)
                 self.n += 1
-            self._stop.wait(self.every)
+            self._halt.wait(self.every)
 
     def stop(self):
-        self._stop.set()
+        self._halt.set()
         self.join(timeout=30)
 
 

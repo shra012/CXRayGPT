@@ -107,3 +107,5 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - User 2026-10-17: fix decoding loop (active-set pruning; equivalence check before use, P8); continue Exp 2 as prespecified despite C4 < DenseNet finding.
 - RUNNING [GPU]: Phase 4 G1 seed 20261015 training (~5 h), gate G-G1.
 - RUNNING [CPU]: xraybench/fast_greedy.py pruned greedy decoding + tests + GPU equivalence script.
+- DONE: G1 seed 20261015 trained (5.42 GPU-h, r=300 tok/s, peak 12.2 GB; G1-cls val macro-AUROC-9 0.750 < C4 0.775 < C1 0.836). G-G1 projected 162 h with HF decoding.
+- DONE: P8 continuous greedy decoding PASS (99.39% agreement, 0.71 s/study, x1.49). Re-cost ~143 GPU-h <= 150 -> continue Phase 4.

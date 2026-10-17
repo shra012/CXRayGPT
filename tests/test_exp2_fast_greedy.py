@@ -332,7 +332,7 @@ class TestGenerateReportsDecodeLoop(unittest.TestCase):
                 "--labels-dir", str(self.labels_dir), "--study-list", str(self.c["val_subset_csv"]),
                 "--out-dir", str(out_dir), "--max-new-tokens", "12", "--smoke", "--nonquant-dtype", "fp32",
                 "--batch-size", "3"]
-        self.assertEqual(self.gen_mod.main(base + ["--name", "hf"]), 0)
+        self.assertEqual(self.gen_mod.main(base + ["--decode-loop", "hf", "--name", "hf"]), 0)
         self.assertEqual(self.gen_mod.main(base + ["--decode-loop", "pruned", "--name", "pruned"]), 0)
         self.assertEqual(self.gen_mod.main(base + ["--decode-loop", "continuous", "--refill-min", "1",
                                                    "--name", "cont"]), 0)
@@ -353,15 +353,15 @@ class TestGenerateReportsDecodeLoop(unittest.TestCase):
         self.assertEqual(rec_c["decoding"]["refill_min"], 1)
         self.assertIn("fast_greedy.py", " ".join(rec_p["code"]["file_sha256"]))
         self.assertNotIn("generated_report", json.dumps(rec_p["decoding"]))
-        # the default stays hf until a protocol record flips it
-        self.assertEqual(self.gen_mod.parse_args(["--source", "trained"]).decode_loop, "hf")
+        # P8: no CLI default; main() resolves continuous for --source trained, hf otherwise
+        self.assertIsNone(self.gen_mod.parse_args(["--source", "trained"]).decode_loop)
 
     def test_guards(self):
         with self.assertRaises(SystemExit):
             self.gen_mod.main(["--source", "ext", *self.common(), "--decode-loop", "pruned"])
         with self.assertRaises(SystemExit):
             self.gen_mod.main(["--source", "trained", "--run-dir", str(self.run_dir), "--checkpoint", "ckpt100",
-                               *self.common(), "--refill-min", "2"])
+                               *self.common(), "--decode-loop", "hf", "--refill-min", "2"])
 
 
 if __name__ == "__main__":

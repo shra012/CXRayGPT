@@ -99,10 +99,11 @@ def parse_args(argv=None):
                         "Default 14,336 = the 14,848 MiB nvidia-smi limit (P6(8)) minus ~0.5 GB CUDA context; 0 = off")
     p.add_argument("--length-bucketing", action=argparse.BooleanOptionalAction, default=True,
                    help="P7 (trained generators): batch studies sorted by prompt length (output order unchanged)")
-    p.add_argument("--decode-loop", default="hf", choices=("hf", "pruned", "continuous"),
+    p.add_argument("--decode-loop", default=None, choices=("hf", "pruned", "continuous"),
                    help="greedy loop implementation (same decoding rule): hf = transformers.generate (P3/P7 as "
                         "run so far); pruned = drop finished rows each step (xraybench.fast_greedy); continuous = "
-                        "pruned + refill freed slots from the pending queue. Not for --source ext")
+                        "pruned + refill freed slots from the pending queue. Not for --source ext. Default (P8): "
+                        "continuous for --source trained, hf otherwise")
     p.add_argument("--refill-min", type=int, default=None,
                    help="continuous only: refill when at least this many slots are free (default batch // 8)")
     p.add_argument("--device", default="cuda")
@@ -208,6 +209,8 @@ def main(argv=None) -> int:
         raise SystemExit("decoding is fixed a priori (P3/P5); --max-new-tokens needs --smoke")
     if args.smoke_label_source and (not args.smoke or args.split != "val"):
         raise SystemExit("--smoke-label-source is for --smoke val pipeline checks only")
+    if args.decode_loop is None:  # P8 default
+        args.decode_loop = "continuous" if args.source == "trained" else "hf"
     if args.source == "ext" and args.decode_loop != "hf":
         raise SystemExit("EXT (LLaVA-Rad) runs its own HF generate at batch 1; --decode-loop must be hf")
     if args.refill_min is not None and args.decode_loop != "continuous":
