@@ -109,3 +109,5 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - RUNNING [CPU]: xraybench/fast_greedy.py pruned greedy decoding + tests + GPU equivalence script.
 - DONE: G1 seed 20261015 trained (5.42 GPU-h, r=300 tok/s, peak 12.2 GB; G1-cls val macro-AUROC-9 0.750 < C4 0.775 < C1 0.836). G-G1 projected 162 h with HF decoding.
 - DONE: P8 continuous greedy decoding PASS (99.39% agreement, 0.71 s/study, x1.49). Re-cost ~143 GPU-h <= 150 -> continue Phase 4.
+- RUNNING [GPU, detached, ~68.6 GPU-h ~3 days]: Phase 4 queue (scripts/run_phase4_queue.sh, commit 1ca7837): G1 s2-3, G0b x3, G2 x3, G4 x3, G3 x3. Status: experiments/experiment2/logs/phase4_queue.status. Restart-safe (skips finished runs).
+- RUNNING [CPU]: RadGraph F1 + GREEN implementations; Phase 5-7 orchestration scripts (dry-run only).
