@@ -102,3 +102,5 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - GitHub push to git@github.com:shra012/CXRayGPT.git (private, empty) blocked by auto-mode classifier -> user to push or grant permission.
 - DONE (6941c81): G-SMOKE. Cache built (train 87,765 + val 11,218, 4.6 GB). r=258 tok/s, g=28.9 tok/s (10x below design), peak 11.5 GB, loss 3.33->1.97, persistent thermal throttling at 85C. Decision: stop-and-ask.
 - User 2026-10-17: approve P7 throughput fixes (bf16 inference casts, gen batch 48, train micro-batch 8x2); A17 drop C1-512. Re-costed ~140-145 GPU-h, ~7 days continuous.
+- DONE: P7 equivalence PASS (bf16, batch 40; 98.39% label agreement; g=68 tok/s). Phase 1 complete (C1 0.836, C1-40 0.825, C2 0.841 val macro-AUROC-9). Phase 3 complete, G-LAB PASS (C3 0.759, C4 0.775, C4-lab 0.781, C5 0.816). Spent 9.46 GPU-h.
+- STOPPED before Phase 4: projection ~163 GPU-h after R1-R3 (> 150 ceiling). Awaiting user decision.
