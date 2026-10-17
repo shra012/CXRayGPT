@@ -8,16 +8,16 @@ this machine (PhysioNet DUA).
 
 | Item | Value |
 |---|---|
-| Code commit of the locked builds | `5b3077f96774cb0489a121d9a2711c57921f5fcb` (clean tracked tree at build start, recorded by each build in `protocol.json` → `code_version`) |
-| Docs / protocol commit | the commit following `5b3077f` (adds this file, `EXPERIMENT1_REPORT.md`, the frozen protocol and figures) |
+| Code commit of the locked builds | `d434b43dd61164d00fb74fe7a4d026cd9b8e8ea7` (clean tracked tree at build start, recorded by each build in `protocol.json` → `code_version`) |
+| Docs / protocol commit | the commit following `d434b43` (adds this file, `EXPERIMENT1_REPORT.md`, the frozen protocol and figures) |
 | Environment | `experiments/environment/ENVIRONMENT.md` (`5486b93d65e25955c73d77af24b2502429bd7e7fc18a95c8ef1227d665b88a28`); `requirements_base_frozen.txt.lock` (`7cbcdf8a…de8e`), `requirements_xraygpt_frozen.txt.lock` (`92d62ce8…2946`) |
 | Build command | `python scripts/build_experiment1_cohort.py build --config <config> --workers 16` (CPU only; workers do not change results) |
 | Runtime | primary 78 min, condition A 32 min (16 workers) |
-| Freeze record | `locked_cohort/freeze_record.json`, SHA-256 `a776996e2b65f7560ebcc723aa0bf78ac5df454f91abf5de42dfc9b4dd737262` (written after the build, so not listed in `locked_cohort/checksums.sha256`) |
+| Freeze record | `locked_cohort/freeze_record.json`, SHA-256 `58174aa3af77eb3c240ab42981f432651ea630c7092551d3878ac9db544842e3` (written after the build, so not listed in `locked_cohort/checksums.sha256`) |
 
 | Document | SHA-256 |
 |---|---|
-| `EVALUATION_PROTOCOL.md` (FROZEN) | `26db01364038b827a6916894e264aee0510742b83605570b783d7ee7b6027856` |
+| `EVALUATION_PROTOCOL.md` (FROZEN) | `e5ee350c99c282a70831ad205fda80bbb033254ba46ae20d83423e5adca3742f` |
 | `DEVIATIONS.md` | `b732bceb1b83dd792034eda83b5d8e677c3e85b89ae95754ef4b7fca48afb17a` |
 | `PRESPECIFIED_ANALYSES.md` | `1ac539ee435eda01861fc80d20de294f9d63a2c4a996eec8a35efe003f2e674a` |
 | `near_duplicate_validation/AMENDMENT.md` | `4312cdad8da08a413e30a896e3b28c7a7dbac8430b35ff5e1e0d230121e87049` |
@@ -50,15 +50,15 @@ The three target files also match `report_targets/checksums.sha256`.
 ## Outputs: primary cohort `locked_cohort/` (condition B)
 
 `completion_gate_passed: true`, 20/20 gate checks. 101,969 studies = images, 31,265
-patients. `checksums.sha256` itself: `963fd7697d2b5c0ca9c969d54ff1ff3f02863d10a400ec2bcc8899f1d4a60919`.
+patients. `checksums.sha256` itself: `3e7c354f8d67deeb65343986d550c938d479b2067997eaf964d4303c554b18da`.
 
 | File | SHA-256 |
 |---|---|
 | `manifest.csv` | `ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733` |
 | `exclusions.csv` | `b5514659c49a1663d6a6fc30a7c6e34b457b966ea62aef24260649edbd3fa903` |
 | `data_dictionary.json` | `693b12fd122c398d298e541fb4d94d432cf3c3616ae65704b4435724f4b21db1` |
-| `protocol.json` | `13a59dd59301aa13b4cbea80732bc5c087986d7bc911cd0d1571ef5abc990c63` |
-| `cohort_summary.json` | `476beab97c6e1674479d81aa6a4a88c56e65ff3f1335c0f21cd899776d77e299` |
+| `protocol.json` | `b8197a4dad51dc8612974cab1a004a149a0bfd3612b1af1b31504c3f84cfdbea` |
+| `cohort_summary.json` | `0be4b7c430c71f1648d5d46c77f3712ab472f058cce9fd531c8ac0f7198126db` |
 | `near_duplicate_review.csv` | `a92d35e32cf7321d5322b9a0173dcdcc504b8156893840e3b4bbc5fe29518247` |
 | `duplicate_audit.csv` | `d22676c5714324e3863315bf5d041a7aed2dec20aad8acdfe1f61f4ea6db1ebf` |
 | `report_hash_duplicate_groups.csv` | `66ada1184118f9f531f292868bb8a4d9271ce5144096abb884f5b410fbf90c5d` |
@@ -75,14 +75,14 @@ patients. `checksums.sha256` itself: `963fd7697d2b5c0ca9c969d54ff1ff3f02863d10a4
 ## Outputs: sensitivity cohort `locked_cohort_sensitivity_single_image/` (condition A)
 
 `completion_gate_passed: true`, 20/20 gate checks. 45,562 studies = images, 12,841
-patients. `checksums.sha256` itself: `890e2e5b68481cd226fe7978316b1bad25894b162f05d83e3511b37d303bb02f`.
+patients. `checksums.sha256` itself: `2701c45cf9f68fc7da153214302e21cc9ca85d5b1495b5db643d7d391a11507b`.
 
 | File | SHA-256 |
 |---|---|
 | `manifest.csv` | `8fe6c380558da2ea12f569cb2c40bccb7ed066e9c035e3baf4c33f4f21ba1fc2` |
 | `exclusions.csv` | `95c4f9c0289c10a7d67c2c481b4256cbeca2063af5bee458d0481f957e09cee8` |
-| `protocol.json` | `aa106bcdffbf7cc3a9047fb6f5566165e683352984f8b171e37c73dfb2981ab7` |
-| `cohort_summary.json` | `b186e9827b7d5679a7b2628b132a8477b60f991701d1dfa86ffbc8b40ca0335a` |
+| `protocol.json` | `4827bf8ecf934733af0ae627c0989f818fc69e3e5f61c25e94d4fab9c1c11770` |
+| `cohort_summary.json` | `2c963708cd366844a3df162d9fd2f5a267f4aa8d5fce441a0c6945255c8114b8` |
 
 ## Reproducibility check (plan gate "the cohort can be recreated exactly")
 

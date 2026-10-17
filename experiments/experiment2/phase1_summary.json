@@ -86,7 +86,7 @@
       "run_id": "a6_prefix50_densenet121_224_seed20261015",
       "model_id": "densenet121_224",
       "seed": 20261015,
-      "code_commit": "d11f0d0c4a477c916d9677aaef30a4d77c261d8a",
+      "code_commit": "b6f67067178b06e1e1163a3f42808b3de49d7441",
       "code_dirty_paths_as_recorded": [
         "xperiments/PROGRESS.md"
       ],
@@ -217,7 +217,7 @@
         "run_id": "c1_densenet121_224_seed20261015",
         "model_id": "densenet121_224",
         "seed": 20261015,
-        "code_commit": "387c2474edb4cb6d129edb0924cd99ce6191c553",
+        "code_commit": "a6c01b434cd9f2446531e00d8c37e08df84982d2",
         "code_dirty_paths_as_recorded": [
           "xperiments/PROGRESS.md"
         ],

@@ -190,7 +190,7 @@ def run_summary(run_id: str, bench_img_s: float) -> dict:
         "model_id": rec["model_id"],
         "seed": rec["seed"],
         "code_commit": rec["code"]["commit"],
-        # trainer at d11f0d0 stripped the first character of the first dirty path (fixed later)
+        # trainer at b6f6706 stripped the first character of the first dirty path (fixed later)
         "code_dirty_paths_as_recorded": rec["code"].get("dirty_paths"),
         "code_script_sha256": rec["code"]["script_sha256"],
         "train_subset": {k: v for k, v in rec["subset"].items() if k != "checksums_file"},

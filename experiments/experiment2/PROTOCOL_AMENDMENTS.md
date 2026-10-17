@@ -1,7 +1,7 @@
 # Experiment 2: protocol amendments
 
 `experiments/experiment1/EVALUATION_PROTOCOL.md` is FROZEN. Its SHA-256 is
-`26db01364038b827a6916894e264aee0510742b83605570b783d7ee7b6027856`, recorded in `FREEZE.md`
+`e5ee350c99c282a70831ad205fda80bbb033254ba46ae20d83423e5adca3742f`, recorded in `FREEZE.md`
 and `locked_cohort/freeze_record.json`. Protocol §9 allows changes before the test
 evaluation of the analysis they affect. Each change must be dated, give its reason and
 state whether any val model output was seen.

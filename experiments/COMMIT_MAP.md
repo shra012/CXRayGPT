@@ -26,3 +26,18 @@ Documents written before the rewrite (`FREEZE.md`, `EVALUATION_PROTOCOL.md`, run
 | `a4c5e6881f39` | `333960ed8957` | `2bf427933503` | Experiment 1: prespecified train subset, optional subject holdout, near-dup stats |
 | `d182cde28e08` | `ea29fd11ccd6` | `602714b59e75` | Record environment, prespecified label analyses, feasibility review |
 | `0862b5440a69` | `9115d459d827` | `baaeed4184c5` | Experiment 1: leakage-free cohort pipeline, downloader, label audit, power analysis |
+
+## Repointing (2026-10-17)
+
+Every reference to an old hash in the repository and in local run records
+(`locked_cohort*/`, `experiments/experiment2/runs/`, predictions) was then
+replaced with the new hash. The resulting file digests were updated wherever
+they are cited:
+
+- `FREEZE.md`, `locked_cohort/freeze_record.json` and the checksum lists;
+- `xraybench.PROTOCOL_SHA256`;
+- the design docs and run records.
+
+The only change to the frozen `EVALUATION_PROTOCOL.md` is the commit-hash text.
+Its SHA-256 moved from `26db0136…7856` to `e5ee350c…`, and all checksum lists
+verify. This table is kept so the old hashes can still be resolved.

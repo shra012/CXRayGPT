@@ -21,7 +21,7 @@
       },
       "best_epoch": 4,
       "epochs_run": 8,
-      "code_commit": "d11f0d0c4a477c916d9677aaef30a4d77c261d8a",
+      "code_commit": "b6f67067178b06e1e1163a3f42808b3de49d7441",
       "val_predictions_sha256": "310d7a7524059c26c43b5f38cc59671c61fdcc13028f0490485e1a48db4fabd0",
       "macro_auroc_9": {
         "point": 0.8287283164807621,
@@ -69,7 +69,7 @@
       },
       "best_epoch": 3,
       "epochs_run": 7,
-      "code_commit": "387c2474edb4cb6d129edb0924cd99ce6191c553",
+      "code_commit": "a6c01b434cd9f2446531e00d8c37e08df84982d2",
       "val_predictions_sha256": "4338e9a9e642668827b338a2ad53823ab05a484dbfedc7de8ca0b935fca3063c",
       "macro_auroc_9": {
         "point": 0.835939803855775,

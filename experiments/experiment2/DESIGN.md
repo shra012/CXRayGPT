@@ -6,7 +6,7 @@ not exist yet). It supersedes `DESIGN_DRAFT.md`. User decisions D1–D9 (2026-10
 binding.
 
 This design inherits every rule of the frozen `experiments/experiment1/EVALUATION_PROTOCOL.md`
-(SHA-256 `26db0136…7856`, `FREEZE.md`). Departures are logged as amendments A11–A16 in
+(SHA-256 `e5ee350c…742f`, `FREEZE.md`). Departures are logged as amendments A11–A16 in
 `PROTOCOL_AMENDMENTS.md`. The frozen protocol file is not edited.
 
 Companion documents:

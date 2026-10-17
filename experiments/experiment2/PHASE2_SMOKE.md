@@ -8,7 +8,7 @@ Scope: train and val only, with no test access (`experiments/test_access_log.csv
 not exist). Everything here is an aggregate. Generated texts stay in the git-ignored run
 directory and were not read. Raw numbers are in `smoke_summary.json`. The run directory is
 `runs/smoke_20261016T235126Z/` (git-ignored). Env: `xrb-llm`, `HF_HUB_OFFLINE=1`,
-commit `6c188ff`.
+commit `4768f01`.
 
 ## 1. Feature cache (Phase 2 cache row)
 

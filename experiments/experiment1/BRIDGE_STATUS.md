@@ -10,12 +10,12 @@
 | Input-supportable report targets | Full derived caption/report was used even when it mentioned priors | FINDINGS/IMPRESSION extracted with a documented header rule, plus a declared `unlabeled_body_fallback` for free-text reports with no FINDINGS/IMPRESSION header. Sentences needing priors (`comparison`) or the lateral view (`lateral_view`) are removed and logged separately; empty targets are excluded with a specific reason | Done: primary target `target_gilbert_v2_valsel` (precomputed, checksum-verified); sensitivity `target_gilbert_v2`, `target_original` as manifest columns |
 | Exact and near-duplicate audit | None | Identifier checks, image SHA-256 (from the download ledger's `sha256_original` when images are stored resized), stored-file verification against `sha256_stored`, normalized report SHA-256. Near duplicates: validated two-stage method (protocol amendment v3, 2026-10-16: multi-view descriptor kNN + symmetric ECC registration, confirmed by registered NCC and band-pass NCC), frozen rule with prespecified acceptance criterion; replaces the dHash queue (amendment v1 2026-10-15; v2 superseded). Missing/unverified images are logged and fail `no_missing_or_unverified_images` | Done: v3 frozen; locked build 6 cross-split confirmed, 0 pending |
 | Natural validation/test prevalence | Not demonstrable from saved artifacts | Full split prevalence and label co-occurrence tables are emitted | Done (`EXPERIMENT1_REPORT.md` section 2) |
-| Frozen reproducibility bundle | Small configs/checkpoints existed, without cohort provenance | Manifest, exclusions, protocol, data dictionary, audit tables, figures, input hashes, and output hashes are emitted | Done: code commit `5b3077f`, `FREEZE.md` |
+| Frozen reproducibility bundle | Small configs/checkpoints existed, without cohort provenance | Manifest, exclusions, protocol, data dictionary, audit tables, figures, input hashes, and output hashes are emitted | Done: code commit `d434b43`, `FREEZE.md` |
 
 ## Locked cohort (2026-10-16): FROZEN
 
 `cohort_config.json` → `locked_cohort/` (git-ignored), code commit
-`5b3077f96774cb0489a121d9a2711c57921f5fcb`. `completion_gate_passed: true`, 20/20 gate
+`d434b43dd61164d00fb74fe7a4d026cd9b8e8ea7`. `completion_gate_passed: true`, 20/20 gate
 checks. Manifest SHA-256 `ed6a787c…e733`. Full aggregates: `EXPERIMENT1_REPORT.md`;
 checksums and reproducibility: `FREEZE.md`.
 

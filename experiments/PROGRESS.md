@@ -37,15 +37,15 @@ Candidate counts (all studies with >=1 frontal): train 213,366 studies / 63,169 
 | dHash review queue adjudication | superseded by near-dup v3 (0 cross-split manual pairs) |
 
 ## Versioning
-- git repo initialised 2026-10-15 (commit 0862b54). Code/docs/configs/figures/checksums only; data, manifests, weights excluded (DUA/size).
+- git repo initialised 2026-10-15 (commit 9115d45). Code/docs/configs/figures/checksums only; data, manifests, weights excluded (DUA/size).
 - Environment captured: experiments/environment/ENVIRONMENT.md + frozen pip lists.
 
 ## In flight (2026-10-15)
 - DONE: CheXbert label-preservation check (CheXbert sha256 6550703c…, StanfordAIMI/RRG_scorers@6646433b). Test reports losing >=1 positive: regex 40.6%, GILBERT 7.8%, GILBERT+regex 17.9%; residual temporal: 60.7/47.5/27.5%. GILBERT best but creates verbless fragments (spurious positives 15%).
 - DONE: all-blank studies (2,275): 88.7% explicit normal statement, 9.8% other (mostly findings outside 14 classes, e.g. hyperinflation), 1.5% non-diagnostic/technical. Not empty reports -> S2 sensitivity justified.
 - DONE 2026-10-16: target_gilbert_v2 (test: residual temporal 23.8%, lost positive 1.8%, spurious 1.6%, 0 empty; kappa vs official labels 0.687 = original 0.684). ISSUE: rule iterations were selected on test aggregates (protocol violation; my prompt). Val replay done: Rule 3 not adopted on val -> RECOMMENDED PRIMARY = target_gilbert_v2_valsel (val: residual 12.8%, lost 5.0%, spurious 5.8%; test checked: 19.0/7.1/8.4); Rule-3 v2 and original = sensitivity. See experiments/experiment1/DEVIATIONS.md. Rule 3 is CheXbert-guided (circularity caveat). Peak VRAM 16.16 GB with spill -> smaller batches next time.
-- DONE (commit a4c5e68): train-subset + optional holdout support; dry-run build: train 27,708 pts/92,748 studies, val 3,640/11,767, test 289/2,993; zero overlap; 0 exact image dups; all 107,508 hashes verified. Gate fails only on near-dup check: 64-bit dHash<=4 gives 5.86M pairs (method not discriminative; no evidence of real cross-split dups: 0 shared subjects, max SSIM 0.77).
-- DONE (commit 7c87856): near-duplicate amendment v3 (multi-view kNN + bidirectional ECC NCC + band-pass NCC). Eval half: stage-1 recall 99.81%, end-to-end 99.19% (LB 99.02), hard-negative confirm 0/4,000. Dry-run passes all 20 gate checks; 78 tests pass.
+- DONE (commit 333960e): train-subset + optional holdout support; dry-run build: train 27,708 pts/92,748 studies, val 3,640/11,767, test 289/2,993; zero overlap; 0 exact image dups; all 107,508 hashes verified. Gate fails only on near-dup check: 64-bit dHash<=4 gives 5.86M pairs (method not discriminative; no evidence of real cross-split dups: 0 shared subjects, max SSIM 0.77).
+- DONE (commit bf340ee): near-duplicate amendment v3 (multi-view kNN + bidirectional ECC NCC + band-pass NCC). Eval half: stage-1 recall 99.81%, end-to-end 99.19% (LB 99.02), hard-negative confirm 0/4,000. Dry-run passes all 20 gate checks; 78 tests pass.
 - DONE 2026-10-15: MS-CXR 1.1.0 downloaded (checksums OK); holdout file holdout_ms_cxr_subjects.csv (851 subjects, sha256 4cfa0f39…). Removes 369 pts / 5,394 studies from train+val; 96 test pts stay in test. All 1,047 MS-CXR images downloaded for Exp 4.
 - Pending user: MIMIC-IV access for age/sex (Exp 7; not cohort-changing).
 
@@ -68,7 +68,7 @@ Remaining after these: user picks report-target variant -> final locked build ->
 train 27,380 pts / 87,765 studies; val 3,596 / 11,218 (official 1,583 + carve-out 9,635); test 289 / 2,986.
 
 ## Locked cohort 2026-10-16 (Experiment 1 complete)
-- Code commit 5b3077f (configs + sensitivity_report_targets option; 80 tests pass); docs/freeze in the following commit.
+- Code commit d434b43 (configs + sensitivity_report_targets option; 80 tests pass); docs/freeze in the following commit.
 - locked_cohort/: train 27,380 pts / 87,765 studies; val 3,596 / 11,218 (official 483 / 1,583 + carve-out 3,113 / 9,635); test 289 / 2,986. 20/20 gate checks pass. Manifest sha256 ed6a787c...e733.
 - Independent rebuild from scratch: manifest, exclusions and 13 other outputs byte-identical; protocol.json / cohort_summary.json identical after removing output_dir / runtime fields.
 - Condition-A sensitivity cohort (locked_cohort_sensitivity_single_image/): train 11,166 / 39,078; val 1,427 / 4,887; test 248 / 1,597; 99.9% AP; 20/20 gate checks pass; manifest sha256 8fe6c380...1fc2.
@@ -92,13 +92,13 @@ Audit: ARCHITECTURE.md / CONTAMINATION.md / DESIGN_DRAFT.md done (LoRA cannot di
 Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]; eval harness [CPU]; data loader + GPU benchmark [GPU].
 - DONE: data loader (xraybench/data.py, manifest sha check, test guard), CNN trainer, GPU benchmark (BENCHMARK.md): DenseNet-121 224 ~4.8 min/epoch, 512 ~19 min/epoch; thermal throttling ~30% sustained; smoke val macro-AUROC-9 0.768 (sanity only). 22 tests.
 - CNN settings prespecified: P-cls comparator DenseNet-121 224 px; secondary ConvNeXt-T 224 + DenseNet-121 512 (3 seeds each); escalation check first.
-- DONE (d4539d1): DESIGN.md (17 variants, families, credit rule, 7 GPU phases ~119-151 GPU-h, gates), PROTOCOL_AMENDMENTS A11-A16 + P1-P4; subsets: generator train 40% 11,235 pts/35,106 studies, A6 50% prefix, 5 cross-fit folds, val selection 2,500. Defaults accepted: injected labels from separately trained C4-lab (cross-fitted); C1-40 kept as data-matched check.
-- DONE (e9f3a40): eval harness, data loader, trainer, benchmark (144 tests).
+- DONE (3002be8): DESIGN.md (17 variants, families, credit rule, 7 GPU phases ~119-151 GPU-h, gates), PROTOCOL_AMENDMENTS A11-A16 + P1-P4; subsets: generator train 40% 11,235 pts/35,106 studies, A6 50% prefix, 5 cross-fit folds, val selection 2,500. Defaults accepted: injected labels from separately trained C4-lab (cross-fitted); C1-40 kept as data-matched check.
+- DONE (22d884d): eval harness, data loader, trainer, benchmark (144 tests).
 - RUNNING: Phase 1 CNN (A6 check first; stops for user if triggered), GPU.
-- DONE (387c247): xrb-llm env (torch 2.4.1, transformers 4.44.2, peft 0.12, bnb 0.44.1; 4-bit QLoRA test OK); external weights downloaded + hashed (XRayGPT release projection, LLaVA-Rad + Vicuna-7B-v1.5); P5 external inference settings prespecified. Licences research-only: never share models_external/.
+- DONE (a6c01b4): xrb-llm env (torch 2.4.1, transformers 4.44.2, peft 0.12, bnb 0.44.1; 4-bit QLoRA test OK); external weights downloaded + hashed (XRayGPT release projection, LLaVA-Rad + Vicuna-7B-v1.5); P5 external inference settings prespecified. Licences research-only: never share models_external/.
 - RUNNING [CPU]: generator / feature-cache / cached-classifier / cross-fit code + G-SMOKE script (not run).
 - Phase 1: A6 TRIGGERED (val macro-AUROC-9 0.8287 (50%) vs 0.8359 (100%), delta +0.0072, CI [+0.0051,+0.0093]). User 2026-10-16: do NOT escalate -> deviation D-E2-1 (experiments/experiment2/DEVIATIONS.md). Throttling: ~30% slower than benchmark.
 - NEXT GPU: G-SMOKE (QLoRA speed test), then remaining Phase 1 CNN runs (C1 seeds 2-3, C1-40, C2, C1-512).
 - GitHub push to git@github.com:shra012/CXRayGPT.git (private, empty) blocked by auto-mode classifier -> user to push or grant permission.
-- DONE (20e8ad0): G-SMOKE. Cache built (train 87,765 + val 11,218, 4.6 GB). r=258 tok/s, g=28.9 tok/s (10x below design), peak 11.5 GB, loss 3.33->1.97, persistent thermal throttling at 85C. Decision: stop-and-ask.
+- DONE (6941c81): G-SMOKE. Cache built (train 87,765 + val 11,218, 4.6 GB). r=258 tok/s, g=28.9 tok/s (10x below design), peak 11.5 GB, loss 3.33->1.97, persistent thermal throttling at 85C. Decision: stop-and-ask.
 - User 2026-10-17: approve P7 throughput fixes (bf16 inference casts, gen batch 48, train micro-batch 8x2); A17 drop C1-512. Re-costed ~140-145 GPU-h, ~7 days continuous.

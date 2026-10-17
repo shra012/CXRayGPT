@@ -124,22 +124,22 @@ Early stopping kept the A6 block on the central estimate, even though each epoch
 
 ## 5. Code and provenance
 
-- Commit `8388ca4` adds `--train-study-list` to `scripts/train_image_classifier.py` with
+- Commit `587273d` adds `--train-study-list` to `scripts/train_image_classifier.py` with
   `xraybench.data.load_study_list` / `restrict_to_studies`:
   - the list's SHA-256 is verified against `subsets/checksums.sha256`;
   - a listed study outside locked train is refused;
   - path and SHA-256 are written to the run record.
 
-  Tests are in `tests/test_train_study_list.py`; 168 pass. Commit `d11f0d0` adds
+  Tests are in `tests/test_train_study_list.py`; 168 pass. Commit `b6f6706` adds
   `dirty_paths` to the run record.
-- Run (a) recorded commit `d11f0d0` and run (b) recorded `387c247`. The commit in between
+- Run (a) recorded commit `b6f6706` and run (b) recorded `a6c01b4`. The commit in between
   came from another agent and is documentation only (`ENV_LLM.md`, `EXTERNAL_MODELS.md`,
   `PROTOCOL_AMENDMENTS.md`, env lock file). The trainer script SHA-256 is identical in both
   records (`3c18e828…`), and no file under `xraybench/` or `scripts/train_image_classifier.py`
   changed between them.
 - Both records have `dirty = true` because of the other agent's uncommitted edit to
   `experiments/PROGRESS.md`; no code was dirty. The recorded `dirty_paths` lost the first
-  character of the first entry (a parsing bug in `d11f0d0`, since fixed). The record reads
+  character of the first entry (a parsing bug in `b6f6706`, since fixed). The record reads
   `xperiments/PROGRESS.md`.
 - `scripts/summarize_experiment2_phase1.py` regenerates `a6_check.json` (`a6`) and
   `phase1_summary.json` (`summary`).
