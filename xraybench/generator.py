@@ -350,6 +350,46 @@ class XRayGenerator(nn.Module):
         return results
 
 
+def cast_nonquantized_(module: nn.Module, dtype: torch.dtype) -> Dict[str, int]:
+    """P7 inference setting: cast every floating-point *parameter* that is not 4-bit packed to ``dtype``.
+
+    Covers ``llama_proj``, the classifier head, LoRA A/B, RMSNorm weights, the input embeddings
+    and ``lm_head``. bitsandbytes ``Params4bit`` are stored as uint8 and are skipped (they are not
+    floating point). Buffers (e.g. the rotary ``inv_freq``) are left untouched. Inference only.
+    Returns counts {"cast": n_tensors_cast, "kept": n_tensors_not_cast}."""
+    cast = kept = 0
+    for p in module.parameters():
+        if p.is_floating_point() and p.dtype != dtype and type(p).__name__ != "Params4bit":
+            p.data = p.data.to(dtype)
+            cast += 1
+        else:
+            kept += 1
+    return {"cast": cast, "kept": kept}
+
+
+def prompt_lengths(tokenizer, prompts: Sequence[PromptParts], n_image_tokens: int = 32) -> List[int]:
+    """Number of input positions per prompt as built by :meth:`XRayGenerator.build_sequences` for
+    generation (BOS + text before + image tokens + text after)."""
+    out = []
+    for p in prompts:
+        n = 1 + len(tokenizer(p.before, add_special_tokens=False).input_ids if p.before else [])
+        if p.has_image:
+            n += n_image_tokens + len(tokenizer(p.after, add_special_tokens=False).input_ids if p.after else [])
+        out.append(n)
+    return out
+
+
+def length_buckets(lengths: Sequence[int], batch_size: int, bucketing: bool = True) -> List[List[int]]:
+    """Batches of row indices. With ``bucketing`` the rows are stably sorted by prompt length
+    (ties keep the input order) and cut into consecutive batches, so each batch pads to a
+    near-uniform length (P7). Without it, consecutive input order. Every index appears once;
+    callers write results back by index, so the output order never depends on bucketing."""
+    if batch_size < 1:
+        raise ValueError("batch_size must be >= 1")
+    order = sorted(range(len(lengths)), key=lambda i: (lengths[i], i)) if bucketing else list(range(len(lengths)))
+    return [order[s: s + batch_size] for s in range(0, len(order), batch_size)]
+
+
 def postprocess(text: str, mode: str = "split_stop") -> str:
     """Cut at the first '###'. ``xraygpt_upstream`` also applies upstream ``Chat.answer`` cleanup."""
     text = text.split(END_SYM)[0]

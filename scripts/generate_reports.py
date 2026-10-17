@@ -83,6 +83,11 @@ def parse_args(argv=None):
     p.add_argument("--llm-path", type=Path, default=vb.VICUNA_RADIOLOGY_PATH)
     p.add_argument("--no-4bit", action="store_true", help="CPU tests only")
     p.add_argument("--precision", default="bf16", choices=("bf16", "fp16"), help="4-bit compute dtype (trained)")
+    p.add_argument("--nonquant-dtype", default="fp32", choices=("fp32", "bf16"),
+                   help="trained generators: dtype of the non-quantised modules (proj, head, LoRA, norms, "
+                        "embeddings, lm_head) at inference. fp32 = as trained (P6(6)); bf16 = P7 throughput setting")
+    p.add_argument("--length-bucketing", action="store_true",
+                   help="P7: batch studies sorted by prompt length (output order unchanged)")
     p.add_argument("--device", default="cuda")
     p.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     p.add_argument("--manifest-sha256", default=None, help="tests only: expected manifest sha256 (default: the frozen hash)")
@@ -167,11 +172,14 @@ def load_trained(args, *, split: str):
     for mod in (model.llama_proj, model.classifier):
         if mod is not None:
             mod.to(args.device)
+    cast = None
+    if args.nonquant_dtype != "fp32":
+        cast = gm.cast_nonquantized_(model, {"bf16": torch.bfloat16}[args.nonquant_dtype])
     model.eval()
     seed = int(payload["seed"])
     info = {"run_id": rec["run_id"], "checkpoint": args.checkpoint, "checkpoint_sha256": ck["sha256"],
             "step": payload["step"], "total_steps": payload["total_steps"], "base_variant": base.name,
-            "smoke": bool(payload.get("smoke"))}
+            "smoke": bool(payload.get("smoke")), "nonquant_dtype": args.nonquant_dtype, "nonquant_cast": cast}
     return model, infer, seed, info
 
 
@@ -265,20 +273,37 @@ def main(argv=None) -> int:
             record["features"] = cache.describe()
         data = gd.GeneratorStudySet(ids, subjects, np.zeros((len(ids), 14), np.float32), prompts, cache, None)
         max_new = args.max_new_tokens or variant.max_new_tokens
+        if args.length_bucketing:
+            lengths = gm.prompt_lengths(model.tokenizer, [prompts.build(s) for s in ids],
+                                        n_image_tokens=32 if variant.use_image else 0)
+        else:
+            lengths = [0] * len(ids)
+        batches = gm.length_buckets(lengths, bs, bucketing=args.length_bucketing)
         record["decoding"] = {"greedy": True, "max_new_tokens": max_new, "stop": ["###", "eos"],
                               "repetition_penalty": 1.0, "batch_size": bs, "padding": "left",
-                              "postprocess": variant.postprocess}
+                              "postprocess": variant.postprocess, "length_bucketing": bool(args.length_bucketing),
+                              "nonquant_dtype": args.nonquant_dtype if args.source == "trained" else None}
+        if args.length_bucketing:
+            record["decoding"]["prompt_length"] = {"min": int(min(lengths)), "max": int(max(lengths)),
+                                                   "mean": float(np.mean(lengths))}
         amp = {"bf16": torch.bfloat16, "fp16": torch.float16}[args.precision] if args.device.startswith("cuda") else None
+        slots: List[object] = [None] * len(ids)
+        done = 0
         t0 = time.time()
-        for s in range(0, len(ids), bs):
-            b = data.batch(np.arange(s, min(len(ids), s + bs)))
+        for k, idx in enumerate(batches):
+            b = data.batch(np.asarray(idx))
             with torch.autocast(torch.device(args.device).type, dtype=amp, enabled=amp is not None and args.source == "trained"):
-                results += model.generate(b.prompts, b.qformer, max_new_tokens=max_new)
-            if (s // bs) % 10 == 0:
-                done = s + len(b.study_ids)
-                print(f"  {done}/{len(ids)} generated, {sum(r['n_new_tokens'] for r in results) / (time.time() - t0):.0f} "
-                      "new tok/s", flush=True)
+                out = model.generate(b.prompts, b.qformer, max_new_tokens=max_new)
+            for i, r in zip(idx, out):
+                slots[i] = r
+            done += len(idx)
+            if k % 10 == 0:
+                n_tok = sum(r["n_new_tokens"] for r in slots if r is not None)
+                print(f"  {done}/{len(ids)} generated, {n_tok / (time.time() - t0):.0f} new tok/s", flush=True)
         gen_s = time.time() - t0
+        if any(r is None for r in slots):
+            raise RuntimeError("length bucketing lost a study")
+        results = slots
     name = args.name or "_".join(str(x) for x in (model_id, f"seed{seed}", args.split,
                                                   pop["info"].get("name", "full"),
                                                   record["model"].get("checkpoint") or args.source))

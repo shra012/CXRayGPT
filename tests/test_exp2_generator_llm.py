@@ -206,14 +206,14 @@ class TestScripts(TinyBase):
                 "--cache-root", str(self.cache_root), "--llm-path", str(self.llm_path), "--no-4bit",
                 "--device", "cpu", "--checksums", str(c["checksums"])]
 
-    def train(self, variant, extra=()):
-        runs = self.root / f"runs_{variant}"
+    def train(self, variant, extra=(), tag="test"):
+        runs = self.root / f"runs_{variant}_{tag}"
         args = ["--variant", variant, "--seed", "20261015", *self.common(), "--generator-csv", str(self.c["generator_csv"]),
                 "--proj-init", "random", "--micro-batch", "2", "--effective-batch", "4", "--smoke",
-                "--checkpoint-fracs", "0.5", "1.0", "--runs-dir", str(runs), "--run-id", f"{variant}_test",
+                "--checkpoint-fracs", "0.5", "1.0", "--runs-dir", str(runs), "--run-id", f"{variant}_{tag}",
                 "--precision", "fp32", "--log-every", "1", *extra]
         self.assertEqual(self.train_mod.main(args), 0)
-        return runs / f"{variant}_test"
+        return runs / f"{variant}_{tag}"
 
     def test_g1_train_then_generate(self):
         run = self.train("G1", ["--labels-dir", str(self.labels_dir)])
@@ -266,6 +266,33 @@ class TestScripts(TinyBase):
             self.gen_mod.main(["--source", "trained", "--run-dir", str(run), "--checkpoint", "ckpt100", *self.common(),
                                "--inference-variant", "G2+inj", "--study-list", str(self.c["val_subset_csv"]),
                                "--out-dir", str(out_dir)])
+
+    def test_p7_bucketing_and_bf16(self):
+        """P7: length bucketing keeps the output order and (fp32) the outputs; bf16 cast runs and is recorded."""
+        run = self.train("G1", ["--labels-dir", str(self.labels_dir)], tag="p7")
+        out_dir = self.root / "gen_p7"
+        base = ["--source", "trained", "--run-dir", str(run), "--checkpoint", "ckpt100", *self.common(),
+                "--labels-dir", str(self.labels_dir), "--study-list", str(self.c["val_subset_csv"]),
+                "--out-dir", str(out_dir), "--max-new-tokens", "5", "--smoke"]
+        self.assertEqual(self.gen_mod.main(base + ["--batch-size", "1", "--name", "ref"]), 0)
+        self.assertEqual(self.gen_mod.main(base + ["--batch-size", "3", "--length-bucketing", "--name", "bucket"]), 0)
+        self.assertEqual(self.gen_mod.main(base + ["--batch-size", "3", "--length-bucketing", "--nonquant-dtype", "bf16",
+                                                   "--name", "bf16"]), 0)
+        ref, buck, bf = (pd.read_csv(out_dir / f"{n}.csv", dtype={"study_id": str}, keep_default_na=False)
+                         for n in ("ref", "bucket", "bf16"))
+        sub = pd.read_csv(self.c["val_subset_csv"], dtype={"study_id": str})
+        for df in (ref, buck, bf):
+            self.assertEqual(df["study_id"].tolist(), sub["study_id"].tolist())
+        self.assertEqual(ref["generated_report"].tolist(), buck["generated_report"].tolist())
+        rec_b = json.loads((out_dir / "bucket.json").read_text())
+        self.assertTrue(rec_b["decoding"]["length_bucketing"])
+        self.assertEqual(rec_b["decoding"]["nonquant_dtype"], "fp32")
+        self.assertIn("prompt_length", rec_b["decoding"])
+        rec_f = json.loads((out_dir / "bf16.json").read_text())
+        self.assertEqual(rec_f["decoding"]["nonquant_dtype"], "bf16")
+        self.assertEqual(rec_f["model"]["nonquant_dtype"], "bf16")
+        self.assertGreater(rec_f["model"]["nonquant_cast"]["cast"], 0)
+        self.assertEqual(rec_f["aggregates"]["n"], len(sub))
 
     def test_g2_label_free_and_g2inj(self):
         with self.assertRaises(SystemExit):                    # label-free variants refuse labels
