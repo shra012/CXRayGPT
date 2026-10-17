@@ -221,6 +221,7 @@ def main(argv=None) -> int:
         torch.cuda.reset_peak_memory_stats()
         if args.vram_cap_mib:
             dev = torch.device(args.device)
+            dev = dev if dev.index is not None else torch.device("cuda", torch.cuda.current_device())
             total_mib = torch.cuda.get_device_properties(dev).total_memory / 2**20
             torch.cuda.set_per_process_memory_fraction(min(1.0, args.vram_cap_mib / total_mib), dev)
             record["vram_cap_mib"] = args.vram_cap_mib
