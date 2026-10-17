@@ -100,3 +100,5 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - Phase 1: A6 TRIGGERED (val macro-AUROC-9 0.8287 (50%) vs 0.8359 (100%), delta +0.0072, CI [+0.0051,+0.0093]). User 2026-10-16: do NOT escalate -> deviation D-E2-1 (experiments/experiment2/DEVIATIONS.md). Throttling: ~30% slower than benchmark.
 - NEXT GPU: G-SMOKE (QLoRA speed test), then remaining Phase 1 CNN runs (C1 seeds 2-3, C1-40, C2, C1-512).
 - GitHub push to git@github.com:shra012/CXRayGPT.git (private, empty) blocked by auto-mode classifier -> user to push or grant permission.
+- DONE (20e8ad0): G-SMOKE. Cache built (train 87,765 + val 11,218, 4.6 GB). r=258 tok/s, g=28.9 tok/s (10x below design), peak 11.5 GB, loss 3.33->1.97, persistent thermal throttling at 85C. Decision: stop-and-ask.
+- User 2026-10-17: approve P7 throughput fixes (bf16 inference casts, gen batch 48, train micro-batch 8x2); A17 drop C1-512. Re-costed ~140-145 GPU-h, ~7 days continuous.
