@@ -86,6 +86,10 @@ def parse_args(argv=None):
     p.add_argument("--nonquant-dtype", default="fp32", choices=("fp32", "bf16"),
                    help="trained generators: dtype of the non-quantised modules (proj, head, LoRA, norms, "
                         "embeddings, lm_head) at inference. fp32 = as trained (P6(6)); bf16 = P7 throughput setting")
+    p.add_argument("--vram-cap-mib", type=int, default=14336,
+                   help="CUDA: cap the torch caching allocator (set_per_process_memory_fraction) so fragmentation "
+                        "frees cached blocks, or fails loudly, instead of spilling into WSL shared memory. "
+                        "Default 14,336 = the 14,848 MiB nvidia-smi limit (P6(8)) minus ~0.5 GB CUDA context; 0 = off")
     p.add_argument("--length-bucketing", action="store_true",
                    help="P7: batch studies sorted by prompt length (output order unchanged)")
     p.add_argument("--device", default="cuda")
@@ -215,6 +219,11 @@ def main(argv=None) -> int:
                                  "test_access_id": access_id, "smoke": bool(args.smoke)}
     if torch.cuda.is_available() and args.device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
+        if args.vram_cap_mib:
+            dev = torch.device(args.device)
+            total_mib = torch.cuda.get_device_properties(dev).total_memory / 2**20
+            torch.cuda.set_per_process_memory_fraction(min(1.0, args.vram_cap_mib / total_mib), dev)
+            record["vram_cap_mib"] = args.vram_cap_mib
     results: List[Dict[str, object]] = []
     t_load = time.time()
     if args.source == "ext":
