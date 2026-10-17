@@ -1,7 +1,8 @@
 """Evaluation driver: prediction files -> metrics + cluster-bootstrap CIs (frozen protocol).
 
-CLI: ``python3 scripts/evaluate_predictions.py {evaluate,compare,mdd,chexbert-label} ...``
-(CPU only; ``chexbert-label`` needs the GPU / xraygpt env.)
+CLI: ``python3 scripts/evaluate_predictions.py {evaluate,compare,mdd,chexbert-label,radgraph-score,green-score} ...``
+(CPU only, except the labelling/scoring subcommands: ``chexbert-label`` (GPU or CPU, xraygpt env),
+``radgraph-score`` (CPU or GPU, xrb-radgraph venv), ``green-score`` (GPU, xrb-llm env).)
 
 Prediction file format (CSV, CSV.GZ or Parquet; one row per study per seed)
 ---------------------------------------------------------------------------
@@ -18,6 +19,15 @@ Generation (optional): ``generated_report`` (text) or ``generated_report_path`` 
   ``study_id, model_id, seed, chexbert_<key>`` with raw CheXbert codes 0-3 in ``LABELS``
   order. Reference label files (CheXbert of the manifest ``target_original`` column, or of
   ``report_target`` for the sensitivity reference) have ``study_id, chexbert_<key>``.
+Per-study report scores (optional; written by ``radgraph-score`` / ``green-score``, no text):
+  ``study_id, split, model_id, seed`` + ``radgraph_f1_simple, radgraph_f1_partial,
+  radgraph_f1_complete, radgraph_model, radgraph_reference`` (``--radgraph-scores``) or
+  ``green, green_matched, green_sig_total, green_insig_total, green_sig_<a..f>,
+  green_insig_<a..f>, green_has_matched_section, green_precision, green_revision,
+  green_reference`` (``--green-scores``). They are bootstrapped on the same draws as the
+  CheXbert F1 (metric keys ``radgraph_f1`` = partial reward (primary RadGraph variant),
+  ``radgraph_f1_simple``, ``radgraph_f1_complete``, ``green``, ``green_matched``,
+  ``green_sig_total``, ``green_insig_total``) and must cover the same seeds.
 Other columns (e.g. ``subject_id``, logits) are ignored. ``subject_id`` and reference
 labels always come from the locked manifest, never from the prediction file.
 
@@ -66,7 +76,9 @@ from . import (BOOTSTRAP_SEED, CHEXBERT_COLUMNS, CHEXBERT_WEIGHTS_SHA256, LABEL_
                LOCKED_MANIFEST, LOCKED_MANIFEST_SHA256, N_BOOTSTRAP, PRIMARY_LABELS, PROB_COLUMNS,
                PROTOCOL_PATH, PROTOCOL_SHA256, RAW_LABEL_COLUMNS, REPO_ROOT, RESULTS_DIR, SPLITS,
                TEST_ACCESS_LOG, __version__)
+from . import green_scorer as GRS
 from . import metrics as M
+from . import radgraph_scorer as RGS
 from . import report_metrics as R
 from . import stats as S
 
@@ -81,8 +93,11 @@ HOLM_FAMILIES_CLASSIFICATION = {
     "per_label_auroc_14": [f"auroc/{n}" for n in LABELS],
     "secondary_metrics": ["macro_auroc_14", "macro_auprc_9", "macro_auprc_14", "macro_f1_9", "macro_ece_9"],
 }
+# DESIGN.md section 3: P-rep secondary family = CheXbert macro-F1-14, micro/macro-F1-5,
+# RadGraph F1 (partial) and GREEN; a metric enters only when its scores were provided.
 HOLM_FAMILIES_REPORT = {
-    "secondary_metrics": ["chexbert_macro_f1_14", "chexbert_micro_f1_5", "chexbert_macro_f1_5"],
+    "secondary_metrics": ["chexbert_macro_f1_14", "chexbert_micro_f1_5", "chexbert_macro_f1_5", "radgraph_f1",
+                          "green"],
     "per_label_chexbert_f1_14": [f"chexbert_f1/{n}" for n in LABELS],
 }
 RUN_CONFIG_EXPECTED = ("checkpoint_path", "checkpoint_sha256", "base_model", "seed", "dataloader_seed",
@@ -143,7 +158,7 @@ def host_hardware() -> Dict[str, object]:
 
 def harness_hashes() -> Dict[str, str]:
     files = [Path(__file__).parent / f for f in ("__init__.py", "metrics.py", "stats.py", "report_metrics.py",
-                                                 "evaluate.py")]
+                                                 "evaluate.py", "radgraph_scorer.py", "green_scorer.py")]
     files.append(REPO_ROOT / "scripts" / "evaluate_predictions.py")
     return {str(f.relative_to(REPO_ROOT)): sha256_file(f) for f in files if f.exists()}
 
@@ -417,6 +432,70 @@ def load_label_file(path, pop, split, manifest=None, per_seed: bool = True):
     return out[0].astype(np.int8)
 
 
+SCORE_KINDS = {
+    "radgraph": {"value_cols": list(RGS.SCORE_COLUMNS),
+                 "metric_names": {f"radgraph_f1_{lvl}": RGS.METRIC_KEYS[lvl] for lvl in RGS.REWARD_LEVELS},
+                 "meta_cols": ("radgraph_model", "radgraph_reference")},
+    "green": {"value_cols": list(GRS.SCORE_COLUMNS),
+              "metric_names": {k: k for k in GRS.METRIC_KEYS},
+              "meta_cols": ("green_precision", "green_revision", "green_reference")},
+}
+
+
+def load_score_file(path, pop, split, kind: str, manifest=None):
+    """Per-study score file (``radgraph-score`` / ``green-score`` output) ->
+    (model_id, {seed: {metric name: (N,) array}}, coverage, meta). ``meta`` holds the
+    single-valued provenance columns (scorer model / precision, reference column)."""
+    spec = SCORE_KINDS[kind]
+    df = read_table(path)
+    what = f"{kind} scores {Path(path).name}"
+    model_id, per_seed, cov = align_per_seed(df, pop, split, spec["value_cols"], what, manifest)
+    meta = {}
+    for c in spec["meta_cols"]:
+        if c not in df.columns:
+            raise PredictionError(f"{what}: missing provenance column {c}")
+        meta[c] = str(_single(df, c, what))
+    if kind == "radgraph" and meta["radgraph_reference"] != "report_target":
+        meta["note"] = "reference is not report_target: sensitivity analysis only (protocol 4.2)"
+    if kind == "green" and meta["green_reference"] != "report_target":
+        meta["note"] = "reference is not report_target: sensitivity analysis only (protocol 4.2)"
+    names = spec["metric_names"]
+    out = {}
+    for s_, arr in per_seed.items():
+        cols = {c: arr[:, j] for j, c in enumerate(spec["value_cols"])}
+        out[s_] = {names[c]: cols[c] for c in names}
+    return model_id, out, cov, meta
+
+
+def score_fns_per_seed(score_sets: Sequence[Mapping[int, Mapping[str, np.ndarray]]], seeds: Sequence[int],
+                       what: str = "scores") -> Dict[int, list]:
+    """{seed: [mean-score fn, ...]} from loaded score files; every file must cover ``seeds``."""
+    fns: Dict[int, list] = {int(s_): [] for s_ in seeds}
+    for per_seed in score_sets:
+        if sorted(per_seed) != sorted(fns):
+            raise PredictionError(f"{what}: seeds {sorted(per_seed)} differ from the CheXbert label seeds "
+                                  f"{sorted(fns)}")
+        for s_, cols in per_seed.items():
+            fns[int(s_)].append(R.per_study_mean_fns(cols))
+    return fns
+
+
+def _load_extra_scores(args, pop, manifest, model_id: str, suffix: str = ""):
+    """(list of {seed: cols}, {kind: meta}, inputs) for --radgraph-scores[-x] / --green-scores[-x]."""
+    sets, metas, inputs = [], {}, {}
+    for kind in ("radgraph", "green"):
+        path = getattr(args, f"{kind}_scores{suffix}", None)
+        if not path:
+            continue
+        mid, per_seed, cov, meta = load_score_file(path, pop, args.split, kind, manifest)
+        if mid != model_id:
+            raise PredictionError(f"{kind} scores are for model {mid!r}, not {model_id!r}")
+        sets.append(per_seed)
+        metas[kind] = {**meta, "coverage": cov, "sha256": sha256_file(path)}
+        inputs[path] = metas[kind]["sha256"]
+    return sets, metas, inputs
+
+
 # --------------------------------------------------------------- params (val fit)
 def fit_params(Y_val: np.ndarray, P_val_per_seed: Mapping[int, np.ndarray], calibration: str) -> Dict[str, object]:
     """Per seed: calibration map fit on val, then thresholds chosen on calibrated val scores
@@ -491,11 +570,16 @@ def classification_results(Y, subject_ids, P_per_seed, params, n_boot=N_BOOTSTRA
 
 
 def report_results(ref_codes, gen_per_seed, subject_ids, n_boot=N_BOOTSTRAP, seed=BOOTSTRAP_SEED,
-                   boot: Optional[S.PatientBootstrap] = None) -> Dict[str, object]:
+                   boot: Optional[S.PatientBootstrap] = None,
+                   extra_fns: Optional[Mapping[int, Sequence]] = None) -> Dict[str, object]:
+    """CheXbert F1 (both label policies) plus optional per-study scores (RadGraph F1, GREEN;
+    ``extra_fns`` = {seed: [fn, ...]}), all on the same bootstrap draws."""
     boot = boot or S.PatientBootstrap(subject_ids, n_boot, seed)
+    extra_fns = extra_fns or {}
     out = {}
     for pol in R.POLICIES:
-        fns = {s: R.chexbert_metric_fns(ref_codes, g)[pol] for s, g in gen_per_seed.items()}
+        fns = {s: R.combine_fns(R.chexbert_metric_fns(ref_codes, g)[pol], *extra_fns.get(s, ()))
+               for s, g in gen_per_seed.items()}
         res = S.bootstrap(S.seed_average_fn(list(fns.values())), boot)
         pts = {s: S._point(f, len(ref_codes)) for s, f in fns.items()}
         out[pol] = {"metrics": res, "seed_spread": S.seed_spread(pts) if len(fns) > 1 else None,
@@ -596,6 +680,8 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--gen-labels", help="CheXbert label file of generated reports")
     e.add_argument("--ref-labels", help="CheXbert label file of target_original (primary report reference)")
     e.add_argument("--ref-labels-sensitivity", action="append", default=[], help="name=path, e.g. report_target=...")
+    e.add_argument("--radgraph-scores", help="per-study RadGraph F1 file of the generated reports (radgraph-score)")
+    e.add_argument("--green-scores", help="per-study GREEN file of the generated reports (green-score; optional)")
     e.add_argument("--params-out", help="where to write the val-fit params JSON (val runs)")
     c = sub.add_parser("compare", help="paired comparison B - A on identical studies")
     _common(c)
@@ -603,10 +689,20 @@ def build_parser() -> argparse.ArgumentParser:
         c.add_argument(f"--{k}", help=f"classification predictions of model {k.upper()}")
         c.add_argument(f"--val-{k}", help=f"val predictions of model {k.upper()} (params)")
         c.add_argument(f"--gen-labels-{k}", help=f"CheXbert label file of model {k.upper()}")
+        c.add_argument(f"--radgraph-scores-{k}", help=f"RadGraph F1 score file of model {k.upper()}")
+        c.add_argument(f"--green-scores-{k}", help=f"GREEN score file of model {k.upper()} (optional)")
     c.add_argument("--ref-labels")
-    m = sub.add_parser("mdd", help="TBD-7: MDD of paired 9-label macro-AUROC from val predictions")
-    m.add_argument("--a", required=True)
-    m.add_argument("--b", required=True)
+    m = sub.add_parser("mdd", help="TBD-7 / DESIGN 6: MDD of a paired endpoint from val outputs")
+    m.add_argument("--endpoint", default="macro_auroc_9", choices=("macro_auroc_9", PRIMARY_REPORT_ENDPOINT),
+                   help="macro_auroc_9 (P-cls; --a/--b predictions) or chexbert_micro_f1_14 (P-rep; "
+                        "--gen-labels-a/--gen-labels-b/--ref-labels)")
+    m.add_argument("--a")
+    m.add_argument("--b")
+    m.add_argument("--gen-labels-a")
+    m.add_argument("--gen-labels-b")
+    m.add_argument("--ref-labels")
+    m.add_argument("--alpha", type=float, default=0.05,
+                   help="two-sided alpha of the MDD (protocol default 0.05; the Exp 2 co-primaries use 0.025, A11)")
     m.add_argument("--experiment", default="experiment2")
     m.add_argument("--manifest", default=str(LOCKED_MANIFEST))
     m.add_argument("--allow-manifest-mismatch", action="store_true")
@@ -627,6 +723,30 @@ def build_parser() -> argparse.ArgumentParser:
     lb.add_argument("--device", default="cuda")
     lb.add_argument("--cache", help="hash->labels .npz cache (no text)")
     lb.add_argument("--weights")
+    for name, helptext in (("radgraph-score", "RadGraph F1 per study of generated vs reference text (CPU/GPU, "
+                                              "xrb-radgraph venv); writes scores only"),
+                           ("green-score", "GREEN per study (GPU, xrb-llm env, local GREEN-RadLlama2-7b); writes "
+                                           "scores only")):
+        sp = sub.add_parser(name, help=helptext)
+        sp.add_argument("--predictions", required=True, help="generation file (generated_report[_path])")
+        sp.add_argument("--split", required=True, choices=SPLITS)
+        sp.add_argument("--reference-column", default="report_target",
+                        choices=("report_target", "target_original", "target_gilbert_v2"))
+        sp.add_argument("--manifest", default=str(LOCKED_MANIFEST))
+        sp.add_argument("--allow-manifest-mismatch", action="store_true")
+        sp.add_argument("--out", required=True, help="score CSV (no text); a .json sidecar is written next to it")
+        sp.add_argument("--cache", help="local git-ignored cache (.json.gz); default under "
+                                        "experiments/experiment2/scorer_cache/")
+        sp.add_argument("--device", default="cpu" if name == "radgraph-score" else "cuda")
+        if name == "radgraph-score":
+            sp.add_argument("--model-type", default=RGS.PRIMARY_MODEL, choices=sorted(RGS.ARCHIVES))
+            sp.add_argument("--model-root", default=str(RGS.DEFAULT_MODEL_ROOT))
+        else:
+            sp.add_argument("--model-dir", default=str(GRS.DEFAULT_MODEL_DIR))
+            sp.add_argument("--precision", default="4bit", choices=GRS.PRECISIONS)
+            sp.add_argument("--batch-size", type=int, default=GRS.UPSTREAM_BATCH_SIZE)
+            sp.add_argument("--vram-cap-mib", type=int, default=14336)
+            sp.add_argument("--no-length-sort", action="store_true", help="keep upstream input-order batching")
     return ap
 
 
@@ -676,6 +796,8 @@ def _params_for(args, idx: int, model_id: str, val_path: Optional[str], pred_pat
 def cmd_evaluate(args) -> Dict[str, object]:
     if not args.predictions and not args.gen_labels:
         raise SystemExit("need --predictions and/or --gen-labels")
+    if (args.radgraph_scores or args.green_scores) and not args.gen_labels:
+        raise SystemExit("--radgraph-scores/--green-scores are report metrics: give --gen-labels and --ref-labels too")
     inputs = {p: sha256_file(p) for p in [args.predictions, args.val_predictions, args.gen_labels, args.ref_labels,
                                           *args.params, *args.run_config] if p}
     study_ids, slist = _study_list(args, inputs)
@@ -717,8 +839,12 @@ def cmd_evaluate(args) -> Dict[str, object]:
         if gid != model_id:
             raise PredictionError("generated labels and predictions have different model_id")
         ref = load_label_file(args.ref_labels, pop, args.split, manifest, per_seed=False)
+        sets, metas, extra_inputs = _load_extra_scores(args, pop, manifest, model_id)
+        inputs.update(extra_inputs)
+        extra = score_fns_per_seed(sets, sorted(gen), "per-study scores")
         rep = {"reference": "target_original", "primary_endpoint": PRIMARY_REPORT_ENDPOINT,
-               "primary": report_results(ref, gen, sid, boot=boot), "coverage": gcov, "sensitivity_references": {}}
+               "primary": report_results(ref, gen, sid, boot=boot, extra_fns=extra), "coverage": gcov,
+               "per_study_scores": metas, "sensitivity_references": {}}
         for item in args.ref_labels_sensitivity:
             name, _, path = item.partition("=")
             rref = load_label_file(path, pop, args.split, manifest, per_seed=False)
@@ -726,6 +852,13 @@ def cmd_evaluate(args) -> Dict[str, object]:
             inputs[path] = sha256_file(path)
         result["report"] = rep
         scorers["chexbert_sha256"] = CHEXBERT_WEIGHTS_SHA256
+        if "radgraph" in metas:
+            scorers["radgraph"] = {"definition": RGS.DEFINITION, "model": metas["radgraph"]["radgraph_model"],
+                                   "archive_sha256": RGS.ARCHIVES[metas["radgraph"]["radgraph_model"]][1],
+                                   "hf_revision": RGS.HF_REVISION}
+        if "green" in metas:
+            scorers["green"] = {"definition": GRS.DEFINITION, "hf_revision": GRS.HF_REVISION,
+                                "precision": metas["green"]["green_precision"]}
     result["runtime_seconds"] = round(time.time() - t0, 2)
     out = Path(args.out) if args.out else _default_out(args, model_id, args.split)
     record = build_run_record(experiment=args.experiment, analysis="evaluate", model_ids=model_id, split=args.split,
@@ -742,6 +875,9 @@ def cmd_evaluate(args) -> Dict[str, object]:
 def cmd_compare(args) -> Dict[str, object]:
     if not ((args.a and args.b) or (args.gen_labels_a and args.gen_labels_b)):
         raise SystemExit("need --a/--b predictions and/or --gen-labels-a/--gen-labels-b")
+    if (any(getattr(args, f"{k}_scores_{x}") for k in ("radgraph", "green") for x in "ab")
+            and not (args.gen_labels_a and args.gen_labels_b)):
+        raise SystemExit("per-study report scores need --gen-labels-a/--gen-labels-b and --ref-labels")
     paths = [args.a, args.b, args.val_a, args.val_b, args.gen_labels_a, args.gen_labels_b, args.ref_labels,
              *args.params, *args.run_config]
     inputs = {p: sha256_file(p) for p in paths if p}
@@ -784,16 +920,25 @@ def cmd_compare(args) -> Dict[str, object]:
         if not args.ref_labels:
             raise SystemExit("report comparison needs --ref-labels")
         ref = load_label_file(args.ref_labels, pop, args.split, manifest, per_seed=False)
+        gens, extras, metas = {}, {}, {}
+        for key, pth, mid in (("a", args.gen_labels_a, ida), ("b", args.gen_labels_b, idb)):
+            gmid, gens[key], _ = load_label_file(pth, pop, args.split, manifest)
+            if gmid != mid:
+                raise PredictionError(f"model {key.upper()}: label file is for {gmid!r}, not {mid!r}")
+            sets, metas[key], extra_inputs = _load_extra_scores(args, pop, manifest, mid, suffix=f"_{key}")
+            inputs.update(extra_inputs)
+            extras[key] = score_fns_per_seed(sets, sorted(gens[key]), f"model {key.upper()} per-study scores")
+        if set(metas["a"]) != set(metas["b"]):
+            raise SystemExit("give the same per-study score kinds (RadGraph / GREEN) for both models")
         rep = {}
         for pol in R.POLICIES:
-            f = {}
-            for key, pth in (("a", args.gen_labels_a), ("b", args.gen_labels_b)):
-                _, gen, _ = load_label_file(pth, pop, args.split, manifest)
-                f[key] = S.seed_average_fn([R.chexbert_metric_fns(ref, g)[pol] for g in gen.values()])
+            f = {key: S.seed_average_fn([R.combine_fns(R.chexbert_metric_fns(ref, g)[pol], *extras[key][s_])
+                                         for s_, g in gens[key].items()]) for key in ("a", "b")}
             paired = S.paired_bootstrap(f["a"], f["b"], boot)
             rep[pol] = {"primary": paired[PRIMARY_REPORT_ENDPOINT], "paired": paired,
                         "holm": holm_families(paired, HOLM_FAMILIES_REPORT)}
-        result["report"] = {"primary_comparison": PRIMARY_REPORT_ENDPOINT, "reference": "target_original", **rep}
+        result["report"] = {"primary_comparison": PRIMARY_REPORT_ENDPOINT, "reference": "target_original",
+                            "per_study_scores": metas, **rep}
     result["runtime_seconds"] = round(time.time() - t0, 2)
     out = Path(args.out) if args.out else _default_out(args, f"{ida}_vs_{idb}", f"compare_{args.split}")
     record = build_run_record(experiment=args.experiment, analysis="compare", model_ids=[ida, idb], split=args.split,
@@ -809,6 +954,10 @@ def cmd_compare(args) -> Dict[str, object]:
 
 
 def cmd_mdd(args) -> Dict[str, object]:
+    if args.endpoint == PRIMARY_REPORT_ENDPOINT:
+        return cmd_mdd_report(args)
+    if not (args.a and args.b):
+        raise SystemExit("mdd --endpoint macro_auroc_9 needs --a and --b (val classification predictions)")
     t0 = time.time()
     inputs = {p: sha256_file(p) for p in (args.a, args.b)}
     study_ids, slist = _study_list(args, inputs)
@@ -828,7 +977,7 @@ def cmd_mdd(args) -> Dict[str, object]:
         tpop, _ = select_population(manifest, "test")
         kw = {"target_Y": reference_labels(tpop), "target_subject": tpop["subject_id"].to_numpy()}
     res = S.mdd_paired_macro_auroc(Y, sa, sb, pop["subject_id"].to_numpy(), n_boot=args.n_boot, seed=args.boot_seed,
-                                   **kw)
+                                   alpha=args.alpha, **kw)
     res.update({"model_a": ida, "model_b": idb, "seeds": seeds, "val_population": pinfo,
                 "test_accesses_logged_for_experiment_at_computation": count_test_accesses(
                     Path(args.test_access_log), args.experiment),
@@ -841,6 +990,135 @@ def cmd_mdd(args) -> Dict[str, object]:
     write_json(out, res)
     append_jsonl(Path(args.runs_jsonl) if args.runs_jsonl else RESULTS_DIR / args.experiment / "runs.jsonl", record)
     return res
+
+
+def cmd_mdd_report(args) -> Dict[str, object]:
+    """DESIGN.md section 6.2: MDD of CheXbert micro-F1-14 (U-Zero, reference labels of
+    target_original) for B - A from val label files, projected to the test patient structure."""
+    if not (args.gen_labels_a and args.gen_labels_b and args.ref_labels):
+        raise SystemExit("mdd --endpoint chexbert_micro_f1_14 needs --gen-labels-a, --gen-labels-b and --ref-labels")
+    t0 = time.time()
+    inputs = {p: sha256_file(p) for p in (args.gen_labels_a, args.gen_labels_b, args.ref_labels)}
+    study_ids, slist = _study_list(args, inputs)
+    manifest, minfo = _manifest(args)
+    pop, pinfo = select_population(manifest, "val", study_ids=study_ids)
+    pinfo["study_list"] = slist
+    sid = pop["subject_id"].to_numpy()
+    ref = load_label_file(args.ref_labels, pop, "val", manifest, per_seed=False)
+    ida, ga, _ = load_label_file(args.gen_labels_a, pop, "val", manifest)
+    idb, gb, _ = load_label_file(args.gen_labels_b, pop, "val", manifest)
+    if sorted(ga) != sorted(gb):
+        raise PredictionError("models A and B must have the same seeds for the MDD computation")
+    seeds = sorted(ga)
+    rbin = R.binarize_chexbert(ref, "u_zero")
+    fa = S.seed_average_fn([R.chexbert_metric_fns(ref, ga[s_])["u_zero"] for s_ in seeds])
+    fb = S.seed_average_fn([R.chexbert_metric_fns(ref, gb[s_])["u_zero"] for s_ in seeds])
+    infl = (np.mean([R.micro_f1_influence(rbin, R.binarize_chexbert(gb[s_], "u_zero")) for s_ in seeds], axis=0)
+            - np.mean([R.micro_f1_influence(rbin, R.binarize_chexbert(ga[s_], "u_zero")) for s_ in seeds], axis=0))
+    de = S.design_effect(rbin, sid)["labels"]
+    label_iccs = [v["icc"] for v in de.values() if v["icc"] == v["icc"]]
+    tsub = None
+    if args.target_structure == "test":
+        tpop, _ = select_population(manifest, "test")
+        tsub = tpop["subject_id"].to_numpy()
+    res = S.mdd_paired_report(fa, fb, sid, PRIMARY_REPORT_ENDPOINT, delta_influence=infl,
+                              label_icc=float(np.mean(label_iccs)) if label_iccs else None, n_boot=args.n_boot,
+                              seed=args.boot_seed, alpha=args.alpha, target_subject=tsub)
+    res.update({"model_a": ida, "model_b": idb, "seeds": seeds, "val_population": pinfo,
+                "reference": "CheXbert labels of target_original, U-Zero",
+                "test_accesses_logged_for_experiment_at_computation": count_test_accesses(
+                    Path(args.test_access_log), args.experiment),
+                "runtime_seconds": round(time.time() - t0, 2)})
+    out = Path(args.out) if args.out else _default_out(args, f"{ida}_vs_{idb}", "mdd_report_val")
+    record = build_run_record(experiment=args.experiment, analysis="mdd_report", model_ids=[ida, idb], split="val",
+                              seeds=seeds, manifest_info=minfo, args_dict=vars(args), inputs_sha256=inputs,
+                              results_path=out, study_list=slist)
+    res["record"] = record
+    write_json(out, res)
+    append_jsonl(Path(args.runs_jsonl) if args.runs_jsonl else RESULTS_DIR / args.experiment / "runs.jsonl", record)
+    return res
+
+
+def _generated_and_reference(args) -> Tuple[pd.DataFrame, list, list]:
+    """Rows (study_id, split, model_id, seed), generated texts and the manifest reference texts."""
+    df = read_table(args.predictions)
+    if "generated_report" in df.columns:
+        hyps = df["generated_report"].fillna("").astype(str).tolist()
+    elif "generated_report_path" in df.columns:
+        hyps = [Path(p).read_text() for p in df["generated_report_path"]]
+    else:
+        raise PredictionError("predictions need generated_report or generated_report_path")
+    for c in ("study_id", "model_id", "seed"):
+        if c not in df.columns:
+            raise PredictionError(f"predictions: missing column {c}")
+    if "split" in df.columns and set(df["split"].astype(str)) != {args.split}:
+        raise PredictionError(f"predictions must contain only split={args.split!r} rows")
+    if args.allow_manifest_mismatch:
+        digest_ok = None
+    else:
+        digest = sha256_file(args.manifest)
+        if digest != LOCKED_MANIFEST_SHA256:
+            raise RuntimeError(f"manifest sha256 {digest} != frozen {LOCKED_MANIFEST_SHA256}")
+        digest_ok = True
+    man = pd.read_csv(args.manifest, usecols=["study_id", "split", args.reference_column])
+    man = man.set_index("study_id")
+    sid = df["study_id"].to_numpy()
+    if not np.isin(sid, man.index.to_numpy()).all():
+        raise PredictionError("predictions contain study_ids that are not in the manifest")
+    if (man.loc[sid, "split"].to_numpy() != args.split).any():
+        raise PredictionError("predictions contain studies of another split")
+    refs = man.loc[sid, args.reference_column].fillna("").astype(str).tolist()
+    ids = df[["study_id", "model_id", "seed"]].reset_index(drop=True)
+    ids.insert(1, "split", args.split)
+    ids.attrs["manifest_verified"] = digest_ok
+    return ids, hyps, refs
+
+
+def _write_scores(args, ids: pd.DataFrame, cols: Mapping[str, Sequence], meta: Mapping[str, str],
+                  info: Mapping[str, object], t0: float) -> Dict[str, object]:
+    out = pd.concat([ids, pd.DataFrame({k: list(v) for k, v in cols.items()})], axis=1)
+    for k, v in meta.items():
+        out[k] = v
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(args.out, index=False)
+    summary = {"rows": int(len(out)), "out": str(args.out), "out_sha256": sha256_file(args.out),
+               "predictions": str(args.predictions), "predictions_sha256": sha256_file(args.predictions),
+               "split": args.split, "reference_column": args.reference_column, **dict(meta),
+               "manifest_verified": ids.attrs.get("manifest_verified"), "scorer": info, "code": git_state(),
+               "harness_sha256": harness_hashes(), "created_utc": utc_now(),
+               "runtime_seconds": round(time.time() - t0, 1)}
+    write_json(Path(str(args.out) + ".json"), summary)
+    print(json.dumps({"rows": summary["rows"], "out": summary["out"], "runtime_seconds": summary["runtime_seconds"]}))
+    return summary
+
+
+def cmd_radgraph_score(args) -> Dict[str, object]:
+    """RadGraph F1 per study (all three reward levels; the primary is ``partial``)."""
+    t0 = time.time()
+    ids, hyps, refs = _generated_and_reference(args)
+    cache = Path(args.cache) if args.cache else RGS.DEFAULT_CACHE_DIR / f"radgraph_{args.model_type}_annotations.json.gz"
+    ann = RGS.RadGraphAnnotator(args.model_type, model_root=Path(args.model_root), device=args.device,
+                                cache_path=cache)
+    scores = RGS.score_pairs(hyps, refs, ann, progress_every=2000)
+    info = {**ann.info(), "cache": str(cache), "n_empty_hypotheses": int(sum(RGS.is_empty(h) for h in hyps)),
+            "n_empty_references": int(sum(RGS.is_empty(r) for r in refs))}
+    return _write_scores(args, ids, scores, {"radgraph_model": args.model_type,
+                                             "radgraph_reference": args.reference_column}, info, t0)
+
+
+def cmd_green_score(args) -> Dict[str, object]:
+    """GREEN per study with the local GREEN-RadLlama2-7b (GPU)."""
+    t0 = time.time()
+    ids, hyps, refs = _generated_and_reference(args)
+    cache = Path(args.cache) if args.cache else GRS.DEFAULT_CACHE_DIR / f"green_{args.precision}_completions.json.gz"
+    scorer = GRS.GreenScorer.load(Path(args.model_dir), precision=args.precision, device=args.device,
+                                  vram_cap_mib=args.vram_cap_mib, batch_size=args.batch_size,
+                                  length_sort=not args.no_length_sort, cache_path=cache)
+    rows = scorer.score(refs, hyps, progress_every=200)
+    cols = {c: [r[c] for r in rows] for c in GRS.SCORE_COLUMNS}
+    info = {**scorer.info(), "cache": str(cache)}
+    return _write_scores(args, ids, cols, {"green_precision": args.precision, "green_revision": GRS.HF_REVISION,
+                                           "green_reference": args.reference_column}, info, t0)
 
 
 def cmd_chexbert_label(args) -> Dict[str, object]:
@@ -892,8 +1170,18 @@ def _print_summary(res: Dict[str, object]) -> None:
         d = res["classification"]["primary"]["delta"]
         lines.append(f"delta {PRIMARY_ENDPOINT} (B-A) {d['point']:+.4f} [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}] "
                      f"p={d['p_value']:.4f}")
+    if "report" in res and "primary" in res["report"] and "u_zero" in res["report"]["primary"]:
+        m = res["report"]["primary"]["u_zero"]["metrics"]
+        for k in ("radgraph_f1", "radgraph_f1_simple", "radgraph_f1_complete", "green"):
+            if k in m:
+                lines.append(f"per-study    {k:22s} {m[k]['point']:.4f} [{m[k]['ci_low']:.4f}, {m[k]['ci_high']:.4f}]")
+    if "report" in res and "u_zero" in res["report"] and "primary" in res["report"]["u_zero"]:
+        d = res["report"]["u_zero"]["primary"]["delta"]
+        lines.append(f"delta {PRIMARY_REPORT_ENDPOINT} (B-A) {d['point']:+.4f} [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}] "
+                     f"p={d['p_value']:.4f}")
     if "val" in res and "mdd" in res.get("val", {}):
-        lines.append(f"MDD val {res['val']['mdd']:.4f} (r_macro={res['val']['r_macro']:.3f})")
+        r_ = res["val"].get("r_macro", res["val"].get("r", float("nan")))
+        lines.append(f"MDD val {res['endpoint'] if 'endpoint' in res else ''} {res['val']['mdd']:.4f} (r={r_:.3f})")
         if "target" in res:
             lines.append(f"MDD projected test (conservative) {res['target']['mdd_target_conservative']:.4f}")
     if "runtime_seconds" in res:
@@ -904,12 +1192,13 @@ def _print_summary(res: Dict[str, object]) -> None:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     handler = {"evaluate": cmd_evaluate, "compare": cmd_compare, "mdd": cmd_mdd,
-               "chexbert-label": cmd_chexbert_label}[args.cmd]
+               "chexbert-label": cmd_chexbert_label, "radgraph-score": cmd_radgraph_score,
+               "green-score": cmd_green_score}[args.cmd]
     try:
         res = handler(args)
     except TestAccessError as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 3
-    if args.cmd != "chexbert-label":
+    if args.cmd not in ("chexbert-label", "radgraph-score", "green-score"):
         _print_summary(res)
     return 0

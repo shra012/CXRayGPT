@@ -312,11 +312,41 @@ class TestReportMetrics(unittest.TestCase):
         self.assertAlmostEqual(m(None)["radgraph_f1"][0], 0.5)
         self.assertAlmostEqual(m(np.array([2.0, 0, 0]))["radgraph_f1"][0], 0.2)
 
-    def test_placeholders(self):
-        with self.assertRaises(NotImplementedError):
-            R.radgraph_f1(["a"], ["b"])
-        with self.assertRaises(NotImplementedError):
-            R.green_score(["a"], ["b"])
+    def test_scorer_interfaces_with_injected_backends(self):
+        # RadGraph: injected annotation backend (synthetic, made-up sentences); GREEN: a mock
+        # scorer object. The real-model paths are tested in tests/test_exp2_radgraph.py /
+        # tests/test_exp2_green.py.
+        def backend(texts):
+            return {str(i): {"entities": {"1": {"tokens": t.split()[0].lower(), "label": "OBS-DP",
+                                                "relations": []}}} for i, t in enumerate(texts)}
+        from xraybench import radgraph_scorer as RG
+        ann = RG.RadGraphAnnotator(backend=backend)
+        f = R.radgraph_f1(["Effusion present.", "Edema noted.", ""], ["Effusion small.", "Clear lungs.", "x"],
+                          annotator=ann)
+        self.assertEqual(f.tolist(), [1.0, 0.0, 0.0])
+        allv = R.radgraph_f1(["Effusion present."], ["Effusion small."], annotator=ann, reward_level="all")
+        self.assertEqual(sorted(allv), ["radgraph_f1_complete", "radgraph_f1_partial", "radgraph_f1_simple"])
+
+        class Mock:
+            def score(self, refs, hyps, progress_every=0):
+                return [{"green": 0.5 if r == h else 0.0} for r, h in zip(refs, hyps)]
+        g = R.green_score(["a b", "c"], ["a b", "d"], scorer=Mock())
+        self.assertEqual(g.tolist(), [0.5, 0.0])
+
+    def test_combine_and_influence(self):
+        fn = R.combine_fns(R.mean_score_fn(np.array([0.0, 1.0]), "x"), R.mean_score_fn(np.array([1.0, 1.0]), "y"))
+        self.assertEqual({k: float(v[0]) for k, v in fn(None).items()}, {"x": 0.5, "y": 1.0})
+        with self.assertRaises(ValueError):
+            R.combine_fns(R.mean_score_fn(np.array([0.0]), "x"), R.mean_score_fn(np.array([0.0]), "x"))(None)
+        rng = np.random.default_rng(3)
+        ref, gen = rng.integers(0, 2, (40, 14)), rng.integers(0, 2, (40, 14))
+        f1 = lambda w: R.chexbert_f1_fn(ref, gen)(w[None, :])["chexbert_micro_f1_14"][0]  # noqa: E731
+        infl = R.micro_f1_influence(ref, gen)
+        eps, base = 1e-6, f1(np.ones(40))
+        for i in (0, 7, 39):
+            w = np.ones(40)
+            w[i] += eps
+            self.assertAlmostEqual((f1(w) - base) / eps * 40, infl[i], places=4)
 
 
 if __name__ == "__main__":

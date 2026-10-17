@@ -32,12 +32,16 @@ CheXbert codes and conventions
   has reference positives, so point estimates agree.) Micro-F1 is NaN only when the label
   set has no reference positive and no predicted positive at all.
 - Per-study metrics (RadGraph F1, GREEN, BLEU, ...) are aggregated as the (weighted) mean
-  of per-study scores with ``mean_score_fn``.
+  of per-study scores with ``mean_score_fn``. RadGraph F1: ``xraybench.radgraph_scorer``
+  (primary: model ``radgraph``, reward ``partial``; key ``radgraph_f1``). GREEN:
+  ``xraybench.green_scorer`` (key ``green``). Both are computed against ``report_target``
+  by the ``radgraph-score`` / ``green-score`` CLI subcommands, which write per-study score
+  files (no text) that ``evaluate`` / ``compare`` bootstrap together with CheXbert F1.
 """
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Optional, Sequence
+from typing import Dict, Mapping, Optional, Sequence
 
 import numpy as np
 
@@ -141,25 +145,81 @@ def mean_score_fn(scores, name: str) -> MetricFn:
     return fn
 
 
+def combine_fns(*fns: MetricFn) -> MetricFn:
+    """One ``fn(W)`` returning the union of the metric dicts of ``fns`` (same draws)."""
+    fns = [f for f in fns if f is not None]
+
+    def fn(W=None):
+        out: Dict[str, np.ndarray] = {}
+        for f in fns:
+            for k, v in f(W).items():
+                if k in out:
+                    raise ValueError(f"duplicate metric key {k!r}")
+                out[k] = v
+        return out
+
+    return fn
+
+
+def per_study_mean_fns(scores: Mapping[str, np.ndarray]) -> MetricFn:
+    """Weighted means of several per-study scores {metric name: (N,) array} as one ``fn(W)``."""
+    return combine_fns(*(mean_score_fn(v, k) for k, v in scores.items()))
+
+
+def micro_f1_influence(ref_bin, gen_bin) -> np.ndarray:
+    """Per-study linearised contribution (influence, up to a constant) to the micro-F1 of
+    binary label arrays: d F / d w_i at w = 1 for F = 2TP / (2TP + FP + FN). Used for the
+    within-patient correlation (design effect) of the report MDD (DESIGN.md section 6)."""
+    R = np.asarray(ref_bin, dtype=np.float64)
+    G = np.asarray(gen_bin, dtype=np.float64)
+    tp = (R * G).sum(1)
+    d = 2 * tp + ((1 - R) * G).sum(1) + (R * (1 - G)).sum(1)
+    TP, D = tp.sum(), d.sum()
+    if D == 0:
+        return np.zeros(len(R))
+    return (2 * tp * D - 2 * TP * d) / D ** 2 * len(R)
+
+
 # ------------------------------------------------------------ scorer interfaces
-def radgraph_f1(generated: Sequence[str], references: Sequence[str], **kwargs) -> np.ndarray:
-    """Per-study RadGraph F1 (partial reward, RRG_scorers implementation; protocol 5.2).
+def radgraph_f1(generated: Sequence[str], references: Sequence[str], *, reward_level: str = "partial",
+                model_type: Optional[str] = None, device: str = "cpu", cache_path: Optional[Path] = None,
+                annotator=None, progress_every: int = 0, **kwargs):
+    """Per-study RadGraph F1 (protocol 5.2; definition in ``xraybench.radgraph_scorer``).
 
-    TODO(Experiment 2+): run the local RadGraph model (StanfordAIMI/RRG_scorers, pinned
-    revision + sha256) on GPU, return per-study partial-reward F1 against ``report_target``
-    and feed the array to ``mean_score_fn(scores, 'radgraph_f1')``. Text must stay local."""
-    raise NotImplementedError("RadGraph F1 is not implemented yet (TODO: local RRG_scorers RadGraph, "
-                              "pinned revision + sha256; per-study partial reward).")
+    Primary: model ``radgraph``, reward ``partial`` (Delbrouck et al. 2022, F1RadGraph of the
+    pinned ``radgraph`` package / RRG_scorers archives) against ``report_target``. Returns an
+    (n,) array for one ``reward_level`` or, with ``reward_level='all'``, the dict
+    {'radgraph_f1_simple', 'radgraph_f1_partial', 'radgraph_f1_complete'}. Aggregate with
+    ``mean_score_fn(scores, 'radgraph_f1')``. Text stays local (local model; cache git-ignored)."""
+    from . import radgraph_scorer as RG
+
+    if annotator is None:
+        annotator = RG.RadGraphAnnotator(model_type or RG.PRIMARY_MODEL, device=device, cache_path=cache_path,
+                                         **kwargs)
+    scores = RG.score_pairs(generated, references, annotator, progress_every=progress_every)
+    if reward_level == "all":
+        return scores
+    if reward_level not in RG.REWARD_LEVELS:
+        raise ValueError(f"reward_level must be one of {RG.REWARD_LEVELS} or 'all'")
+    return scores[f"radgraph_f1_{reward_level}"]
 
 
-def green_score(generated: Sequence[str], references: Sequence[str], **kwargs) -> np.ndarray:
-    """Per-study GREEN score (local GREEN-RadLlama2-7b; protocol 5.2).
+def green_score(generated: Sequence[str], references: Sequence[str], *, scorer=None, precision: str = "4bit",
+                device: str = "cuda", cache_path: Optional[Path] = None, return_rows: bool = False,
+                progress_every: int = 0, **kwargs):
+    """Per-study GREEN score (local GREEN-RadLlama2-7b; protocol 5.2; definition in
+    ``xraybench.green_scorer``) of ``generated`` against ``references`` (``report_target``).
 
-    TODO(Experiment 2+): run GREEN-RadLlama2-7b locally (pinned revision + sha256, one GPU
-    job at a time), return per-study GREEN against ``report_target`` and aggregate with
-    ``mean_score_fn(scores, 'green')``. Never call an online API (DUA)."""
-    raise NotImplementedError("GREEN is not implemented yet (TODO: local GREEN-RadLlama2-7b, "
-                              "pinned revision + sha256).")
+    Returns an (n,) array (or the parsed rows with ``return_rows=True``). ``scorer`` may be a
+    ready ``GreenScorer`` (tests pass a tiny or mock model). Never calls an online API (DUA)."""
+    from . import green_scorer as GS
+
+    if scorer is None:
+        scorer = GS.GreenScorer.load(precision=precision, device=device, cache_path=cache_path, **kwargs)
+    rows = scorer.score(list(references), list(generated), progress_every=progress_every)
+    if return_rows:
+        return rows
+    return np.array([r["green"] for r in rows], dtype=np.float64)
 
 
 # --------------------------------------------------------------- CheXbert runner

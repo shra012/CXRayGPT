@@ -405,3 +405,82 @@ def mdd_paired_macro_auroc(Y_val, S_a_val, S_b_val, subject_val, label_names: Se
                          "analytic_per_label_hanley_mcneil": analytic,
                          "note": "target labels and patient ids only; no target-split predictions used"}
     return out
+
+
+def icc_continuous(x, patient_idx) -> float:
+    """Pooled within-patient pairwise correlation of a continuous per-study value (the
+    continuous analogue of ``icc_pairwise``): sum over same-patient ordered pairs i != j of
+    (x_i - x̄)(x_j - x̄), divided by the number of such pairs and by var(x)."""
+    x = np.asarray(x, dtype=np.float64)
+    patient_idx = np.asarray(patient_idx)
+    xc = x - x.mean()
+    var = float((xc ** 2).mean())
+    m = np.bincount(patient_idx).astype(np.float64)
+    pairs = float((m * (m - 1)).sum())
+    if pairs == 0 or var == 0:
+        return float("nan")
+    s = np.bincount(patient_idx, weights=xc)
+    s2 = np.bincount(patient_idx, weights=xc ** 2)
+    return float(((s ** 2 - s2).sum() / pairs) / var)
+
+
+def _m_star(subject_ids) -> float:
+    _, pidx = np.unique(np.asarray(subject_ids), return_inverse=True)
+    m = np.bincount(pidx).astype(np.float64)
+    return float((m ** 2).sum() / m.sum())
+
+
+def mdd_paired_report(fn_a: MetricFn, fn_b: MetricFn, subject_val, key: str, *, delta_influence=None,
+                      label_icc: Optional[float] = None, n_boot: int = N_BOOTSTRAP, seed: int = BOOTSTRAP_SEED,
+                      alpha: float = ALPHA, power: float = POWER, target_subject=None) -> Dict[str, object]:
+    """MDD of a paired report endpoint (DESIGN.md section 6.2; e.g. CheXbert micro-F1-14).
+
+    1. Paired patient-level cluster bootstrap on val (same draws for A and B) of the
+       seed-averaged metric ``key``: SD of each model, correlation r of the replicates and
+       SD(Δ*) = SE_val(Δ).
+    2. Optional projection to a target split (patient ids only; no target predictions):
+       SE_target = SE_val · sqrt(n_eff,val / n_eff,target), n_eff = N / deff,
+       deff = 1 + (m* - 1) · max(ICC, 0) with the split's own m* and the val ICC. Variants:
+       'delta_influence' (ICC of the per-study linearised Δ contributions,
+       ``report_metrics.micro_f1_influence``) and 'label' (``label_icc``, e.g. the mean
+       per-label ICC of the reference labels). ``mdd_target_conservative`` is the larger.
+    MDD = (z_{1-α/2} + z_power) · SE; at α = 0.025 (co-primaries, A11) z-sum = 3.08."""
+    boot = PatientBootstrap(subject_val, n_boot=n_boot, seed=seed)
+    reps = bootstrap_replicates({"a": fn_a, "b": fn_b}, boot)
+    pa, pb = _point(fn_a, boot.n_studies), _point(fn_b, boot.n_studies)
+    ra, rb = reps["a"][key], reps["b"][key]
+    ok = ~(np.isnan(ra) | np.isnan(rb))
+    d = (rb - ra)[ok]
+    zsum = _z(1 - alpha / 2) + _z(power)
+    sd_delta = float(np.std(d, ddof=1))
+    out: Dict[str, object] = {
+        "endpoint": key, "alpha": alpha, "power": power, "z_sum": zsum, "bootstrap": boot.describe(),
+        "val": {"point_a": pa[key], "point_b": pb[key], "delta_b_minus_a": pb[key] - pa[key],
+                "sd_a": float(np.std(ra[ok], ddof=1)), "sd_b": float(np.std(rb[ok], ddof=1)),
+                "sd_delta": sd_delta, "r": float(np.corrcoef(ra[ok], rb[ok])[0, 1]),
+                "n_dropped": int((~ok).sum()), "mdd": zsum * sd_delta,
+                "n_studies": boot.n_studies, "n_patients": boot.n_patients, "m_star": _m_star(subject_val)},
+    }
+    _, pidx_val = np.unique(np.asarray(subject_val), return_inverse=True)
+    iccs: Dict[str, float] = {}
+    if delta_influence is not None:
+        iccs["delta_influence"] = icc_continuous(delta_influence, pidx_val)
+    if label_icc is not None:
+        iccs["label"] = float(label_icc)
+    out["val"]["icc"] = iccs
+    if target_subject is not None:
+        n_t, ms_t = int(len(target_subject)), _m_star(target_subject)
+        n_v, ms_v = boot.n_studies, out["val"]["m_star"]
+        proj = {}
+        for name, icc in iccs.items():
+            icc0 = max(icc, 0.0) if icc == icc else 0.0
+            deff_v, deff_t = 1 + (ms_v - 1) * icc0, 1 + (ms_t - 1) * icc0
+            ne_v, ne_t = n_v / deff_v, n_t / deff_t
+            se_t = sd_delta * math.sqrt(ne_v / ne_t)
+            proj[name] = {"icc": icc, "deff_val": deff_v, "deff_target": deff_t, "n_eff_val": ne_v,
+                          "n_eff_target": ne_t, "se_delta_target": se_t, "mdd": zsum * se_t}
+        out["target"] = {"n_studies": n_t, "n_patients": int(len(np.unique(target_subject))), "m_star": ms_t,
+                         "projection": proj,
+                         "mdd_target_conservative": max(p["mdd"] for p in proj.values()) if proj else float("nan"),
+                         "note": "target patient ids only; no target-split predictions or labels used"}
+    return out
