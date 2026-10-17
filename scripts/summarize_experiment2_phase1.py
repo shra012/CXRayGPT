@@ -64,7 +64,8 @@ PLAN = {
     "C1 seeds 20261016-17": {"runs": ["C1:20261016", "C1:20261017"], "central": 1.6, "planning": 1.8},
     "C1-40 x 3": {"runs": [f"C1-40:{s}" for s in SEEDS], "central": 1.0, "planning": 1.2},
     "C2 x 3": {"runs": [f"C2:{s}" for s in SEEDS], "central": 2.3, "planning": 2.6},
-    "C1-512 x 3": {"runs": [f"C1-512:{s}" for s in SEEDS], "central": 9.7, "planning": 11.1},
+    "C1-512 x 3": {"runs": [f"C1-512:{s}" for s in SEEDS], "central": 9.7, "planning": 11.1,
+                   "dropped": "A17 (2026-10-17, user decision): C1-512 not run"},
 }
 
 # nvidia-smi clocks_event_reasons bit masks
@@ -294,8 +295,9 @@ def cmd_summary(args) -> int:
     if a6.exists():
         summary["a6_check"] = {k: json.loads(a6.read_text())[k] for k in
                                ("delta_macro_auroc_9", "labels_over_threshold", "triggered", "decision")}
-        summary["status"] = ("STOPPED at gate G-A6 (A6 triggered); remaining Phase 1 runs not started, "
-                             "pending a user decision" if summary["a6_check"]["triggered"] else "A6 not triggered")
+        summary["status"] = ("A6 triggered; not escalated by user decision (DEVIATIONS.md D-E2-1): all classifiers "
+                             "stay on locked train. C1-512 dropped (A17)" if summary["a6_check"]["triggered"]
+                             else "A6 not triggered")
     gpu_h = {}
     rid_a = A6_RUNS["a"]
     if (RUNS / rid_a / "run_record.json").exists():
@@ -338,7 +340,8 @@ def cmd_summary(args) -> int:
         got = [gpu_h.get(r) for r in spec["runs"]]
         plan[block] = {"planned_central": spec["central"], "planned_planning": spec["planning"],
                        "measured": sum(g for g in got if g) if any(got) else None,
-                       "runs_complete": sum(1 for g in got if g), "runs_planned": len(spec["runs"])}
+                       "runs_complete": sum(1 for g in got if g), "runs_planned": len(spec["runs"]),
+                       **({"dropped": spec["dropped"]} if "dropped" in spec else {})}
     summary["gpu_hours_vs_plan"] = plan
     summary["gpu_hours_measured_total"] = sum(g for g in gpu_h.values() if g)
     summary["gate_g_cnn_pass"] = all(v["pass"] for v in summary["gate_g_cnn"].values())

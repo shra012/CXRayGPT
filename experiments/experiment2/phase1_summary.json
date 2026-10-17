@@ -1,6 +1,6 @@
 {
   "phase": "Experiment 2 Phase 1 (CNN baselines)",
-  "created_utc": "2026-10-16T23:46:22Z",
+  "created_utc": "2026-10-17T06:04:27Z",
   "split": "val only (full val, 11,218 studies / 3,596 patients); no test data read, no test inference",
   "calibration": "temperature per label per seed, fit on full val (P1); AUROC unaffected",
   "bootstrap": "patient cluster bootstrap, B = 2000, seed 20261015 (xraybench defaults)",
@@ -9,76 +9,283 @@
       "architecture": "densenet121",
       "image_size": 224,
       "seeds": [
-        20261015
+        20261015,
+        20261016,
+        20261017
       ],
       "seed_averaged_val": {
         "macro_auroc_9": {
-          "point": 0.835939803855775,
-          "ci_low": 0.829775730439595,
-          "ci_high": 0.8415311403746311,
-          "se_boot": 0.003025558733061972
+          "point": 0.8360756805125048,
+          "ci_low": 0.8300081058596805,
+          "ci_high": 0.8415107578446785,
+          "se_boot": 0.0029496293104631552
         },
         "macro_auroc_14": {
-          "point": 0.8107899477593491,
-          "ci_low": 0.8027631926470672,
-          "ci_high": 0.8178215597569932,
-          "se_boot": 0.003908933886195339
+          "point": 0.8099622723325662,
+          "ci_low": 0.8026373106693623,
+          "ci_high": 0.8164297636836042,
+          "se_boot": 0.0036182144258967474
         },
         "macro_auprc_9": {
-          "point": 0.5092428349568906,
-          "ci_low": 0.49974200546199576,
-          "ci_high": 0.5194493140486894,
-          "se_boot": 0.00509117630027197
+          "point": 0.5100198947876432,
+          "ci_low": 0.5008440844633831,
+          "ci_high": 0.5198909057442136,
+          "se_boot": 0.004999697301577375
         },
         "macro_f1_9": {
-          "point": 0.5300808035596901,
-          "ci_low": 0.5215996864345188,
-          "ci_high": 0.5378341440469679,
-          "se_boot": 0.004055808707113006
+          "point": 0.531341064083714,
+          "ci_low": 0.52279683377872,
+          "ci_high": 0.5390825315313144,
+          "se_boot": 0.00414416474594398
         },
         "macro_ece_9": {
-          "point": 0.01810275602057903,
-          "ci_low": 0.017842268840805225,
-          "ci_high": 0.021966043878388696,
-          "se_boot": 0.0010656001301101701
+          "point": 0.02169403197897955,
+          "ci_low": 0.02123981629145429,
+          "ci_high": 0.02484695746661605,
+          "se_boot": 0.0009253106521110295
         },
         "per_label_auroc": {
-          "Atelectasis": 0.814667919529807,
-          "Cardiomegaly": 0.8164229814659141,
-          "Consolidation": 0.8204116040645523,
-          "Edema": 0.8843552436592422,
-          "Enlarged Cardiomediastinum": 0.7415327352450269,
-          "Fracture": 0.6676076015739139,
-          "Lung Lesion": 0.7359477535891061,
-          "Lung Opacity": 0.7655197819958323,
-          "No Finding": 0.8647942112702567,
-          "Pleural Effusion": 0.9188685863568581,
-          "Pleural Other": 0.8220993859615294,
-          "Pneumonia": 0.732339458624889,
-          "Pneumothorax": 0.8604135575593367,
-          "Support Devices": 0.906078447734624
+          "Atelectasis": 0.8151868216704558,
+          "Cardiomegaly": 0.8169432050145051,
+          "Consolidation": 0.8227314161239107,
+          "Edema": 0.8887008831253463,
+          "Enlarged Cardiomediastinum": 0.7384609676884865,
+          "Fracture": 0.6609916782937515,
+          "Lung Lesion": 0.7355237985919804,
+          "Lung Opacity": 0.7639628578604546,
+          "No Finding": 0.8648035497419325,
+          "Pleural Effusion": 0.918221338105051,
+          "Pleural Other": 0.8290173527643159,
+          "Pneumonia": 0.72929311815459,
+          "Pneumothorax": 0.850796890704849,
+          "Support Devices": 0.9048379348162984
         }
       },
       "seed_averaged_val_calibrated": {
         "macro_f1_9": {
-          "point": 0.5300808035596901,
-          "ci_low": 0.5215996864345188,
-          "ci_high": 0.5378341440469679,
-          "se_boot": 0.004055808707113006
+          "point": 0.531341064083714,
+          "ci_low": 0.52279683377872,
+          "ci_high": 0.5390825315313144,
+          "se_boot": 0.00414416474594398
         },
         "macro_ece_9": {
-          "point": 0.013007893079009817,
-          "ci_low": 0.013738573073170456,
-          "ci_high": 0.017503323022662103,
-          "se_boot": 0.0009526114600731233
+          "point": 0.016690462171781096,
+          "ci_low": 0.017239184819166874,
+          "ci_high": 0.020345859040644804,
+          "se_boot": 0.0008079220918979914
         }
       },
-      "seed_spread": {},
+      "seed_spread": {
+        "macro_auroc_9": {
+          "mean": 0.8360756805125048,
+          "sd": 0.0006372241213599936,
+          "min": 0.83551735393569,
+          "max": 0.8367698837460498,
+          "range": 0.001252529810359726
+        },
+        "macro_auroc_14": {
+          "mean": 0.8099622723325662,
+          "sd": 0.0010944196229898436,
+          "min": 0.8087214102228538,
+          "max": 0.8107899477593491,
+          "range": 0.002068537536495274
+        }
+      },
       "best_epochs": [
+        3,
+        3,
         3
       ],
-      "gpu_hours_total": 0.7894444444444444,
-      "pooled_predictions_sha256": "626fbfdb1d5cddbdebcf2b9a4e8ea8c0c3704f7af1ee9385cc57b792b1e45787"
+      "gpu_hours_total": 2.318888888888889,
+      "pooled_predictions_sha256": "d7159d2816cf751b678cf2ad1b4c267280d1cce71b3e9141e25f4d31df4caead"
+    },
+    "C1-40": {
+      "architecture": "densenet121",
+      "image_size": 224,
+      "seeds": [
+        20261015,
+        20261016,
+        20261017
+      ],
+      "seed_averaged_val": {
+        "macro_auroc_9": {
+          "point": 0.8254493063462153,
+          "ci_low": 0.8190258747612551,
+          "ci_high": 0.8311188099235757,
+          "se_boot": 0.003027259986638568
+        },
+        "macro_auroc_14": {
+          "point": 0.7889015968078582,
+          "ci_low": 0.7810804901635617,
+          "ci_high": 0.796223133114167,
+          "se_boot": 0.0038851010973558787
+        },
+        "macro_auprc_9": {
+          "point": 0.4917859235863202,
+          "ci_low": 0.48259702086759637,
+          "ci_high": 0.5018322300248174,
+          "se_boot": 0.004999383478288536
+        },
+        "macro_f1_9": {
+          "point": 0.5182048921854706,
+          "ci_low": 0.5101421556231616,
+          "ci_high": 0.5253852560276562,
+          "se_boot": 0.00395514914754786
+        },
+        "macro_ece_9": {
+          "point": 0.024750739178168682,
+          "ci_low": 0.02443753469623157,
+          "ci_high": 0.028213503091736144,
+          "se_boot": 0.0009700856812024001
+        },
+        "per_label_auroc": {
+          "Atelectasis": 0.8078030652000656,
+          "Cardiomegaly": 0.8097272999644679,
+          "Consolidation": 0.8175205091901625,
+          "Edema": 0.8848591673732763,
+          "Enlarged Cardiomediastinum": 0.7168129490032621,
+          "Fracture": 0.6158027767569845,
+          "Lung Lesion": 0.7009971294616527,
+          "Lung Opacity": 0.7491475841149461,
+          "No Finding": 0.8582611100438572,
+          "Pleural Effusion": 0.9125227679517681,
+          "Pleural Other": 0.7676320739759954,
+          "Pneumonia": 0.7001722734370276,
+          "Pneumothorax": 0.814333668996183,
+          "Support Devices": 0.8890299798403655
+        }
+      },
+      "seed_averaged_val_calibrated": {
+        "macro_f1_9": {
+          "point": 0.5182048921854706,
+          "ci_low": 0.5101421556231616,
+          "ci_high": 0.5253852560276562,
+          "se_boot": 0.00395514914754786
+        },
+        "macro_ece_9": {
+          "point": 0.018939302885598346,
+          "ci_low": 0.019393544275078813,
+          "ci_high": 0.022901291182317797,
+          "se_boot": 0.0008706883049977092
+        }
+      },
+      "seed_spread": {
+        "macro_auroc_9": {
+          "mean": 0.8254493063462153,
+          "sd": 0.0015373419048447011,
+          "min": 0.8240349546315271,
+          "max": 0.8270855285171307,
+          "range": 0.0030505738856035913
+        },
+        "macro_auroc_14": {
+          "mean": 0.7889015968078582,
+          "sd": 0.00320033888169367,
+          "min": 0.7866834897755136,
+          "max": 0.7925703709831021,
+          "range": 0.005886881207588512
+        }
+      },
+      "best_epochs": [
+        3,
+        2,
+        3
+      ],
+      "gpu_hours_total": 0.8377777777777777,
+      "pooled_predictions_sha256": "ef44b6b5a9110588b6d38f0a77f399f9f44d877545010f2b02477a6f1463f929"
+    },
+    "C2": {
+      "architecture": "convnext_tiny",
+      "image_size": 224,
+      "seeds": [
+        20261015,
+        20261016,
+        20261017
+      ],
+      "seed_averaged_val": {
+        "macro_auroc_9": {
+          "point": 0.8409059442082804,
+          "ci_low": 0.8349353101938883,
+          "ci_high": 0.8462917365350567,
+          "se_boot": 0.0029118275972992162
+        },
+        "macro_auroc_14": {
+          "point": 0.8159163843535251,
+          "ci_low": 0.8088102458638909,
+          "ci_high": 0.8225909232414431,
+          "se_boot": 0.0035641062375561263
+        },
+        "macro_auprc_9": {
+          "point": 0.5153059299139904,
+          "ci_low": 0.5061036056204458,
+          "ci_high": 0.525416947500271,
+          "se_boot": 0.005032322484945445
+        },
+        "macro_f1_9": {
+          "point": 0.5370100027981078,
+          "ci_low": 0.5285337272131835,
+          "ci_high": 0.5447180732730935,
+          "se_boot": 0.004115294944225734
+        },
+        "macro_ece_9": {
+          "point": 0.017818536207375054,
+          "ci_low": 0.01821124427763589,
+          "ci_high": 0.02132232324676856,
+          "se_boot": 0.0007877155157371926
+        },
+        "per_label_auroc": {
+          "Atelectasis": 0.8204352856145817,
+          "Cardiomegaly": 0.81916541795132,
+          "Consolidation": 0.8270329569796683,
+          "Edema": 0.8939454624422076,
+          "Enlarged Cardiomediastinum": 0.7458126598018381,
+          "Fracture": 0.6743473271647541,
+          "Lung Lesion": 0.7383020429722204,
+          "Lung Opacity": 0.7669218091155475,
+          "No Finding": 0.8685684264990551,
+          "Pleural Effusion": 0.9201235518077308,
+          "Pleural Other": 0.8369658586611705,
+          "Pneumonia": 0.7374906322076753,
+          "Pneumothorax": 0.8592479944748446,
+          "Support Devices": 0.9144699552567372
+        }
+      },
+      "seed_averaged_val_calibrated": {
+        "macro_f1_9": {
+          "point": 0.5370100027981078,
+          "ci_low": 0.5285337272131835,
+          "ci_high": 0.5447180732730935,
+          "se_boot": 0.004115294944225734
+        },
+        "macro_ece_9": {
+          "point": 0.014999296963669431,
+          "ci_low": 0.015791931791869374,
+          "ci_high": 0.018715545692326415,
+          "se_boot": 0.0007475348316471886
+        }
+      },
+      "seed_spread": {
+        "macro_auroc_9": {
+          "mean": 0.8409059442082804,
+          "sd": 0.0007163496382343598,
+          "min": 0.8403517626828324,
+          "max": 0.8417148422028446,
+          "range": 0.0013630795200122447
+        },
+        "macro_auroc_14": {
+          "mean": 0.8159163843535251,
+          "sd": 0.0009146392878338739,
+          "min": 0.814862315201833,
+          "max": 0.8165005914265855,
+          "range": 0.001638276224752433
+        }
+      },
+      "best_epochs": [
+        3,
+        2,
+        3
+      ],
+      "gpu_hours_total": 1.5747222222222224,
+      "pooled_predictions_sha256": "1b6dd2804cab4715a10643baef503c809e9f7ce0b49d672d188fda352743cee7"
     }
   },
   "runs": {
@@ -338,6 +545,1018 @@
             "Support Devices": 0.906078447734624
           }
         }
+      },
+      "20261016": {
+        "run_id": "c1_densenet121_224_seed20261016",
+        "model_id": "densenet121_224",
+        "seed": 20261016,
+        "code_commit": "e0b6567c8214337be2a3d01b9a713db449317e91",
+        "code_dirty_paths_as_recorded": [],
+        "code_script_sha256": "61d31ad1f8951d745efb4f95bf9dd1cd36eecc276da946debb8f97f119d901ae",
+        "train_subset": {
+          "type": "full_locked_train",
+          "train_fraction": 1.0,
+          "subset_seed": 20261015,
+          "unit": "patient"
+        },
+        "n_train_studies": 87765,
+        "n_val_studies": 11218,
+        "precision": "fp16",
+        "batch_size": 64,
+        "image_size": 224,
+        "epochs_run": 7,
+        "best_epoch": 3,
+        "early_stopped": true,
+        "best_val_macro_auroc_9_trainer": 0.8355173539356898,
+        "val_macro_auroc_9_by_epoch": [
+          0.8241,
+          0.8316,
+          0.8349,
+          0.8355,
+          0.8351,
+          0.8342,
+          0.8291
+        ],
+        "wall_seconds": 2821.0,
+        "gpu_hours": 0.7836111111111111,
+        "train_seconds": 2623.027093887329,
+        "val_seconds": 173.59841132164001,
+        "sustained_train_img_per_s": 234.15999073411896,
+        "train_img_per_s_by_epoch": [
+          215.9,
+          228.2,
+          239.8,
+          238.6,
+          240.8,
+          239.1,
+          238.9
+        ],
+        "benchmark_e2e_img_per_s": 333.0,
+        "slowdown_vs_benchmark": 0.2968168446422854,
+        "slowdown_last_vs_first_epoch": -0.10669653630637943,
+        "data_wait_fraction": 0.006152425868368887,
+        "peak_vram_reserved_mib_torch": 5260.0,
+        "peak_vram_allocated_mib_torch": 4236.78173828125,
+        "gpu_monitor": {
+          "available": true,
+          "samples": 282,
+          "interval_s": 10,
+          "peak_memory_used_mib": 5730.0,
+          "max_temperature_c": 87.0,
+          "mean_utilization_busy_pct": 62.25301204819277,
+          "sm_clock_busy_mhz": {
+            "median": 1443.5,
+            "min": 855.0,
+            "max": 1845.0
+          },
+          "mean_power_busy_w": 90.5505421686747,
+          "throttle_reason_fraction_busy": {
+            "sw_power_cap": 0.04819277108433735,
+            "hw_slowdown": 0.006024096385542169,
+            "sw_thermal_slowdown": 0.9337349397590361,
+            "hw_thermal_slowdown": 0.006024096385542169,
+            "hw_power_brake": 0.0
+          }
+        },
+        "val_predictions_sha256": "caafaf5ae4236c3b143f62ee36d212c32e527fdf752be50203bfbb5d990c063d",
+        "checkpoint_sha256": "35fb09c667987ce757de4a27a4407e1d646a1dfa32fddb57b629777428397915",
+        "test_inference": false,
+        "metrics_val": {
+          "macro_auroc_9": {
+            "point": 0.83551735393569,
+            "ci_low": 0.829392116182668,
+            "ci_high": 0.8409742883543975,
+            "se_boot": 0.0029896571688767847
+          },
+          "macro_auroc_14": {
+            "point": 0.8087214102228538,
+            "ci_low": 0.800809845136875,
+            "ci_high": 0.8157901004619525,
+            "se_boot": 0.0038400980462590445
+          },
+          "macro_auprc_9": {
+            "point": 0.5098489933771008,
+            "ci_low": 0.5002847442270814,
+            "ci_high": 0.520578524936394,
+            "se_boot": 0.005308495955348257
+          },
+          "macro_f1_9": {
+            "point": 0.5312913165976015,
+            "ci_low": 0.5218012837491939,
+            "ci_high": 0.5397514615078379,
+            "se_boot": 0.004540282543307031
+          },
+          "macro_ece_9": {
+            "point": 0.020696682008830056,
+            "ci_low": 0.02007593521961295,
+            "ci_high": 0.024046357037769896,
+            "se_boot": 0.001024119846001019
+          },
+          "per_label_auroc": {
+            "Atelectasis": 0.8163955814483823,
+            "Cardiomegaly": 0.8162092881311446,
+            "Consolidation": 0.8250395744376149,
+            "Edema": 0.888874157429156,
+            "Enlarged Cardiomediastinum": 0.736094532382959,
+            "Fracture": 0.6611086338200277,
+            "Lung Lesion": 0.7357557000156778,
+            "Lung Opacity": 0.7632985345972222,
+            "No Finding": 0.8631038092925382,
+            "Pleural Effusion": 0.9168234381614329,
+            "Pleural Other": 0.8224160464149666,
+            "Pneumonia": 0.7238735277579859,
+            "Pneumothorax": 0.8470686450651121,
+            "Support Devices": 0.9060382741657329
+          }
+        }
+      },
+      "20261017": {
+        "run_id": "c1_densenet121_224_seed20261017",
+        "model_id": "densenet121_224",
+        "seed": 20261017,
+        "code_commit": "b5f6494509971f3a7ce435fbbb3bd15888d4ab11",
+        "code_dirty_paths_as_recorded": [
+          "scripts/summarize_experiment2_phase1.py"
+        ],
+        "code_script_sha256": "61d31ad1f8951d745efb4f95bf9dd1cd36eecc276da946debb8f97f119d901ae",
+        "train_subset": {
+          "type": "full_locked_train",
+          "train_fraction": 1.0,
+          "subset_seed": 20261015,
+          "unit": "patient"
+        },
+        "n_train_studies": 87765,
+        "n_val_studies": 11218,
+        "precision": "fp16",
+        "batch_size": 64,
+        "image_size": 224,
+        "epochs_run": 7,
+        "best_epoch": 3,
+        "early_stopped": true,
+        "best_val_macro_auroc_9_trainer": 0.8367698837460498,
+        "val_macro_auroc_9_by_epoch": [
+          0.8215,
+          0.8305,
+          0.8322,
+          0.8368,
+          0.8359,
+          0.8354,
+          0.8304
+        ],
+        "wall_seconds": 2685.0,
+        "gpu_hours": 0.7458333333333333,
+        "train_seconds": 2500.670399904251,
+        "val_seconds": 169.2435963153839,
+        "sustained_train_img_per_s": 245.61733526478244,
+        "train_img_per_s_by_epoch": [
+          239.4,
+          241.0,
+          249.1,
+          243.8,
+          249.1,
+          249.7,
+          247.6
+        ],
+        "benchmark_e2e_img_per_s": 333.0,
+        "slowdown_vs_benchmark": 0.262410404610263,
+        "slowdown_last_vs_first_epoch": -0.034198258929321046,
+        "data_wait_fraction": 0.005832866267282945,
+        "peak_vram_reserved_mib_torch": 5260.0,
+        "peak_vram_allocated_mib_torch": 4236.78173828125,
+        "gpu_monitor": {
+          "available": true,
+          "samples": 269,
+          "interval_s": 10,
+          "peak_memory_used_mib": 5642.0,
+          "max_temperature_c": 87.0,
+          "mean_utilization_busy_pct": 63.27894736842105,
+          "sm_clock_busy_mhz": {
+            "median": 1312.0,
+            "min": 892.0,
+            "max": 1807.0
+          },
+          "mean_power_busy_w": 88.92436842105263,
+          "throttle_reason_fraction_busy": {
+            "sw_power_cap": 0.05789473684210526,
+            "hw_slowdown": 0.005263157894736842,
+            "sw_thermal_slowdown": 0.9421052631578948,
+            "hw_thermal_slowdown": 0.005263157894736842,
+            "hw_power_brake": 0.0
+          }
+        },
+        "val_predictions_sha256": "02cf207795ca795f2a3fced2b9452dfc9e5cc8ee56e40433d73bc9853f4f9b6f",
+        "checkpoint_sha256": "bbd581be46cc20e44df1e723681bee1c98c21f8aaf8a79fe438ffcbe5fa5b364",
+        "test_inference": false,
+        "metrics_val": {
+          "macro_auroc_9": {
+            "point": 0.8367698837460498,
+            "ci_low": 0.8305069197027717,
+            "ci_high": 0.8424299805768453,
+            "se_boot": 0.0030231934000644815
+          },
+          "macro_auroc_14": {
+            "point": 0.8103754590154958,
+            "ci_low": 0.8029844650599254,
+            "ci_high": 0.817062298727818,
+            "se_boot": 0.0035807224405784814
+          },
+          "macro_auprc_9": {
+            "point": 0.5109678560289381,
+            "ci_low": 0.5016212598102775,
+            "ci_high": 0.5209702491897336,
+            "se_boot": 0.005052621732643166
+          },
+          "macro_f1_9": {
+            "point": 0.5326510720938502,
+            "ci_low": 0.5236423028088115,
+            "ci_high": 0.5408911463179773,
+            "se_boot": 0.004460395920363796
+          },
+          "macro_ece_9": {
+            "point": 0.026282657907529563,
+            "ci_low": 0.02503476711588084,
+            "ci_high": 0.02933700577913472,
+            "se_boot": 0.0010912160136678807
+          },
+          "per_label_auroc": {
+            "Atelectasis": 0.8144969640331777,
+            "Cardiomegaly": 0.8181973454464568,
+            "Consolidation": 0.8227430698695647,
+            "Edema": 0.892873248287641,
+            "Enlarged Cardiomediastinum": 0.7377556354374732,
+            "Fracture": 0.6542587994873128,
+            "Lung Lesion": 0.7348679421711573,
+            "Lung Opacity": 0.7630702569883095,
+            "No Finding": 0.8665126286630025,
+            "Pleural Effusion": 0.9189719897968622,
+            "Pleural Other": 0.8425366259164514,
+            "Pneumonia": 0.7316663680808955,
+            "Pneumothorax": 0.8449084694900983,
+            "Support Devices": 0.9023970825485381
+          }
+        }
+      }
+    },
+    "C1-40": {
+      "20261015": {
+        "run_id": "c1_40_densenet121_224_seed20261015",
+        "model_id": "densenet121_224",
+        "seed": 20261015,
+        "code_commit": "b5f6494509971f3a7ce435fbbb3bd15888d4ab11",
+        "code_dirty_paths_as_recorded": [
+          "scripts/summarize_experiment2_phase1.py"
+        ],
+        "code_script_sha256": "61d31ad1f8951d745efb4f95bf9dd1cd36eecc276da946debb8f97f119d901ae",
+        "train_subset": {
+          "type": "study_list",
+          "path": "experiments/experiment2/subsets/generator_train_40pct.csv",
+          "sha256": "bfe3101c696a9eda0d25eefdf77b0e7ea9a5ce92d682386a275c61f48869066b",
+          "n_studies": 35106,
+          "n_patients": 11235,
+          "unit": "study_id"
+        },
+        "n_train_studies": 35106,
+        "n_val_studies": 11218,
+        "precision": "fp16",
+        "batch_size": 64,
+        "image_size": 224,
+        "epochs_run": 7,
+        "best_epoch": 3,
+        "early_stopped": true,
+        "best_val_macro_auroc_9_trainer": 0.8270855285171307,
+        "val_macro_auroc_9_by_epoch": [
+          0.8108,
+          0.8215,
+          0.825,
+          0.8271,
+          0.8206,
+          0.8203,
+          0.8118
+        ],
+        "wall_seconds": 1085.0,
+        "gpu_hours": 0.3013888888888889,
+        "train_seconds": 925.3873989582062,
+        "val_seconds": 145.6973752975464,
+        "sustained_train_img_per_s": 265.29862009833556,
+        "train_img_per_s_by_epoch": [
+          251.6,
+          257.8,
+          263.7,
+          275.2,
+          274.6,
+          267.6,
+          268.2
+        ],
+        "benchmark_e2e_img_per_s": 333.0,
+        "slowdown_vs_benchmark": 0.20330744715214544,
+        "slowdown_last_vs_first_epoch": -0.06580670949140344,
+        "data_wait_fraction": 0.009997339411840497,
+        "peak_vram_reserved_mib_torch": 5260.0,
+        "peak_vram_allocated_mib_torch": 4237.01611328125,
+        "gpu_monitor": {
+          "available": true,
+          "samples": 109,
+          "interval_s": 10,
+          "peak_memory_used_mib": 5640.0,
+          "max_temperature_c": 88.0,
+          "mean_utilization_busy_pct": 71.70731707317073,
+          "sm_clock_busy_mhz": {
+            "median": 1282.5,
+            "min": 885.0,
+            "max": 1837.0
+          },
+          "mean_power_busy_w": 90.80268292682926,
+          "throttle_reason_fraction_busy": {
+            "sw_power_cap": 0.10975609756097561,
+            "hw_slowdown": 0.012195121951219513,
+            "sw_thermal_slowdown": 0.8902439024390244,
+            "hw_thermal_slowdown": 0.012195121951219513,
+            "hw_power_brake": 0.0
+          }
+        },
+        "val_predictions_sha256": "6845c76fbc15fef7a5d9991bb43810401e81b82e4708d789040dc8f54b87eeea",
+        "checkpoint_sha256": "295512a1efebf65146f51749acf2ba129cdb1f275b764b3c8cb67fa5bd3ccae9",
+        "test_inference": false,
+        "metrics_val": {
+          "macro_auroc_9": {
+            "point": 0.8270855285171307,
+            "ci_low": 0.8204195826317532,
+            "ci_high": 0.8329349150580144,
+            "se_boot": 0.003103322876737031
+          },
+          "macro_auroc_14": {
+            "point": 0.7925703709831021,
+            "ci_low": 0.7840407616980524,
+            "ci_high": 0.80048506020282,
+            "se_boot": 0.004211860791150753
+          },
+          "macro_auprc_9": {
+            "point": 0.49466430243424697,
+            "ci_low": 0.4849297213680229,
+            "ci_high": 0.5049894184581833,
+            "se_boot": 0.005235897906511722
+          },
+          "macro_f1_9": {
+            "point": 0.5195970513820881,
+            "ci_low": 0.511217289510763,
+            "ci_high": 0.526836958523086,
+            "se_boot": 0.0040274946452428335
+          },
+          "macro_ece_9": {
+            "point": 0.022198872197519856,
+            "ci_low": 0.02178256504385479,
+            "ci_high": 0.026425848694197784,
+            "se_boot": 0.0011926091684506402
+          },
+          "per_label_auroc": {
+            "Atelectasis": 0.8070530407470576,
+            "Cardiomegaly": 0.8116851023272532,
+            "Consolidation": 0.819481392115325,
+            "Edema": 0.8849802399539208,
+            "Enlarged Cardiomediastinum": 0.7201570067310586,
+            "Fracture": 0.6250304370688393,
+            "Lung Lesion": 0.7036498577795696,
+            "Lung Opacity": 0.7521976582379635,
+            "No Finding": 0.8585697300734686,
+            "Pleural Effusion": 0.9125763249333738,
+            "Pleural Other": 0.7787880346055456,
+            "Pneumonia": 0.7052605846793593,
+            "Pneumothorax": 0.82459010092424,
+            "Support Devices": 0.8919656835864547
+          }
+        }
+      },
+      "20261016": {
+        "run_id": "c1_40_densenet121_224_seed20261016",
+        "model_id": "densenet121_224",
+        "seed": 20261016,
+        "code_commit": "b5f6494509971f3a7ce435fbbb3bd15888d4ab11",
+        "code_dirty_paths_as_recorded": [
+          "scripts/summarize_experiment2_phase1.py"
+        ],
+        "code_script_sha256": "61d31ad1f8951d745efb4f95bf9dd1cd36eecc276da946debb8f97f119d901ae",
+        "train_subset": {
+          "type": "study_list",
+          "path": "experiments/experiment2/subsets/generator_train_40pct.csv",
+          "sha256": "bfe3101c696a9eda0d25eefdf77b0e7ea9a5ce92d682386a275c61f48869066b",
+          "n_studies": 35106,
+          "n_patients": 11235,
+          "unit": "study_id"
+        },
+        "n_train_studies": 35106,
+        "n_val_studies": 11218,
+        "precision": "fp16",
+        "batch_size": 64,
+        "image_size": 224,
+        "epochs_run": 6,
+        "best_epoch": 2,
+        "early_stopped": true,
+        "best_val_macro_auroc_9_trainer": 0.8252274336824064,
+        "val_macro_auroc_9_by_epoch": [
+          0.8085,
+          0.8203,
+          0.8252,
+          0.8212,
+          0.8217,
+          0.815
+        ],
+        "wall_seconds": 907.0,
+        "gpu_hours": 0.25194444444444447,
+        "train_seconds": 772.8360021114349,
+        "val_seconds": 124.32582116127014,
+        "sustained_train_img_per_s": 272.2854517971303,
+        "train_img_per_s_by_epoch": [
+          276.9,
+          275.4,
+          277.8,
+          275.0,
+          257.1,
+          272.7
+        ],
+        "benchmark_e2e_img_per_s": 333.0,
+        "slowdown_vs_benchmark": 0.1823259705791883,
+        "slowdown_last_vs_first_epoch": 0.014871943859353975,
+        "data_wait_fraction": 0.009629378076702536,
+        "peak_vram_reserved_mib_torch": 5260.0,
+        "peak_vram_allocated_mib_torch": 4237.01611328125,
+        "gpu_monitor": {
+          "available": true,
+          "samples": 91,
+          "interval_s": 10,
+          "peak_memory_used_mib": 5640.0,
+          "max_temperature_c": 88.0,
+          "mean_utilization_busy_pct": 69.13513513513513,
+          "sm_clock_busy_mhz": {
+            "median": 1293.5,
+            "min": 892.0,
+            "max": 1845.0
+          },
+          "mean_power_busy_w": 93.20905405405405,
+          "throttle_reason_fraction_busy": {
+            "sw_power_cap": 0.05405405405405406,
+            "hw_slowdown": 0.0,
+            "sw_thermal_slowdown": 0.9459459459459459,
+            "hw_thermal_slowdown": 0.0,
+            "hw_power_brake": 0.0
+          }
+        },
+        "val_predictions_sha256": "5bd576254c58e684f9487c66d42e90aa679aa6f2ade444014784a5dc3f46b46d",
+        "checkpoint_sha256": "6a17abef39979e1d4cbb051c5d04d1f1cdea5f587c8690a2b8d6ceb5d192d094",
+        "test_inference": false,
+        "metrics_val": {
+          "macro_auroc_9": {
+            "point": 0.8252274358899879,
+            "ci_low": 0.8187320015049653,
+            "ci_high": 0.8310639160924433,
+            "se_boot": 0.003114398765185005
+          },
+          "macro_auroc_14": {
+            "point": 0.787450929664959,
+            "ci_low": 0.7792098442669746,
+            "ci_high": 0.7950916358035243,
+            "se_boot": 0.004143071041534478
+          },
+          "macro_auprc_9": {
+            "point": 0.4904778714003004,
+            "ci_low": 0.48100377460298643,
+            "ci_high": 0.5010012921214787,
+            "se_boot": 0.005181646325206296
+          },
+          "macro_f1_9": {
+            "point": 0.5173884882812896,
+            "ci_low": 0.5085459633662369,
+            "ci_high": 0.5253705829248478,
+            "se_boot": 0.0042731726129591535
+          },
+          "macro_ece_9": {
+            "point": 0.02585526383905826,
+            "ci_low": 0.025156416652487697,
+            "ci_high": 0.02958364758428855,
+            "se_boot": 0.0011238381905712847
+          },
+          "per_label_auroc": {
+            "Atelectasis": 0.807565260560078,
+            "Cardiomegaly": 0.8098210052010663,
+            "Consolidation": 0.8160284558294685,
+            "Edema": 0.8853779123730172,
+            "Enlarged Cardiomediastinum": 0.7210200506653532,
+            "Fracture": 0.6001837054498412,
+            "Lung Lesion": 0.6974107762771843,
+            "Lung Opacity": 0.7465864978348495,
+            "No Finding": 0.8588013380314682,
+            "Pleural Effusion": 0.9125364009127978,
+            "Pleural Other": 0.7636376101776984,
+            "Pneumonia": 0.7017144906716467,
+            "Pneumothorax": 0.8150139497294574,
+            "Support Devices": 0.8886155615954987
+          }
+        }
+      },
+      "20261017": {
+        "run_id": "c1_40_densenet121_224_seed20261017",
+        "model_id": "densenet121_224",
+        "seed": 20261017,
+        "code_commit": "b5f6494509971f3a7ce435fbbb3bd15888d4ab11",
+        "code_dirty_paths_as_recorded": [
+          "scripts/summarize_experiment2_phase1.py"
+        ],
+        "code_script_sha256": "61d31ad1f8951d745efb4f95bf9dd1cd36eecc276da946debb8f97f119d901ae",
+        "train_subset": {
+          "type": "study_list",
+          "path": "experiments/experiment2/subsets/generator_train_40pct.csv",
+          "sha256": "bfe3101c696a9eda0d25eefdf77b0e7ea9a5ce92d682386a275c61f48869066b",
+          "n_studies": 35106,
+          "n_patients": 11235,
+          "unit": "study_id"
+        },
+        "n_train_studies": 35106,
+        "n_val_studies": 11218,
+        "precision": "fp16",
+        "batch_size": 64,
+        "image_size": 224,
+        "epochs_run": 7,
+        "best_epoch": 3,
+        "early_stopped": true,
+        "best_val_macro_auroc_9_trainer": 0.824034954631527,
+        "val_macro_auroc_9_by_epoch": [
+          0.8114,
+          0.8224,
+          0.8224,
+          0.824,
+          0.8216,
+          0.8189,
+          0.815
+        ],
+        "wall_seconds": 1024.0,
+        "gpu_hours": 0.28444444444444444,
+        "train_seconds": 874.1142854690552,
+        "val_seconds": 140.80211758613586,
+        "sustained_train_img_per_s": 280.8602994839068,
+        "train_img_per_s_by_epoch": [
+          272.2,
+          281.6,
+          284.6,
+          283.8,
+          281.0,
+          279.0,
+          284.2
+        ],
+        "benchmark_e2e_img_per_s": 333.0,
+        "slowdown_vs_benchmark": 0.15657567722550514,
+        "slowdown_last_vs_first_epoch": -0.04404436799671929,
+        "data_wait_fraction": 0.010222339505189852,
+        "peak_vram_reserved_mib_torch": 5260.0,
+        "peak_vram_allocated_mib_torch": 4236.78173828125,
+        "gpu_monitor": {
+          "available": true,
+          "samples": 103,
+          "interval_s": 10,
+          "peak_memory_used_mib": 5638.0,
+          "max_temperature_c": 87.0,
+          "mean_utilization_busy_pct": 65.78823529411764,
+          "sm_clock_busy_mhz": {
+            "median": 1357.0,
+            "min": 997.0,
+            "max": 1845.0
+          },
+          "mean_power_busy_w": 97.22694117647058,
+          "throttle_reason_fraction_busy": {
+            "sw_power_cap": 0.09411764705882353,
+            "hw_slowdown": 0.0,
+            "sw_thermal_slowdown": 0.8941176470588236,
+            "hw_thermal_slowdown": 0.0,
+            "hw_power_brake": 0.0
+          }
+        },
+        "val_predictions_sha256": "45aa7033f426fcde56216873877f81e0722b205e3c6b930037d3107cc09def03",
+        "checkpoint_sha256": "4e42394cd5c096dd62875ba46690767c25d26a94d31f6290e52d02b05b2e41f6",
+        "test_inference": false,
+        "metrics_val": {
+          "macro_auroc_9": {
+            "point": 0.8240349546315271,
+            "ci_low": 0.8178386660969258,
+            "ci_high": 0.8297345122147571,
+            "se_boot": 0.0030394705426544186
+          },
+          "macro_auroc_14": {
+            "point": 0.7866834897755136,
+            "ci_low": 0.7790353998227403,
+            "ci_high": 0.7941175057890711,
+            "se_boot": 0.003837558969041162
+          },
+          "macro_auprc_9": {
+            "point": 0.4902155969244132,
+            "ci_low": 0.4809075029022463,
+            "ci_high": 0.5007717486348033,
+            "se_boot": 0.0050413858496853895
+          },
+          "macro_f1_9": {
+            "point": 0.5176291368930342,
+            "ci_low": 0.5094038335489468,
+            "ci_high": 0.5253090352737789,
+            "se_boot": 0.0041135898482852935
+          },
+          "macro_ece_9": {
+            "point": 0.02619808149792793,
+            "ci_low": 0.02530670088424421,
+            "ci_high": 0.029904983111968122,
+            "se_boot": 0.0011750793061316182
+          },
+          "per_label_auroc": {
+            "Atelectasis": 0.8087908942930612,
+            "Cardiomegaly": 0.807675792365084,
+            "Consolidation": 0.8170516796256941,
+            "Edema": 0.8842193497928909,
+            "Enlarged Cardiomediastinum": 0.7092617896133746,
+            "Fracture": 0.6221941877522729,
+            "Lung Lesion": 0.7019307543282044,
+            "Lung Opacity": 0.7486585962720255,
+            "No Finding": 0.8574122620266348,
+            "Pleural Effusion": 0.912455578009133,
+            "Pleural Other": 0.7604705771447425,
+            "Pneumonia": 0.693541744960077,
+            "Pneumothorax": 0.8033969563348514,
+            "Support Devices": 0.8865086943391428
+          }
+        }
+      }
+    },
+    "C2": {
+      "20261015": {
+        "run_id": "c2_convnext_tiny_224_seed20261015",
+        "model_id": "convnext_tiny_224",
+        "seed": 20261015,
+        "code_commit": "b5f6494509971f3a7ce435fbbb3bd15888d4ab11",
+        "code_dirty_paths_as_recorded": [
+          "scripts/summarize_experiment2_phase1.py"
+        ],
+        "code_script_sha256": "61d31ad1f8951d745efb4f95bf9dd1cd36eecc276da946debb8f97f119d901ae",
+        "train_subset": {
+          "type": "full_locked_train",
+          "train_fraction": 1.0,
+          "subset_seed": 20261015,
+          "unit": "patient"
+        },
+        "n_train_studies": 87765,
+        "n_val_studies": 11218,
+        "precision": "bf16",
+        "batch_size": 64,
+        "image_size": 224,
+        "epochs_run": 7,
+        "best_epoch": 3,
+        "early_stopped": true,
+        "best_val_macro_auroc_9_trainer": 0.8417148422028445,
+        "val_macro_auroc_9_by_epoch": [
+          0.8279,
+          0.8368,
+          0.8398,
+          0.8417,
+          0.839,
+          0.8349,
+          0.8317
+        ],
+        "wall_seconds": 1998.0,
+        "gpu_hours": 0.555,
+        "train_seconds": 1830.7856137752533,
+        "val_seconds": 155.04798531532288,
+        "sustained_train_img_per_s": 335.4887625173354,
+        "train_img_per_s_by_epoch": [
+          318.6,
+          341.3,
+          340.8,
+          339.0,
+          335.8,
+          336.7,
+          337.4
+        ],
+        "benchmark_e2e_img_per_s": 378.0,
+        "slowdown_vs_benchmark": 0.11246359122398053,
+        "slowdown_last_vs_first_epoch": -0.05922897386597814,
+        "data_wait_fraction": 0.008986273138174409,
+        "peak_vram_reserved_mib_torch": 5260.0,
+        "peak_vram_allocated_mib_torch": 4279.1181640625,
+        "gpu_monitor": {
+          "available": true,
+          "samples": 200,
+          "interval_s": 10,
+          "peak_memory_used_mib": 5898.0,
+          "max_temperature_c": 86.0,
+          "mean_utilization_busy_pct": 97.03157894736842,
+          "sm_clock_busy_mhz": {
+            "median": 1222.0,
+            "min": 1080.0,
+            "max": 1845.0
+          },
+          "mean_power_busy_w": 98.16799999999999,
+          "throttle_reason_fraction_busy": {
+            "sw_power_cap": 0.010526315789473684,
+            "hw_slowdown": 0.0,
+            "sw_thermal_slowdown": 0.9894736842105263,
+            "hw_thermal_slowdown": 0.0,
+            "hw_power_brake": 0.0
+          }
+        },
+        "val_predictions_sha256": "051de46db4cd2cfce8948fed157bad7cb071b9689e3dc555a98f1287a7a3dbb7",
+        "checkpoint_sha256": "df6d9c6e074efa228dacd97472cd84512e61316998b7e3598f4d16b4e9ba09ce",
+        "test_inference": false,
+        "metrics_val": {
+          "macro_auroc_9": {
+            "point": 0.8417148422028446,
+            "ci_low": 0.8355708157735275,
+            "ci_high": 0.8473565224732088,
+            "se_boot": 0.0030065418259983745
+          },
+          "macro_auroc_14": {
+            "point": 0.8165005914265855,
+            "ci_low": 0.8090596072344582,
+            "ci_high": 0.8233333744970693,
+            "se_boot": 0.003682865411669156
+          },
+          "macro_auprc_9": {
+            "point": 0.5154492009030958,
+            "ci_low": 0.5057619699303187,
+            "ci_high": 0.5261571456245576,
+            "se_boot": 0.005265710412479727
+          },
+          "macro_f1_9": {
+            "point": 0.5395800475137386,
+            "ci_low": 0.5304067019975292,
+            "ci_high": 0.5478767578657746,
+            "se_boot": 0.004390913859923038
+          },
+          "macro_ece_9": {
+            "point": 0.01775190608447733,
+            "ci_low": 0.0172631124032526,
+            "ci_high": 0.021358806241036504,
+            "se_boot": 0.0010507771132153678
+          },
+          "per_label_auroc": {
+            "Atelectasis": 0.8212720941031761,
+            "Cardiomegaly": 0.8198356782082218,
+            "Consolidation": 0.8290394577755194,
+            "Edema": 0.8948045580573629,
+            "Enlarged Cardiomediastinum": 0.746448066872794,
+            "Fracture": 0.6663017953015623,
+            "Lung Lesion": 0.7413916045152187,
+            "Lung Opacity": 0.7686483759627852,
+            "No Finding": 0.8693350994306408,
+            "Pleural Effusion": 0.9199974318040597,
+            "Pleural Other": 0.8390190810419371,
+            "Pneumonia": 0.7371772309540455,
+            "Pneumothorax": 0.8624141524150821,
+            "Support Devices": 0.9153236535297904
+          }
+        }
+      },
+      "20261016": {
+        "run_id": "c2_convnext_tiny_224_seed20261016",
+        "model_id": "convnext_tiny_224",
+        "seed": 20261016,
+        "code_commit": "b5f6494509971f3a7ce435fbbb3bd15888d4ab11",
+        "code_dirty_paths_as_recorded": [
+          "scripts/summarize_experiment2_phase1.py"
+        ],
+        "code_script_sha256": "61d31ad1f8951d745efb4f95bf9dd1cd36eecc276da946debb8f97f119d901ae",
+        "train_subset": {
+          "type": "full_locked_train",
+          "train_fraction": 1.0,
+          "subset_seed": 20261015,
+          "unit": "patient"
+        },
+        "n_train_studies": 87765,
+        "n_val_studies": 11218,
+        "precision": "bf16",
+        "batch_size": 64,
+        "image_size": 224,
+        "epochs_run": 6,
+        "best_epoch": 2,
+        "early_stopped": true,
+        "best_val_macro_auroc_9_trainer": 0.8403517626828324,
+        "val_macro_auroc_9_by_epoch": [
+          0.8271,
+          0.8371,
+          0.8404,
+          0.8403,
+          0.8397,
+          0.8374
+        ],
+        "wall_seconds": 1703.0,
+        "gpu_hours": 0.47305555555555556,
+        "train_seconds": 1557.7938809394836,
+        "val_seconds": 131.89943194389343,
+        "sustained_train_img_per_s": 337.95485169225145,
+        "train_img_per_s_by_epoch": [
+          328.0,
+          339.3,
+          338.5,
+          341.0,
+          340.8,
+          340.5
+        ],
+        "benchmark_e2e_img_per_s": 378.0,
+        "slowdown_vs_benchmark": 0.1059395457876946,
+        "slowdown_last_vs_first_epoch": -0.03807221079446865,
+        "data_wait_fraction": 0.008961183448823682,
+        "peak_vram_reserved_mib_torch": 5260.0,
+        "peak_vram_allocated_mib_torch": 4279.1181640625,
+        "gpu_monitor": {
+          "available": true,
+          "samples": 171,
+          "interval_s": 10,
+          "peak_memory_used_mib": 5898.0,
+          "max_temperature_c": 86.0,
+          "mean_utilization_busy_pct": 97.31875,
+          "sm_clock_busy_mhz": {
+            "median": 1230.0,
+            "min": 472.0,
+            "max": 1837.0
+          },
+          "mean_power_busy_w": 98.82787499999999,
+          "throttle_reason_fraction_busy": {
+            "sw_power_cap": 0.01875,
+            "hw_slowdown": 0.0,
+            "sw_thermal_slowdown": 0.975,
+            "hw_thermal_slowdown": 0.0,
+            "hw_power_brake": 0.0
+          }
+        },
+        "val_predictions_sha256": "59557e37c38047dfc9bfa68d847d7852cf3ae5d6803b1a97c8f0f56956c703ea",
+        "checkpoint_sha256": "9656600f9030c750e7b2f407ec155c14eac235eb2788b641be86170feca65b4c",
+        "test_inference": false,
+        "metrics_val": {
+          "macro_auroc_9": {
+            "point": 0.8403517626828324,
+            "ci_low": 0.8342267329587028,
+            "ci_high": 0.8458840755529223,
+            "se_boot": 0.0030105020949175924
+          },
+          "macro_auroc_14": {
+            "point": 0.814862315201833,
+            "ci_low": 0.80728889751328,
+            "ci_high": 0.821911637362899,
+            "se_boot": 0.003672722083002897
+          },
+          "macro_auprc_9": {
+            "point": 0.51501760900695,
+            "ci_low": 0.5052748229460204,
+            "ci_high": 0.5254962660780935,
+            "se_boot": 0.005243217673239404
+          },
+          "macro_f1_9": {
+            "point": 0.5355023577306206,
+            "ci_low": 0.5265431220081632,
+            "ci_high": 0.5442582872797788,
+            "se_boot": 0.004499934786540935
+          },
+          "macro_ece_9": {
+            "point": 0.019015485903310154,
+            "ci_low": 0.019160577048560008,
+            "ci_high": 0.023364158120553334,
+            "se_boot": 0.0010713473349716618
+          },
+          "per_label_auroc": {
+            "Atelectasis": 0.820259889603464,
+            "Cardiomegaly": 0.8184829233103756,
+            "Consolidation": 0.8281517788819546,
+            "Edema": 0.8921965892256414,
+            "Enlarged Cardiomediastinum": 0.7417281172189236,
+            "Fracture": 0.6782475045338161,
+            "Lung Lesion": 0.7323842639252839,
+            "Lung Opacity": 0.767304778170095,
+            "No Finding": 0.8682086094679559,
+            "Pleural Effusion": 0.9195171646536436,
+            "Pleural Other": 0.8359201792838075,
+            "Pneumonia": 0.7364376569670366,
+            "Pneumothorax": 0.8566264837183394,
+            "Support Devices": 0.9126064738653251
+          }
+        }
+      },
+      "20261017": {
+        "run_id": "c2_convnext_tiny_224_seed20261017",
+        "model_id": "convnext_tiny_224",
+        "seed": 20261017,
+        "code_commit": "b5f6494509971f3a7ce435fbbb3bd15888d4ab11",
+        "code_dirty_paths_as_recorded": [
+          "scripts/summarize_experiment2_phase1.py"
+        ],
+        "code_script_sha256": "61d31ad1f8951d745efb4f95bf9dd1cd36eecc276da946debb8f97f119d901ae",
+        "train_subset": {
+          "type": "full_locked_train",
+          "train_fraction": 1.0,
+          "subset_seed": 20261015,
+          "unit": "patient"
+        },
+        "n_train_studies": 87765,
+        "n_val_studies": 11218,
+        "precision": "bf16",
+        "batch_size": 64,
+        "image_size": 224,
+        "epochs_run": 7,
+        "best_epoch": 3,
+        "early_stopped": true,
+        "best_val_macro_auroc_9_trainer": 0.8406512277391641,
+        "val_macro_auroc_9_by_epoch": [
+          0.8292,
+          0.8365,
+          0.8388,
+          0.8407,
+          0.8406,
+          0.8357,
+          0.832
+        ],
+        "wall_seconds": 1968.0,
+        "gpu_hours": 0.5466666666666666,
+        "train_seconds": 1802.0639381408691,
+        "val_seconds": 151.09051132202148,
+        "sustained_train_img_per_s": 340.83585326814676,
+        "train_img_per_s_by_epoch": [
+          331.5,
+          341.2,
+          341.6,
+          343.5,
+          343.4,
+          342.3,
+          342.7
+        ],
+        "benchmark_e2e_img_per_s": 378.0,
+        "slowdown_vs_benchmark": 0.09831784849696623,
+        "slowdown_last_vs_first_epoch": -0.03383050210424288,
+        "data_wait_fraction": 0.008948094087477926,
+        "peak_vram_reserved_mib_torch": 5262.0,
+        "peak_vram_allocated_mib_torch": 4278.7744140625,
+        "gpu_monitor": {
+          "available": true,
+          "samples": 197,
+          "interval_s": 10,
+          "peak_memory_used_mib": 5900.0,
+          "max_temperature_c": 86.0,
+          "mean_utilization_busy_pct": 97.40425531914893,
+          "sm_clock_busy_mhz": {
+            "median": 1237.0,
+            "min": 1080.0,
+            "max": 1837.0
+          },
+          "mean_power_busy_w": 99.83085106382977,
+          "throttle_reason_fraction_busy": {
+            "sw_power_cap": 0.010638297872340425,
+            "hw_slowdown": 0.0,
+            "sw_thermal_slowdown": 0.9840425531914894,
+            "hw_thermal_slowdown": 0.0,
+            "hw_power_brake": 0.0
+          }
+        },
+        "val_predictions_sha256": "48285da3475e7f162a212bdce0be50dbc82d6b89d91051a036bfb3c2b30a763e",
+        "checkpoint_sha256": "dd6d82a7be11e8e34f8337d4f9d040518a6d6bb7cd7948d9ef9ed97dd6f0c093",
+        "test_inference": false,
+        "metrics_val": {
+          "macro_auroc_9": {
+            "point": 0.8406512277391641,
+            "ci_low": 0.8349047239025901,
+            "ci_high": 0.8461666287126594,
+            "se_boot": 0.0028724594963598156
+          },
+          "macro_auroc_14": {
+            "point": 0.8163862464321566,
+            "ci_low": 0.8089894802675764,
+            "ci_high": 0.823470788683944,
+            "se_boot": 0.0037206177698259953
+          },
+          "macro_auprc_9": {
+            "point": 0.5154509798319253,
+            "ci_low": 0.5063560865467449,
+            "ci_high": 0.5255072720282145,
+            "se_boot": 0.005050954587393952
+          },
+          "macro_f1_9": {
+            "point": 0.5359476031499644,
+            "ci_low": 0.5274210562988861,
+            "ci_high": 0.543311558947951,
+            "se_boot": 0.004106387868598088
+          },
+          "macro_ece_9": {
+            "point": 0.01668821663433767,
+            "ci_low": 0.016703733339176546,
+            "ci_high": 0.020732684482046848,
+            "se_boot": 0.0010257386442494396
+          },
+          "per_label_auroc": {
+            "Atelectasis": 0.819773873137105,
+            "Cardiomegaly": 0.8191776523353625,
+            "Consolidation": 0.8239076342815307,
+            "Edema": 0.8948352400436185,
+            "Enlarged Cardiomediastinum": 0.7492617953137969,
+            "Fracture": 0.6784926816588838,
+            "Lung Lesion": 0.7411302604761585,
+            "Lung Opacity": 0.7648122732137621,
+            "No Finding": 0.8681615705985687,
+            "Pleural Effusion": 0.9208560589654886,
+            "Pleural Other": 0.8359583156577668,
+            "Pneumonia": 0.738857008701944,
+            "Pneumothorax": 0.8587033472911123,
+            "Support Devices": 0.9154797383750963
+          }
+        }
       }
     }
   },
@@ -362,13 +1581,125 @@
       },
       "pass": true
     },
+    "c1_densenet121_224_seed20261016": {
+      "model_id": "densenet121_224",
+      "seeds": [
+        20261016
+      ],
+      "n_val_studies_per_seed": {
+        "20261016": 11218
+      },
+      "pass": true
+    },
+    "c1_densenet121_224_seed20261017": {
+      "model_id": "densenet121_224",
+      "seeds": [
+        20261017
+      ],
+      "n_val_studies_per_seed": {
+        "20261017": 11218
+      },
+      "pass": true
+    },
     "C1 (pooled seeds)": {
       "model_id": "C1",
+      "seeds": [
+        20261015,
+        20261016,
+        20261017
+      ],
+      "n_val_studies_per_seed": {
+        "20261015": 11218,
+        "20261016": 11218,
+        "20261017": 11218
+      },
+      "pass": true
+    },
+    "c1_40_densenet121_224_seed20261015": {
+      "model_id": "densenet121_224",
       "seeds": [
         20261015
       ],
       "n_val_studies_per_seed": {
         "20261015": 11218
+      },
+      "pass": true
+    },
+    "c1_40_densenet121_224_seed20261016": {
+      "model_id": "densenet121_224",
+      "seeds": [
+        20261016
+      ],
+      "n_val_studies_per_seed": {
+        "20261016": 11218
+      },
+      "pass": true
+    },
+    "c1_40_densenet121_224_seed20261017": {
+      "model_id": "densenet121_224",
+      "seeds": [
+        20261017
+      ],
+      "n_val_studies_per_seed": {
+        "20261017": 11218
+      },
+      "pass": true
+    },
+    "C1-40 (pooled seeds)": {
+      "model_id": "C1-40",
+      "seeds": [
+        20261015,
+        20261016,
+        20261017
+      ],
+      "n_val_studies_per_seed": {
+        "20261015": 11218,
+        "20261016": 11218,
+        "20261017": 11218
+      },
+      "pass": true
+    },
+    "c2_convnext_tiny_224_seed20261015": {
+      "model_id": "convnext_tiny_224",
+      "seeds": [
+        20261015
+      ],
+      "n_val_studies_per_seed": {
+        "20261015": 11218
+      },
+      "pass": true
+    },
+    "c2_convnext_tiny_224_seed20261016": {
+      "model_id": "convnext_tiny_224",
+      "seeds": [
+        20261016
+      ],
+      "n_val_studies_per_seed": {
+        "20261016": 11218
+      },
+      "pass": true
+    },
+    "c2_convnext_tiny_224_seed20261017": {
+      "model_id": "convnext_tiny_224",
+      "seeds": [
+        20261017
+      ],
+      "n_val_studies_per_seed": {
+        "20261017": 11218
+      },
+      "pass": true
+    },
+    "C2 (pooled seeds)": {
+      "model_id": "C2",
+      "seeds": [
+        20261015,
+        20261016,
+        20261017
+      ],
+      "n_val_studies_per_seed": {
+        "20261015": 11218,
+        "20261016": 11218,
+        "20261017": 11218
       },
       "pass": true
     }
@@ -383,7 +1714,7 @@
     "triggered": true,
     "decision": "TRIGGERED: stop Phase 1; escalation (remainder download, cohort rebuild) needs a user decision"
   },
-  "status": "STOPPED at gate G-A6 (A6 triggered); remaining Phase 1 runs not started, pending a user decision",
+  "status": "A6 triggered; not escalated by user decision (DEVIATIONS.md D-E2-1): all classifiers stay on locked train. C1-512 dropped (A17)",
   "gpu_hours_vs_plan": {
     "A6 (a) + C1 seed 20261015": {
       "planned_central": 1.2,
@@ -395,22 +1726,22 @@
     "C1 seeds 20261016-17": {
       "planned_central": 1.6,
       "planned_planning": 1.8,
-      "measured": null,
-      "runs_complete": 0,
+      "measured": 1.5294444444444446,
+      "runs_complete": 2,
       "runs_planned": 2
     },
     "C1-40 x 3": {
       "planned_central": 1.0,
       "planned_planning": 1.2,
-      "measured": null,
-      "runs_complete": 0,
+      "measured": 0.8377777777777777,
+      "runs_complete": 3,
       "runs_planned": 3
     },
     "C2 x 3": {
       "planned_central": 2.3,
       "planned_planning": 2.6,
-      "measured": null,
-      "runs_complete": 0,
+      "measured": 1.5747222222222224,
+      "runs_complete": 3,
       "runs_planned": 3
     },
     "C1-512 x 3": {
@@ -418,9 +1749,10 @@
       "planned_planning": 11.1,
       "measured": null,
       "runs_complete": 0,
-      "runs_planned": 3
+      "runs_planned": 3,
+      "dropped": "A17 (2026-10-17, user decision): C1-512 not run"
     }
   },
-  "gpu_hours_measured_total": 1.22,
+  "gpu_hours_measured_total": 5.161944444444445,
   "gate_g_cnn_pass": true
 }

@@ -1,10 +1,11 @@
 # Experiment 2 Phase 1 (CNN baselines): summary
 
-Status: **STOPPED at gate G-A6, 2026-10-16.** The prespecified A6 train-subset escalation
-check (protocol A6, amendment A16, `DESIGN.md` §7) **triggered**. Per DESIGN §7 and §10,
-the remaining Phase 1 runs were **not started**: C1 seeds 20261016/17, C1-40, C2 and
-C1-512. Escalation needs a **user decision**, because the remainder download (about 109 k
-train images) requires PhysioNet AWS access.
+Status: **COMPLETE, 2026-10-17. Gate G-CNN: PASS** (11 runs).
+- The A6 check triggered (§1), but by user decision there was no escalation (`DEVIATIONS.md`
+  D-E2-1): every classifier trains on the locked train set.
+- C1-512 was dropped (A17).
+- The remaining runs are done: C1 seeds 20261016/17, C1-40 × 3 and C2 × 3, all with P2
+  settings.
 
 Scope and rules:
 - VAL only. No test data was read, no test inference was run, and the dataset and harness
@@ -13,8 +14,9 @@ Scope and rules:
   `a6_check.json`.
 - Metrics come from the `xraybench` harness (`scripts/evaluate_predictions.py evaluate
   --split val`) on full val (11,218 studies / 3,596 patients).
-- CIs are 95%, from the patient cluster bootstrap (B = 2000, seed 20261015).
-- Temperature calibration was fit on full val (P1). AUROC does not depend on it.
+- CIs are 95%, from the patient cluster bootstrap (B = 2000, seed 20261015). For
+  seed-averaged rows the bootstrap runs on the mean of the 3 seeds' scores.
+- Temperature calibration was fit on full val per seed (P1). AUROC does not depend on it.
 
 ## 1. A6 check (G-A6)
 
@@ -52,77 +54,87 @@ bound is above the 0.005 threshold. Per-label paired CIs exclude 0 for Lung Opac
 Each arm is a single seed, as A6 prescribes, so seed-to-seed variation is not part of
 these CIs.
 
-**What DESIGN §7 prescribes next (needs the user):**
-1. Download the train remainder (`train_remainder_paths.txt`, about 109 k images). This
-   needs PhysioNet AWS access.
-2. Rebuild the cohort with full train under identical rules, logged as an amendment before
-   any test access. The val and test study sets and labels must be reproduced exactly;
-   otherwise stop.
-3. Retrain all CNN rows (C1, C1-512, C2) and C4-lab on the new full train.
-4. Unchanged: C1-40, C3, C4, C5, the generators and G-cls stay on the fixed 40% set (A12,
-   A16). The generator set and folds are fixed by study ID.
+**Decision (D-E2-1, user, 2026-10-16): no escalation.** All classifiers stay on the locked train
+set (87,765 studies). Claims are about that training set, not full MIMIC-CXR.
 
-DESIGN §10 marks "A6 escalation combined with central or worse throughput" as not
-affordable inside 150 GPU-h without a user decision. See §3 for the measured throughput.
+## 2. Results (seed-averaged, full val)
 
-## 2. Completed runs
+All rows use P2 settings: zero-pad to square, 224 px, light affine augmentation, BCE,
+AdamW, 5% warm-up then cosine, at most 10 epochs, patience 3 on full-val macro-AUROC-9.
 
-| Run | Wall time | GPU-h | Sustained train img/s (benchmark e2e) | Min/epoch incl. val (plan) | Peak VRAM, torch reserved / nvidia-smi used | Max GPU temp | Data wait |
-|---|---:|---:|---|---:|---|---:|---:|
-| (a) A6 prefix 50% | 25.8 min | 0.43 | 261 (333; −22%) | 3.2 (2.5) | 5,260 / 5,596 MiB | 87 °C | 0.9% |
-| (b) C1 seed 20261015 | 47.4 min | 0.79 | 232 (333; −30%) | 6.7 (4.8) | 5,260 / 5,642 MiB | 87 °C | 0.6% |
+| Variant | Train set | Seeds | Val macro-AUROC-9 [95% CI] | Seed SD (min–max) | Val macro-AUROC-14 [95% CI] | Seed SD | Macro-AUPRC-9 | Macro-F1-9 (val thr.) | ECE-9 uncal / temp-cal | Best epochs | GPU-h |
+|---|---|---:|---|---|---|---:|---:|---:|---|---|---:|
+| **C1** DenseNet-121 224 fp16 b64 | locked train (87,765) | 3 | **0.8361 [0.8300, 0.8415]** | 0.0006 (0.8355–0.8368) | 0.8100 [0.8026, 0.8164] | 0.0011 | 0.510 | 0.531 | 0.022 / 0.017 | 3, 3, 3 | 2.32 |
+| **C1-40** DenseNet-121 224 (data-matched) | generator set (35,106) | 3 | **0.8254 [0.8190, 0.8311]** | 0.0015 (0.8240–0.8271) | 0.7889 [0.7811, 0.7962] | 0.0032 | 0.492 | 0.518 | 0.025 / 0.019 | 3, 2, 3 | 0.84 |
+| **C2** ConvNeXt-T 224 bf16 b64 | locked train (87,765) | 3 | **0.8409 [0.8349, 0.8463]** | 0.0007 (0.8404–0.8417) | 0.8159 [0.8088, 0.8226] | 0.0009 | 0.515 | 0.537 | 0.018 / 0.015 | 3, 2, 3 | 1.57 |
+| C1-512 | — | — | dropped (A17) | | | | | | | | |
 
-Gate **G-CNN, completed runs only:** pass.
-- Both runs have a run record, a best-epoch checkpoint and full-val predictions in harness
-  format, under `runs/<run_id>/` (git-ignored).
-- Both prediction files load with `load_classification_predictions`, 11,218 / 11,218 val
-  studies.
-- The harness reproduces the trainer's best-epoch macro-AUROC-9 exactly. This is an
-  independent check of the label order.
-- The seed-pooled C1 file (`predictions/C1_val_seeds1.csv`, model_id `C1`, 1 seed so far)
-  also loads.
+- The C1 GPU-h covers seeds 20261015–17. Seed 20261015 (0.79 h) was run in the A6 block.
+- Between-seed variation is small: SD ≤ 0.0015 macro-AUROC-9. It is roughly 10× smaller
+  than the bootstrap CI half-width (about 0.006), so val sampling dominates seed noise.
+- Descriptive only, no tests here:
+  - C1-40 is about 0.011 below C1. The A6 pair (single seed, 50% vs 100%) showed 0.007, so
+    the ordering is consistent with a training-size effect on the locked set.
+  - C2 is about 0.005 above C1.
+- The test contrasts are fixed in `DESIGN.md` §§3–4. P-cls is G1-cls − C1, with C1-40 as
+  its prespecified data-matched sensitivity analysis.
+- Seed-pooled prediction files for the harness: `predictions/{C1,C1-40,C2}_val_seeds3.csv`
+  (git-ignored). Each loads with `load_classification_predictions` for all 3 seeds at
+  11,218/11,218 studies.
 
-Seed-averaged statistics per variant (mean, between-seed SD) are **not available**. Only
-C1 seed 20261015 exists, and C1-40, C2 and C1-512 were not run.
+## 3. Runs and gate G-CNN
 
-## 3. Throughput and throttling
+| Run | Epochs (best) | Val macro-AUROC-9 | Wall | Train img/s (benchmark e2e) | Peak VRAM nvidia-smi / torch reserved | Max temp | Busy SW-thermal / HW slowdown / power cap | Median SM clock busy |
+|---|---|---:|---:|---|---|---:|---|---:|
+| A6 (a) prefix 50% seed 20261015 | 8 (4) | 0.8287 | 25.8 min | 261 (333) | 5,596 / 5,260 MiB | 87 °C | 68% / 3% / – | 1,435 MHz |
+| C1 seed 20261015 | 7 (3) | 0.8359 | 47.4 min | 232 (333; −30%) | 5,642 / 5,260 | 87 °C | 93% / 1.8% / 5% | 1,436 |
+| C1 seed 20261016 | 7 (3) | 0.8355 | 47.0 min | 234 (−30%) | 5,730 / 5,260 | 87 °C | 93% / 0.6% / 5% | 1,444 |
+| C1 seed 20261017 | 7 (3) | 0.8368 | 44.8 min | 246 (−26%) | 5,642 / 5,260 | 87 °C | 94% / 0.5% / 6% | 1,312 |
+| C1-40 seed 20261015 | 7 (3) | 0.8271 | 18.1 min | 265 (−20%) | 5,640 / 5,260 | 88 °C | 89% / 1.2% / 11% | 1,283 |
+| C1-40 seed 20261016 | 6 (2) | 0.8252 | 15.1 min | 272 (−18%) | 5,640 / 5,260 | 88 °C | 95% / 0% / 5% | 1,294 |
+| C1-40 seed 20261017 | 7 (3) | 0.8240 | 17.1 min | 281 (−16%) | 5,638 / 5,260 | 87 °C | 89% / 0% / 9% | 1,357 |
+| C2 seed 20261015 | 7 (3) | 0.8417 | 33.3 min | 335 (378; −11%) | 5,898 / 5,260 | 86 °C | 99% / 0% / 1% | 1,222 |
+| C2 seed 20261016 | 6 (2) | 0.8404 | 28.4 min | 338 (−11%) | 5,898 / 5,260 | 86 °C | 97% / 0% / 2% | 1,230 |
+| C2 seed 20261017 | 7 (3) | 0.8407 | 32.8 min | 341 (−10%) | 5,900 / 5,262 | 86 °C | 98% / 0% / 1% | 1,237 |
 
-- The GPU sat at its thermal limit (84–87 °C) for most of both runs. nvidia-smi was sampled
-  every 10 s; `logs/gpu_monitor_phase1_*.log` holds the samples. Among samples at ≥ 50%
-  utilisation:
-  - SW thermal slowdown was flagged in 68% (run a) and 93% (run b) of them;
-  - HW slowdown / HW thermal slowdown in 2–3%;
-  - the median SM clock was about 1,435 MHz (min 1,080 MHz in run a, 427 MHz in run b);
-  - mean power was 91–99 W.
-- Sustained training throughput was 22–30% below the BENCHMARK.md end-to-end figure
-  (333 img/s). That is below the 50% "throttles badly" limit.
-- Per-epoch rate fell from 320 to about 250 img/s in run (a). Run (b) stayed at 216–250
-  img/s.
-- The loader is not the bottleneck (data wait < 1%).
-- Mean GPU utilisation while busy was only 60–64%. The main process ran at about 96% CPU,
-  so the per-step host overhead plus thermal clocks are the likely limit.
-- A concurrent agent was building a conda env on the same machine during the runs (load
-  average about 6, about 5 GB swap in use). It may account for part of the gap.
+- **G-CNN: PASS.** Every run has a run record, a best-epoch checkpoint and full-val
+  predictions in harness format (`runs/<run_id>/`, git-ignored).
+  - All 11 per-run prediction files and the 3 seed-pooled files load in `xraybench` at
+    11,218/11,218 val studies.
+  - The harness reproduces each trainer's best-epoch macro-AUROC-9.
+- Every run early-stopped at 6–8 epochs, with the best epoch at 2–4. No run failed or ran
+  out of memory, and none needed a retry.
+- Peak VRAM was at most 5.9 GB.
 
-## 4. GPU-hours vs plan (DESIGN §10)
+## 4. Throughput and throttling
 
-| Block | Planned central / planning | Measured | Status |
-|---|---|---:|---|
-| A6 (a) + C1 seed 20261015 | 1.2 / 1.4 | **1.22** | done (both early-stopped: 8 and 7 epochs) |
-| C1 seeds 20261016–17 | 1.6 / 1.8 | — | not started (G-A6) |
-| C1-40 × 3 | 1.0 / 1.2 | — | not started |
-| C2 × 3 | 2.3 / 2.6 | — | not started |
-| C1-512 × 3 | 9.7 / 11.1 | — | not started |
-| **Phase 1** | 15.8 / 18.1 | 1.22 so far | stopped |
+- The GPU sat at its SW thermal limit for 89–99% of busy samples. nvidia-smi was sampled
+  every 10 s, including the throttle reasons; logs are `logs/gpu_monitor_phase1_*.log`.
+  - Temperature: 86–88 °C.
+  - HW slowdown: ≤ 1.8% of busy samples.
+- Sustained training throughput versus the BENCHMARK.md end-to-end rates:
+  - DenseNet: −16% to −30%;
+  - ConvNeXt: −10% to −11%.
 
-Early stopping kept the A6 block on the central estimate, even though each epoch took
-28–40% longer than planned. Two factors decide whether that holds:
-- **Epoch count.** A run that goes the full 10 epochs costs about 1.4× the per-epoch plan
-  at the throughput measured here.
-- **The 512 px rows.** C1-512 has not been measured sustained beyond the 30-step benchmark
-  and makes up most of the Phase 1 budget.
+  Both are well inside the 50% stop rule.
+- DenseNet runs reach only 60–72% mean GPU utilisation, because per-step host overhead is
+  the limit. ConvNeXt reaches 97%.
 
-## 5. Code and provenance
+## 5. GPU-hours vs plan (DESIGN §10, after A17)
+
+| Block | Planned central / planning | Measured |
+|---|---|---:|
+| A6 (a) + C1 seed 20261015 | 1.2 / 1.4 | 1.22 |
+| C1 seeds 20261016–17 | 1.6 / 1.8 | 1.53 |
+| C1-40 × 3 | 1.0 / 1.2 | 0.84 |
+| C2 × 3 | 2.3 / 2.6 | 1.57 |
+| C1-512 × 3 | 9.7 / 11.1 | dropped (A17) |
+| **Phase 1** | 6.1 / 7.0 without C1-512 | **5.16** |
+
+Early stopping (6–8 epochs) kept every block at or below its central estimate. The
+G-SMOKE re-costing had assumed 7–10 epochs at the throttled rate (4.9–6.8 h for these rows).
+
+## 6. Code and provenance
 
 - Commit `587273d` adds `--train-study-list` to `scripts/train_image_classifier.py` with
   `xraybench.data.load_study_list` / `restrict_to_studies`:
@@ -145,3 +157,11 @@ Early stopping kept the A6 block on the central estimate, even though each epoch
   `phase1_summary.json` (`summary`).
 - Harness evaluation records were appended to `results/experiment2/runs.jsonl` (protocol
   §8). They are untracked and not committed here.
+- The new runs (2026-10-17) recorded commits `e0b6567` (C1 seed 20261016) and `b5f6494`
+  (all others), in the rewritten history (`experiments/COMMIT_MAP.md`).
+  - Their `dirty_paths` list only `scripts/summarize_experiment2_phase1.py`: a pending
+    edit to this summarizer's status text, which is not training code.
+  - The trainer script SHA-256 changed from `3c18e828…` (seed-20261015 and A6 runs) to
+    `61d31ad1…`. The only change is the `dirty_paths` parsing fix of `172309f`;
+    `xraybench/data.py` and `xraybench/models_cnn.py` are unchanged. No training logic
+    differs between seeds.
