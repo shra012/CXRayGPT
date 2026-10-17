@@ -1,0 +1,264 @@
+{
+  "gate": "G-SMOKE",
+  "created_utc": "20261017T011801Z",
+  "train_run": "smoke_G1_seed20261015_20261017T003338Z",
+  "micro_batch": 4,
+  "gen_batch": 16,
+  "checks": {
+    "sustained_training_minutes": 35.013404170672096,
+    "sustained_at_least_30_min": true,
+    "n_generations": 200,
+    "generations_200": true,
+    "peak_vram_gib": 11.2421875,
+    "peak_vram_ok": true,
+    "loss_all_finite": true,
+    "loss_decreasing": true,
+    "loss_first_decile": 3.3297382990519204,
+    "loss_last_decile": 1.982035178513754,
+    "empty_output_rate": 0.0
+  },
+  "nvidia_smi": {
+    "samples": 533,
+    "interval_s": 5,
+    "peak_memory_used_mib": 11512.0,
+    "peak_memory_used_gib": 11.2421875,
+    "mean_util_pct": 95.89868667917449,
+    "max_temp_c": 86.0,
+    "mean_power_w": 96.49564727954973
+  },
+  "torch_peak_gib": 10.77734375,
+  "throughput_train": {
+    "optimizer_steps_run": 211,
+    "samples": 3376,
+    "train_seconds": 2100.804250240326,
+    "wall_seconds": 2102.9324581623077,
+    "trained_tokens_per_s_r": 258.3586737973848,
+    "target_tokens_per_s": 135.08302830572435,
+    "samples_per_s": 1.6070036033170607,
+    "mean_seq_tokens_per_sample": 160.7704383886256,
+    "definition_r": "non-padding LLM input tokens (BOS + prompt + 32 image + target) per second of optimizer-step time"
+  },
+  "generation": {
+    "new_tokens_per_s_g": 28.949378157257144,
+    "seconds_per_study": 2.4705193877220153,
+    "aggregates": {
+      "n": 200,
+      "empty_output_rate": 0.0,
+      "mean_new_tokens": 71.52,
+      "median_new_tokens": 63.0,
+      "stop_reason_counts": {
+        "stop_sequence": 197,
+        "max_new_tokens": 3
+      }
+    }
+  },
+  "recost": {
+    "r_trained_tokens_per_s": 258.3586737973848,
+    "g_new_tokens_per_s": 28.949378157257144,
+    "generator_training_h": 102.95764260216315,
+    "generation_items_h": {
+      "phase5_val_generation": 208.29462958562294,
+      "phase7_generation": 92.22996036378329
+    },
+    "other_items_planning_h": {
+      "phase1_cnn": 18.1,
+      "phase2": 3.2,
+      "phase3_cached": 3.4,
+      "phase6_scoring": 3.9,
+      "phase7_scoring": 3.9,
+      "phase7_green": 11.7
+    },
+    "total_h": 447.68223255156937,
+    "reductions_h": {
+      "R1": 71.50412657416906,
+      "R2": 15.544375342210666,
+      "R3": 1.036291689480711
+    },
+    "total_after_R1_R3_h": 359.5974389457089,
+    "budget_h": 150.0,
+    "decision": "stop_and_ask_user",
+    "note": "A6 escalation, if triggered at G-A6, is not included and must be added by hand"
+  },
+  "all_checks_pass": true,
+  "source_run_dir": "experiments/experiment2/runs/smoke_20261016T235126Z (git-ignored)",
+  "phase2_cache_build": {
+    "command": "cache_visual_features.py --split train --split val --kinds qformer --batch-size 32 (fp16, blip2_eval_224)",
+    "train": {
+      "studies": 87765,
+      "seconds": 2194.7,
+      "images_per_s": 39.99
+    },
+    "val": {
+      "studies": 11218,
+      "seconds": 285.7,
+      "images_per_s": 39.26
+    },
+    "cumulative_rate_img_s_at_batch": {
+      "50": 45.0,
+      "500": 42.5,
+      "1000": 41.1,
+      "2000": 40.2,
+      "end": 40.0
+    },
+    "disk_gb": {
+      "train": 4.1,
+      "val": 0.53
+    },
+    "peak_vram_torch_allocated_mib": 2734,
+    "peak_vram_nvidia_smi_mib": 3536,
+    "gpu_h": 0.71
+  },
+  "thermal": {
+    "log": "nvidia-smi every 5 s incl. temperature.gpu, clocks.sm, clocks_throttle_reasons.* (gpu_thermal_full.csv, 1043 samples, 87 min)",
+    "max_temp_c": 87,
+    "median_temp_busy_c": 85,
+    "sw_thermal_slowdown_frac_busy": {
+      "all": 0.97,
+      "cache": 0.96,
+      "train": 0.99,
+      "generation": 0.96
+    },
+    "hw_slowdown_frac_busy": 0.001,
+    "sw_power_cap_frac_busy": 0.027,
+    "first_sw_thermal_after_min": 1.5,
+    "median_sm_mhz": {
+      "cache_first5": 1286,
+      "cache_last10": 1170,
+      "train": 1275,
+      "train_first5": 1278,
+      "train_last10": 1275,
+      "generation": 1237
+    },
+    "sm_mhz_at_start_before_throttle": 1530,
+    "mean_power_busy_w": 98,
+    "power_cap_w": 140,
+    "train_r_per_5min_tok_s": [
+      254.7,
+      257.6,
+      258.6,
+      256.6,
+      258.6,
+      259.7,
+      262.4
+    ],
+    "note": "GPU entered SW thermal slowdown 1.5 min into the cache build and stayed there; training started hot, so r is already the throttled sustained rate (flat over 35 min). Cache build: initial ~45 -> sustained ~39-40 img/s (-11%)."
+  },
+  "probes_not_gate_runs": {
+    "note": "timing only; not prespecified settings; would need a P-record before use",
+    "train_mb8_25steps": {
+      "r": 287,
+      "peak_torch_reserved_mib": 9118
+    },
+    "train_mb16_20steps": {
+      "r": 296,
+      "peak_torch_reserved_mib": 12690,
+      "peak_nvidia_smi_mib": 13165
+    },
+    "decode_synthetic_64tok_ms_per_step": {
+      "fp32_nonquant": {
+        "b1": 176,
+        "b16": 262,
+        "b32": 302
+      },
+      "bf16_nonquant": {
+        "b1": 135,
+        "b16": 225,
+        "b32": 187,
+        "b48": 233
+      }
+    },
+    "decode_synthetic_new_tok_s": {
+      "fp32_nonquant": {
+        "b1": 5.7,
+        "b16": 61,
+        "b32": 106
+      },
+      "bf16_nonquant": {
+        "b1": 7.4,
+        "b16": 71,
+        "b32": 171,
+        "b48": 206
+      }
+    }
+  },
+  "g_smoke_recost": {
+    "spent_gpu_h": {
+      "phase1": 1.22,
+      "phase2_cache_and_smoke": 1.45,
+      "phase2_probes": 0.19
+    },
+    "spent_total_h": 2.86,
+    "phase1_remaining_measured_throttled_h": {
+      "C1_seeds2-3": [
+        1.58,
+        2.26
+      ],
+      "C1-40_x3": [
+        1.12,
+        1.4
+      ],
+      "C2_x3": [
+        2.22,
+        3.17
+      ],
+      "C1-512_x3": [
+        9.53,
+        13.61
+      ]
+    },
+    "phase1_remaining_total_h": [
+      14.5,
+      20.4
+    ],
+    "phase1_note": "[central = epochs as observed in Phase 1 (7, C1-40 8), max = 10 epochs]; per-epoch = plan x 1.41 (measured C1 6.77 vs 4.8 min/epoch); no A6 escalation (D-E2-1)",
+    "other_unmeasured_planning_h": {
+      "phase3_cached_planning": 3.4,
+      "phase6_scoring_planning": 3.9,
+      "phase7_scoring_planning": 3.9,
+      "phase7_GREEN_planning": 11.7
+    },
+    "recost_scenarios": [
+      {
+        "scenario": "A_design_rule_literal (500/r, 300/g)",
+        "generator_training_h": 103.0,
+        "generation_h": 300.5,
+        "total_h_phase1_central": 443.7,
+        "total_h_phase1_10ep": 449.7,
+        "R1_R3_savings_h": 88.1,
+        "after_R1_R3_h": [
+          355.6,
+          361.6
+        ],
+        "decision": "stop_and_ask_user"
+      },
+      {
+        "scenario": "B_per_sample_per_study (2.5 samples/s, 0.367 s/study assumed)",
+        "generator_training_h": 82.8,
+        "generation_h": 195.4,
+        "total_h_phase1_central": 318.4,
+        "total_h_phase1_10ep": 324.4,
+        "R1_R3_savings_h": 57.3,
+        "after_R1_R3_h": [
+          261.1,
+          267.1
+        ],
+        "decision": "stop_and_ask_user"
+      },
+      {
+        "scenario": "C_indicative_unprespecified_mitigations (mb16 r=296; bf16 non-quant, gen batch 48)",
+        "generator_training_h": 72.2,
+        "generation_h": 58.0,
+        "total_h_phase1_central": 170.4,
+        "total_h_phase1_10ep": 176.4,
+        "R1_R3_savings_h": 17.0,
+        "after_R1_R3_h": [
+          153.4,
+          159.4
+        ],
+        "decision": "stop_and_ask_user"
+      }
+    ],
+    "real_vs_synthetic_gen_overhead": 2.36
+  },
+  "g_smoke_decision": "stop_and_ask_user"
+}
