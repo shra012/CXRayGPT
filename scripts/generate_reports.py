@@ -12,8 +12,13 @@ Sources
 ``--source ext``      LLaVA-Rad (P5): own preprocessing from the JPEGs, batch 1, fp16.
 
 Decoding is fixed (P3 / P5): greedy; 160 new tokens for trained generators, 300 for G0a, 256 for
-EXT; stop at ``###`` (or ``</s>``/EOS). Injected labels come from the C4-lab label set of the
-checkpoint's seed (``--labels-dir``; the ``val`` file, or ``test`` in Phase 7), hash-checked.
+EXT; stop at ``###`` (or ``</s>``/EOS). ``--decode-loop`` picks the implementation of that greedy
+loop: ``hf`` (default; ``transformers.generate``, every batch runs until its longest row stops),
+``pruned`` (``xraybench.fast_greedy``: finished rows are dropped from the batch and KV cache after
+every step) or ``continuous`` (pruned + freed slots refilled from the queue of pending studies).
+The non-HF loops are for trained generators and G0a, not EXT; they become a default only via a
+protocol record after ``scripts/check_pruned_decoding.py`` passes. Injected labels come from the
+C4-lab label set of the checkpoint's seed (``--labels-dir``; the ``val`` file, or ``test`` in Phase 7), hash-checked.
 
 Populations: by default the val selection subset (``val_selection_subset.csv``, 2,500 studies,
 sha256-verified, A13); ``--full-split`` for full val (G1 and G0b selected checkpoints only,
@@ -61,7 +66,7 @@ EXTERNAL_VAL_LIMIT = 500
 GEN_COLUMNS = ["study_id", "subject_id", "split", "model_id", "seed", "generated_report", "n_new_tokens", "stop_reason"]
 MODULE_FILES = [Path(__file__)] + [REPO_ROOT / "xraybench" / f for f in (
     "generator.py", "generator_prompts.py", "generator_data.py", "external_models.py", "rag_hook.py",
-    "visual_features.py")]
+    "visual_features.py", "fast_greedy.py")]
 
 
 def parse_args(argv=None):
@@ -94,6 +99,12 @@ def parse_args(argv=None):
                         "Default 14,336 = the 14,848 MiB nvidia-smi limit (P6(8)) minus ~0.5 GB CUDA context; 0 = off")
     p.add_argument("--length-bucketing", action=argparse.BooleanOptionalAction, default=True,
                    help="P7 (trained generators): batch studies sorted by prompt length (output order unchanged)")
+    p.add_argument("--decode-loop", default="hf", choices=("hf", "pruned", "continuous"),
+                   help="greedy loop implementation (same decoding rule): hf = transformers.generate (P3/P7 as "
+                        "run so far); pruned = drop finished rows each step (xraybench.fast_greedy); continuous = "
+                        "pruned + refill freed slots from the pending queue. Not for --source ext")
+    p.add_argument("--refill-min", type=int, default=None,
+                   help="continuous only: refill when at least this many slots are free (default batch // 8)")
     p.add_argument("--device", default="cuda")
     p.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     p.add_argument("--manifest-sha256", default=None, help="tests only: expected manifest sha256 (default: the frozen hash)")
@@ -197,6 +208,10 @@ def main(argv=None) -> int:
         raise SystemExit("decoding is fixed a priori (P3/P5); --max-new-tokens needs --smoke")
     if args.smoke_label_source and (not args.smoke or args.split != "val"):
         raise SystemExit("--smoke-label-source is for --smoke val pipeline checks only")
+    if args.source == "ext" and args.decode_loop != "hf":
+        raise SystemExit("EXT (LLaVA-Rad) runs its own HF generate at batch 1; --decode-loop must be hf")
+    if args.refill_min is not None and args.decode_loop != "continuous":
+        raise SystemExit("--refill-min applies to --decode-loop continuous only")
     access_id = None
     if args.split == "test":
         from xraybench.evaluate import guard_split_access
@@ -295,26 +310,61 @@ def main(argv=None) -> int:
         record["decoding"] = {"greedy": True, "max_new_tokens": max_new, "stop": ["###", "eos"],
                               "repetition_penalty": 1.0, "batch_size": bs, "padding": "left",
                               "postprocess": variant.postprocess, "length_bucketing": bucketing,
-                              "nonquant_dtype": args.nonquant_dtype if args.source == "trained" else None}
+                              "nonquant_dtype": args.nonquant_dtype if args.source == "trained" else None,
+                              "decode_loop": args.decode_loop}
         if bucketing:
             record["decoding"]["prompt_length"] = {"min": int(min(lengths)), "max": int(max(lengths)),
                                                    "mean": float(np.mean(lengths))}
         amp = {"bf16": torch.bfloat16, "fp16": torch.float16}[args.precision] if args.device.startswith("cuda") else None
         slots: List[object] = [None] * len(ids)
         done = 0
+        autocast = lambda: torch.autocast(torch.device(args.device).type, dtype=amp,  # noqa: E731
+                                          enabled=amp is not None and args.source == "trained")
         t0 = time.time()
-        for k, idx in enumerate(batches):
-            b = data.batch(np.asarray(idx))
-            with torch.autocast(torch.device(args.device).type, dtype=amp, enabled=amp is not None and args.source == "trained"):
-                out = model.generate(b.prompts, b.qformer, max_new_tokens=max_new)
-            for i, r in zip(idx, out):
+        if args.decode_loop == "hf":
+            for k, idx in enumerate(batches):
+                b = data.batch(np.asarray(idx))
+                with autocast():
+                    out = model.generate(b.prompts, b.qformer, max_new_tokens=max_new)
+                for i, r in zip(idx, out):
+                    slots[i] = r
+                if args.device.startswith("cuda"):
+                    torch.cuda.empty_cache()      # KV caches differ per batch: release fragments between batches
+                done += len(idx)
+                if k % 10 == 0:
+                    n_tok = sum(r["n_new_tokens"] for r in slots if r is not None)
+                    print(f"  {done}/{len(ids)} generated, {n_tok / (time.time() - t0):.0f} new tok/s", flush=True)
+        else:
+            from xraybench import fast_greedy as fg
+
+            order = [i for idx in batches for i in idx]      # bucketed order; consecutive groups = the HF batches
+            progress = {"done": 0, "tok": 0}
+
+            def fetch(rows):
+                b = data.batch(np.asarray(rows))
+                return b.prompts, b.qformer
+
+            def on_admit():
+                if args.device.startswith("cuda"):
+                    torch.cuda.empty_cache()      # as between HF batches: release KV fragments at each admission
+
+            def on_finish(_key, r):
+                progress["done"] += 1
+                progress["tok"] += r["n_new_tokens"]
+                if progress["done"] % (10 * bs) == 0:
+                    print(f"  {progress['done']}/{len(ids)} generated, "
+                          f"{progress['tok'] / (time.time() - t0):.0f} new tok/s", flush=True)
+
+            with autocast():
+                res, stats = fg.FastGreedyDecoder(model).generate(
+                    order, fetch, batch_size=bs, max_new_tokens=max_new, refill=args.decode_loop == "continuous",
+                    refill_min=args.refill_min, on_admit=on_admit, on_finish=on_finish)
+            for i, r in res.items():
                 slots[i] = r
-            if args.device.startswith("cuda"):
-                torch.cuda.empty_cache()      # KV caches differ per batch: release fragments between batches
-            done += len(idx)
-            if k % 10 == 0:
-                n_tok = sum(r["n_new_tokens"] for r in slots if r is not None)
-                print(f"  {done}/{len(ids)} generated, {n_tok / (time.time() - t0):.0f} new tok/s", flush=True)
+            hf_row_steps = sum(len(idx) * max(res[i]["n_new_tokens"] for i in idx) for idx in batches)
+            record["decoding"]["decode_stats"] = {**stats.as_dict(), "hf_row_steps_same_outputs": int(hf_row_steps)}
+            if args.decode_loop == "continuous":
+                record["decoding"]["refill_min"] = args.refill_min or max(1, bs // 8)
         gen_s = time.time() - t0
         if any(r is None for r in slots):
             raise RuntimeError("length bucketing lost a study")
