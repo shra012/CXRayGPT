@@ -274,8 +274,10 @@ class TestScripts(TinyBase):
         base = ["--source", "trained", "--run-dir", str(run), "--checkpoint", "ckpt100", *self.common(),
                 "--labels-dir", str(self.labels_dir), "--study-list", str(self.c["val_subset_csv"]),
                 "--out-dir", str(out_dir), "--max-new-tokens", "5", "--smoke"]
-        self.assertEqual(self.gen_mod.main(base + ["--batch-size", "1", "--name", "ref"]), 0)
-        self.assertEqual(self.gen_mod.main(base + ["--batch-size", "3", "--length-bucketing", "--name", "bucket"]), 0)
+        self.assertEqual(self.gen_mod.main(base + ["--batch-size", "1", "--no-length-bucketing", "--nonquant-dtype", "fp32",
+                                                   "--name", "ref"]), 0)
+        self.assertEqual(self.gen_mod.main(base + ["--batch-size", "3", "--length-bucketing", "--nonquant-dtype", "fp32",
+                                                   "--name", "bucket"]), 0)
         self.assertEqual(self.gen_mod.main(base + ["--batch-size", "3", "--length-bucketing", "--nonquant-dtype", "bf16",
                                                    "--name", "bf16"]), 0)
         ref, buck, bf = (pd.read_csv(out_dir / f"{n}.csv", dtype={"study_id": str}, keep_default_na=False)
@@ -293,6 +295,13 @@ class TestScripts(TinyBase):
         self.assertEqual(rec_f["model"]["nonquant_dtype"], "bf16")
         self.assertGreater(rec_f["model"]["nonquant_cast"]["cast"], 0)
         self.assertEqual(rec_f["aggregates"]["n"], len(sub))
+        rec_r = json.loads((out_dir / "ref.json").read_text())
+        self.assertFalse(rec_r["decoding"]["length_bucketing"])
+        # P7 defaults (no flags): bf16 non-quantised modules, bucketing on, batch 40
+        self.assertEqual(self.gen_mod.main(base + ["--name", "defaults"]), 0)
+        rec_d = json.loads((out_dir / "defaults.json").read_text())
+        self.assertEqual((rec_d["decoding"]["nonquant_dtype"], rec_d["decoding"]["length_bucketing"],
+                          rec_d["decoding"]["batch_size"]), ("bf16", True, 40))
 
     def test_g2_label_free_and_g2inj(self):
         with self.assertRaises(SystemExit):                    # label-free variants refuse labels

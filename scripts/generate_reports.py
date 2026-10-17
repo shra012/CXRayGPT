@@ -79,19 +79,21 @@ def parse_args(argv=None):
     p.add_argument("--limit", type=int, default=None, help="first N studies of the list (pipeline checks)")
     p.add_argument("--test-run", action="store_true")
     p.add_argument("--reason", default=None)
-    p.add_argument("--batch-size", type=int, default=None, help="default 16 (trained), 1 (g0a/ext)")
+    p.add_argument("--batch-size", type=int, default=None,
+                   help="default 40 (trained; P7 + addendum 2026-10-17: 48 exceeded the VRAM limit), 1 (g0a/ext)")
     p.add_argument("--llm-path", type=Path, default=vb.VICUNA_RADIOLOGY_PATH)
     p.add_argument("--no-4bit", action="store_true", help="CPU tests only")
     p.add_argument("--precision", default="bf16", choices=("bf16", "fp16"), help="4-bit compute dtype (trained)")
-    p.add_argument("--nonquant-dtype", default="fp32", choices=("fp32", "bf16"),
+    p.add_argument("--nonquant-dtype", default="bf16", choices=("fp32", "bf16"),
                    help="trained generators: dtype of the non-quantised modules (proj, head, LoRA, norms, "
-                        "embeddings, lm_head) at inference. fp32 = as trained (P6(6)); bf16 = P7 throughput setting")
+                        "embeddings, lm_head) at inference. bf16 = P7 (equivalence check passed, "
+                        "P7_EQUIVALENCE.md); fp32 = as trained (P6(6))")
     p.add_argument("--vram-cap-mib", type=int, default=14336,
                    help="CUDA: cap the torch caching allocator (set_per_process_memory_fraction) so fragmentation "
                         "frees cached blocks, or fails loudly, instead of spilling into WSL shared memory. "
                         "Default 14,336 = the 14,848 MiB nvidia-smi limit (P6(8)) minus ~0.5 GB CUDA context; 0 = off")
-    p.add_argument("--length-bucketing", action="store_true",
-                   help="P7: batch studies sorted by prompt length (output order unchanged)")
+    p.add_argument("--length-bucketing", action=argparse.BooleanOptionalAction, default=True,
+                   help="P7 (trained generators): batch studies sorted by prompt length (output order unchanged)")
     p.add_argument("--device", default="cuda")
     p.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     p.add_argument("--manifest-sha256", default=None, help="tests only: expected manifest sha256 (default: the frozen hash)")
@@ -251,7 +253,7 @@ def main(argv=None) -> int:
             model, variant, seed, ck_info = load_trained(args, split=args.split)
             model_id = variant.name
             record["model"] = {"model_id": model_id, **ck_info}
-            bs = args.batch_size or 16
+            bs = args.batch_size or 40
         record["load_seconds"] = time.time() - t_load
         labels = None
         if variant.needs_labels_infer:
@@ -283,17 +285,18 @@ def main(argv=None) -> int:
             record["features"] = cache.describe()
         data = gd.GeneratorStudySet(ids, subjects, np.zeros((len(ids), 14), np.float32), prompts, cache, None)
         max_new = args.max_new_tokens or variant.max_new_tokens
-        if args.length_bucketing:
+        bucketing = bool(args.length_bucketing and args.source == "trained")
+        if bucketing:
             lengths = gm.prompt_lengths(model.tokenizer, [prompts.build(s) for s in ids],
                                         n_image_tokens=32 if variant.use_image else 0)
         else:
             lengths = [0] * len(ids)
-        batches = gm.length_buckets(lengths, bs, bucketing=args.length_bucketing)
+        batches = gm.length_buckets(lengths, bs, bucketing=bucketing)
         record["decoding"] = {"greedy": True, "max_new_tokens": max_new, "stop": ["###", "eos"],
                               "repetition_penalty": 1.0, "batch_size": bs, "padding": "left",
-                              "postprocess": variant.postprocess, "length_bucketing": bool(args.length_bucketing),
+                              "postprocess": variant.postprocess, "length_bucketing": bucketing,
                               "nonquant_dtype": args.nonquant_dtype if args.source == "trained" else None}
-        if args.length_bucketing:
+        if bucketing:
             record["decoding"]["prompt_length"] = {"min": int(min(lengths)), "max": int(max(lengths)),
                                                    "mean": float(np.mean(lengths))}
         amp = {"bf16": torch.bfloat16, "fp16": torch.float16}[args.precision] if args.device.startswith("cuda") else None
