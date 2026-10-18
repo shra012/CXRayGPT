@@ -326,5 +326,11 @@ class TestWrappers(unittest.TestCase):
             self.assertNotIn("--split test", out.stdout)
 
 
+class TestP10DefaultReductions(unittest.TestCase):
+    def test_r1_not_applied_by_default(self):
+        self.assertEqual(P.parse_reductions([]), ("R2", "R3"))
+        self.assertEqual(P.parse_reductions(["R2"]), ("R3",))
+
+
 if __name__ == "__main__":
     unittest.main()

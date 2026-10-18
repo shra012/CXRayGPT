@@ -20,11 +20,11 @@ the first non-zero exit, or on a signal. One status line per event goes to
 ``EXIT``, ``FINISH peak_smi_mib=...``, ``SKIP``, ``STOPPED reason=...``, ``QUEUE_DONE``).
 Per-job stdout goes to ``logs/<phase>_<job>.log`` (aggregates only; no script prints text).
 
-Reductions R1-R3 (DESIGN.md section 10) are applied by default, because the gate G-G1
-re-costing that cleared Phase 4 (P8, ≈ 143 GPU-h) assumed them:
-R1 no full-val generation for G1/G0b (the P-rep MDD uses the val selection subset);
-R2 G5 grid = top-k {3, 5} × sentence600; R3 external pipeline checks on 200 studies.
-``--without R1`` (etc.) restores the unreduced plan.
+Reductions (DESIGN.md section 10): R2 and R3 are applied by default; R1 is NOT applied
+(user decision 2026-10-18, P10: full-val generation for G1/G0b × 3 seeds, +≈7 GPU-h, total
+≈ 150 GPU-h). R1 = no full-val generation for G1/G0b; R2 = G5 grid top-k {3, 5} ×
+sentence600; R3 = external pipeline checks on 200 studies. ``--without R2`` (etc.) restores
+the unreduced plan for that item.
 
 Nothing here reads or writes the test split. Phase 7 is a printed plan only (``test-plan``).
 """
@@ -81,6 +81,7 @@ MULTITASK = ("G1", "G4")                             # G1-cls / G4-cls (A13: sep
 RAG_GRID_FULL = ((3, "sentence600"), (3, "char400"), (5, "sentence600"), (5, "char400"))
 RAG_GRID_R2 = ((3, "sentence600"), (5, "sentence600"))
 REDUCTIONS = ("R1", "R2", "R3")
+DEFAULT_REDUCTIONS = ("R2", "R3")  # P10: R1 not applied (full-val generation for G1/G0b)
 VRAM_LIMIT_MIB = 14848
 IDLE_MAX_MIB = 1024
 IDLE_WAIT_S = 1800
@@ -960,7 +961,7 @@ def parse_reductions(without: Sequence[str]) -> Tuple[str, ...]:
     bad = [w for w in without if w not in REDUCTIONS]
     if bad:
         raise SystemExit(f"unknown reductions {bad}; choose from {REDUCTIONS}")
-    return tuple(r for r in REDUCTIONS if r not in without)
+    return tuple(r for r in DEFAULT_REDUCTIONS if r not in without)
 
 
 def main(argv=None) -> int:
