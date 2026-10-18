@@ -87,7 +87,7 @@ set_train_args() {   # $1 variant, $2 seed, $3 run id -> global TRAIN_ARGS (P3/P
   needs_labels "$1" && TRAIN_ARGS+=(--labels-dir "$(labels_dir_rel "$2")")
   TRAIN_ARGS+=(--micro-batch 8 --effective-batch 16 --precision bf16 --run-id "$3")
 }
-show_cmd() { echo "HF_HUB_OFFLINE=1 $PY ${TRAIN_ARGS[*]}"; }
+show_cmd() { echo "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True HF_HUB_OFFLINE=1 $PY ${TRAIN_ARGS[*]}"; }
 
 complete_dir() {   # prints the first run dir of (variant, seed) holding ckpt100.pt
   local d
@@ -209,7 +209,7 @@ for item in "${QUEUE[@]}"; do
   status "START $V $S run_id=$run_id log=${run_log#$REPO/}"
   t0=$(date +%s)
   echo "# $cmd" > "$run_log"
-  HF_HUB_OFFLINE=1 "$PY" "${TRAIN_ARGS[@]}" >> "$run_log" 2>&1 < /dev/null &
+  PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True HF_HUB_OFFLINE=1 "$PY" "${TRAIN_ARGS[@]}" >> "$run_log" 2>&1 < /dev/null &
   CHILD=$!
   wait "$CHILD"; rc=$?
   CHILD=""
