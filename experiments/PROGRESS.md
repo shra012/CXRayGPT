@@ -111,3 +111,5 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - DONE: P8 continuous greedy decoding PASS (99.39% agreement, 0.71 s/study, x1.49). Re-cost ~143 GPU-h <= 150 -> continue Phase 4.
 - RUNNING [GPU, detached, ~68.6 GPU-h ~3 days]: Phase 4 queue (scripts/run_phase4_queue.sh, commit 1ca7837): G1 s2-3, G0b x3, G2 x3, G4 x3, G3 x3. Status: experiments/experiment2/logs/phase4_queue.status. Restart-safe (skips finished runs).
 - RUNNING [CPU]: RadGraph F1 + GREEN implementations; Phase 5-7 orchestration scripts (dry-run only).
+- DONE: RadGraph F1 (partial, radgraph model) + GREEN (4-bit) scorers; Phase 5-7 pipeline scripts (0293548). User 2026-10-18: P10 full-val generation for G1/G0b (R1 off, ~150 GPU-h), GREEN 4-bit, test-access counting.
+- Phase 4: G1 seeds 1-3 done. Queue stopped 2026-10-18 02:02 (G1 s3 peak 14,851 MiB, 3 MiB over limit; run accepted, P11); restarted 18:48 with expandable_segments; ~16 h GPU idle lost. Now G0b seed 1.
