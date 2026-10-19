@@ -709,3 +709,16 @@ inspection. They are not committed, because they would contain MIMIC images and 
 3. **Analysis freeze**, then the test audit (`audit_test`, test part of `occl_all`) once,
    then the held-out pool (if D2 = a).
 4. Scoring, automated taxonomy, two-author review, gate table, report.
+
+## Decisions recorded (2026-10-19)
+
+User decisions:
+- **D1 (audit split):** a val development audit (500 studies) plus a test confirmatory audit (1,000 studies). The test audit runs once, after Experiment 2's G-ACCESS, with its own logged access list.
+- **D2 (MS-CXR scope):** test-split MS-CXR images only (164 images from 96 patients). The 883 held-out MS-CXR images stay untouched for Experiment 4.
+- **D5 (failure review):** two blinded reviewers, the user and one colleague, who must be PhysioNet-credentialed and have signed the MIMIC-CXR DUA. Cohen's κ is reported. Review files stay on this machine or under the colleague's own credentialed access, and are never sent to anyone uncredentialed.
+
+Defaults applied (the user may override them):
+- **D3 (primary endpoint):** the false-positive override rate, primary comparison G1 − G3; gate thresholds as drafted.
+- **D4:** Chest ImaGenome deferred.
+- **D6:** G4 included.
+- **D7:** GPU ceiling 40 GPU-h; about 29 h planning plus 3.5 h for G4.
