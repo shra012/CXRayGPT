@@ -52,6 +52,11 @@ CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 /home/shravan/venvs/xrb-radgraph/bin/pyt
     radgraph-score --predictions <generations.csv> --split val --out <name>.radgraph.csv --device cuda
 CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 /home/shravan/anaconda3/envs/xrb-llm/bin/python scripts/evaluate_predictions.py \
     green-score --predictions <generations.csv> --split test --out <name>.green.csv --precision 4bit
+# CPU warm-up of the reference side (Phase 6 job radgraph_ref_report_target_val): annotations of the
+# val report_target texts go into the same cache; the summary JSON holds aggregates only
+CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 OMP_NUM_THREADS=8 /home/shravan/venvs/xrb-radgraph/bin/python scripts/evaluate_predictions.py \
+    radgraph-annotate --manifest-column report_target --split val \
+    --out experiments/experiment2/runs/scoring/radgraph/ref_report_target_val.annotate.json --device cpu
 # bootstrapped together with CheXbert F1 (same draws; seeds must match the label file)
 python3 scripts/evaluate_predictions.py evaluate --split val --gen-labels L.csv --ref-labels REF.csv \
     --radgraph-scores RG.csv [--green-scores GR.csv] --study-list experiments/experiment2/subsets/val_selection_subset.csv
@@ -61,6 +66,11 @@ python3 scripts/evaluate_predictions.py compare --split val --gen-labels-a A.csv
 python3 scripts/evaluate_predictions.py mdd --endpoint chexbert_micro_f1_14 --gen-labels-a G0b.csv --gen-labels-b G1.csv \
     --ref-labels REF.csv --alpha 0.025 [--study-list .../val_selection_subset.csv]
 ```
+
+`chexbert-label` also writes a provenance sidecar `<out>.json` (device, torch version and
+threads, weights SHA-256, output SHA-256, manifest column and split, git state; no text). The
+CheXbert labeler is fp32 and takes the argmax per head, so `--device cpu` gives the GPU labels
+up to fp32 kernel differences; the val reference labels were made on the CPU (§5).
 
 `evaluate` and `compare` report CheXbert micro-F1-14 (primary), macro-F1-14, micro- and
 macro-F1-5, per-label F1, and RadGraph F1 (`radgraph_f1`, plus `_simple` and `_complete`).

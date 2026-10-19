@@ -216,6 +216,28 @@ class TestPlans(_Patched):
         cls = [j for j in P.stage_6_mdd(self._ctx()) if j.id.startswith("mdd_cls_")]
         self.assertEqual(len(cls), 6)                                            # A17: C1-512 dropped
 
+    def test_phase6_radgraph_reference_job(self):
+        jobs = P.stage_6_radgraph(self._ctx())
+        ref = jobs[0]
+        self.assertEqual(ref.id, "radgraph_ref_report_target_val")
+        self.assertEqual((ref.resource, ref.env), ("cpu", "xrb-radgraph"))
+        self.assertEqual(ref.argv[ref.argv.index("--manifest-column") + 1], "report_target")   # P9 reference
+        self.assertEqual(ref.argv[ref.argv.index("--device") + 1], "cpu")
+        self.assertEqual(ref.env_vars()["CUDA_VISIBLE_DEVICES"], "")
+        self.assertEqual(ref.outputs, [P.RG_DIR / "ref_report_target_val.annotate.json"])
+        self.assertFalse(ref.done())
+        ref.outputs[0].parent.mkdir(parents=True, exist_ok=True)
+        ref.outputs[0].write_text(json.dumps({"studies": 3}))                  # no finished_utc: not done
+        self.assertFalse(ref.done())
+        ref.outputs[0].write_text(json.dumps({"studies": 3, "finished_utc": "2026-10-18T00:00:00Z"}))
+        self.assertTrue(ref.done())
+        self.assertTrue(jobs[1].blocked)                                          # no generations yet
+        P.GEN_DIR.mkdir(parents=True, exist_ok=True)
+        (P.GEN_DIR / "G1_seed20261015_valsel_ckpt50.csv").write_text("x")
+        jobs = P.stage_6_radgraph(self._ctx())
+        self.assertEqual([j.id for j in jobs], ["radgraph_ref_report_target_val",
+                                                "radgraph_G1_seed20261015_valsel_ckpt50"])
+
     def test_test_plan(self):
         plan = P.test_access_plan()
         self.assertEqual(len(plan), 53)

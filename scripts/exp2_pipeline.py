@@ -8,7 +8,9 @@ torch); each job runs in its own interpreter:
 * generation: ``xrb-llm`` (``scripts/generate_reports.py``; P3/P6/P7/P8 defaults, i.e. bf16
   non-quantised modules, batch 40, length bucketing, continuous greedy decoding);
 * CheXbert labelling: ``xraygpt`` env (``evaluate_predictions.py chexbert-label``, GPU);
-* RadGraph F1: ``xrb-radgraph`` venv (``evaluate_predictions.py radgraph-score``, GPU);
+* RadGraph F1: ``xrb-radgraph`` venv (``evaluate_predictions.py radgraph-score``, GPU), after a
+  CPU job that annotates the val reference ``report_target`` into the scorer cache
+  (``radgraph-annotate``);
 * evaluation / MDD / selection: base env, ``CUDA_VISIBLE_DEVICES=`` (CPU).
 
 Queue rules (as ``scripts/run_phase4_queue.sh``): one job at a time; a job whose output
@@ -389,13 +391,27 @@ def report_rows(sel: Optional[dict], rag: Optional[dict]) -> Dict[str, Dict[int,
     return rows
 
 
+def radgraph_ref_job() -> Job:
+    """CPU warm-up of the RadGraph cache with the val reference texts (``report_target``, P9):
+    the reference half of every later ``radgraph-score`` job is then a cache hit. RadGraph runs
+    documents one at a time (batch 1), so CPU annotations equal GPU ones up to fp32 kernel
+    differences (SCORERS.md)."""
+    out = RG_DIR / "ref_report_target_val.annotate.json"
+    return Job("radgraph_ref_report_target_val", "cpu", "xrb-radgraph",
+               [EVAL, "radgraph-annotate", "--manifest-column", "report_target", "--split", "val",
+                "--out", rel(out), "--device", "cpu"], [out],
+               "RadGraph annotations of the full-val reference report_target into the scorer cache (CPU)",
+               require_finished=True, extra_env={"OMP_NUM_THREADS": "8", "MKL_NUM_THREADS": "8"})
+
+
 def stage_6_radgraph(ctx: Ctx) -> List[Job]:
-    """RadGraph on every val generation set that has CheXbert labels (selection, G2+inj, G5, full val)."""
+    """RadGraph on every val generation set that has CheXbert labels (selection, G2+inj, G5, full val),
+    after the CPU reference-annotation job."""
     names = sorted(p.stem for p in GEN_DIR.glob("*_val*.csv")) if GEN_DIR.exists() else []
     names = [n for n in names if not n.startswith(("G0a_", "EXT_"))]     # A15: no metric for external models
     if not names:
-        return [radgraph_job("<every val generation set>", "no generations yet (Phases 5)")]
-    return [radgraph_job(n) for n in names]
+        return [radgraph_ref_job(), radgraph_job("<every val generation set>", "no generations yet (Phases 5)")]
+    return [radgraph_ref_job(), *[radgraph_job(n) for n in names]]
 
 
 def stage_6_merge_eval(ctx: Ctx) -> List[Job]:

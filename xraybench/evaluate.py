@@ -2,7 +2,7 @@
 
 CLI: ``python3 scripts/evaluate_predictions.py {evaluate,compare,mdd,chexbert-label,radgraph-score,green-score} ...``
 (CPU only, except the labelling/scoring subcommands: ``chexbert-label`` (GPU or CPU, xraygpt env),
-``radgraph-score`` (CPU or GPU, xrb-radgraph venv), ``green-score`` (GPU, xrb-llm env).)
+``radgraph-score`` / ``radgraph-annotate`` (CPU or GPU, xrb-radgraph venv), ``green-score`` (GPU, xrb-llm env).)
 
 Prediction file format (CSV, CSV.GZ or Parquet; one row per study per seed)
 ---------------------------------------------------------------------------
@@ -723,6 +723,19 @@ def build_parser() -> argparse.ArgumentParser:
     lb.add_argument("--device", default="cuda")
     lb.add_argument("--cache", help="hash->labels .npz cache (no text)")
     lb.add_argument("--weights")
+    ra = sub.add_parser("radgraph-annotate", help="RadGraph annotations of a manifest text column into the "
+                                                  "annotation cache (no scores, no text output); warms the "
+                                                  "reference side of later radgraph-score runs")
+    ra.add_argument("--manifest-column", required=True,
+                    choices=("report_target", "target_original", "target_gilbert_v2"))
+    ra.add_argument("--split", required=True, choices=SPLITS)
+    ra.add_argument("--manifest", default=str(LOCKED_MANIFEST))
+    ra.add_argument("--allow-manifest-mismatch", action="store_true")
+    ra.add_argument("--out", required=True, help="summary JSON (aggregates only); written last, so it marks completion")
+    ra.add_argument("--cache", help="annotation cache (.json.gz); default = the radgraph-score default")
+    ra.add_argument("--device", default="cpu")
+    ra.add_argument("--model-type", default=RGS.PRIMARY_MODEL, choices=sorted(RGS.ARCHIVES))
+    ra.add_argument("--model-root", default=str(RGS.DEFAULT_MODEL_ROOT))
     for name, helptext in (("radgraph-score", "RadGraph F1 per study of generated vs reference text (CPU/GPU, "
                                               "xrb-radgraph venv); writes scores only"),
                            ("green-score", "GREEN per study (GPU, xrb-llm env, local GREEN-RadLlama2-7b); writes "
@@ -1096,7 +1109,7 @@ def cmd_radgraph_score(args) -> Dict[str, object]:
     """RadGraph F1 per study (all three reward levels; the primary is ``partial``)."""
     t0 = time.time()
     ids, hyps, refs = _generated_and_reference(args)
-    cache = Path(args.cache) if args.cache else RGS.DEFAULT_CACHE_DIR / f"radgraph_{args.model_type}_annotations.json.gz"
+    cache = _radgraph_cache_path(args)
     ann = RGS.RadGraphAnnotator(args.model_type, model_root=Path(args.model_root), device=args.device,
                                 cache_path=cache)
     scores = RGS.score_pairs(hyps, refs, ann, progress_every=2000)
@@ -1104,6 +1117,59 @@ def cmd_radgraph_score(args) -> Dict[str, object]:
             "n_empty_references": int(sum(RGS.is_empty(r) for r in refs))}
     return _write_scores(args, ids, scores, {"radgraph_model": args.model_type,
                                              "radgraph_reference": args.reference_column}, info, t0)
+
+
+def _radgraph_cache_path(args) -> Path:
+    return Path(args.cache) if args.cache else RGS.DEFAULT_CACHE_DIR / f"radgraph_{args.model_type}_annotations.json.gz"
+
+
+def cmd_radgraph_annotate(args) -> Dict[str, object]:
+    """Annotate every non-empty text of a manifest column (one split) into the RadGraph cache.
+
+    The strings are exactly those ``radgraph-score --reference-column <col>`` passes to the
+    annotator (``fillna("").astype(str)``, empty/whitespace-only skipped), so their cache keys
+    match. Writes an aggregate-only summary JSON; no text, no per-study rows."""
+    t0 = time.time()
+    if args.allow_manifest_mismatch:
+        digest_ok = None
+    else:
+        digest = sha256_file(args.manifest)
+        if digest != LOCKED_MANIFEST_SHA256:
+            raise RuntimeError(f"manifest sha256 {digest} != frozen {LOCKED_MANIFEST_SHA256}")
+        digest_ok = True
+    man = pd.read_csv(args.manifest, usecols=["study_id", "split", args.manifest_column])
+    man = man[man["split"] == args.split].sort_values("study_id")
+    texts = man[args.manifest_column].fillna("").astype(str).tolist()
+    keep = [t for t in texts if not RGS.is_empty(t)]
+    cache = _radgraph_cache_path(args)
+    ann = RGS.RadGraphAnnotator(args.model_type, model_root=Path(args.model_root), device=args.device,
+                                cache_path=cache)
+    n_cached_before = len(ann.cache)
+    annotations = ann.annotate(keep, progress_every=2000)
+    n_ent = np.array([len(a["entities"]) for a in annotations], dtype=np.int64)
+    n_rel = np.array([sum(len(e["relations"]) for e in a["entities"].values()) for a in annotations], dtype=np.int64)
+    try:
+        import torch
+        n_threads = int(torch.get_num_threads())
+    except ImportError:   # injected test backends only
+        n_threads = None
+    summary = {"split": args.split, "manifest_column": args.manifest_column, "manifest": str(args.manifest),
+               "manifest_verified": digest_ok, "studies": int(len(texts)), "nonempty_texts": int(len(keep)),
+               "unique_nonempty_texts": int(len(set(keep))), "n_empty": int(len(texts) - len(keep)),
+               "n_cached_before": int(n_cached_before), "n_cached_after": int(len(ann.cache)),
+               "n_annotated_this_run": int(ann.n_annotated),
+               "texts_without_entities": int((n_ent == 0).sum()),
+               "entities_per_text_mean": float(n_ent.mean()) if len(n_ent) else None,
+               "relations_per_text_mean": float(n_rel.mean()) if len(n_rel) else None,
+               "cache": str(cache), "cache_sha256": sha256_file(cache) if cache.exists() else None,
+               "device": args.device, "torch_num_threads": n_threads,
+               "scorer": ann.info(), "code": git_state(), "harness_sha256": harness_hashes(),
+               "created_utc": utc_now(), "runtime_seconds": round(time.time() - t0, 1)}
+    summary["finished_utc"] = utc_now()
+    write_json(Path(args.out), summary)
+    print(json.dumps({k: summary[k] for k in ("studies", "nonempty_texts", "n_annotated_this_run", "n_cached_after",
+                                              "runtime_seconds")}))
+    return summary
 
 
 def cmd_green_score(args) -> Dict[str, object]:
@@ -1122,7 +1188,9 @@ def cmd_green_score(args) -> Dict[str, object]:
 
 
 def cmd_chexbert_label(args) -> Dict[str, object]:
-    """GPU job: label generated reports or a manifest target column; writes codes only."""
+    """GPU (or ``--device cpu``) job: label generated reports or a manifest target column;
+    writes codes only, plus a provenance sidecar ``<out>.json`` (aggregates only, no text)."""
+    t0 = time.time()
     if bool(args.predictions) == bool(args.manifest_column):
         raise SystemExit("give exactly one of --predictions / --manifest-column")
     if args.predictions:
@@ -1141,6 +1209,9 @@ def cmd_chexbert_label(args) -> Dict[str, object]:
         df = df[df["split"] == args.split].sort_values("study_id").reset_index(drop=True)
         texts = df[args.manifest_column].fillna("").astype(str).tolist()
         ids = df[["study_id"]]
+    for d in (Path(args.out).parent, Path(args.cache).parent if args.cache else None):
+        if d is not None:
+            d.mkdir(parents=True, exist_ok=True)
     codes, info = R.label_texts_with_chexbert(texts, device=args.device, weights=args.weights,
                                               cache_path=Path(args.cache) if args.cache else None,
                                               progress_every=20000)
@@ -1149,6 +1220,19 @@ def cmd_chexbert_label(args) -> Dict[str, object]:
     summary = {"rows": int(len(out)), "out": args.out, "chexbert_sha256": info.get("sha256"),
                "n_truncated": info.get("n_truncated")}
     print(json.dumps(summary))
+    import torch
+
+    src = ({"predictions": str(args.predictions), "predictions_sha256": sha256_file(args.predictions)}
+           if args.predictions else
+           {"manifest": str(args.manifest), "manifest_sha256": sha256_file(args.manifest),
+            "manifest_column": args.manifest_column, "split": args.split})
+    side = {**summary, "out_sha256": sha256_file(args.out), **src, "device": args.device,
+            "torch": torch.__version__, "torch_num_threads": int(torch.get_num_threads()),
+            "cache": args.cache, "chexbert": {k: info.get(k) for k in ("hf_repo", "hf_revision", "file", "sha256",
+                                                                       "tokenizer", "max_len", "dtype")},
+            "code": git_state(), "harness_sha256": harness_hashes(), "created_utc": utc_now(),
+            "runtime_seconds": round(time.time() - t0, 1)}
+    write_json(Path(str(args.out) + ".json"), side)
     return summary
 
 
@@ -1193,12 +1277,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     handler = {"evaluate": cmd_evaluate, "compare": cmd_compare, "mdd": cmd_mdd,
                "chexbert-label": cmd_chexbert_label, "radgraph-score": cmd_radgraph_score,
-               "green-score": cmd_green_score}[args.cmd]
+               "radgraph-annotate": cmd_radgraph_annotate, "green-score": cmd_green_score}[args.cmd]
     try:
         res = handler(args)
     except TestAccessError as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 3
-    if args.cmd not in ("chexbert-label", "radgraph-score", "green-score"):
+    if args.cmd not in ("chexbert-label", "radgraph-score", "radgraph-annotate", "green-score"):
         _print_summary(res)
     return 0

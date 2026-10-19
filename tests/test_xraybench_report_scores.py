@@ -155,5 +155,95 @@ class TestReportScores(unittest.TestCase):
         self.assertTrue(np.isnan(S.icc_continuous(y, np.arange(1200))))
 
 
+class TestLabellingCLIs(unittest.TestCase):
+    """chexbert-label provenance sidecar and radgraph-annotate (mocked models; made-up text)."""
+
+    TEXTS = ["Small left pleural effusion.", "No acute process.", "", "   ", "Mild cardiomegaly. Small left effusion."]
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.df, self.manifest = _synthetic_manifest(self.tmp)
+        n = len(self.df)
+        self.df["target_original"] = [self.TEXTS[i % len(self.TEXTS)] for i in range(n)]
+        self.df["report_target"] = [self.TEXTS[(i + 1) % len(self.TEXTS)] for i in range(n)]
+        self.df.to_csv(self.manifest, index=False)
+        self.n_val = int((self.df.split == "val").sum())
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_chexbert_label_sidecar(self):
+        seen = {}
+
+        def fake_label(texts, device="cuda", weights=None, cache_path=None, progress_every=0):
+            seen.update(n=len(texts), device=device, cache=cache_path)
+            codes = np.array([[len(t) % 4] * 13 + [len(t) % 2] for t in texts], dtype=np.int8)
+            return codes, {"sha256": "abc", "n_truncated": 0, "hf_revision": "rev", "dtype": "fp32"}
+
+        saved = R.label_texts_with_chexbert
+        R.label_texts_with_chexbert = fake_label
+        try:
+            out = self.tmp / "sub" / "ref_target_original_val.csv"
+            cache = self.tmp / "sub" / "chexbert_cache.npz"
+            E.main(["chexbert-label", "--manifest-column", "target_original", "--split", "val", "--manifest",
+                    str(self.manifest), "--out", str(out), "--cache", str(cache), "--device", "cpu"])
+        finally:
+            R.label_texts_with_chexbert = saved
+        self.assertEqual(seen, {"n": self.n_val, "device": "cpu", "cache": cache})
+        lab = pd.read_csv(out)
+        self.assertEqual(list(lab.columns), ["study_id", *E.CHEXBERT_COLUMNS])
+        self.assertEqual(len(lab), self.n_val)
+        self.assertTrue(lab.study_id.is_monotonic_increasing)
+        side = json.loads(Path(str(out) + ".json").read_text())
+        self.assertEqual(side["device"], "cpu")
+        self.assertEqual(side["rows"], self.n_val)
+        self.assertEqual(side["out_sha256"], E.sha256_file(out))
+        self.assertEqual((side["manifest_column"], side["split"]), ("target_original", "val"))
+        self.assertEqual(side["chexbert"]["sha256"], "abc")
+        blob = json.dumps(side)
+        self.assertFalse(any(t.strip() and t in blob for t in self.TEXTS))      # no text in the sidecar
+
+    def test_radgraph_annotate_warms_reference_cache(self):
+        from test_exp2_radgraph import _toy_backend
+
+        calls = []
+        saved = RGS.RadGraphAnnotator
+
+        def annotator(model_type="radgraph", model_root=None, device="cpu", cache_path=None):
+            return saved(model_type, backend=_toy_backend(calls), cache_path=cache_path)
+
+        E.RGS.RadGraphAnnotator = annotator
+        try:
+            cache, summ = self.tmp / "rg.json.gz", self.tmp / "ref.annotate.json"
+            E.main(["radgraph-annotate", "--manifest-column", "report_target", "--split", "val", "--manifest",
+                    str(self.manifest), "--allow-manifest-mismatch", "--out", str(summ), "--cache", str(cache)])
+            s = json.loads(summ.read_text())
+            val = self.df[self.df.split == "val"]
+            nonempty = [t for t in val.report_target if t.strip()]
+            self.assertEqual(s["studies"], len(val))
+            self.assertEqual(s["nonempty_texts"], len(nonempty))
+            self.assertEqual(s["n_annotated_this_run"], len(set(nonempty)))
+            self.assertEqual(s["n_cached_after"], len(set(nonempty)))
+            self.assertTrue(s["finished_utc"])
+            self.assertEqual(s["cache_sha256"], E.sha256_file(cache))
+            # rerun: everything cached
+            calls.clear()
+            E.main(["radgraph-annotate", "--manifest-column", "report_target", "--split", "val", "--manifest",
+                    str(self.manifest), "--allow-manifest-mismatch", "--out", str(summ), "--cache", str(cache)])
+            self.assertEqual(calls, [])
+            self.assertEqual(json.loads(summ.read_text())["n_annotated_this_run"], 0)
+            # radgraph-score with hypotheses identical to texts already seen -> no new model calls
+            gen = pd.DataFrame({"study_id": val.study_id.to_numpy(), "split": "val", "model_id": "toyG", "seed": 1,
+                                "generated_report": val.report_target.to_numpy()[::-1]})
+            gpath = self.tmp / "gen.csv"
+            gen.to_csv(gpath, index=False)
+            E.main(["radgraph-score", "--predictions", str(gpath), "--split", "val", "--manifest", str(self.manifest),
+                    "--allow-manifest-mismatch", "--out", str(self.tmp / "rg.csv"), "--cache", str(cache)])
+            self.assertEqual(calls, [])
+        finally:
+            E.RGS.RadGraphAnnotator = saved
+
+
 if __name__ == "__main__":
     unittest.main()
