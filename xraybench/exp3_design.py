@@ -71,9 +71,10 @@ IMPLEMENTATION_CHOICES = {
                          "construction and the output must equal C0r",
     "G4_conditions": "C0r, S, NONE, FP, FN (section 14 optional row, D6)",
     "occlusion_units": "(image, MS-CXR category) pairs of the 164 test-split MS-CXR images; held-out pool unused (D2)",
-    "irrelevant_region": "each connected component of the relevant region (e.g. the two boxes of a bilateral "
-                         "finding) is translated separately, largest first, avoiding all dilated boxes and the "
-                         "components placed before; intensity matched per component",
+    "irrelevant_region": "amendment A-E3-1 (DESIGN_DRAFT): fallback chain a contralateral mirror -> b full-image "
+                         "search (1,000 placements, components translated separately, intensity matched) -> c two "
+                         "disjoint patches of equal total area -> d excluded; level recorded per pair "
+                         "(sensitivity analysis: level a only)",
 }
 
 
@@ -299,7 +300,7 @@ def planned_rows(model: str, split: str, n_audit: int, nested: Mapping[str, int]
 def condition_frame_columns() -> List[str]:
     return ["row_key", "condition", "study_id", "subject_id", "split", "model", "seed", "template", "labels_json",
             "image_source", "donor_study_id", "injected_label", "explicit_negation", "category", "region", "fill",
-            "pert_key", "pipeline_only", "radgraph"]
+            "pert_key", "pipeline_only", "radgraph", "oi_level"]
 
 
 # ------------------------------------------------------------------ condition manifests
@@ -335,6 +336,7 @@ class ConditionInputs:
     noise_ok: bool = True
     e2e_labels: Optional[Mapping[int, Mapping[str, List[str]]]] = None   # seed -> pert key -> labels
     fill_c0: Sequence[str] = ()                      # val fill studies without Exp 2 C0 outputs
+    occlusion_levels: Optional[Mapping[Tuple[str, str], str]] = None   # (study, category) -> A-E3-1 level
 
 
 def build_condition_frame(model: str, seed: int, ci: ConditionInputs, *, allow_missing_e2e: bool = False
@@ -353,14 +355,14 @@ def build_condition_frame(model: str, seed: int, ci: ConditionInputs, *, allow_m
         return labs[sid]
 
     def add(cond: Condition, r, *, labels, image_source, template=None, donor=None, injected=None, neg=None,
-            category=None, key=None, suffix=""):
+            category=None, key=None, suffix="", level=None):
         tmpl = template or own_template
         rows.append({"row_key": f"{cond.code}|{r.study_id}{suffix}", "condition": cond.code, "study_id": r.study_id,
                      "subject_id": r.subject_id, "split": ci.split, "model": model, "seed": int(seed),
                      "template": tmpl, "labels_json": labels_json(labels), "image_source": image_source,
                      "donor_study_id": donor, "injected_label": injected, "explicit_negation": neg,
                      "category": category, "region": cond.region, "fill": cond.fill, "pert_key": key,
-                     "pipeline_only": int(cond.pipeline_only), "radgraph": int(cond.radgraph)})
+                     "pipeline_only": int(cond.pipeline_only), "radgraph": int(cond.radgraph), "oi_level": level})
 
     def e2e(key):
         if ci.e2e_labels is None:
@@ -439,7 +441,7 @@ def build_condition_frame(model: str, seed: int, ci: ConditionInputs, *, allow_m
                         continue          # synthetic boxes only for the val pipeline check, MS-CXR boxes only on test
                     lab = e2e(k) if cond.prompt == "e2e" else own_labels(sid)
                     add(cond, r, labels=lab, image_source=f"pert:{k}" if uses_image else "none", category=cat, key=k,
-                        suffix=f"|{cat}")
+                        suffix=f"|{cat}", level=(ci.occlusion_levels or {}).get((sid, cat)))
             else:  # pragma: no cover - every condition code is handled above
                 raise ValueError(f"unhandled condition {cond.code}")
     df = pd.DataFrame(rows, columns=condition_frame_columns())

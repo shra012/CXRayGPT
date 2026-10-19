@@ -822,6 +822,12 @@ def cmd_build_final(args) -> int:
     occl: Dict[Tuple[str, str, str, str], str] = {}
     excluded_pairs = 0
     occ = real[real["kind"] == "occlusion"]
+    levels: Dict[Tuple[str, str], str] = {}
+    if "level" in occ.columns:
+        for k, lv in zip(occ["key"], occ["level"]):
+            _, sid_, cat_, region_, _ = k.split("|")
+            if region_ == "OI" and lv:
+                levels[(sid_, cat_)] = lv
     for k in occ["key"]:
         _, sid, cat, region, fill = k.split("|")
         partner = "|".join(["occlusion", sid, cat, "OI" if region == "OR" else "OR", fill])
@@ -837,9 +843,11 @@ def cmd_build_final(args) -> int:
     ci = d3.ConditionInputs(split=split, audit=inputs_audit, prompt_labels=labels,
                             donors_S=dict(zip(donors["study_id"], donors["donor_S"])),
                             donors_SW={a: (b or None) for a, b in zip(donors["study_id"], donors["donor_SW"])},
-                            fp=fp, fn=fn, cor=cor, occlusion_keys=occl, e2e_labels=e2e, fill_c0=fill_c0)
+                            fp=fp, fn=fn, cor=cor, occlusion_keys=occl, e2e_labels=e2e, fill_c0=fill_c0,
+                            occlusion_levels=levels)
     summary = {"split": split, "models": {}, "excluded_occlusion_pairs_no_irrelevant_match": excluded_pairs,
-               "n_occlusion_keys": len(occl)}
+               "n_occlusion_keys": len(occl),
+               "irrelevant_region_levels_A_E3_1": pd.Series(list(levels.values()), dtype=str).value_counts().to_dict()}
     lines = []
     for m in d3.MODELS:
         for s in d3.SEEDS:

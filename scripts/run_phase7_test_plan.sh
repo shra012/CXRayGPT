@@ -6,6 +6,7 @@
 # experiments/test_access_log.csv already holds (must be 0 before Phase 7).
 #
 # Usage: scripts/run_phase7_test_plan.sh [--json <path>]
+# After Phase 7: scripts/run_phase7_g_access.sh writes the G-ACCESS record (separate command).
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PY="${XRB_BASE_PYTHON:-/home/shravan/anaconda3/bin/python3}"

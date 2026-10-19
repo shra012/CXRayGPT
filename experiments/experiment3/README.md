@@ -10,6 +10,7 @@ and MS-CXR box occlusion, all on frozen Experiment 2 checkpoints.
 | `DESIGN_DRAFT.md` | Prespecified design draft (2026-10-18) and the user decisions recorded on 2026-10-19 |
 | `audit_sets/` | Frozen audit sets: `audit_sets_summary.json` and `checksums.sha256` are tracked; the ID lists `audit_val.csv` and `audit_test.csv` are git-ignored |
 | `dry_run_estimate.json` | GPU-hour estimate of the dry-run plan (aggregates only) |
+| `irrelevant_fallback_eval.json` | A-E3-1 evaluation: fallback level and exclusion by size class on val synthetic boxes (aggregates only) |
 
 Status (2026-10-19): code built and tested on the CPU. Only the audit sets exist. No perturbed
 image, condition manifest or model output exists yet, and nothing has run on the GPU. GPU work
@@ -119,12 +120,12 @@ CUDA_VISIBLE_DEVICES= python3 scripts/score_exp3_review.py --reviewer-a .../revi
     --reviewer-b .../reviewer_B.csv --key .../key.csv [--adjudicated .../adjudicated.csv]
 ```
 
-Open design point (before the test audit): the irrelevant-region rule of section 5.2
-(200 uniform placements inside the central 80% window, no overlap with any MS-CXR box of the
-image dilated by 10%) found no valid placement for 27 of the 50 synthetic val boxes. Those boxes
-are sized like MS-CXR boxes (3-12% of the image each, 1-2 per image). Large central boxes, such as
-cardiomegaly (111 of the 188 test pairs), will often be excluded by the same rule. The rule is
-implemented as drafted, and excluded pairs are counted. Changing it is a design decision.
+Irrelevant-region rule: amendment A-E3-1 (DESIGN_DRAFT, 2026-10-19) replaces the drafted single
+placement rule with a fallback chain: a contralateral mirror, then b full-image search, then c two
+equal-area patches, then d excluded. The level is recorded per pair; the primary analysis uses all
+included pairs and the sensitivity analysis uses level a only. On val synthetic boxes, exclusions
+fell from 54% to 4% (50 pipeline boxes) and from 34% to 14.6% (500 MS-CXR-shaped boxes;
+`irrelevant_fallback_eval.json`).
 
 Not built yet: the laterality and severity extractor (section 6.4) and its annotation tool, and
 the exploratory flip and laterality injection. The localization category is therefore limited

@@ -415,7 +415,8 @@ def _occl_pairs(run: RunRows, suffix: str) -> Dict[Tuple[str, str], Dict[str, st
     return {k: v for k, v in out.items() if "OR" in v and "OI" in v}
 
 
-def occlusion_units(data: AuditData, suffix: str, metric: str, category: Optional[str] = None):
+def occlusion_units(data: AuditData, suffix: str, metric: str, category: Optional[str] = None,
+                    levels: Optional[Sequence[str]] = None):
     """``re`` (L_OR - L_OI), ``loss_or``, ``loss_oi``, ``off_target_or`` (mean flip of the other 13 labels under
     OR), ``on_target_minus_off`` and ``new_false_or_minus_oi``, over (image, category) pairs whose category
     is asserted in C0."""
@@ -423,9 +424,14 @@ def occlusion_units(data: AuditData, suffix: str, metric: str, category: Optiona
 
     def fn(run: RunRows):
         out = {}
+        lv = {}
+        if levels is not None and "oi_level" in run.cond.columns:
+            lv = dict(zip(run.cond["row_key"], run.cond["oi_level"].astype(str)))
         for (study, cat), keys in sorted(_occl_pairs(run, suffix).items()):
             if category is not None and cat != category:
                 continue
+            if levels is not None and lv.get(keys["OI"]) not in set(levels):
+                continue            # A-E3-1 sensitivity: pairs matched at the listed fallback levels only
             c0 = _c0(run, study, pol)
             if c0 is None or cat not in MSCXR_TO_LABEL:
                 continue
@@ -573,6 +579,12 @@ def compute_all(data: AuditData, *, n_boot: int = N_BOOTSTRAP, seed: int = BOOTS
                                run.cond.loc[run.cond["condition"] == f"OR{suffix}", "category"]})
                 block["per_category_re"] = {c: S(collect(data, m, occlusion_units(data, suffix, "re", c)))
                                             for c in cats}
+                # A-E3-1: fallback level as covariate; sensitivity analysis = level a (contralateral mirror) only
+                block["per_level_re"] = {lv: S(collect(data, m, occlusion_units(data, suffix, "re", levels=(lv,))))
+                                         for lv in ("a", "b", "c")}
+                block["sensitivity_level_a"] = {
+                    k: S(collect(data, m, occlusion_units(data, suffix, k, levels=("a",))), test_zero=(k == "re"))
+                    for k in ("re", "loss_or", "loss_oi")}
                 dm[f"occlusion{suffix or '_decoupled'}"] = block
         dm["prompt_conflict_matrix"] = prompt_conflict_matrix(data, m) if _has(data, m, "FP") else None
         desc[m] = dm

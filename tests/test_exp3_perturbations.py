@@ -230,6 +230,62 @@ class OcclusionTests(unittest.TestCase):
                 self.assertLessEqual(b["y"] + b["h"], 0.85 * 1024 + 1e-6)
 
 
+class FallbackChainTests(unittest.TestCase):
+    """Amendment A-E3-1: a mirror -> b full image -> c two patches -> d excluded."""
+
+    def setUp(self):
+        y, x = np.mgrid[0:400, 0:300]
+        self.img = ((x * 3 + y) % 256).astype(np.uint8)
+
+    def test_level_a_contralateral_mirror(self):
+        rel = [(60, 120, 110, 180)]
+        m = pt.match_irrelevant_chain(self.img, rel, [(55, 115, 115, 185)], seed=1, key="k")
+        self.assertEqual(m.level, "a")
+        self.assertEqual(m.rects, [(300 - 110, 120, 300 - 60, 180)])
+        self.assertAlmostEqual(m.area_ratio, 1.0)
+
+    def test_level_b_full_image_when_the_mirror_is_blocked(self):
+        rel = [(60, 120, 110, 180)]
+        excl = [(55, 115, 115, 185), (185, 110, 245, 190)]          # contralateral side has another box
+        m = pt.match_irrelevant_chain(self.img, rel, excl, seed=1, key="k")
+        self.assertEqual(m.level, "b")
+        self.assertAlmostEqual(m.area_ratio, 1.0)
+        for r in m.rects:
+            self.assertTrue(all(not pt._intersects(r, e) for e in excl))
+        # the drafted rule (central window) is stricter than b
+        m2 = pt.match_irrelevant_chain(self.img, rel, excl, seed=1, key="k")
+        self.assertEqual(m.rects, m2.rects)
+
+    def test_level_c_two_patches(self):
+        # a 150 x 100 region; free space only in two 80-px horizontal bands -> no single translation fits
+        rel = [(75, 150, 225, 250)]
+        excl = [(0, 80, 300, 320)]
+        m = pt.match_irrelevant_chain(self.img, rel, excl, seed=2, key="k")
+        self.assertEqual(m.level, "c")
+        self.assertEqual(len(m.rects), 2)
+        self.assertFalse(pt._intersects(m.rects[0], m.rects[1]))
+        self.assertAlmostEqual(m.area_ratio, 1.0, delta=0.02)
+        for r in m.rects:
+            self.assertFalse(pt._intersects(r, excl[0]))
+
+    def test_level_d_excluded(self):
+        m = pt.match_irrelevant_chain(self.img, [(75, 150, 225, 250)], [(0, 0, 300, 400)], seed=2, key="k")
+        self.assertEqual(m.level, "d")
+        self.assertFalse(m.ok)
+
+    def test_mscxr_like_boxes(self):
+        fr, n = [], []
+        for k in range(2000):
+            cat, other = pt.mscxr_like_boxes((1024, 900), seed=1, key=str(k))
+            n.append(len(cat))
+            fr += [b["w"] * b["h"] / (1024 * 900) for b in cat]
+            for b in cat + other:
+                self.assertTrue(0 <= b["x"] and b["x"] + b["w"] <= 900 + 1e-6)
+        self.assertAlmostEqual(float(np.median(fr)), 0.066, delta=0.008)
+        self.assertAlmostEqual(float(np.mean(n)), 1.34, delta=0.05)
+        self.assertEqual(pt.mscxr_like_boxes((100, 100), seed=1, key="a"), pt.mscxr_like_boxes((100, 100), seed=1, key="a"))
+
+
 class PromptTests(unittest.TestCase):
     def test_inject_remove_keep_canonical_order(self):
         self.assertEqual(pt.inject_label(["Pleural Effusion", "Atelectasis"], "Edema"),

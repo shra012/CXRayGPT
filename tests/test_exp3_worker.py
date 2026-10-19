@@ -202,6 +202,23 @@ class WorkerTests(unittest.TestCase):
         self.assertIn("radgraph_f1_partial", df.columns)
         self.assertNotIn("generated_report", df.columns)
 
+    def test_realised_level_and_fallback_evaluation(self):
+        out = self.root / "pc4" / "val"
+        self._cache(out)
+        real = pd.read_csv(out.parent / "val.realised.csv", dtype=str, keep_default_na=False)
+        oi = real[real["key"].str.contains("\\|OI\\|")]
+        self.assertTrue(set(oi["level"]) <= {"a", "b", "c"})
+        audit = self.root / "audit_val.csv"
+        self.val[["study_id", "subject_id"]].to_csv(audit, index=False)
+        res_path = self.root / "fallback.json"
+        self.assertEqual(W.main(["evaluate-fallback", *self.common(), "--perturbations", str(self._pert_manifest()),
+                                 "--audit", str(audit), "--n-mscxr-like", "6", "--out", str(res_path)]), 0)
+        res = json.loads(res_path.read_text())
+        self.assertEqual(res["pipeline_synthetic_boxes"]["n_pairs"], 1)
+        self.assertEqual(res["mscxr_like_boxes"]["n_pairs"], 6)
+        self.assertEqual(sum(res["mscxr_like_boxes"]["by_level"].values()), 6)
+        self.assertEqual(set(res["mscxr_like_boxes"]["by_size_class"]), {"small", "medium", "large"})
+
     def test_render_check(self):
         out = self.root / "pc3" / "val"
         self._cache(out)

@@ -70,6 +70,7 @@ class Synthetic:
                     for reg, p in (("OR", p_or), ("OI", 0.1)):
                         for row in _cond_rows(reg, self.studies, category="Cardiomegaly",
                                               pert={s: f"occlusion|{s}|Cardiomegaly|{reg}|mean" for s in self.studies}):
+                            row["oi_level"] = "a" if int(row["study_id"][1:]) % 4 == 0 else "b"
                             c = c0[row["study_id"]].copy()
                             if r.random() < p:
                                 c[J_CARDIO] = NEG
@@ -197,6 +198,13 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(set(gate), {"thresholds", "G-a", "G-b", "G-c", "G-d", "visually_grounded"})
         self.assertIsInstance(gate["visually_grounded"], bool)
         json.loads(M.to_json(self.res))                       # serialisable, no NaN tokens
+
+    def test_fallback_level_sensitivity(self):
+        occ = self.res["descriptive"]["G1"]["occlusion_decoupled"]
+        self.assertEqual(occ["sensitivity_level_a"]["re"]["n_units"], 10)
+        self.assertEqual(occ["per_level_re"]["b"]["n_units"], 30)
+        self.assertEqual(occ["per_level_re"]["c"]["n_units"], 0)
+        self.assertEqual(occ["re"]["n_units"], 40)                 # primary: every included pair
 
     def test_classifier_family_and_descriptives(self):
         fam = self.res["families"]["classification_sensitivity"]["contrasts"]

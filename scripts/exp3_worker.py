@@ -25,6 +25,9 @@ Subcommands (env in brackets; every output is local and git-ignored unless state
     RadGraph F1 (partial; SCORERS.md) per condition row in the RadGraph scope (C0r, S, PS, SW) and
     for the original (C0) outputs: against the recipient's ``report_target``, the donor's
     ``report_target`` and the study's C0 output. Scores only, no text.
+``evaluate-fallback`` [base or xrb-llm, CPU]
+    Amendment A-E3-1: exclusion rate per irrelevant-region fallback level and size class on val
+    images with synthetic boxes only (aggregate JSON).
 ``render-check`` [xrb-llm, CPU]
     Local PNG overlays (relevant and irrelevant regions) of synthetic-box val images for the
     author's visual check (DESIGN_DRAFT 12). Val only; files stay under the git-ignored run dir.
@@ -143,9 +146,10 @@ def realise(row: pd.Series, image: Optional[np.ndarray], shape) -> Dict[str, obj
         rects = rel
     else:
         excl = [tuple(int(v) for v in r) for r in p["exclusion_rects"]]
-        m = pt.match_irrelevant(image, rel, excl, seed=int(p["seed"]), key=p["match_key"])
+        m = pt.match_irrelevant_chain(image, rel, excl, seed=int(p["seed"]), key=p["match_key"])   # A-E3-1
         info.update({"irrelevant_mean": m.irrelevant_mean, "abs_intensity_diff": m.abs_intensity_diff,
-                     "n_valid": m.n_valid, "dx": m.dx, "dy": m.dy, "reason": m.reason})
+                     "n_valid": m.n_valid, "dx": m.dx, "dy": m.dy, "reason": m.reason, "level": m.level,
+                     "area_ratio": m.area_ratio})
         if not m.ok:
             return {"ok": False, "params": {}, **info}
         rects = m.rects
@@ -172,7 +176,7 @@ def realise_all(pert: pd.DataFrame, paths: pd.DataFrame, image_root: Path) -> pd
         out.append({"key": row["key"], "kind": row["kind"], "study_id": sid, "subject_id": row["subject_id"],
                     "ok": int(r["ok"]), "params_json": json.dumps(r["params"]),
                     **{k: r.get(k) for k in ("relevant_mean", "irrelevant_mean", "abs_intensity_diff", "fill_value",
-                                             "n_valid", "dx", "dy", "reason")}})
+                                             "n_valid", "dx", "dy", "reason", "level", "area_ratio")}})
     return pd.DataFrame(out)
 
 
@@ -452,6 +456,84 @@ def cmd_render_check(args) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ A-E3-1 evaluation (val synthetic boxes only)
+SIZE_CLASSES = (("small", 0.0, 0.05), ("medium", 0.05, 0.135), ("large", 0.135, 1.01))
+
+
+def size_class(frac: float) -> str:
+    return next(n for n, lo, hi in SIZE_CLASSES if lo <= frac < hi)
+
+
+def _summarise_levels(rows: List[Dict[str, object]]) -> Dict[str, object]:
+    df = pd.DataFrame(rows)
+    out: Dict[str, object] = {"n_pairs": int(len(df))}
+    if not len(df):
+        return out
+    out["by_level"] = {lv: int((df["level"] == lv).sum()) for lv in pt.FALLBACK_LEVELS}
+    out["exclusion_rate"] = float((df["level"] == "d").mean())
+    out["level_a_rate"] = float((df["level"] == "a").mean())
+    out["by_size_class"] = {}
+    for name, _, _ in SIZE_CLASSES:
+        g = df[df["size_class"] == name]
+        out["by_size_class"][name] = {"n": int(len(g)), **{lv: int((g["level"] == lv).sum()) for lv in pt.FALLBACK_LEVELS},
+                                      "exclusion_rate": float((g["level"] == "d").mean()) if len(g) else None}
+    inc = df[df["level"] != "d"]
+    out["abs_intensity_diff_median_by_level"] = {lv: float(inc.loc[inc["level"] == lv, "diff"].median())
+                                                 for lv in pt.FALLBACK_LEVELS[:3] if (inc["level"] == lv).any()}
+    c = inc[inc["level"] == "c"]
+    out["level_c_area_ratio_range"] = [float(c["area_ratio"].min()), float(c["area_ratio"].max())] if len(c) else None
+    out["drafted_rule_window200_excluded"] = int((~df["drafted_ok"]).sum())
+    return out
+
+
+def cmd_evaluate_fallback(args) -> int:
+    """Exclusion rate per fallback level and size class on VAL images with synthetic boxes only:
+    (1) the 50 synthetic pipeline boxes of the val base conditions, (2) ``--n-mscxr-like`` boxes drawn
+    from the MS-CXR size aggregates (``perturbations.mscxr_like_boxes``) on audit_val images.
+    Aggregates only; no MS-CXR pixels, no test data, no model output."""
+    from xraybench.evaluate import git_state, utc_now
+
+    if args.split != "val":
+        raise SystemExit("evaluate-fallback is val-only")
+    paths = _manifest_paths(args.manifest, "val", args.manifest_sha256)
+    seed = 20261015
+    t0 = time.time()
+    res: Dict[str, object] = {"amendment": "A-E3-1", "split": "val", "seed": seed,
+                              "size_classes": {n: [lo, hi] for n, lo, hi in SIZE_CLASSES}}
+
+    def evaluate(image, rel, excl, key):
+        m = pt.match_irrelevant_chain(image, rel, excl, seed=seed, key=key)
+        drafted = pt.match_irrelevant(image, rel, excl, seed=seed, key=key)
+        frac = float(pt.rects_mask(rel, image.shape).sum()) / image.size
+        return {"level": m.level, "diff": m.abs_intensity_diff, "area_ratio": m.area_ratio,
+                "size_class": size_class(frac), "drafted_ok": bool(drafted.ok)}
+
+    rows = []
+    pert = read_perturbations(args.perturbations)
+    occ = pert[(pert["kind"] == "occlusion") & pert["key"].str.contains(r"\|OI\|")]
+    for _, r in occ.iterrows():
+        p = json.loads(r["params_json"])
+        img = pt.load_stored_gray(args.image_root / paths.loc[r["study_id"], "relative_image_path"])
+        rows.append(evaluate(img, [tuple(x) for x in p["relevant_rects"]], [tuple(x) for x in p["exclusion_rects"]],
+                             p["match_key"]))
+    res["pipeline_synthetic_boxes"] = _summarise_levels(rows)
+    audit = pd.read_csv(args.audit, dtype=str)
+    rows = []
+    for sid in sorted(audit["study_id"], key=lambda s: pt.rng_for(seed, "fallback_eval", s).random())[:args.n_mscxr_like]:
+        img = pt.load_stored_gray(args.image_root / paths.loc[sid, "relative_image_path"])
+        wh = (img.shape[1], img.shape[0])
+        cat, other = pt.mscxr_like_boxes(img.shape, seed=seed, key=sid)
+        rows.append(evaluate(img, pt.relevant_rects(cat, wh, wh, img.shape),
+                             pt.dilated_rects(cat + other, wh, wh, img.shape), f"{sid}|mscxr_like"))
+    res["mscxr_like_boxes"] = _summarise_levels(rows)
+    res.update({"code": git_state(), "finished_utc": utc_now(), "runtime_seconds": round(time.time() - t0, 1)})
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(res, indent=1))
+    print(json.dumps({k: {kk: res[k].get(kk) for kk in ("n_pairs", "by_level", "exclusion_rate")}
+                      for k in ("pipeline_synthetic_boxes", "mscxr_like_boxes")}))
+    return 0
+
+
 # ------------------------------------------------------------------ CLI
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -502,6 +584,12 @@ def parse_args(argv=None):
     r.add_argument("--model-type", default="radgraph")
     r.add_argument("--device", default="cuda")
     r.add_argument("--out", type=Path, required=True)
+    f = sub.add_parser("evaluate-fallback")
+    common(f, ("val",))
+    f.add_argument("--perturbations", type=Path, required=True, help="val base perturbations.csv (synthetic boxes)")
+    f.add_argument("--audit", type=Path, required=True, help="audit_val.csv (images for the MS-CXR-like boxes)")
+    f.add_argument("--n-mscxr-like", type=int, default=500)
+    f.add_argument("--out", type=Path, required=True)
     v = sub.add_parser("render-check")
     common(v, ("val",))
     v.add_argument("--realised", type=Path, required=True)
@@ -513,7 +601,8 @@ def parse_args(argv=None):
 def main(argv=None) -> int:
     args = parse_args(argv)
     return {"pixel-stats": cmd_pixel_stats, "cache-perturbed": cmd_cache_perturbed, "classify": cmd_classify,
-            "radgraph-exp3": cmd_radgraph_exp3, "render-check": cmd_render_check}[args.cmd](args)
+            "radgraph-exp3": cmd_radgraph_exp3, "render-check": cmd_render_check,
+            "evaluate-fallback": cmd_evaluate_fallback}[args.cmd](args)
 
 
 if __name__ == "__main__":

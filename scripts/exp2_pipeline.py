@@ -910,6 +910,76 @@ def cmd_test_plan(args) -> int:
     return 0
 
 
+# Map of the analysis field written by xraybench.evaluate.guard_split_access to the plan's kinds.
+ACCESS_KIND_OF_ANALYSIS = {"feature_cache": "cache", "generation": "generation", "evaluate": "evaluation",
+                           "compare": "evaluation", "inference": "inference", "labels": "inference",
+                           "cls_inference": "inference"}
+G_ACCESS_JSON = E2 / "G_ACCESS.json"
+
+
+def verify_test_accesses(log_path: Path, plan: List[Dict[str, str]]) -> Dict[str, object]:
+    """Gate G-ACCESS (DESIGN section 9.5): compare the experiment2 rows of the access log with the plan.
+
+    Passes only if the number of logged experiment2 accesses equals the planned count (P10(3)), the
+    per-kind counts match (C4-lab label sets and classification rows are both ``inference``), every
+    row is split=test with a reason and a unique access id. Reads log metadata only."""
+    want_kind: Dict[str, int] = {}
+    for p in plan:
+        k = "inference" if p["kind"] in ("labels", "cls_inference") else p["kind"]
+        want_kind[k] = want_kind.get(k, 0) + 1
+    rows: List[Dict[str, str]] = []
+    if Path(log_path).exists() and Path(log_path).stat().st_size:
+        with open(log_path, newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r.get("experiment") == "experiment2"]
+    got_kind: Dict[str, int] = {}
+    unknown = 0
+    for r in rows:
+        k = ACCESS_KIND_OF_ANALYSIS.get(r.get("analysis", ""))
+        if k is None:
+            unknown += 1
+            continue
+        got_kind[k] = got_kind.get(k, 0) + 1
+    problems = []
+    if len(rows) != len(plan):
+        problems.append(f"logged {len(rows)} experiment2 accesses, planned {len(plan)}")
+    if unknown:
+        problems.append(f"{unknown} rows have an analysis outside {sorted(ACCESS_KIND_OF_ANALYSIS)}")
+    if got_kind != want_kind:
+        problems.append(f"per-kind counts differ: logged {got_kind}, planned {want_kind}")
+    if any(r.get("split") != "test" for r in rows):
+        problems.append("a row is not split=test")
+    if any(not (r.get("reason") or "").strip() for r in rows):
+        problems.append("a row has no reason")
+    ids = [r.get("access_id") for r in rows]
+    if len(set(ids)) != len(ids):
+        problems.append("duplicate access ids")
+    return {"gate": "G-ACCESS", "passed": not problems, "planned": len(plan), "logged": len(rows),
+            "planned_by_kind": want_kind, "logged_by_kind": got_kind, "problems": problems}
+
+
+def cmd_g_access(args) -> int:
+    """Write G_ACCESS.json after the Experiment 2 test evaluations. Refuses (writes nothing) unless the
+    log matches the planned list; never overwrites an existing record."""
+    plan = test_access_plan(load_json(RAG_JSON))
+    if len(plan) != planned_count():
+        print("ERROR: plan length differs from the planned count", file=sys.stderr)
+        return 1
+    rec = verify_test_accesses(Path(args.log), plan)
+    out = Path(args.out)
+    if not rec["passed"]:
+        print(json.dumps({"passed": False, "problems": rec["problems"]}), file=sys.stderr)
+        return 2
+    if out.exists():
+        print(f"{rel(out)} already exists; not overwritten", file=sys.stderr)
+        return 3
+    rec.update({"created_utc": utc(), "log": rel(args.log), "log_sha256": sha256_file(args.log),
+                "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True,
+                                         text=True).stdout.strip()})
+    out.write_text(json.dumps(rec, indent=1))
+    print(json.dumps({"passed": True, "planned": rec["planned"], "logged": rec["logged"], "out": rel(out)}))
+    return 0
+
+
 def cmd_freeze(args) -> int:
     """G-FREEZE (section 9.1): collect the analysis freeze record. Refuses if inputs are missing."""
     sel, rag, mdd = load_json(SELECTION_JSON), load_json(RAG_JSON), load_json(RESULTS / "mdd.json")
@@ -1006,6 +1076,10 @@ def main(argv=None) -> int:
     fz.add_argument("--without", action="append", default=[])
     tp = sub.add_parser("test-plan", help="Phase 7: print the planned test-access list (nothing is run)")
     tp.add_argument("--json", help="also write the list as JSON")
+    ga = sub.add_parser("g-access", help="AFTER the Phase 7 evaluations: verify the access log against the plan "
+                                         "and write G_ACCESS.json (refuses if counts differ)")
+    ga.add_argument("--log", default=str(REPO / "experiments" / "test_access_log.csv"))
+    ga.add_argument("--out", default=str(G_ACCESS_JSON))
     args = ap.parse_args(argv)
     if args.cmd == "run":
         ctx = Ctx(discover_runs(), parse_reductions(args.without), args.allow_partial)
@@ -1014,7 +1088,7 @@ def main(argv=None) -> int:
         args.reductions = parse_reductions(args.without)
         return cmd_freeze(args)
     return {"select-checkpoints": cmd_select_checkpoints, "select-rag": cmd_select_rag, "merge": cmd_merge,
-            "mdd-summary": cmd_mdd_summary, "test-plan": cmd_test_plan}[args.cmd](args)
+            "mdd-summary": cmd_mdd_summary, "test-plan": cmd_test_plan, "g-access": cmd_g_access}[args.cmd](args)
 
 
 if __name__ == "__main__":

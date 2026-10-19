@@ -1,0 +1,119 @@
+{
+ "amendment": "A-E3-1",
+ "split": "val",
+ "seed": 20261015,
+ "size_classes": {
+  "small": [
+   0.0,
+   0.05
+  ],
+  "medium": [
+   0.05,
+   0.135
+  ],
+  "large": [
+   0.135,
+   1.01
+  ]
+ },
+ "pipeline_synthetic_boxes": {
+  "n_pairs": 50,
+  "by_level": {
+   "a": 5,
+   "b": 33,
+   "c": 10,
+   "d": 2
+  },
+  "exclusion_rate": 0.04,
+  "level_a_rate": 0.1,
+  "by_size_class": {
+   "small": {
+    "n": 3,
+    "a": 1,
+    "b": 2,
+    "c": 0,
+    "d": 0,
+    "exclusion_rate": 0.0
+   },
+   "medium": {
+    "n": 25,
+    "a": 4,
+    "b": 20,
+    "c": 1,
+    "d": 0,
+    "exclusion_rate": 0.0
+   },
+   "large": {
+    "n": 22,
+    "a": 0,
+    "b": 11,
+    "c": 9,
+    "d": 2,
+    "exclusion_rate": 0.09090909090909091
+   }
+  },
+  "abs_intensity_diff_median_by_level": {
+   "a": 31.989952016722867,
+   "b": 8.699081188895804,
+   "c": 16.543637592933017
+  },
+  "level_c_area_ratio_range": [
+   0.9991694169012635,
+   1.0007252079186533
+  ],
+  "drafted_rule_window200_excluded": 27
+ },
+ "mscxr_like_boxes": {
+  "n_pairs": 500,
+  "by_level": {
+   "a": 116,
+   "b": 273,
+   "c": 38,
+   "d": 73
+  },
+  "exclusion_rate": 0.146,
+  "level_a_rate": 0.232,
+  "by_size_class": {
+   "small": {
+    "n": 120,
+    "a": 78,
+    "b": 42,
+    "c": 0,
+    "d": 0,
+    "exclusion_rate": 0.0
+   },
+   "medium": {
+    "n": 176,
+    "a": 36,
+    "b": 137,
+    "c": 1,
+    "d": 2,
+    "exclusion_rate": 0.011363636363636364
+   },
+   "large": {
+    "n": 204,
+    "a": 2,
+    "b": 94,
+    "c": 37,
+    "d": 71,
+    "exclusion_rate": 0.3480392156862745
+   }
+  },
+  "abs_intensity_diff_median_by_level": {
+   "a": 20.85126525197061,
+   "b": 0.8323166746546917,
+   "c": 29.223444277514744
+  },
+  "level_c_area_ratio_range": [
+   0.9991458508060308,
+   1.0008714083843617
+  ],
+  "drafted_rule_window200_excluded": 172
+ },
+ "code": {
+  "git_commit": "e9e51937b348614d7d8a36843bad378e66b6cff9",
+  "git_dirty": true
+ },
+ "finished_utc": "2026-10-19T03:17:08Z",
+ "runtime_seconds": 35.8
+}

@@ -722,3 +722,66 @@ Defaults applied (the user may override them):
 - **D4:** Chest ImaGenome deferred.
 - **D6:** G4 included.
 - **D7:** GPU ceiling 40 GPU-h; about 29 h planning plus 3.5 h for G4.
+
+## Amendment A-E3-1 (2026-10-19): irrelevant-region fallback
+
+Decided before any Experiment 3 model output exists. No perturbed feature, classifier output or
+generation has been produced, and no MS-CXR test pixel has been read. The rule was evaluated
+only on val images with synthetic boxes (pipeline data). It replaces the single placement rule
+of section 5.2, step "Matched irrelevant region (OI)". Everything else in 5.2 is unchanged:
+relevant region, 5% padding, 10% dilation of every MS-CXR box of the image, fills, modes and one
+perturbation at a time.
+
+**Why.** On the 50 synthetic val pipeline boxes, the drafted rule found no valid placement for 27
+pairs (54%). The drafted rule is 200 uniform placements inside the central 80% window that avoid
+all dilated boxes. On 500 boxes drawn from the MS-CXR size aggregates it failed for 172 (34%).
+Large, central regions (cardiomegaly: 111 of the 188 test pairs) leave no non-overlapping
+translation inside the window. That would make the relevance contrast depend mainly on small
+boxes.
+
+**Rule (prespecified fallback chain, `xraybench.perturbations.match_irrelevant_chain`).**
+Exclusion set: every MS-CXR box of the image (any category), dilated by 10% of its sides.
+
+| Level | Placement | Condition |
+|---|---|---|
+| a | horizontal mirror of the relevant region about the image midline (contralateral region) | overlaps no exclusion rectangle and lies inside the central 80% window. The window is the body / lung-field proxy, because no segmentation model is used |
+| b | search of the full image: each connected component of the region is translated as a unit, 1,000 seeded placements per component | no overlap with exclusions or earlier components. Closest mean intensity wins, as drafted (no tolerance) |
+| c | two disjoint rectangles with the aspect of the region's bounding box and total area equal to the region's area (integer rounding: measured ratio 0.999-1.001) | each placed by the level-b search and intensity rule |
+| d | excluded | counted and reported |
+
+The level is recorded for every (image, category) pair, in the realised-geometry file and in the
+condition manifests (`oi_level`). It is applied to both OR and OI rows, and is the same for the
+mean and blur fills.
+
+**Analysis.**
+- **Primary:** all included pairs (levels a-c).
+- **Covariate:** relevance effect RE reported per level.
+- **Sensitivity:** level a only (contralateral mirror).
+
+The gate (section 11, G-a) uses the primary analysis.
+
+**Evaluation on val synthetic boxes** (`scripts/exp3_worker.py evaluate-fallback`;
+`irrelevant_fallback_eval.json`; aggregates only). Size class = relevant-region area as a share of
+the image: small < 5%, medium 5-13.5%, large >= 13.5%.
+
+| Set | Pairs | a | b | c | d (excluded) | exclusion small / medium / large | drafted rule excluded |
+|---|---:|---:|---:|---:|---:|---|---:|
+| 50 synthetic pipeline boxes (1-2 boxes, 3-12% each) | 50 | 5 | 33 | 10 | 2 (4%) | 0% / 0% / 9% | 27 (54%) |
+| 500 MS-CXR-shaped boxes on audit_val images | 500 | 116 | 273 | 38 | 73 (14.6%) | 0% / 1.1% / 34.8% | 172 (34%) |
+
+How the MS-CXR-shaped boxes were drawn (`perturbations.mscxr_like_boxes`). The sizes come only
+from the section 2.4 aggregates (1.38 boxes per image; box area median 6.6%, IQR 3.4-13.5%,
+90th percentile 18.9%):
+- 1 / 2 / 3 boxes per category with probability 0.72 / 0.22 / 0.06;
+- log-normal area (median 6.6%, sigma 0.9);
+- aspect 0.6-1.6;
+- centres in the central 60%;
+- a box of another category (exclusion only) with probability 0.15.
+
+Median absolute intensity difference between the irrelevant and relevant region:
+- MS-CXR-shaped set: level a 20.9, level b 0.8, level c 29.2 (grey levels);
+- pipeline set: 32.0 / 8.7 / 16.5.
+
+Level a is not intensity-matched by construction, which is one reason it is the sensitivity
+analysis and not the primary. Exclusions remain concentrated in large regions. The realised
+level distribution on the 164 test images is reported with the results.
