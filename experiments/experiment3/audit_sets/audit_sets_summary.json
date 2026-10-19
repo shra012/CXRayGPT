@@ -1,0 +1,306 @@
+{
+ "experiment": "experiment3",
+ "what": "frozen audit sets (DESIGN_DRAFT section 2; D1, D2 2026-10-19)",
+ "seed": 20261015,
+ "script": "scripts/make_experiment3_audit_sets.py",
+ "script_sha256": "7b93ca13458235ccd672e1fdb9f9eb553079741a0d769bd3a2fbcf945f0da932",
+ "design_module_sha256": "0fef6eef53f09e677ce81a5b34c70e3737992f1d806e6fdc8d6ffc811878c383",
+ "inputs": {
+  "manifest": {
+   "path": "experiments/experiment1/locked_cohort/manifest.csv",
+   "sha256": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733"
+  },
+  "val_selection_subset": {
+   "path": "experiments/experiment2/subsets/val_selection_subset.csv",
+   "sha256": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03"
+  },
+  "mscxr_csv": {
+   "path": "data/ms-cxr/MS_CXR_Local_Alignment_v1.1.0.csv",
+   "sha256": "ba328facb36e92376c716b3a5d0e069b77a438eb1b73657b0e8eda631ee6f394",
+   "columns_read": [
+    "dicom_id"
+   ]
+  }
+ },
+ "columns_read_from_manifest": [
+  "subject_id",
+  "study_id",
+  "dicom_id",
+  "split",
+  "label_atelectasis",
+  "label_cardiomegaly",
+  "label_consolidation",
+  "label_edema",
+  "label_enlarged_cardiomediastinum",
+  "label_fracture",
+  "label_lung_lesion",
+  "label_lung_opacity",
+  "label_no_finding",
+  "label_pleural_effusion",
+  "label_pleural_other",
+  "label_pneumonia",
+  "label_pneumothorax",
+  "label_support_devices"
+ ],
+ "test_split_use": "ID, patient and U-Zero label columns plus MS-CXR membership only (no image, report or model output)",
+ "quotas": {
+  "val": {
+   "rare": 125,
+   "multi": 100,
+   "common": 125,
+   "normal": 100,
+   "other": 50
+  },
+  "test": {
+   "rare": 250,
+   "multi": 200,
+   "common": 250,
+   "normal": 200,
+   "other": 100
+  }
+ },
+ "val_stratum_order": [
+  "rare",
+  "multi",
+  "other",
+  "common",
+  "normal"
+ ],
+ "nested": {
+  "c0r": {
+   "val": 100,
+   "test": 200
+  },
+  "g3_identity": {
+   "val": 50
+  },
+  "self_donor": {
+   "val": 20
+  },
+  "synthetic_box": {
+   "val": 50
+  }
+ },
+ "implementation_choices": {
+  "val_stratum_order": "rare, multi, other, common, normal (quota / available val patients, scarcest first); one study per patient; a patient used by one stratum is not reused; inside a stratum, patients who could also serve a later tight stratum (unused subset patients <= 2 x quota) are taken last, then seeded order",
+  "val_fill": "if the val selection subset runs out of patients for a stratum, fill from val patients outside the subset (seeded, 1 per patient); their original-condition outputs are generated as C0",
+  "test_rounds": "MS-CXR studies count towards their own label stratum and as round-0 picks of their patient; round k adds one study for every patient (seeded order) with fewer than k picks in the stratum",
+  "nested_subsets": "C0r 100 val / 200 test, G3 identity 50, self-donor 20, synthetic boxes 50 (val): proportional over strata (largest remainder), seeded rank inside each stratum",
+  "donor_pool_S_PS": "val: the Exp 2 val selection subset (original outputs of every model exist there, needed for the 2x2 cell 'donor image, donor prompt'); test: full test. Without replacement, different patient",
+  "donor_pool_SW": "the whole split (val or test); identical 14-label U-Zero vector, same view (AP AXIAL = AP), different patient, best Jaccard of C4-lab seed-20261015 labels, seeded ties",
+  "c1_consensus_negative": "mean over the 3 seeds of C1's calibrated val-map probability < mean of its 3 calibrated val F1-max thresholds",
+  "injection_draw": "one label per study; studies in seeded order take the least-used eligible label, seeded ties (balanced over the 8 labels)",
+  "NONE_population": "every audit study (G1, G3, G4); NORM-override is computed on abnormal studies only",
+  "blank": "one 1024x1024 constant image at the val-set mean pixel value; its features are split-independent",
+  "noise": "the study's stored size (ledger), val-set pixel mean and SD, seeded (20261015, study_id)",
+  "radgraph_scope": "RadGraph only for C0, S, PS and SW rows (DTI, 2x2 attribution, text change); every other change metric uses CheXbert labels (section 14 block E)",
+  "g3_identity_check": "G3 is run once on 50 val studies with the blank image attached; the image is dropped by construction and the output must equal C0r",
+  "G4_conditions": "C0r, S, NONE, FP, FN (section 14 optional row, D6)",
+  "occlusion_units": "(image, MS-CXR category) pairs of the 164 test-split MS-CXR images; held-out pool unused (D2)",
+  "irrelevant_region": "each connected component of the relevant region (e.g. the two boxes of a bilateral finding) is translated separately, largest first, avoiding all dilated boxes and the components placed before; intensity matched per component"
+ },
+ "population_strata": {
+  "val": {
+   "rare": {
+    "studies": 1331,
+    "patients": 671
+   },
+   "multi": {
+    "studies": 1356,
+    "patients": 565
+   },
+   "common": {
+    "studies": 3836,
+    "patients": 1496
+   },
+   "normal": {
+    "studies": 3996,
+    "patients": 2395
+   },
+   "other": {
+    "studies": 699,
+    "patients": 549
+   }
+  },
+  "test": {
+   "rare": {
+    "studies": 426,
+    "patients": 172
+   },
+   "multi": {
+    "studies": 573,
+    "patients": 162
+   },
+   "common": {
+    "studies": 1316,
+    "patients": 243
+   },
+   "normal": {
+    "studies": 521,
+    "patients": 172
+   },
+   "other": {
+    "studies": 150,
+    "patients": 97
+   }
+  }
+ },
+ "audit_val": {
+  "studies": 500,
+  "patients": 500,
+  "studies_per_patient_mean": 1.0,
+  "studies_per_patient_max": 1,
+  "m_star": 1.0,
+  "strata": {
+   "rare": {
+    "studies": 125,
+    "patients": 125
+   },
+   "multi": {
+    "studies": 100,
+    "patients": 100
+   },
+   "common": {
+    "studies": 125,
+    "patients": 125
+   },
+   "normal": {
+    "studies": 100,
+    "patients": 100
+   },
+   "other": {
+    "studies": 50,
+    "patients": 50
+   }
+  },
+  "source": {
+   "val_selection_subset": 499,
+   "val_fill": 1
+  },
+  "effective_n": {
+   "label_deff_median": null,
+   "label_deff_max": null,
+   "effective_n_at_median_deff": null,
+   "note": "design effect of the 14 U-Zero labels (protocol 6); the val pilot gives the endpoint ICC"
+  },
+  "label_prevalence": {
+   "Atelectasis": 0.258,
+   "Cardiomegaly": 0.244,
+   "Consolidation": 0.05,
+   "Edema": 0.134,
+   "Enlarged Cardiomediastinum": 0.072,
+   "Fracture": 0.062,
+   "Lung Lesion": 0.07,
+   "Lung Opacity": 0.278,
+   "No Finding": 0.2,
+   "Pleural Effusion": 0.228,
+   "Pleural Other": 0.02,
+   "Pneumonia": 0.1,
+   "Pneumothorax": 0.05,
+   "Support Devices": 0.206
+  }
+ },
+ "audit_test": {
+  "studies": 1000,
+  "patients": 288,
+  "studies_per_patient_mean": 3.4722222222222223,
+  "studies_per_patient_max": 9,
+  "m_star": 4.432,
+  "strata": {
+   "rare": {
+    "studies": 250,
+    "patients": 172
+   },
+   "multi": {
+    "studies": 200,
+    "patients": 162
+   },
+   "common": {
+    "studies": 250,
+    "patients": 227
+   },
+   "normal": {
+    "studies": 200,
+    "patients": 172
+   },
+   "other": {
+    "studies": 100,
+    "patients": 97
+   }
+  },
+  "effective_n": {
+   "label_deff_median": 1.135499377002016,
+   "label_deff_max": 2.2492965196702266,
+   "effective_n_at_median_deff": 880.6697918586568,
+   "note": "design effect of the 14 U-Zero labels (protocol 6); the val pilot gives the endpoint ICC"
+  },
+  "mscxr": {
+   "studies": 164,
+   "patients": 96,
+   "by_stratum": {
+    "common": 83,
+    "multi": 35,
+    "normal": 21,
+    "rare": 20,
+    "other": 5
+   }
+  },
+  "label_prevalence": {
+   "Atelectasis": 0.226,
+   "Cardiomegaly": 0.249,
+   "Consolidation": 0.055,
+   "Edema": 0.191,
+   "Enlarged Cardiomediastinum": 0.092,
+   "Fracture": 0.05,
+   "Lung Lesion": 0.066,
+   "Lung Opacity": 0.31,
+   "No Finding": 0.2,
+   "Pleural Effusion": 0.29,
+   "Pleural Other": 0.023,
+   "Pneumonia": 0.104,
+   "Pneumothorax": 0.041,
+   "Support Devices": 0.318
+  }
+ },
+ "checks": {
+  "strata_population_match_design": {
+   "val": true,
+   "test": true
+  },
+  "val_quotas_met": {
+   "rare": true,
+   "multi": true,
+   "common": true,
+   "normal": true,
+   "other": true
+  },
+  "test_quotas_met": {
+   "rare": true,
+   "multi": true,
+   "common": true,
+   "normal": true,
+   "other": true
+  },
+  "val_one_study_per_patient": true,
+  "val_all_in_val": true,
+  "val_from_selection_subset": 499,
+  "test_all_in_test": true,
+  "no_duplicate_studies": true,
+  "all_mscxr_test_studies_included": true,
+  "mscxr_test_studies": 164,
+  "mscxr_flag_count": 164,
+  "mscxr_one_image_per_study": true,
+  "nested_sizes": {
+   "c0r_val": 100,
+   "g3_identity_val": 50,
+   "self_donor_val": 20,
+   "synthetic_box_val": 50,
+   "c0r_test": 200
+  },
+  "all_pass": true
+ },
+ "outputs": {
+  "audit_val.csv": "e472df65386547a3cf3833f2da70fb5772f2a0d382498e9bd40ce732fe52bc99",
+  "audit_test.csv": "970bf57f052e90f720741b76301c9cc55feb65aa3d51594e26529bbb518a19d7"
+ }
+}

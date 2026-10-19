@@ -46,3 +46,7 @@ models_external/
 
 # Scorer caches (RadGraph annotations, GREEN completions): MIMIC-derived text, local only
 experiments/**/scorer_cache/
+
+# Experiment 3: queue logs/status and the blinded failure-review packets (MIMIC text; DUA, never pushed)
+experiments/experiment3/logs/
+experiments/experiment3/review/

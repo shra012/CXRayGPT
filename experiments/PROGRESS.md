@@ -113,3 +113,12 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - RUNNING [CPU]: RadGraph F1 + GREEN implementations; Phase 5-7 orchestration scripts (dry-run only).
 - DONE: RadGraph F1 (partial, radgraph model) + GREEN (4-bit) scorers; Phase 5-7 pipeline scripts (0293548). User 2026-10-18: P10 full-val generation for G1/G0b (R1 off, ~150 GPU-h), GREEN 4-bit, test-access counting.
 - Phase 4: G1 seeds 1-3 done. Queue stopped 2026-10-18 02:02 (G1 s3 peak 14,851 MiB, 3 MiB over limit; run accepted, P11); restarted 18:48 with expandable_segments; ~16 h GPU idle lost. Now G0b seed 1.
+
+## Experiment 3 — Causal image-use and prompt-shortcut audit (CODE BUILT 2026-10-19; CPU only)
+- Decisions 2026-10-19: D1 val dev audit 500 + test confirm 1,000 (once, after Exp 2 G-ACCESS); D2 occlusion on the 164 test MS-CXR images only (883 held-out untouched); D3 primary OVR-FP G1 − G3; D5 two credentialed blinded reviewers; D6 G4 in; D7 40 GPU-h.
+- DONE [CPU]: frozen audit sets (`experiments/experiment3/audit_sets/`): audit_val 500 studies / 500 patients (499 from the Exp 2 val selection subset, 1 fill); audit_test 1,000 / 288 patients incl. all 164 MS-CXR test studies (96 patients). Test read for ID/label columns + MS-CXR membership only.
+- DONE [CPU]: perturbations (xraybench/perturbations.py, bit-identical P6 array path), condition plan + manifests (exp3_design.py), metrics + Holm + gate (exp3_metrics.py), review taxonomy + kappa (exp3_review.py), orchestrator scripts/run_experiment3.py (Exp 2 lock refusal, G-ACCESS + flag gate for test, 26 planned test accesses), worker scripts/exp3_worker.py, generate_reports.py --conditions (opt-in), review export/score scripts.
+- DONE [CPU, val only]: val pixel stats (B/N parameters); val base conditions: FP 483 / FN 190 / COR 180 / SW 474 of 500 eligible.
+- Dry run: val 61 jobs, test 58 jobs; expected 38.3 GPU-h planning (≤ 40); upper bound 41.9 (39.6 after R1+R2).
+- Open: irrelevant-region matching failed for 27/50 synthetic val boxes (large/central boxes leave no non-overlapping placement in the 80% window); large central MS-CXR boxes (cardiomegaly) may be excluded often -> design decision before the test audit. Laterality/severity extractor not built.
+- NEXT: after Exp 2 Phases 5-6: `run_experiment3.py run --phase val`; then DESIGN.md freeze (A18+), MDD, ANALYSIS_FREEZE; test phase after G-ACCESS.
