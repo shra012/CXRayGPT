@@ -23,7 +23,7 @@ to its own decode and letterbox transform (P2), so every model sees the same edi
 | S / SW | (donor features) | :func:`shuffle_donors` (seeded, different patient, without replacement) and :func:`same_label_donor` (identical 14-label U-Zero vector, same view, best C4-lab Jaccard, seeded ties) |
 | OR | :func:`relevant_rects` + :func:`occlude` | union of one MS-CXR category's boxes, mapped from original to stored pixels (per-axis scale = stored / original size from the ledger), each box padded by 5% of its side |
 | OI | :func:`match_irrelevant` | the same rectangles translated, one connected component at a time (same width, height, shape and area): 200 seeded placements per component inside the central 80% window, rejecting any overlap with any MS-CXR box of the image (all categories) dilated by 10% of its side or with a component placed before; the candidate whose mean intensity is closest to that component's relevant mean wins (ties -> earliest draw); the pair is excluded if a component cannot be placed |
-| OI (A-E3-1) | :func:`match_irrelevant_chain` | prespecified fallback chain replacing the single rule: a contralateral mirror, b full-image search (1,000 placements), c two disjoint patches of equal total area, d excluded; the level is recorded per pair |
+| OI (A-E3-1) | :func:`match_irrelevant_chain` | prespecified fallback chain replacing the single rule: 1 full-image intensity-matched search (1,000 placements), 2 contralateral mirror within the intensity tolerance (8 grey levels), 3 two disjoint equal-total-area patches within the tolerance, 4 excluded; level and intensity difference recorded per pair |
 | fill | :func:`occlude` | ``mean`` (primary): constant at the image's own mean intensity, hard edge; ``blur`` (sensitivity): Gaussian blur, sigma = 0.25 x the shorter side of the region's bounding box, whole-image blur pasted inside the region |
 
 Box convention: MS-CXR ``x, y, w, h`` are top-left and size in **original** DICOM-export
@@ -68,9 +68,11 @@ BOX_PAD_FRAC = 0.05
 BOX_DILATE_FRAC = 0.10
 THORAX_WINDOW = 0.80
 N_CANDIDATES = 200
-# A-E3-1 (2026-10-19) irrelevant-region fallback chain: a mirror, b full image, c two patches, d excluded
-FALLBACK_LEVELS = ("a", "b", "c", "d")
+# A-E3-1 (2026-10-19, revised) irrelevant-region chain: 1 full-image intensity-matched search, 2 contralateral
+# mirror within tolerance, 3 two patches within tolerance, 4 excluded
+FALLBACK_LEVELS = ("1", "2", "3", "4")
 N_FULL_IMAGE_CANDIDATES = 1000
+INTENSITY_TOL = 8.0       # grey levels, |mean(irrelevant) - mean(relevant)|; ~0.10 x val pixel SD (77.4)
 BLUR_SIGMA_FRAC = 0.25
 FILLS = ("mean", "blur")
 
@@ -253,7 +255,8 @@ class IrrelevantMatch:
     n_valid: int = 0
     reason: str = ""
     offsets: List[Tuple[int, int]] = field(default_factory=list)
-    level: str = ""                   # A-E3-1 fallback level: a | b | c | d (d = excluded)
+    level: str = ""                   # A-E3-1 fallback level: 1 | 2 | 3 | 4 (4 = excluded)
+    matched: bool = False             # |mean difference| <= INTENSITY_TOL
     area_ratio: float = float("nan")  # irrelevant area / relevant area (1 except rounding in level c)
 
     def as_dict(self) -> Dict[str, object]:
@@ -261,7 +264,7 @@ class IrrelevantMatch:
                 "relevant_mean": self.relevant_mean, "irrelevant_mean": self.irrelevant_mean,
                 "abs_intensity_diff": self.abs_intensity_diff, "n_candidates": self.n_candidates,
                 "n_valid": self.n_valid, "reason": self.reason, "offsets": [list(o) for o in self.offsets],
-                "level": self.level, "area_ratio": self.area_ratio}
+                "level": self.level, "area_ratio": self.area_ratio, "matched": self.matched}
 
 
 def components(rects: Sequence[Rect]) -> List[List[Rect]]:
@@ -379,43 +382,55 @@ def _place_patch(image: np.ndarray, w: int, h: int, blocked: Sequence[Rect], tar
 
 
 def match_irrelevant_chain(image: np.ndarray, rel: Sequence[Rect], exclusion: Sequence[Rect], *, seed: int,
-                           key: str, window: float = THORAX_WINDOW,
-                           n_full: int = N_FULL_IMAGE_CANDIDATES) -> IrrelevantMatch:
-    """Amendment A-E3-1 (DESIGN_DRAFT, 2026-10-19): prespecified fallback chain for the matched
-    irrelevant region; ``exclusion`` = every MS-CXR box of the image (all categories) dilated by 10%.
+                           key: str, window: float = THORAX_WINDOW, n_full: int = N_FULL_IMAGE_CANDIDATES,
+                           tol: float = INTENSITY_TOL) -> IrrelevantMatch:
+    """Amendment A-E3-1 (DESIGN_DRAFT, 2026-10-19, revised the same day): prespecified fallback chain for
+    the matched irrelevant region; ``exclusion`` = every MS-CXR box of the image (all categories)
+    dilated by 10%; ``tol`` = intensity tolerance in grey levels (absolute mean difference).
 
-    a. the horizontal mirror of the relevant region about the image midline (contralateral region),
-       if it overlaps no exclusion rectangle and lies inside the central ``window`` (the body /
-       lung-field proxy; no segmentation model is used);
-    b. else a search of the FULL image: each connected component translated as a unit, ``n_full``
-       seeded placements per component, no overlap with exclusions or earlier components, closest
-       mean intensity wins (as drafted, no tolerance);
-    c. else two disjoint rectangular patches (aspect of the region's bounding box) whose total area
-       equals the region's area (up to integer rounding), each placed by the same full-image search
-       and intensity rule;
-    d. else excluded (counted).
-    The level is returned in ``.level``; the primary analysis uses every included pair, the
-    sensitivity analysis level a only."""
+    1. full-image search: each connected component translated as a unit, ``n_full`` seeded
+       placements per component, no overlap with exclusions or earlier components, the closest mean
+       intensity wins. Accepted whenever a valid placement exists; ``.matched`` says whether its
+       difference is within ``tol``;
+    2. only if 1 finds no valid placement: the horizontal mirror about the image midline
+       (contralateral region), if it overlaps no exclusion, lies inside the central ``window`` (body /
+       lung-field proxy; no segmentation model) and its mean-intensity difference is <= ``tol``;
+    3. else two disjoint rectangular patches (aspect of the region's bounding box, total area = the
+       region's area up to integer rounding), each placed by the level-1 search, combined
+       mean-intensity difference <= ``tol``;
+    4. else excluded (counted).
+    The level is returned in ``.level`` and the absolute mean-intensity difference in
+    ``.abs_intensity_diff``. Primary analysis: every included pair; sensitivity: pairs with a
+    difference <= ``tol``; the level is a covariate."""
     image = _check_gray(image)
     H, W = image.shape
     rel = [tuple(r) for r in rel]
     rel_area = int(rects_mask(rel, image.shape).sum())
     rel_mean = region_mean(image, rel)
-    # a. contralateral mirror
-    mir = mirror_rects(rel, W)
-    if inside_window(mir, image.shape, window) and not any(_intersects(a, e) for a in mir for e in exclusion):
-        out = IrrelevantMatch(ok=True, rects=mir, relevant_mean=rel_mean, level="a", n_candidates=1, n_valid=1)
-        out.irrelevant_mean = region_mean(image, mir)
+
+    def finish(out: IrrelevantMatch, level: str) -> IrrelevantMatch:
+        out.level = level
+        out.irrelevant_mean = region_mean(image, out.rects)
         out.abs_intensity_diff = abs(out.irrelevant_mean - rel_mean)
-        out.area_ratio = int(rects_mask(mir, image.shape).sum()) / rel_area
+        out.area_ratio = int(rects_mask(out.rects, image.shape).sum()) / rel_area
+        out.matched = bool(out.abs_intensity_diff <= tol)
         return out
-    # b. full-image translation search
+
+    # 1. full-image translation search (intensity matched)
     m = match_irrelevant(image, rel, exclusion, seed=seed, key=f"{key}|full", n_candidates=n_full, window=1.0)
     if m.ok:
-        m.level = "b"
-        m.area_ratio = int(rects_mask(m.rects, image.shape).sum()) / rel_area
-        return m
-    # c. two disjoint patches of total area = region area
+        return finish(m, "1")
+    reasons = ["1: no valid placement"]
+    # 2. contralateral mirror, within the tolerance
+    mir = mirror_rects(rel, W)
+    if inside_window(mir, image.shape, window) and not any(_intersects(x, e) for x in mir for e in exclusion):
+        if abs(region_mean(image, mir) - rel_mean) <= tol:
+            return finish(IrrelevantMatch(ok=True, rects=mir, relevant_mean=rel_mean, n_candidates=m.n_candidates + 1,
+                                          n_valid=m.n_valid + 1), "2")
+        reasons.append("2: mirror outside the intensity tolerance")
+    else:
+        reasons.append("2: mirror overlaps a box or leaves the window")
+    # 3. two disjoint patches of total area = region area, within the tolerance
     bx0, by0, bx1, by1 = bounding_rect(rel)
     aspect = (bx1 - bx0) / (by1 - by0)
     a1 = rel_area // 2
@@ -428,18 +443,21 @@ def match_irrelevant_chain(image: np.ndarray, rel: Sequence[Rect], exclusion: Se
     for h in (h1, h2):
         got = _place_patch(image, w, h, blocked, rel_mean, rng, n_full)
         if got is None:
-            return IrrelevantMatch(ok=False, relevant_mean=rel_mean, level="d", n_candidates=m.n_candidates,
-                                   n_valid=m.n_valid + n_valid,
-                                   reason="no level: mirror, full-image search and two patches all failed")
+            patches = None
+            break
         n_valid += got[2]
         patches.append(got[1])
         blocked.append(got[1])
-    out = IrrelevantMatch(ok=True, rects=patches, relevant_mean=rel_mean, level="c",
-                          n_candidates=m.n_candidates + 2 * n_full, n_valid=n_valid)
-    out.irrelevant_mean = region_mean(image, patches)
-    out.abs_intensity_diff = abs(out.irrelevant_mean - rel_mean)
-    out.area_ratio = (w * h1 + w * h2) / rel_area
-    return out
+    if patches is not None:
+        if abs(region_mean(image, patches) - rel_mean) <= tol:
+            out = IrrelevantMatch(ok=True, rects=patches, relevant_mean=rel_mean,
+                                  n_candidates=m.n_candidates + 2 * n_full, n_valid=m.n_valid + n_valid)
+            return finish(out, "3")
+        reasons.append("3: patches outside the intensity tolerance")
+    else:
+        reasons.append("3: no valid patch placement")
+    return IrrelevantMatch(ok=False, relevant_mean=rel_mean, level="4", n_candidates=m.n_candidates,
+                           n_valid=m.n_valid + n_valid, reason="; ".join(reasons))
 
 
 def mscxr_like_boxes(shape: Tuple[int, int], *, seed: int, key: str) -> Tuple[List[Dict[str, float]],

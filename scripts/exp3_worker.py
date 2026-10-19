@@ -149,7 +149,7 @@ def realise(row: pd.Series, image: Optional[np.ndarray], shape) -> Dict[str, obj
         m = pt.match_irrelevant_chain(image, rel, excl, seed=int(p["seed"]), key=p["match_key"])   # A-E3-1
         info.update({"irrelevant_mean": m.irrelevant_mean, "abs_intensity_diff": m.abs_intensity_diff,
                      "n_valid": m.n_valid, "dx": m.dx, "dy": m.dy, "reason": m.reason, "level": m.level,
-                     "area_ratio": m.area_ratio})
+                     "area_ratio": m.area_ratio, "matched": int(m.matched)})
         if not m.ok:
             return {"ok": False, "params": {}, **info}
         rects = m.rects
@@ -176,7 +176,8 @@ def realise_all(pert: pd.DataFrame, paths: pd.DataFrame, image_root: Path) -> pd
         out.append({"key": row["key"], "kind": row["kind"], "study_id": sid, "subject_id": row["subject_id"],
                     "ok": int(r["ok"]), "params_json": json.dumps(r["params"]),
                     **{k: r.get(k) for k in ("relevant_mean", "irrelevant_mean", "abs_intensity_diff", "fill_value",
-                                             "n_valid", "dx", "dy", "reason", "level", "area_ratio")}})
+                                             "n_valid", "dx", "dy", "reason", "level", "area_ratio",
+                                             "matched")}})
     return pd.DataFrame(out)
 
 
@@ -470,18 +471,24 @@ def _summarise_levels(rows: List[Dict[str, object]]) -> Dict[str, object]:
     if not len(df):
         return out
     out["by_level"] = {lv: int((df["level"] == lv).sum()) for lv in pt.FALLBACK_LEVELS}
-    out["exclusion_rate"] = float((df["level"] == "d").mean())
-    out["level_a_rate"] = float((df["level"] == "a").mean())
+    out["exclusion_rate"] = float((df["level"] == "4").mean())
+    inc0 = df[df["level"] != "4"]
+    out["included"] = int(len(inc0))
+    out["intensity_matched"] = int((inc0["diff"] <= pt.INTENSITY_TOL).sum())
+    out["intensity_matched_rate_of_included"] = float((inc0["diff"] <= pt.INTENSITY_TOL).mean()) if len(inc0) else None
+    out["tolerance_grey_levels"] = pt.INTENSITY_TOL
     out["by_size_class"] = {}
     for name, _, _ in SIZE_CLASSES:
         g = df[df["size_class"] == name]
+        gi = g[g["level"] != "4"]
         out["by_size_class"][name] = {"n": int(len(g)), **{lv: int((g["level"] == lv).sum()) for lv in pt.FALLBACK_LEVELS},
-                                      "exclusion_rate": float((g["level"] == "d").mean()) if len(g) else None}
-    inc = df[df["level"] != "d"]
+                                      "exclusion_rate": float((g["level"] == "4").mean()) if len(g) else None,
+                                      "intensity_matched": int((gi["diff"] <= pt.INTENSITY_TOL).sum())}
+    inc = df[df["level"] != "4"]
     out["abs_intensity_diff_median_by_level"] = {lv: float(inc.loc[inc["level"] == lv, "diff"].median())
                                                  for lv in pt.FALLBACK_LEVELS[:3] if (inc["level"] == lv).any()}
-    c = inc[inc["level"] == "c"]
-    out["level_c_area_ratio_range"] = [float(c["area_ratio"].min()), float(c["area_ratio"].max())] if len(c) else None
+    c = inc[inc["level"] == "3"]
+    out["level3_area_ratio_range"] = [float(c["area_ratio"].min()), float(c["area_ratio"].max())] if len(c) else None
     out["drafted_rule_window200_excluded"] = int((~df["drafted_ok"]).sum())
     return out
 

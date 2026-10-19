@@ -207,7 +207,8 @@ class WorkerTests(unittest.TestCase):
         self._cache(out)
         real = pd.read_csv(out.parent / "val.realised.csv", dtype=str, keep_default_na=False)
         oi = real[real["key"].str.contains("\\|OI\\|")]
-        self.assertTrue(set(oi["level"]) <= {"a", "b", "c"})
+        self.assertTrue(set(oi["level"]) <= {"1", "2", "3"})
+        self.assertTrue({float(x) for x in oi["matched"]} <= {0.0, 1.0})
         audit = self.root / "audit_val.csv"
         self.val[["study_id", "subject_id"]].to_csv(audit, index=False)
         res_path = self.root / "fallback.json"
@@ -218,6 +219,8 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(res["mscxr_like_boxes"]["n_pairs"], 6)
         self.assertEqual(sum(res["mscxr_like_boxes"]["by_level"].values()), 6)
         self.assertEqual(set(res["mscxr_like_boxes"]["by_size_class"]), {"small", "medium", "large"})
+        self.assertEqual(set(res["mscxr_like_boxes"]["by_level"]), {"1", "2", "3", "4"})
+        self.assertLessEqual(res["mscxr_like_boxes"]["intensity_matched"], res["mscxr_like_boxes"]["included"])
 
     def test_render_check(self):
         out = self.root / "pc3" / "val"

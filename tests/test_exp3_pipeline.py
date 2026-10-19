@@ -48,7 +48,8 @@ def synthetic_inputs(split="val", with_e2e=True):
                               donors_SW={sid: ("d1" if i % 2 else None) for i, sid in enumerate(ids)},
                               fp={"s0": ("Pleural Effusion", 1), "s3": ("Edema", 0)}, fn={"s0": "Edema"},
                               cor={"s1": "Pneumonia"}, occlusion_keys=occl, e2e_labels=e2e, fill_c0=["s7"],
-                              occlusion_levels={(s, "Cardiomegaly"): ("a" if i % 2 else "b") for i, s in enumerate(ids)})
+                              occlusion_levels={(s, "Cardiomegaly"): ("2" if i % 2 else "1") for i, s in enumerate(ids)},
+                              occlusion_diffs={(s, "Cardiomegaly"): float(i) for i, s in enumerate(ids)})
 
 
 class ConditionFrameTests(unittest.TestCase):
@@ -117,8 +118,9 @@ class ConditionFrameTests(unittest.TestCase):
         self.assertNotIn("SYN-OR", by)
         r = g1.set_index("row_key")
         self.assertEqual(r.loc["OR-blur|s0|Cardiomegaly", "pert_key"], "occlusion|s0|Cardiomegaly|OR|blur")
-        self.assertEqual(r.loc["OI|s0|Cardiomegaly", "oi_level"], "b")       # A-E3-1 level carried on both rows
-        self.assertEqual(r.loc["OR|s0|Cardiomegaly", "oi_level"], "b")
+        self.assertEqual(r.loc["OI|s0|Cardiomegaly", "oi_level"], "1")       # A-E3-1 level carried on both rows
+        self.assertEqual(r.loc["OR|s0|Cardiomegaly", "oi_level"], "1")
+        self.assertEqual(r.loc["OI|s2|Cardiomegaly", "oi_intensity_diff"], 2.0)
         self.assertTrue(g1.loc[~g1["condition"].str.startswith("O"), "oi_level"].isna().all())
         g3 = d3.build_condition_frame("G3", SEEDS[0], ci)
         self.assertEqual(set(g3.loc[g3["condition"].str.startswith("O"), "condition"]), {"OR-e2e", "OI-e2e"})

@@ -120,12 +120,19 @@ CUDA_VISIBLE_DEVICES= python3 scripts/score_exp3_review.py --reviewer-a .../revi
     --reviewer-b .../reviewer_B.csv --key .../key.csv [--adjudicated .../adjudicated.csv]
 ```
 
-Irrelevant-region rule: amendment A-E3-1 (DESIGN_DRAFT, 2026-10-19) replaces the drafted single
-placement rule with a fallback chain: a contralateral mirror, then b full-image search, then c two
-equal-area patches, then d excluded. The level is recorded per pair; the primary analysis uses all
-included pairs and the sensitivity analysis uses level a only. On val synthetic boxes, exclusions
-fell from 54% to 4% (50 pipeline boxes) and from 34% to 14.6% (500 MS-CXR-shaped boxes;
-`irrelevant_fallback_eval.json`).
+Irrelevant-region rule: amendment A-E3-1 (DESIGN_DRAFT, 2026-10-19, revised the same day)
+replaces the drafted single placement rule with a chain:
+1. full-image intensity-matched search;
+2. contralateral mirror, only within the 8-grey-level tolerance;
+3. two equal-area patches, within the same tolerance;
+4. exclude.
+
+The level and the absolute intensity difference are recorded per pair. Primary analysis: all
+included pairs. Sensitivity: intensity-matched pairs only. The level is a covariate.
+
+On val synthetic boxes (`irrelevant_fallback_eval.json`), exclusions changed from 54% to 18%
+(50 pipeline boxes) and from 34% to 20.8% (500 MS-CXR-shaped boxes), but 49.5% of large
+regions are still excluded.
 
 Not built yet: the laterality and severity extractor (section 6.4) and its annotation tool, and
 the exploratory flip and laterality injection. The localization category is therefore limited

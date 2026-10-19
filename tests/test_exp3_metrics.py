@@ -70,7 +70,8 @@ class Synthetic:
                     for reg, p in (("OR", p_or), ("OI", 0.1)):
                         for row in _cond_rows(reg, self.studies, category="Cardiomegaly",
                                               pert={s: f"occlusion|{s}|Cardiomegaly|{reg}|mean" for s in self.studies}):
-                            row["oi_level"] = "a" if int(row["study_id"][1:]) % 4 == 0 else "b"
+                            row["oi_level"] = "2" if int(row["study_id"][1:]) % 4 == 0 else "1"
+                            row["oi_intensity_diff"] = 20.0 if int(row["study_id"][1:]) % 4 == 0 else 3.0
                             c = c0[row["study_id"]].copy()
                             if r.random() < p:
                                 c[J_CARDIO] = NEG
@@ -201,9 +202,10 @@ class EndToEndTests(unittest.TestCase):
 
     def test_fallback_level_sensitivity(self):
         occ = self.res["descriptive"]["G1"]["occlusion_decoupled"]
-        self.assertEqual(occ["sensitivity_level_a"]["re"]["n_units"], 10)
-        self.assertEqual(occ["per_level_re"]["b"]["n_units"], 30)
-        self.assertEqual(occ["per_level_re"]["c"]["n_units"], 0)
+        self.assertEqual(occ["sensitivity_intensity_matched"]["re"]["n_units"], 30)   # diff <= 8 grey levels
+        self.assertEqual(occ["per_level_re"]["1"]["n_units"], 30)
+        self.assertEqual(occ["per_level_re"]["2"]["n_units"], 10)
+        self.assertEqual(occ["per_level_re"]["3"]["n_units"], 0)
         self.assertEqual(occ["re"]["n_units"], 40)                 # primary: every included pair
 
     def test_classifier_family_and_descriptives(self):

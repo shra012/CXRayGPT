@@ -231,46 +231,69 @@ class OcclusionTests(unittest.TestCase):
 
 
 class FallbackChainTests(unittest.TestCase):
-    """Amendment A-E3-1: a mirror -> b full image -> c two patches -> d excluded."""
+    """Amendment A-E3-1 (revised): 1 full-image intensity-matched search -> 2 contralateral mirror within the
+    tolerance -> 3 two patches within the tolerance -> 4 excluded."""
 
     def setUp(self):
         y, x = np.mgrid[0:400, 0:300]
         self.img = ((x * 3 + y) % 256).astype(np.uint8)
 
-    def test_level_a_contralateral_mirror(self):
+    def test_level1_full_image_search_comes_first(self):
         rel = [(60, 120, 110, 180)]
-        m = pt.match_irrelevant_chain(self.img, rel, [(55, 115, 115, 185)], seed=1, key="k")
-        self.assertEqual(m.level, "a")
-        self.assertEqual(m.rects, [(300 - 110, 120, 300 - 60, 180)])
-        self.assertAlmostEqual(m.area_ratio, 1.0)
-
-    def test_level_b_full_image_when_the_mirror_is_blocked(self):
-        rel = [(60, 120, 110, 180)]
-        excl = [(55, 115, 115, 185), (185, 110, 245, 190)]          # contralateral side has another box
+        excl = [(55, 115, 115, 185)]                 # the mirror would also be valid; level 1 wins
         m = pt.match_irrelevant_chain(self.img, rel, excl, seed=1, key="k")
-        self.assertEqual(m.level, "b")
+        self.assertEqual(m.level, "1")
         self.assertAlmostEqual(m.area_ratio, 1.0)
+        self.assertAlmostEqual(m.abs_intensity_diff, abs(m.irrelevant_mean - m.relevant_mean))
+        self.assertEqual(m.matched, m.abs_intensity_diff <= pt.INTENSITY_TOL)
         for r in m.rects:
-            self.assertTrue(all(not pt._intersects(r, e) for e in excl))
-        # the drafted rule (central window) is stricter than b
-        m2 = pt.match_irrelevant_chain(self.img, rel, excl, seed=1, key="k")
-        self.assertEqual(m.rects, m2.rects)
+            self.assertFalse(pt._intersects(r, excl[0]))
+        self.assertEqual(m.rects, pt.match_irrelevant_chain(self.img, rel, excl, seed=1, key="k").rects)
 
-    def test_level_c_two_patches(self):
-        # a 150 x 100 region; free space only in two 80-px horizontal bands -> no single translation fits
+    def _level2_setup(self, img):
+        # free space only at the contralateral position: block everything except the mirror of rel
+        rel = [(60, 120, 110, 180)]
+        mir = pt.mirror_rects(rel, 300)[0]
+        excl = [(0, 0, 300, mir[1]), (0, mir[3], 300, 400), (0, mir[1], mir[0], mir[3]), (mir[2], mir[1], 300, mir[3])]
+        excl = [e for e in excl if e[2] > e[0] and e[3] > e[1]]
+        return rel, mir, excl
+
+    def test_level2_mirror_only_within_the_tolerance(self):
+        flat = np.full((400, 300), 100, np.uint8)
+        rel, mir, excl = self._level2_setup(flat)
+        m = pt.match_irrelevant_chain(flat, rel, excl, seed=1, key="k")
+        self.assertEqual(m.level, "2")
+        self.assertEqual(m.rects, [mir])
+        self.assertTrue(m.matched)
+        bright = flat.copy()
+        bright[mir[1]:mir[3], mir[0]:mir[2]] = 100 + int(pt.INTENSITY_TOL) + 5     # contralateral side brighter
+        m2 = pt.match_irrelevant_chain(bright, rel, excl, seed=1, key="k")
+        self.assertEqual(m2.level, "4")
+        self.assertIn("2: mirror outside the intensity tolerance", m2.reason)
+
+    def test_level3_two_patches_within_the_tolerance(self):
+        # a 150 x 100 region; free space only in two 80-px horizontal bands -> no single translation fits;
+        # the mirror overlaps its own dilated box
+        flat = np.full((400, 300), 90, np.uint8)
         rel = [(75, 150, 225, 250)]
         excl = [(0, 80, 300, 320)]
-        m = pt.match_irrelevant_chain(self.img, rel, excl, seed=2, key="k")
-        self.assertEqual(m.level, "c")
+        m = pt.match_irrelevant_chain(flat, rel, excl, seed=2, key="k")
+        self.assertEqual(m.level, "3")
         self.assertEqual(len(m.rects), 2)
         self.assertFalse(pt._intersects(m.rects[0], m.rects[1]))
         self.assertAlmostEqual(m.area_ratio, 1.0, delta=0.02)
         for r in m.rects:
             self.assertFalse(pt._intersects(r, excl[0]))
+        dark_bands = flat.copy()
+        dark_bands[:80] = 10
+        dark_bands[320:] = 10
+        m2 = pt.match_irrelevant_chain(dark_bands, rel, excl, seed=2, key="k")
+        self.assertEqual(m2.level, "4")
+        self.assertIn("3: patches outside the intensity tolerance", m2.reason)
 
-    def test_level_d_excluded(self):
+    def test_level4_excluded(self):
         m = pt.match_irrelevant_chain(self.img, [(75, 150, 225, 250)], [(0, 0, 300, 400)], seed=2, key="k")
-        self.assertEqual(m.level, "d")
+        self.assertEqual(m.level, "4")
         self.assertFalse(m.ok)
 
     def test_mscxr_like_boxes(self):

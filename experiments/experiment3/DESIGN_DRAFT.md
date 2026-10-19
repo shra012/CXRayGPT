@@ -732,42 +732,55 @@ of section 5.2, step "Matched irrelevant region (OI)". Everything else in 5.2 is
 relevant region, 5% padding, 10% dilation of every MS-CXR box of the image, fills, modes and one
 perturbation at a time.
 
-**Why.** On the 50 synthetic val pipeline boxes, the drafted rule found no valid placement for 27
-pairs (54%). The drafted rule is 200 uniform placements inside the central 80% window that avoid
-all dilated boxes. On 500 boxes drawn from the MS-CXR size aggregates it failed for 172 (34%).
-Large, central regions (cardiomegaly: 111 of the 188 test pairs) leave no non-overlapping
-translation inside the window. That would make the relevance contrast depend mainly on small
-boxes.
+**Revision, same day (2026-10-19, still before any Experiment 3 model output).** A first version
+tried the contralateral mirror first. It was reordered so that the intensity-matched search
+comes first, and the mirror and the two-patch fallback are used only within an intensity
+tolerance. Rationale: an unmatched contralateral region confounds the occlusion effect with a
+brightness change (filling a dark lung region versus a bright mediastinal or soft-tissue region).
+The first ordering's evaluation is superseded and not used.
 
-**Rule (prespecified fallback chain, `xraybench.perturbations.match_irrelevant_chain`).**
-Exclusion set: every MS-CXR box of the image (any category), dilated by 10% of its sides.
+**Why the drafted rule is replaced.** On the 50 synthetic val pipeline boxes, the drafted rule
+found no valid placement for 27 pairs (54%). The drafted rule is 200 uniform placements inside
+the central 80% window that avoid all dilated boxes. On 500 boxes drawn from the MS-CXR size
+aggregates it failed for 172 (34%). Large, central regions (cardiomegaly: 111 of the 188 test
+pairs) leave no non-overlapping translation inside the window.
 
-| Level | Placement | Condition |
+**Rule (prespecified chain, `xraybench.perturbations.match_irrelevant_chain`).**
+- Exclusion set: every MS-CXR box of the image (any category), dilated by 10% of its sides.
+- Intensity tolerance τ_I = **8 grey levels** of absolute mean difference between the irrelevant
+  and relevant region. This is about 0.10 × the val pixel SD of 77.4, fixed before any output.
+
+| Level | Placement | Accepted when |
 |---|---|---|
-| a | horizontal mirror of the relevant region about the image midline (contralateral region) | overlaps no exclusion rectangle and lies inside the central 80% window. The window is the body / lung-field proxy, because no segmentation model is used |
-| b | search of the full image: each connected component of the region is translated as a unit, 1,000 seeded placements per component | no overlap with exclusions or earlier components. Closest mean intensity wins, as drafted (no tolerance) |
-| c | two disjoint rectangles with the aspect of the region's bounding box and total area equal to the region's area (integer rounding: measured ratio 0.999-1.001) | each placed by the level-b search and intensity rule |
-| d | excluded | counted and reported |
+| 1 | full-image search: each connected component of the region is translated as a unit, 1,000 seeded placements per component. No overlap with exclusions or earlier components. The closest mean intensity wins | a valid placement exists. The pair is flagged intensity-matched if its difference is ≤ τ_I |
+| 2 | horizontal mirror of the region about the image midline (contralateral region) | level 1 has no valid placement, **and** the mirror overlaps no exclusion, lies inside the central 80% window (body / lung-field proxy; no segmentation model) and has difference ≤ τ_I |
+| 3 | two disjoint rectangles with the aspect of the region's bounding box and total area equal to the region's area (integer rounding: measured ratio 0.999-1.001), each placed by the level-1 search | levels 1-2 failed and the combined difference is ≤ τ_I |
+| 4 | excluded | counted and reported |
 
-The level is recorded for every (image, category) pair, in the realised-geometry file and in the
-condition manifests (`oi_level`). It is applied to both OR and OI rows, and is the same for the
-mean and blur fills.
+Recorded per (image, category) pair, in the realised-geometry file and in the condition
+manifests (`oi_level`, `oi_intensity_diff`, on both the OR and OI rows; the same for mean and
+blur fills):
+- the level;
+- the absolute mean-intensity difference;
+- the intensity-matched flag.
 
 **Analysis.**
-- **Primary:** all included pairs (levels a-c).
-- **Covariate:** relevance effect RE reported per level.
-- **Sensitivity:** level a only (contralateral mirror).
+- **Primary:** all included pairs (levels 1-3). This is also what the gate (section 11, G-a)
+  uses.
+- **Sensitivity:** intensity-matched pairs only (difference ≤ τ_I).
+- **Covariate:** the relevance effect RE reported per level.
 
-The gate (section 11, G-a) uses the primary analysis.
+Note that level-1 pairs above τ_I stay in the primary analysis, because level 1 is the drafted
+closest-match rule with no tolerance. The sensitivity analysis removes them.
 
 **Evaluation on val synthetic boxes** (`scripts/exp3_worker.py evaluate-fallback`;
 `irrelevant_fallback_eval.json`; aggregates only). Size class = relevant-region area as a share of
 the image: small < 5%, medium 5-13.5%, large >= 13.5%.
 
-| Set | Pairs | a | b | c | d (excluded) | exclusion small / medium / large | drafted rule excluded |
-|---|---:|---:|---:|---:|---:|---|---:|
-| 50 synthetic pipeline boxes (1-2 boxes, 3-12% each) | 50 | 5 | 33 | 10 | 2 (4%) | 0% / 0% / 9% | 27 (54%) |
-| 500 MS-CXR-shaped boxes on audit_val images | 500 | 116 | 273 | 38 | 73 (14.6%) | 0% / 1.1% / 34.8% | 172 (34%) |
+| Set | Pairs | Level 1 / 2 / 3 / 4 | Excluded | Excluded small / medium / large | Intensity-matched (of included) | Drafted rule excluded |
+|---|---:|---|---:|---|---:|---:|
+| 50 synthetic pipeline boxes (1-2 boxes, 3-12% each) | 50 | 38 / 0 / 3 / 9 | 9 (18%) | 0% / 4% / 36% | 23 of 41 (56%) | 27 (54%) |
+| 500 MS-CXR-shaped boxes on audit_val images | 500 | 389 / 0 / 7 / 104 | 104 (20.8%) | 0% / 1.7% / 49.5% | 302 of 396 (76%) | 172 (34%) |
 
 How the MS-CXR-shaped boxes were drawn (`perturbations.mscxr_like_boxes`). The sizes come only
 from the section 2.4 aggregates (1.38 boxes per image; box area median 6.6%, IQR 3.4-13.5%,
@@ -778,10 +791,12 @@ from the section 2.4 aggregates (1.38 boxes per image; box area median 6.6%, IQR
 - centres in the central 60%;
 - a box of another category (exclusion only) with probability 0.15.
 
-Median absolute intensity difference between the irrelevant and relevant region:
-- MS-CXR-shaped set: level a 20.9, level b 0.8, level c 29.2 (grey levels);
-- pipeline set: 32.0 / 8.7 / 16.5.
+Median absolute intensity difference of included pairs:
+- MS-CXR-shaped set: level 1 0.35, level 3 3.2 grey levels;
+- pipeline set: 2.4 and 0.35.
 
-Level a is not intensity-matched by construction, which is one reason it is the sensitivity
-analysis and not the primary. Exclusions remain concentrated in large regions. The realised
-level distribution on the 164 test images is reported with the results.
+The contralateral mirror (level 2) was never reached in either set. When the full image has no
+valid translation, the mirror also overlaps a dilated box, leaves the window, or misses the
+tolerance. Exclusions remain concentrated in large regions: half of the large MS-CXR-shaped
+regions are excluded. The realised level and intensity distribution on the 164 test images is
+reported with the results.
