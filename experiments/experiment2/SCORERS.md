@@ -91,3 +91,29 @@ only when its scores are supplied.
 2. **Test scoring as test accesses.** The Phase 7 plan counts 53 accesses, following DESIGN
    §9.4 and P6(9). CheXbert, RadGraph and GREEN labelling of test text is not counted,
    because no metric is computed there. If labelling should count, the planned count changes.
+
+## 5. Val reference labels and annotations (made on the CPU, 2026-10-18)
+
+The GPU was busy with the Phase 4 queue, so the three val reference jobs ran on the CPU
+(`CUDA_VISIBLE_DEVICES=`, 8 torch threads). They used the pipeline's own argv, except for
+`--device cpu`. Their outputs are the pipeline's done-markers, so the Phase 5 and Phase 6
+queues skip these jobs (checked with `--dry-run`). All files are git-ignored and MIMIC-derived.
+
+| Job | Output (under `experiments/experiment2/`) | Rows / texts | Wall time | SHA-256 |
+|---|---|---|---|---|
+| `chexbert_ref_target_original_val` (primary reference) | `runs/scoring/chexbert/ref_target_original_val.csv` | 11,218 studies, 10,684 unique texts, 0 truncated | 1,565 s | `c6e8097d8a15f68f9573ff09189d4d22591e48e53ffe086363451c27d52e5013` |
+| `chexbert_ref_report_target_val` (sensitivity reference) | `runs/scoring/chexbert/ref_report_target_val.csv` | 11,218 studies, 0 truncated | 1,138 s | `809641638f54edbb226e88f2cfc4ddaf7b76f8e85aa1d6966dd30add369f57a5` |
+| `radgraph_ref_report_target_val` (RadGraph reference, P9) | `runs/scoring/radgraph/ref_report_target_val.annotate.json` → cache `scorer_cache/radgraph_radgraph_annotations.json.gz` | 11,218 studies, 10,653 unique texts, 0 empty, 8 with no entity | 2,406 s | cache `de9f49669600e1c6611004e7680ecb738a5a6855c21201daf8c337cfbf5c2b0f` |
+
+There is no separate CheXbert file for the 2,500-study selection subset. `evaluate --study-list`
+subsets the full-val reference file.
+
+**CPU against GPU.**
+- *CheXbert:* the CPU labels match the GPU-made Experiment 1 cache
+  (`experiment1/report_targets/chexbert_cache.npz`, built by `label_preservation_check.py` on
+  CUDA on 2026-10-15) for both columns. Every val text was found in that cache, and all
+  157,052 label cells per column are identical (0 differences). Only val keys were looked up.
+- *RadGraph:* not checked against a GPU run, because the GPU was busy. The model runs fp32
+  at batch 1, so any differences can only come from fp32 kernels. A check for when the GPU
+  is idle: run `radgraph-annotate` on the GPU with a separate `--cache`, then compare the
+  annotations key by key.
