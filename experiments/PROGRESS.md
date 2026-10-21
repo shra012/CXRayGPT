@@ -125,3 +125,7 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - NEXT: after Exp 2 Phases 5-6: `run_experiment3.py run --phase val`; then DESIGN.md freeze (A18+), MDD, ANALYSIS_FREEZE; test phase after G-ACCESS.
 - 2026-10-19 07:48: primary-pair training complete (G1 x3, G0b x3). Ablation queue running: G2 x3 -> G4 x3 -> G3 x3 (~43 GPU-h). Laptop suspend 2026-10-18/19 paused G0b s2 ~1.5 h (no loss).
 - Exp 3: design + decisions (val dev 500 + test confirm 1,000; MS-CXR test-split only; two credentialed reviewers), code built (25529f0), A-E3-1 irrelevant-region fallback (abe6215; intensity-matched search first, tau 8 grey levels). Val reference labels done on CPU (8cf0012).
+
+## Planned follow-up (user, 2026-10-21) — NOT part of Experiment 2
+- Interim val finding: G1-cls val macro-AUROC-9 ~0.75 vs DenseNet C1 0.836; bottleneck = frozen general EVA ViT/Q-Former at 224 px (C5 trainable Q-Former 0.816). LoRA does not affect the classifier (G1 0.750 vs G4 0.746).
+- Follow-up study (later): fuse DenseNet (CXR-trained) image features into Vicuna as extra visual tokens alongside Q-Former tokens (option C). New pre-registered design; val results already seen for classification must be declared. Experiment 2 continues exactly as registered (primaries unchanged).
