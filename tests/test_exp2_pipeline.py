@@ -354,5 +354,12 @@ class TestP10DefaultReductions(unittest.TestCase):
         self.assertEqual(P.parse_reductions(["R2"]), ("R3",))
 
 
+class TestP12AllocatorEnv(unittest.TestCase):
+    def test_expandable_segments_only_for_torch2_envs(self):
+        self.assertIsNone(P.Job("a", "gpu", "xraygpt", ["x"], []).env_vars().get("PYTORCH_CUDA_ALLOC_CONF"))
+        self.assertEqual(P.Job("b", "gpu", "xrb-llm", ["x"], []).env_vars()["PYTORCH_CUDA_ALLOC_CONF"],
+                         "expandable_segments:True")
+
+
 if __name__ == "__main__":
     unittest.main()

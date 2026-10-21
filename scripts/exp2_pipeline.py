@@ -136,7 +136,9 @@ class Job:
     def env_vars(self) -> Dict[str, str]:
         e = {"CUDA_VISIBLE_DEVICES": "0" if self.resource == "gpu" else "", "HF_HUB_OFFLINE": "1",
              "PYTHONUNBUFFERED": "1"}
-        if self.resource == "gpu":  # P12: allocator setting only; no numerical change
+        # P12: allocator setting only (no numerical change); torch >= 2.0 envs only, since the
+        # xraygpt env (torch 1.12) rejects the option at import time
+        if self.resource == "gpu" and self.env in ("xrb-llm", "self"):
             e["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
         e.update(self.extra_env)
         return e
