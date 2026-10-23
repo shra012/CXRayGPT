@@ -28,6 +28,8 @@ experiments/**/*.txt
 # Experiment 2 prompt templates are code (no MIMIC data; hashes recorded per P3)
 !experiments/experiment2/prompts/*.txt
 experiments/**/*.log
+experiments/**/*.status
+experiments/**/*.lock
 experiments/**/locked_cohort*/
 
 # --- Misc ---
