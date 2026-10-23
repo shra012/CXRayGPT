@@ -82,6 +82,7 @@ CKPTS = ("ckpt50", "ckpt100")
 MULTITASK = ("G1", "G4")                             # G1-cls / G4-cls (A13: separate cls selection)
 RAG_GRID_FULL = ((3, "sentence600"), (3, "char400"), (5, "sentence600"), (5, "char400"))
 RAG_GRID_R2 = ((3, "sentence600"), (5, "sentence600"))
+G5_BATCH = 8  # P13: RAG prompts OOM at batch >= 16 under the 14,336 MiB cap; batch 8 peaks 10.1 GB
 REDUCTIONS = ("R1", "R2", "R3")
 DEFAULT_REDUCTIONS = ("R2", "R3")  # P10: R1 not applied (full-val generation for G1/G0b)
 VRAM_LIMIT_MIB = 14848
@@ -347,7 +348,7 @@ def stage_5full_jobs(ctx: Ctx) -> List[Job]:
         name = f"G5_top{k}_{chunk}_seed{s1}_valsel_{ck}"
         b = block_sel or (None if d else "run G1 seed 20261015 missing")
         ga = ["--source", "trained", "--run-dir", rel(d) if d else "<runs/G1_seed20261015_*>", "--checkpoint", ck,
-              "--inference-variant", "G5", "--labels-dir", rel(labels_dir(s1)), "--rag-top-k", str(k),
+              "--inference-variant", "G5", "--batch-size", str(G5_BATCH), "--labels-dir", rel(labels_dir(s1)), "--rag-top-k", str(k),
               "--rag-chunking", chunk]
         jobs += [gen_job(name, ga, f"G5 grid top-k {k} {chunk}, G1 seed {s1} (RAG tuning on the val subset)", b),
                  chexbert_job(name, b), eval_sel_job(name, b)]
@@ -377,7 +378,7 @@ def stage_5full_g5_seeds(ctx: Ctx) -> List[Job]:
         b = None if (sel and rag and d) else "needs phase5_selection.json and g5_rag_selection.json"
         name = f"G5_top{k}_{chunk}_seed{s}_valsel_{ck}"
         ga = ["--source", "trained", "--run-dir", rel(d) if d else f"<runs/G1_seed{s}_*>", "--checkpoint", ck,
-              "--inference-variant", "G5", "--labels-dir", rel(labels_dir(s)), "--rag-top-k", str(k),
+              "--inference-variant", "G5", "--batch-size", str(G5_BATCH), "--labels-dir", rel(labels_dir(s)), "--rag-top-k", str(k),
               "--rag-chunking", chunk]
         jobs += [gen_job(name, ga, f"G5 seed {s} at the chosen RAG config", b), chexbert_job(name, b),
                  eval_sel_job(name, b)]
