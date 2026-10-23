@@ -142,3 +142,5 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - Val preflight PASSED (`runs/scoring/preflight/PREFLIGHT.json`, no test access): C4-lab val labels 100% identical; 24 classifier rows re-predict val (cached/G-cls bit-exact, CNN max |dp| <= 0.003, dAUROC-9 <= 2e-5); G1/G5/G0a/EXT 16-study checks OK (EXT peak 14,204 MiB smi); GREEN 4-bit loads (9.6 GB reserved) but ~10-12 s/pair -> ~50-61 GPU-h for G1/G0b x 3 (design assumed ~9 h); val analyses reproduce Phase 6 numbers.
 - Estimate: generation ~24 GPU-h, GREEN ~50-61 GPU-h, other ~2 -> ~80-87 GPU-h total. Evaluations 52-53 run only after GREEN.
 - Monitor: experiments/experiment2/logs/phase7_test_queue.status; failure record runs/scoring/test/phase7_failure.json.
+- Phase 7 test queue RUNNING (started 2026-10-23; 133 jobs, 53 logged accesses = frozen list). Preflight on val passed. Executor commits 4a27441, 55495f0.
+- B1 (user 2026-10-23): GREEN on full test set accepted (~50-61 GPU-h; Phase 7 ~80-87 GPU-h; Exp 2 over 150 GPU-h ceiling by decision). See experiments/experiment2/BUDGET_LOG.md.
