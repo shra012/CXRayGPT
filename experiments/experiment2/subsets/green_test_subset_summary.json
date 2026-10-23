@@ -1,0 +1,15 @@
+{
+ "decision": "B2 (BUDGET_LOG.md, 2026-10-23)",
+ "created_utc": "2026-10-23T23:08:37Z",
+ "purpose": "GREEN (secondary metric) for G1 and G0b x 3 seeds on a patient-level test subset",
+ "rule": "np.random.default_rng(20261015).permutation over the sorted unique test subject_ids of the locked manifest; whole patients added in that order until >= 1000 studies",
+ "inputs": "locked manifest columns subject_id, study_id, split only (no labels, predictions or text)",
+ "manifest_sha256": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+ "n_test_patients": 289,
+ "n_test_studies": 2986,
+ "n_patients": 92,
+ "n_studies": 1011,
+ "csv": "experiments/experiment2/subsets/green_test_subset.csv",
+ "csv_sha256": "3e5286bd0b8309b2c70b41e409dd1bab66586dc4754bc384e463607d03439112",
+ "green_outputs_existing_at_creation": []
+}

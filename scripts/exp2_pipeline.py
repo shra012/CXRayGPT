@@ -1349,15 +1349,20 @@ def stage_7_scoring(ctx: Ctx) -> List[Job]:
                         [EVAL, "radgraph-score", "--predictions", rel(TEST_GEN_DIR / f"{g['name']}.csv"), "--split",
                          "test", "--reference-column", "report_target", "--cache", rel(rg_cache), "--out", rel(out),
                          "--device", "cuda"], [out], f"RadGraph F1 (partial primary) of {g['name']} vs report_target"))
-    for g in sets:
+    for g in sets:                       # B2: GREEN on the pre-registered patient-level test subset
         if g["row"] not in ("G1", "G0b"):
             continue
-        out = TEST_GREEN_DIR / f"{g['name']}.csv"
+        inp = TEST_GREEN_DIR / "input" / f"{g['name']}_greensub.csv"
+        jobs.append(Job(f"p7_greeninput_{g['name']}", "cpu", "self",
+                        [SELF, "filter-rows", "--study-list", rel(GREEN_SUBSET_CSV), "--checksums", rel(GREEN_SUBSET_SHA),
+                         "--out", rel(inp), rel(TEST_GEN_DIR / f"{g['name']}.csv")], [inp],
+                        f"{g['name']}: rows of the GREEN test subset (B2; sha256-verified study list)"))
+        out = TEST_GREEN_DIR / f"{g['name']}_greensub.csv"
         jobs.append(Job(f"p7_green_{g['name']}", "gpu", "xrb-llm",
-                        [EVAL, "green-score", "--predictions", rel(TEST_GEN_DIR / f"{g['name']}.csv"), "--split", "test",
+                        [EVAL, "green-score", "--predictions", rel(inp), "--split", "test",
                          "--reference-column", "report_target", "--precision", "4bit",
                          "--cache", rel(SCORER_CACHE / "green_4bit_completions_test.json.gz"), "--out", rel(out)],
-                        [out], f"GREEN (4-bit NF4, P10) of {g['name']} vs report_target"))
+                        [out], f"GREEN (4-bit NF4, P10) of {g['name']} vs report_target on the B2 test subset"))
     return jobs
 
 
@@ -1380,13 +1385,13 @@ def stage_7_merge(ctx: Ctx) -> List[Job]:
         if len(sets) == 1:
             continue
         tag = row.replace("+", "")
-        kinds = [("chexbert", TEST_LAB_DIR), ("radgraph", TEST_RG_DIR)] + (
-            [("green", TEST_GREEN_DIR)] if row in ("G1", "G0b") else [])
-        for kind, d in kinds:
-            out = TEST_MERGED_DIR / f"{tag}_test_seeds3_{kind}.csv"
+        kinds = [("chexbert", TEST_LAB_DIR, ""), ("radgraph", TEST_RG_DIR, "")] + (
+            [("green", TEST_GREEN_DIR, "_greensub")] if row in ("G1", "G0b") else [])
+        for kind, d, sfx in kinds:
+            out = TEST_MERGED_DIR / f"{tag}_test{sfx}_seeds3_{kind}.csv"
             jobs.append(Job(f"p7_merge_{kind}_{tag}", "cpu", "self",
-                            [SELF, "merge", "--out", rel(out), *[rel(d / f"{g['name']}.csv") for g in sets]], [out],
-                            f"merge {kind} of {row} (3 seeds)"))
+                            [SELF, "merge", "--out", rel(out), *[rel(d / f"{g['name']}{sfx}.csv") for g in sets]], [out],
+                            f"merge {kind} of {row} (3 seeds{', GREEN subset' if sfx else ''})"))
     return jobs
 
 
@@ -1495,6 +1500,11 @@ def phase7_precheck(ctx: Ctx, *, require_preflight: bool = True, log_path: Path 
             cks = {c["tag"]: c for c in rec.get("checkpoints", [])}
             if cks.get(g["ckpt"], {}).get("sha256") != e["checkpoint_sha256"]:
                 problems.append(f"{g['name']}: run record checkpoint sha256 differs from the freeze")
+    gs = load_json(GREEN_SUBSET_SUMMARY) or {}         # B2: the GREEN subset is fixed and unchanged
+    if not GREEN_SUBSET_CSV.exists() or not GREEN_SUBSET_SHA.exists() or \
+            sha256_file(GREEN_SUBSET_CSV) != GREEN_SUBSET_SHA.read_text().split()[0] or \
+            gs.get("csv_sha256") != sha256_file(GREEN_SUBSET_CSV):
+        problems.append("B2 GREEN test subset missing or its sha256 differs from the recorded value")
     n_logged = experiment2_log_rows(log_path)
     if n_logged and not ctx.resume_approved:
         problems.append(f"the test access log already holds {n_logged} experiment2 rows")
@@ -1577,8 +1587,6 @@ def build_specs(split: str, fz: dict) -> Tuple[dict, dict]:
                 r = {"labels": rel(TEST_MERGED_DIR / f"{tag}_test_seeds3_chexbert.csv"),
                      "radgraph": rel(TEST_MERGED_DIR / f"{tag}_test_seeds3_radgraph.csv"),
                      "model_id": sets[0]["model_id"], "seeds": list(SEEDS)}
-                if row in ("G1", "G0b"):
-                    r["green"] = rel(TEST_MERGED_DIR / f"{tag}_test_seeds3_green.csv")
                 rep_rows[row] = r
     else:
         for row, sets in _test_rows_report(fz).items():
@@ -1606,6 +1614,13 @@ def build_specs(split: str, fz: dict) -> Tuple[dict, dict]:
            "families": families, "credit_families": ["report"],
            "joint_with": {"results": rel(CLS_RESULT_TEST if test else PREFLIGHT_DIR / "analysis_cls_val.json"),
                           "analysis_id": ANALYSIS_IDS[0]}}
+    if test:
+        rep["green_subset"] = {
+            "decision": "B2 (BUDGET_LOG.md, 2026-10-23; supersedes B1)", "study_list": rel(GREEN_SUBSET_CSV),
+            "checksums": rel(GREEN_SUBSET_SHA), "rows": {
+                r: rel(TEST_MERGED_DIR / f"{r}_test_greensub_seeds3_green.csv") for r in ("G1", "G0b")},
+            "note": "GREEN only, on a pre-registered patient-level test subset; patient bootstrap within the "
+                    "subset; every other metric on the full test set"}
     if not test:
         rep["study_list"] = rel(VAL_SUBSET)
         rep["note"] = "preflight on the val selection subset (no GREEN on val, external rows have no val metric)"
@@ -1826,6 +1841,90 @@ def cmd_head_rows(args) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- B2: GREEN on a patient-level test subset
+# User decision B2 (2026-10-23, BUDGET_LOG.md; supersedes B1): GREEN (secondary metric, primary pair only) is
+# scored on a pre-registered patient-level test subset instead of the full test set. The subset uses test
+# patient IDs from the locked manifest only (no labels, predictions or reports): a seeded (20261015) random
+# order of the sorted test patients, whole patients added until >= 1,000 studies. It is written before any
+# GREEN output exists. CheXbert / RadGraph and every other metric stay on the full test set; the 53-access
+# list is unchanged (GREEN is scoring, not an access).
+GREEN_SUBSET_CSV = SUBSETS / "green_test_subset.csv"
+GREEN_SUBSET_SHA = SUBSETS / "green_test_subset.sha256"
+GREEN_SUBSET_SUMMARY = SUBSETS / "green_test_subset_summary.json"
+GREEN_SUBSET_SEED = 20261015
+GREEN_SUBSET_MIN_STUDIES = 1000
+
+
+def green_subset_ids(manifest_ids: "pd.DataFrame", seed: int = GREEN_SUBSET_SEED,
+                     min_studies: int = GREEN_SUBSET_MIN_STUDIES) -> Tuple[List[str], List[str]]:
+    """(patients, studies) of the GREEN subset from a frame with subject_id, study_id, split (test rows)."""
+    import numpy as np
+
+    t = manifest_ids[manifest_ids["split"] == "test"]
+    patients = sorted(t["subject_id"].astype(str).unique())
+    order = np.random.default_rng(seed).permutation(len(patients))
+    per = t.groupby(t["subject_id"].astype(str))["study_id"].apply(lambda s: sorted(s.astype(str)))
+    chosen, studies = [], []
+    for i in order:
+        p = patients[i]
+        chosen.append(p)
+        studies += per[p]
+        if len(studies) >= min_studies:
+            break
+    return chosen, sorted(studies, key=int)
+
+
+def cmd_make_green_subset(args) -> int:
+    import pandas as pd
+
+    if Path(args.out).exists() and not args.force:
+        print(f"{rel(args.out)} already exists (the subset is fixed; not rewritten)", file=sys.stderr)
+        return 3
+    man = pd.read_csv(args.manifest, usecols=["subject_id", "study_id", "split"], dtype=str)
+    msha = sha256_file(args.manifest)
+    patients, studies = green_subset_ids(man, args.seed, args.min_studies)
+    t = man[man["split"] == "test"]
+    sub = t[t["study_id"].isin(set(studies))][["study_id", "subject_id"]].sort_values(
+        "study_id", key=lambda s: s.astype(int))
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sub.to_csv(out, index=False)
+    sha = sha256_file(out)
+    Path(args.sha_out).write_text(f"{sha}  {out.name}\n")
+    summary = {"decision": "B2 (BUDGET_LOG.md, 2026-10-23)", "created_utc": utc(), "purpose":
+               "GREEN (secondary metric) for G1 and G0b x 3 seeds on a patient-level test subset",
+               "rule": f"np.random.default_rng({args.seed}).permutation over the sorted unique test subject_ids of "
+                       f"the locked manifest; whole patients added in that order until >= {args.min_studies} studies",
+               "inputs": "locked manifest columns subject_id, study_id, split only (no labels, predictions or text)",
+               "manifest_sha256": msha, "n_test_patients": int(t["subject_id"].nunique()),
+               "n_test_studies": int(len(t)), "n_patients": len(patients), "n_studies": int(len(sub)),
+               "csv": rel(out), "csv_sha256": sha, "green_outputs_existing_at_creation": sorted(
+                   p.name for p in TEST_GREEN_DIR.glob("*.csv")) if TEST_GREEN_DIR.exists() else []}
+    Path(args.summary_out).write_text(json.dumps(summary, indent=1))
+    print(json.dumps({k: summary[k] for k in ("n_patients", "n_studies", "n_test_patients", "n_test_studies",
+                                              "csv_sha256")}))
+    return 0
+
+
+def cmd_filter_rows(args) -> int:
+    """Rows of a per-study CSV whose study_id is in a sha256-verified study list (GREEN subset inputs)."""
+    import pandas as pd
+
+    sys.path.insert(0, str(REPO))
+    from xraybench.data import load_study_list
+
+    ids, _ = load_study_list(Path(args.study_list), checksums_path=Path(args.checksums))
+    df = pd.read_csv(args.input, dtype={"study_id": str}, keep_default_na=False)
+    keep = df[df["study_id"].isin(set(map(str, ids)))]
+    for s_, g in keep.groupby("seed"):
+        if len(g) != len(ids):
+            raise SystemExit(f"seed {s_}: {len(g)} of {len(ids)} subset studies present")
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    keep.to_csv(args.out, index=False)
+    print(json.dumps({"rows": int(len(keep)), "out": rel(args.out)}))
+    return 0
+
+
 # ---------------------------------------------------------------- estimate and plan printing
 def phase7_estimate(fz: dict) -> Dict[str, float]:
     """GPU-h estimate of phase7_test from the measured val timings (no test information)."""
@@ -1841,7 +1940,9 @@ def phase7_estimate(fz: dict) -> Dict[str, float]:
         gen += (sps * N_TEST_STUDIES + (r.get("load_seconds") or 120)) / 3600
     pre = load_json(PREFLIGHT_JSON) or {}
     green_spp = (pre.get("green") or {}).get("seconds_per_pair")
-    green = 6 * (green_spp * N_TEST_STUDIES / 3600 if green_spp else 1.5)
+    gs = load_json(GREEN_SUBSET_SUMMARY) or {}
+    n_green = int(gs.get("n_studies") or N_TEST_STUDIES)           # B2: GREEN on the patient-level subset
+    green = 6 * (green_spp * n_green / 3600 if green_spp else 1.5)
     other = (2 + 3 + 24) * 2 / 60 + 25 * 0.5 / 60 + 23 * 1.5 / 60     # cache, labels, cls; CheXbert; RadGraph
     return {"generation": round(gen, 2), "green": round(green, 2), "other_gpu": round(other, 2),
             "total_gpu_h": round(gen + green + other, 1), "green_basis": "preflight s/pair" if green_spp else
@@ -1965,6 +2066,19 @@ def main(argv=None) -> int:
     sp.add_argument("--out-cls", required=True)
     sp.add_argument("--out-report", required=True)
     sub.add_parser("phase7-preflight-record", help="collect the preflight outputs into PREFLIGHT.json")
+    gsub = sub.add_parser("make-green-subset", help="B2: write the patient-level GREEN test subset (IDs only)")
+    gsub.add_argument("--manifest", default=str(REPO / "experiments" / "experiment1" / "locked_cohort" / "manifest.csv"))
+    gsub.add_argument("--seed", type=int, default=GREEN_SUBSET_SEED)
+    gsub.add_argument("--min-studies", type=int, default=GREEN_SUBSET_MIN_STUDIES)
+    gsub.add_argument("--out", default=str(GREEN_SUBSET_CSV))
+    gsub.add_argument("--sha-out", default=str(GREEN_SUBSET_SHA))
+    gsub.add_argument("--summary-out", default=str(GREEN_SUBSET_SUMMARY))
+    gsub.add_argument("--force", action="store_true", help="tests only")
+    fr = sub.add_parser("filter-rows", help="rows of a per-study CSV in a sha256-verified study list")
+    fr.add_argument("--study-list", required=True)
+    fr.add_argument("--checksums", required=True)
+    fr.add_argument("--out", required=True)
+    fr.add_argument("input")
     hr = sub.add_parser("head-rows", help="first N rows of a CSV (preflight inputs)")
     hr.add_argument("--n", type=int, required=True)
     hr.add_argument("--out", required=True)
@@ -1986,7 +2100,8 @@ def main(argv=None) -> int:
     return {"select-checkpoints": cmd_select_checkpoints, "select-rag": cmd_select_rag, "merge": cmd_merge,
             "mdd-summary": cmd_mdd_summary, "test-plan": cmd_test_plan, "g-access": cmd_g_access,
             "phase7-check": cmd_phase7_check, "phase7-verify": cmd_phase7_verify, "phase7-spec": cmd_phase7_spec,
-            "phase7-preflight-record": cmd_phase7_preflight_record, "head-rows": cmd_head_rows}[args.cmd](args)
+            "phase7-preflight-record": cmd_phase7_preflight_record, "head-rows": cmd_head_rows,
+            "make-green-subset": cmd_make_green_subset, "filter-rows": cmd_filter_rows}[args.cmd](args)
 
 
 if __name__ == "__main__":

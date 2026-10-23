@@ -250,6 +250,25 @@ def validate(spec: Mapping[str, object], split: str, manifest: pd.DataFrame, stu
                                      pop_ids=pop_ids, what=f"{row} {kind}")
                     files[row][kind] = si
                     inputs[r[kind]] = si["sha256"]
+        gsub = spec.get("green_subset")
+        if gsub:
+            from .evaluate import load_study_list
+
+            sub_ids, sub_sha = load_study_list(gsub["study_list"], checksums_path=gsub["checksums"])
+            sub_ids = np.asarray(sub_ids, dtype=np.int64)
+            if not np.isin(sub_ids, pop_ids).all():
+                raise AnalysisSpecError("GREEN subset lists studies outside the evaluated population")
+            files["green_subset"] = {"study_list": {"path": gsub["study_list"], "sha256": sub_sha,
+                                                    "n_studies": int(len(sub_ids))}}
+            inputs[gsub["study_list"]] = sub_sha
+            for row, path in gsub["rows"].items():
+                if row not in rows:
+                    raise AnalysisSpecError(f"GREEN subset row {row!r} is not a report row")
+                si = _check_file(path, expect_model=files[row]["labels"]["model_id"],
+                                 expect_seeds=files[row]["labels"]["seeds"], split=split, pop_ids=sub_ids,
+                                 what=f"{row} green (subset)")
+                files["green_subset"][row] = si
+                inputs[path] = si["sha256"]
         jw = spec.get("joint_with")
         if jw:
             p = Path(jw["results"])
@@ -465,7 +484,7 @@ def _paired_rep(rep: _Rep, a: str, b: str, boot, *, pol="u_zero", ref=None, kind
     n = len(rep.ref if ref is None else ref)
     paired = S.paired_bootstrap(S.seed_average_fn(list(fa.values())), S.seed_average_fn(list(fb.values())), boot,
                                 keep_replicates=decision_level is not None)
-    sd = per_seed_delta(fa, fb, n, [REP_ENDPOINT, *PREP_SECONDARY])
+    sd = per_seed_delta(fa, fb, n, [REP_ENDPOINT, *PREP_SECONDARY, "green_matched", "green_sig_total"])
     summ = contrast_summary(paired, REP_ENDPOINT, seed_deltas=sd, mdd=mdd, decision_level=decision_level)
     return {"a": a, "b": b, "delta": "b - a", "policy": pol, "per_study_scores": list(kinds), "summary": summ,
             "paired": _strip(paired), "per_seed_delta_all": sd}
@@ -532,8 +551,46 @@ def run_report(spec, pop, manifest, split, boot) -> Dict[str, object]:
                 v["credit"] = {"status": "credits no component (external reference, A15)"}
         families[fam_name] = {"endpoint": REP_ENDPOINT, "holm": holm, "contrasts": fam}
     out["families"] = families
+    if spec.get("green_subset"):
+        out["green_subset"] = _green_subset(spec, manifest, split, prim)
     if spec.get("joint_with"):
         out["joint_families"] = _joint_families(spec, out)
+    return out
+
+
+def _green_subset(spec, manifest, split, prim) -> Dict[str, object]:
+    """B2: GREEN for the primary pair on the pre-registered patient-level test subset (patient bootstrap
+    within the subset, same B and seed). Its G1 - G0b p-value is the GREEN entry of the P-rep secondary
+    metrics (and so of the joint secondary family of the primary pairs)."""
+    from .evaluate import load_label_file, load_score_file, load_study_list, report_results, select_population
+
+    g = spec["green_subset"]
+    ids, sha = load_study_list(g["study_list"], checksums_path=g["checksums"])
+    pop, pinfo = select_population(manifest, split, study_ids=ids)
+    sid = pop["subject_id"].to_numpy()
+    boot = S.PatientBootstrap(sid, spec["n_boot"], spec["boot_seed"])
+    ref = load_label_file(spec["ref_labels"], pop, split, manifest, per_seed=False)
+    gens, extras = {}, {}
+    for row, path in g["rows"].items():
+        mid, gens[row], _ = load_label_file(spec["rows"][row]["labels"], pop, split, manifest)
+        smid, per_seed, _, meta = load_score_file(path, pop, split, "green", manifest)
+        if smid != mid or sorted(per_seed) != sorted(gens[row]):
+            raise AnalysisSpecError(f"{row}: GREEN subset scores do not match the label file (model or seeds)")
+        extras[row] = {"green": per_seed}
+    rep = _Rep(ref, gens, extras)
+    out = {"decision": g.get("decision"), "note": g.get("note"),
+           "population": {**pinfo, "study_list": {"path": g["study_list"], "sha256": sha}},
+           "rows": {row: report_results(ref, gens[row], sid, boot=boot,
+                                        extra_fns={s_: [R.per_study_mean_fns(extras[row]["green"][s_])]
+                                                   for s_ in gens[row]}) for row in g["rows"]}}
+    a, b = spec["primary"]["a"], spec["primary"]["b"]
+    if a in g["rows"] and b in g["rows"]:
+        c = _paired_rep(rep, a, b, boot, kinds=["green"])
+        c["summary_green"] = contrast_summary(c["paired"], "green", seed_deltas=c["per_seed_delta_all"], mdd=None)
+        out["primary_pair"] = c
+        prim["secondary_p_values"]["green"] = c["paired"]["green"]["delta"]["p_value"]
+        prim["secondary_population"] = {"green": "B2 patient-level test subset (green_subset)",
+                                        "others": "full test"}
     return out
 
 

@@ -141,8 +141,9 @@ class PlanEqualityTests(unittest.TestCase):
         for row, r in cls["rows"].items():
             self.assertEqual(r["params_sha256"], self.fz["classifier_params"][row]["sha256"])
         self.assertTrue(all(c["mdd"] is not None for c in cls["contrasts"] + rep["families"]["report"]))
-        self.assertEqual(set(rep["rows"]["G1"]), {"labels", "radgraph", "green", "model_id", "seeds"})
-        self.assertNotIn("green", rep["rows"]["G2"])
+        self.assertEqual(set(rep["rows"]["G1"]), {"labels", "radgraph", "model_id", "seeds"})     # B2
+        self.assertEqual(set(rep["green_subset"]["rows"]), {"G1", "G0b"})
+        self.assertTrue(rep["green_subset"]["study_list"].endswith("green_test_subset.csv"))
         self.assertEqual(rep["rows"]["EXT"]["seeds"], [0])
 
 
@@ -311,8 +312,6 @@ def _synthetic(tmp: Path):
         r = {"labels": str(_labels_file(df, "test", tmp, f"lab_{tag}", model=mid, seeds=seeds, noise=nz, seed=i)),
              "radgraph": str(_score_file(df, "test", tmp, f"rg_{tag}", mid, seeds, "radgraph", seed=i)),
              "model_id": mid, "seeds": list(seeds)}
-        if row in ("G1", "G0b"):
-            r["green"] = str(_score_file(df, "test", tmp, f"gr_{tag}", mid, seeds, "green", seed=20 + i))
         rep_rows[row] = r
     for i, row in enumerate(("G0a", "EXT")):
         rep_rows[row] = {"labels": str(_labels_file(df, "test", tmp, f"lab_{row}", model=row, seeds=(0,), noise=0.6,
@@ -321,7 +320,20 @@ def _synthetic(tmp: Path):
                          "model_id": row, "seeds": [0]}
     ref = _labels_file(df, "test", tmp, "ref_test")
     ref2 = _labels_file(df, "test", tmp, "ref2_test", noise=0.1, seed=9)
-    return df, manifest, common, cls_rows, rep_rows, ref, ref2
+    # B2: GREEN only on a patient-level subset of the test split
+    pats, studies = P.green_subset_ids(df.astype({"subject_id": str, "study_id": str}), min_studies=40)
+    sub = pd.DataFrame({"study_id": [int(x) for x in studies]})
+    sub.to_csv(tmp / "green_sub.csv", index=False)
+    import hashlib
+
+    (tmp / "green_sub.sha256").write_text(f"{hashlib.sha256((tmp / 'green_sub.csv').read_bytes()).hexdigest()}  "
+                                          "green_sub.csv\n")
+    dsub = df[df.study_id.isin(sub.study_id)]
+    green = {row: str(_score_file(dsub, "test", tmp, f"gr_{row}", row, seeds, "green", seed=20 + i))
+             for i, row in enumerate(("G1", "G0b"))}
+    green_subset = {"study_list": str(tmp / "green_sub.csv"), "checksums": str(tmp / "green_sub.sha256"),
+                    "rows": green, "decision": "B2"}
+    return df, manifest, common, cls_rows, rep_rows, ref, ref2, green_subset
 
 
 class AnalysisTests(unittest.TestCase):
@@ -329,7 +341,8 @@ class AnalysisTests(unittest.TestCase):
     def setUpClass(cls):
         cls._tmp = tempfile.TemporaryDirectory()
         cls.tmp = Path(cls._tmp.name)
-        (cls.df, cls.manifest, cls.common, cls.cls_rows, cls.rep_rows, cls.ref, cls.ref2) = _synthetic(cls.tmp)
+        (cls.df, cls.manifest, cls.common, cls.cls_rows, cls.rep_rows, cls.ref, cls.ref2,
+         cls.green_subset) = _synthetic(cls.tmp)
         fz = P._freeze()
         cls_spec, rep_spec = P.build_specs("test", fz)
         cls_spec["rows"] = cls.cls_rows
@@ -339,6 +352,7 @@ class AnalysisTests(unittest.TestCase):
         rep_spec["rows"] = cls.rep_rows
         rep_spec["ref_labels"] = str(cls.ref)
         rep_spec["ref_labels_sensitivity"] = {"report_target": str(cls.ref2)}
+        rep_spec["green_subset"] = cls.green_subset
         cls.cls_out, cls.rep_out = cls.tmp / "cls_res.json", cls.tmp / "rep_res.json"
         rep_spec["joint_with"]["results"] = str(cls.cls_out)
         cls.cls_spec, cls.rep_spec = cls.tmp / "cls_spec.json", cls.tmp / "rep_spec.json"
@@ -403,7 +417,7 @@ class AnalysisTests(unittest.TestCase):
         r = res["results"]
         prim = r["primary"]
         self.assertEqual((prim["a"], prim["b"]), ("G0b", "G1"))
-        self.assertEqual(prim["per_study_scores"], ["radgraph", "green"])
+        self.assertEqual(prim["per_study_scores"], ["radgraph"])          # B2: GREEN only on the subset
         self.assertGreater(prim["summary"]["delta"]["point"], 0)                      # G1 has less label noise
         self.assertEqual(set(prim["secondary_p_values"]), {"chexbert_macro_f1_14", "chexbert_micro_f1_5",
                                                            "chexbert_macro_f1_5", "radgraph_f1", "green"})
@@ -415,6 +429,17 @@ class AnalysisTests(unittest.TestCase):
         self.assertIsNone(fams["external"]["contrasts"]["G1 - EXT"]["summary"].get("per_seed_delta"))
         self.assertIn("credits no component", fams["external"]["contrasts"]["G1 - G0a"]["credit"]["status"])
         self.assertEqual(fams["report"]["contrasts"]["G1 - G2"]["per_study_scores"], ["radgraph"])
+        gs = r["green_subset"]
+        n_sub = len(pd.read_csv(self.green_subset["study_list"]))
+        self.assertEqual(gs["population"]["n_studies"], n_sub)
+        self.assertLess(n_sub, int((self.df.split == "test").sum()))
+        self.assertEqual(prim["secondary_p_values"]["green"], gs["primary_pair"]["paired"]["green"]["delta"]["p_value"])
+        g1 = pd.read_csv(self.green_subset["rows"]["G1"])
+        self.assertAlmostEqual(gs["rows"]["G1"]["u_zero"]["metrics"]["green"]["point"],
+                               g1.groupby("seed").green.mean().mean())
+        self.assertEqual(set(gs["primary_pair"]["summary_green"]["per_seed_delta"]), {"20261015", "20261016", "20261017"})
+        # every other metric stays on the full test set
+        self.assertEqual(res["population"]["n_studies"], int((self.df.split == "test").sum()))
         jf = r["joint_families"]
         self.assertEqual(jf["secondary_primary_pairs"]["m"], 10)
         self.assertEqual(jf["secondary_ablation"]["m"], 6 * 2 + 5)
@@ -443,6 +468,76 @@ class AnalysisTests(unittest.TestCase):
             E.main(["analysis", "--split", "test", "--spec", str(p), "--out", str(self.tmp / "y.json"),
                     "--test-run", "--reason", "x", "--test-access-log", str(log), *self.common])
         self.assertFalse(log.exists())                                             # validated before the guard
+        bad = json.loads(self.rep_spec.read_text())                               # GREEN file lacking subset rows
+        gp_ = pd.read_csv(bad["green_subset"]["rows"]["G1"])
+        gp_.iloc[1:].to_csv(self.tmp / "green_short.csv", index=False)
+        bad["green_subset"]["rows"]["G1"] = str(self.tmp / "green_short.csv")
+        p.write_text(json.dumps(bad))
+        with self.assertRaises(AnalysisSpecError):
+            E.main(["analysis", "--split", "test", "--spec", str(p), "--out", str(self.tmp / "y.json"),
+                    "--test-run", "--reason", "x", "--test-access-log", str(log), *self.common])
+        self.assertFalse(log.exists())
+
+
+class GreenSubsetTests(unittest.TestCase):
+    def test_whole_patients_seeded_and_at_least_n(self):
+        rng = np.random.default_rng(0)
+        rows = [{"subject_id": str(100 + p), "study_id": str(5000 + 10 * p + k), "split": "test"}
+                for p in range(80) for k in range(int(rng.integers(1, 9)))]
+        rows += [{"subject_id": "9", "study_id": "1", "split": "val"}]
+        df = pd.DataFrame(rows)
+        pats, studies = P.green_subset_ids(df, seed=20261015, min_studies=100)
+        self.assertGreaterEqual(len(studies), 100)
+        per = df[df.split == "test"].groupby("subject_id").size()
+        self.assertEqual(len(studies), int(per.loc[pats].sum()))                 # whole patients only
+        self.assertLess(len(studies) - int(per.loc[pats[-1]]), 100)              # stops at the first patient past N
+        self.assertEqual((pats, studies), P.green_subset_ids(df.sample(frac=1, random_state=3), seed=20261015,
+                                                               min_studies=100))   # order-independent
+        self.assertNotIn("1", studies)
+        self.assertNotEqual(pats, P.green_subset_ids(df, seed=1, min_studies=100)[0])
+
+    def test_filter_rows_verifies_and_keeps_every_seed(self):
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            pd.DataFrame({"study_id": [11, 13]}).to_csv(d / "sub.csv", index=False)
+            (d / "sub.sha256").write_text(hashlib.sha256((d / "sub.csv").read_bytes()).hexdigest() + "  sub.csv\n")
+            gen = pd.DataFrame({"study_id": [11, 12, 13] * 2, "seed": [1] * 3 + [2] * 3, "model_id": "G1",
+                                "generated_report": ["a", "", "c"] * 2})
+            gen.to_csv(d / "gen.csv", index=False)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(P.main(["filter-rows", "--study-list", str(d / "sub.csv"), "--checksums",
+                                         str(d / "sub.sha256"), "--out", str(d / "o.csv"), str(d / "gen.csv")]), 0)
+            o = pd.read_csv(d / "o.csv", keep_default_na=False)
+            self.assertEqual(sorted(o.study_id.tolist()), [11, 11, 13, 13])
+            (d / "sub.sha256").write_text("0" * 64 + "  sub.csv\n")
+            with self.assertRaises(Exception):                                     # tampered list refused
+                P.main(["filter-rows", "--study-list", str(d / "sub.csv"), "--checksums", str(d / "sub.sha256"),
+                        "--out", str(d / "o2.csv"), str(d / "gen.csv")])
+
+    def test_committed_subset_record(self):
+        summ = json.loads(P.GREEN_SUBSET_SUMMARY.read_text())
+        self.assertGreaterEqual(summ["n_studies"], 1000)
+        self.assertEqual(summ["green_outputs_existing_at_creation"], [])
+        self.assertEqual(P.GREEN_SUBSET_SHA.read_text().split()[0], summ["csv_sha256"])
+        if P.GREEN_SUBSET_CSV.exists():
+            self.assertEqual(E.sha256_file(P.GREEN_SUBSET_CSV), summ["csv_sha256"])
+
+    def test_green_jobs_use_the_subset(self):
+        jobs = P.phase7_all_jobs(P.Ctx({}, P.DEFAULT_REDUCTIONS))
+        greens = [j for j in jobs if j.id.startswith("p7_green_")]
+        inputs = {j.id for j in jobs if j.id.startswith("p7_greeninput_")}
+        self.assertEqual(len(greens), 6)
+        for j in greens:
+            src = j.argv[j.argv.index("--predictions") + 1]
+            self.assertTrue(src.endswith("_greensub.csv"))
+            self.assertIn(j.id.replace("p7_green_", "p7_greeninput_"), inputs)
+        ids = [j.id for j in jobs]
+        for j in jobs:
+            if j.id.startswith("p7_greeninput_"):
+                self.assertLess(ids.index(j.id), ids.index(j.id.replace("p7_greeninput_", "p7_green_")))
+                self.assertIn(str(P.rel(P.GREEN_SUBSET_SHA)), j.argv)
 
 
 # ======================================================================= classifier inference / C4-lab labels
