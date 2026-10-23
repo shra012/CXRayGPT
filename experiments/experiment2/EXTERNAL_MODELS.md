@@ -338,3 +338,6 @@ on the loaded fp16 model.
   residual risk)**. It is text-only; 0% verbatim 12-gram overlap was found with sampled
   MIMIC targets. Its exact training set is unpublished.
 - EVA ViT-g, the BLIP-2 Q-Former and the MiniGPT-4 projection are **CLEAN**.
+
+### Offline cache shim for LLaVA-Rad (2026-10-23)
+LLaVA-Rad's vision tower loads `biomedclipcxr_518.json` and its checkpoint from the Hugging Face Hub by repo id. Pipeline jobs run with `HF_HUB_OFFLINE=1`, so the first EXT job failed (no network access; no output written). The hash-verified local files in `models_external/llava-rad/` are now registered in the local HF cache by symlink under the pinned revision `dcdbc6caf6806c9acb66e12a827a39c86e00f6a7` (`~/.cache/huggingface/hub/models--microsoft--llava-rad/snapshots/<rev>/`, plus `refs/main`). No file was downloaded or modified, and model content is unchanged.
