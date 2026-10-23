@@ -129,3 +129,9 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 ## Planned follow-up (user, 2026-10-21) — NOT part of Experiment 2
 - Interim val finding: G1-cls val macro-AUROC-9 ~0.75 vs DenseNet C1 0.836; bottleneck = frozen general EVA ViT/Q-Former at 224 px (C5 trainable Q-Former 0.816). LoRA does not affect the classifier (G1 0.750 vs G4 0.746).
 - Follow-up study (later): fuse DenseNet (CXR-trained) image features into Vicuna as extra visual tokens alongside Q-Former tokens (option C). New pre-registered design; val results already seen for classification must be declared. Experiment 2 continues exactly as registered (primaries unchanged).
+
+## 2026-10-23 — Experiment 2 Phases 5-6 done, G-FREEZE committed (8f9ff37)
+- Phase 5 (selection + full val + G2inj + G5 RAG grid/seeds + G0a/EXT checks) complete; incidents: P12 (OOM -> expandable_segments, torch>=2 only), P13 (G5 batch 8), LLaVA-Rad offline cache shim; ~21 h lost to laptop sleep 2026-10-21/22.
+- Full-val primaries: P-cls G1-cls 0.749 vs C1 0.836 (delta -0.087; test MDD 0.019). P-rep G1 0.357 vs G0b 0.313 (delta +0.044; test MDD 0.023).
+- Val-subset report family (3-seed CheXbert micro-F1-14): G1 0.349, G3 (labels only, no image) 0.342, G2inj 0.338, G4 0.323, G5 (RAG) 0.301, G0b 0.294, G2 0.293. Gain driven by injected labels; RAG hurts (RadGraph 0.156).
+- User approved Phase 7 (one-time test). Executor being built; 53 planned accesses.
