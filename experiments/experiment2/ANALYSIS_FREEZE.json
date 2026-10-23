@@ -1,0 +1,702 @@
+{
+ "created_utc": "2026-10-23T17:19:25Z",
+ "experiment": "experiment2",
+ "gate": "G-FREEZE",
+ "code": {
+  "commit": "3db794e17d246b5f10284969e4b4074e85bcbad5",
+  "dirty": false
+ },
+ "design_sha256": "bbebfd461ab00ee378a46b464f607b4d4e7d14248582a92cd770431dc3a9fb39",
+ "protocol_amendments_sha256": "8b4c64a75aae468b063d7132be89a791d5683488df447f5726eca7c780c39b89",
+ "selected_checkpoints": {
+  "generators": {
+   "G1": {
+    "20261015": {
+     "chosen": "ckpt50",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.3556949266435211,
+      "ckpt100": 0.32405128869317446
+     },
+     "run_dir": "experiments/experiment2/runs/G1_seed20261015_20261017T091343Z",
+     "checkpoint_path": "experiments/experiment2/runs/G1_seed20261015_20261017T091343Z/ckpt50.pt",
+     "checkpoint_sha256": "e3a81f51a6554641fbeb56a9d011920599e9ed4e6e89893a0c6ab606ee68f33a"
+    },
+    "20261016": {
+     "chosen": "ckpt50",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.30970760233918126,
+      "ckpt100": 0.2962566844919786
+     },
+     "run_dir": "experiments/experiment2/runs/G1_seed20261016_20261017T150812Z",
+     "checkpoint_path": "experiments/experiment2/runs/G1_seed20261016_20261017T150812Z/ckpt50.pt",
+     "checkpoint_sha256": "e4051379e1ac2e6e6b0a3699533c222da25d828becd2c19121775fcbc9318ad8"
+    },
+    "20261017": {
+     "chosen": "ckpt50",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.39085611833258627,
+      "ckpt100": 0.31861160981448233
+     },
+     "run_dir": "experiments/experiment2/runs/G1_seed20261017_20261017T203001Z",
+     "checkpoint_path": "experiments/experiment2/runs/G1_seed20261017_20261017T203001Z/ckpt50.pt",
+     "checkpoint_sha256": "5ae8665262454898ee75dfa184bc4bf0aed8cd1caba33cb8e9513138a8d3ddee"
+    }
+   },
+   "G0b": {
+    "20261015": {
+     "chosen": "ckpt50",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.303152405783361,
+      "ckpt100": 0.30078508341511284
+     },
+     "run_dir": "experiments/experiment2/runs/G0b_seed20261015_20261018T184843Z",
+     "checkpoint_path": "experiments/experiment2/runs/G0b_seed20261015_20261018T184843Z/ckpt50.pt",
+     "checkpoint_sha256": "d5f7c4459f2112ffd759310b4b2a3f512888e0d00fa887516005884587d6fcce"
+    },
+    "20261016": {
+     "chosen": "ckpt100",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.30493812327285835,
+      "ckpt100": 0.3156126245049802
+     },
+     "run_dir": "experiments/experiment2/runs/G0b_seed20261016_20261018T223427Z",
+     "checkpoint_path": "experiments/experiment2/runs/G0b_seed20261016_20261018T223427Z/ckpt100.pt",
+     "checkpoint_sha256": "63e455f31a4268a645558c10a5acb47cee51fea436a18f6b91ca2d4d74df06a9"
+    },
+    "20261017": {
+     "chosen": "ckpt100",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.25044495296211544,
+      "ckpt100": 0.2916251246261216
+     },
+     "run_dir": "experiments/experiment2/runs/G0b_seed20261017_20261019T035642Z",
+     "checkpoint_path": "experiments/experiment2/runs/G0b_seed20261017_20261019T035642Z/ckpt100.pt",
+     "checkpoint_sha256": "65b3980ed428acb252e155e39bfa960f2de032b0c8ba9f58f20743f72a193899"
+    }
+   },
+   "G2": {
+    "20261015": {
+     "chosen": "ckpt50",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.298339957914426,
+      "ckpt100": 0.2950734433900949
+     },
+     "run_dir": "experiments/experiment2/runs/G2_seed20261015_20261019T074825Z",
+     "checkpoint_path": "experiments/experiment2/runs/G2_seed20261015_20261019T074825Z/ckpt50.pt",
+     "checkpoint_sha256": "a012f1bde49451ba20ec6e57137b1d50777b0936c54da0f94499a8d79596cdc4"
+    },
+    "20261016": {
+     "chosen": "ckpt100",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.26318289786223276,
+      "ckpt100": 0.28145561971263594
+     },
+     "run_dir": "experiments/experiment2/runs/G2_seed20261016_20261019T125412Z",
+     "checkpoint_path": "experiments/experiment2/runs/G2_seed20261016_20261019T125412Z/ckpt100.pt",
+     "checkpoint_sha256": "498cdcc399c2bedcbd18a76b1d539bd91ff6e66b297f039974bf4bc551fbf7ba"
+    },
+    "20261017": {
+     "chosen": "ckpt50",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.3150522317188984,
+      "ckpt100": 0.2858813896362148
+     },
+     "run_dir": "experiments/experiment2/runs/G2_seed20261017_20261019T175402Z",
+     "checkpoint_path": "experiments/experiment2/runs/G2_seed20261017_20261019T175402Z/ckpt50.pt",
+     "checkpoint_sha256": "e77c0d3bc4fd89935347e40f2386ca7e28bb202c7dab1c29592c1775705c633e"
+    }
+   },
+   "G4": {
+    "20261015": {
+     "chosen": "ckpt100",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.3082706766917293,
+      "ckpt100": 0.3298203592814371
+     },
+     "run_dir": "experiments/experiment2/runs/G4_seed20261015_20261019T225221Z",
+     "checkpoint_path": "experiments/experiment2/runs/G4_seed20261015_20261019T225221Z/ckpt100.pt",
+     "checkpoint_sha256": "f3480cb8ecb46acb7bb845c37418eb51bfeb3a5faf834d9ed7b638c98f626a75"
+    },
+    "20261016": {
+     "chosen": "ckpt100",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.33840665873959574,
+      "ckpt100": 0.3409765949863372
+     },
+     "run_dir": "experiments/experiment2/runs/G4_seed20261016_20261020T030416Z",
+     "checkpoint_path": "experiments/experiment2/runs/G4_seed20261016_20261020T030416Z/ckpt100.pt",
+     "checkpoint_sha256": "9e3563b33125e0870b7cde657a0f015adc93a7f6cdfa0ecf6793759ec54f2fac"
+    },
+    "20261017": {
+     "chosen": "ckpt100",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.30644168000985345,
+      "ckpt100": 0.32786885245901637
+     },
+     "run_dir": "experiments/experiment2/runs/G4_seed20261017_20261020T072005Z",
+     "checkpoint_path": "experiments/experiment2/runs/G4_seed20261017_20261020T072005Z/ckpt100.pt",
+     "checkpoint_sha256": "0ad9e742da1d33b477a1b27d108458e44cc33b0af3a3baacae5710465b3a0ae0"
+    }
+   },
+   "G3": {
+    "20261015": {
+     "chosen": "ckpt50",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.35172335342964395,
+      "ckpt100": 0.31700133868808567
+     },
+     "run_dir": "experiments/experiment2/runs/G3_seed20261015_20261020T113707Z",
+     "checkpoint_path": "experiments/experiment2/runs/G3_seed20261015_20261020T113707Z/ckpt50.pt",
+     "checkpoint_sha256": "f2bf8572bea0fec7935c3911051664578a369cfeb20b8815077784c6c91cef83"
+    },
+    "20261016": {
+     "chosen": "ckpt50",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.33575647432985006,
+      "ckpt100": 0.2931922972606455
+     },
+     "run_dir": "experiments/experiment2/runs/G3_seed20261016_20261020T161832Z",
+     "checkpoint_path": "experiments/experiment2/runs/G3_seed20261016_20261020T161832Z/ckpt50.pt",
+     "checkpoint_sha256": "49431ebd085ef33a01ad8315297868c2802d027ba477dc27dd7aabe67e2b1a1a"
+    },
+    "20261017": {
+     "chosen": "ckpt100",
+     "chexbert_micro_f1_14": {
+      "ckpt50": 0.31595349394702144,
+      "ckpt100": 0.34344138491925175
+     },
+     "run_dir": "experiments/experiment2/runs/G3_seed20261017_20261020T205516Z",
+     "checkpoint_path": "experiments/experiment2/runs/G3_seed20261017_20261020T205516Z/ckpt100.pt",
+     "checkpoint_sha256": "9177c478f4abdd7eabb55422b5b95a5d54238ae57d7c824e391aa2930678bcc2"
+    }
+   }
+  },
+  "classifiers": {
+   "G1-cls": {
+    "20261015": {
+     "chosen": "ckpt100",
+     "macro_auroc_9_full_val": {
+      "ckpt50": 0.7441395222991919,
+      "ckpt100": 0.7502469439760634
+     },
+     "run_dir": "experiments/experiment2/runs/G1_seed20261015_20261017T091343Z",
+     "params": "experiments/experiment2/runs/scoring/params/G1-cls_seed20261015_ckpt100.json",
+     "checkpoint_path": "experiments/experiment2/runs/G1_seed20261015_20261017T091343Z/ckpt100.pt",
+     "checkpoint_sha256": "571c20a1860d1733fe3e65eba4c5a7aad91590e933b86a549368a7f35f2d1865"
+    },
+    "20261016": {
+     "chosen": "ckpt100",
+     "macro_auroc_9_full_val": {
+      "ckpt50": 0.7430135283529314,
+      "ckpt100": 0.7492392317512817
+     },
+     "run_dir": "experiments/experiment2/runs/G1_seed20261016_20261017T150812Z",
+     "params": "experiments/experiment2/runs/scoring/params/G1-cls_seed20261016_ckpt100.json",
+     "checkpoint_path": "experiments/experiment2/runs/G1_seed20261016_20261017T150812Z/ckpt100.pt",
+     "checkpoint_sha256": "0291957f0f41d5a568caedd921aafc1a32af2cac4aa15d74adbd144ad8827c12"
+    },
+    "20261017": {
+     "chosen": "ckpt100",
+     "macro_auroc_9_full_val": {
+      "ckpt50": 0.7435491876945142,
+      "ckpt100": 0.7484981471751129
+     },
+     "run_dir": "experiments/experiment2/runs/G1_seed20261017_20261017T203001Z",
+     "params": "experiments/experiment2/runs/scoring/params/G1-cls_seed20261017_ckpt100.json",
+     "checkpoint_path": "experiments/experiment2/runs/G1_seed20261017_20261017T203001Z/ckpt100.pt",
+     "checkpoint_sha256": "fe7fc537065487e46eda4b0461968bc0e0353a8ddf9fb1f3f88838146c915e1b"
+    }
+   },
+   "G4-cls": {
+    "20261015": {
+     "chosen": "ckpt100",
+     "macro_auroc_9_full_val": {
+      "ckpt50": 0.7392509153522911,
+      "ckpt100": 0.74567159905349
+     },
+     "run_dir": "experiments/experiment2/runs/G4_seed20261015_20261019T225221Z",
+     "params": "experiments/experiment2/runs/scoring/params/G4-cls_seed20261015_ckpt100.json",
+     "checkpoint_path": "experiments/experiment2/runs/G4_seed20261015_20261019T225221Z/ckpt100.pt",
+     "checkpoint_sha256": "f3480cb8ecb46acb7bb845c37418eb51bfeb3a5faf834d9ed7b638c98f626a75"
+    },
+    "20261016": {
+     "chosen": "ckpt100",
+     "macro_auroc_9_full_val": {
+      "ckpt50": 0.7374916630033614,
+      "ckpt100": 0.7442283681545631
+     },
+     "run_dir": "experiments/experiment2/runs/G4_seed20261016_20261020T030416Z",
+     "params": "experiments/experiment2/runs/scoring/params/G4-cls_seed20261016_ckpt100.json",
+     "checkpoint_path": "experiments/experiment2/runs/G4_seed20261016_20261020T030416Z/ckpt100.pt",
+     "checkpoint_sha256": "9e3563b33125e0870b7cde657a0f015adc93a7f6cdfa0ecf6793759ec54f2fac"
+    },
+    "20261017": {
+     "chosen": "ckpt100",
+     "macro_auroc_9_full_val": {
+      "ckpt50": 0.7391117317297444,
+      "ckpt100": 0.7436106844292114
+     },
+     "run_dir": "experiments/experiment2/runs/G4_seed20261017_20261020T072005Z",
+     "params": "experiments/experiment2/runs/scoring/params/G4-cls_seed20261017_ckpt100.json",
+     "checkpoint_path": "experiments/experiment2/runs/G4_seed20261017_20261020T072005Z/ckpt100.pt",
+     "checkpoint_sha256": "0ad9e742da1d33b477a1b27d108458e44cc33b0af3a3baacae5710465b3a0ae0"
+    }
+   }
+  }
+ },
+ "classifier_params": {
+  "C1": {
+   "path": "experiments/experiment2/predictions/C1_params_val.json",
+   "sha256": "4344ddc043076f0b0f3a9d7a3c0abf1508c2280256c336c0d5ce9a53a5632a13"
+  },
+  "C1-40": {
+   "path": "experiments/experiment2/predictions/C1-40_params_val.json",
+   "sha256": "58912366e58669f2b72ec1b7b82dd4a7c96487d4de0d70f402cd64984fdb7150"
+  },
+  "C2": {
+   "path": "experiments/experiment2/predictions/C2_params_val.json",
+   "sha256": "79dc4a79fc16a4a865f3860c2cad9843f9d2ece7c9ccf50acdccfdb7238ccc28"
+  },
+  "C3": {
+   "path": "experiments/experiment2/predictions/C3_params_val.json",
+   "sha256": "be25b41adf551604899c3aa33ebdd7261d7dc0bc7bdb28dec0b512029c458e8e"
+  },
+  "C4": {
+   "path": "experiments/experiment2/predictions/C4_params_val.json",
+   "sha256": "3582d37fd1683abe7a408553e5750a08dbade1b06f304935cf15fb054bfed489"
+  },
+  "C5": {
+   "path": "experiments/experiment2/predictions/C5_params_val.json",
+   "sha256": "61d4f1a8a2495d1f86f0be81e6a882620744132d90c17dc83ecdf18cc6c6d4b0"
+  },
+  "G1-cls": {
+   "path": "experiments/experiment2/predictions/G1-cls_params_val.json",
+   "sha256": "0b3b67b0fb4572003e7133cbccb9bf27f53c569cbcc9d80d3bc3a8d1cecb08bf"
+  },
+  "G4-cls": {
+   "path": "experiments/experiment2/predictions/G4-cls_params_val.json",
+   "sha256": "05561b41f45cf1380cc38b432bb29f414b8c6c249c24958c76f4ca3a6454e3eb"
+  }
+ },
+ "c4lab_label_manifests": {
+  "20261015": {
+   "path": "experiments/experiment2/runs/c4lab_labels_seed20261015/label_manifest.json",
+   "sha256": "9b78f845c51cf7df6594e5c3274c871ad6aea58f36d253bc4c7902d88f427e44"
+  },
+  "20261016": {
+   "path": "experiments/experiment2/runs/c4lab_labels_seed20261016/label_manifest.json",
+   "sha256": "f5cfed8002ed0f351af58a7273c926fa5c32b2d6609499f5c98041dcc8187bbf"
+  },
+  "20261017": {
+   "path": "experiments/experiment2/runs/c4lab_labels_seed20261017/label_manifest.json",
+   "sha256": "712420b4ce9abbf168d1d0746accd90fd1e54fc007589f5763c5b7221e835207"
+  }
+ },
+ "prompt_template_sha256": {
+  "ext_llavarad_query.txt": "a8fdae390a8d1c54c312aa1164ffccc35720b45679051e80bcb2b2c4b9ecbeb1",
+  "g0a_xraygpt.txt": "4043fa322b1684d6ed38d866902e122c19de72a321b892783d5c407a045245b3",
+  "g0a_xraygpt_nosystem.txt": "350602ea72d24d248dedb4260d3adcaa81e42e3efb4bcc78fa446e9b31ca3281",
+  "label_free.txt": "e632846ddb3ca35ea62ad891068c4b83dc9465e2c9efb3f04a4e36e9d7e933d3",
+  "label_injected.txt": "4f973a335f187f3ed39add3b0a4d907fb117399a8992db0befdf36281302a637",
+  "label_only.txt": "d17da007445b88f18886467a030a40c8573d5548f50ec02bac18d6118a958413",
+  "rag_injected.txt": "f78765da59e3812206829ef8c62fbda39b26e8244fb80bdcdaedf2ae40e895ae"
+ },
+ "decoding": {
+  "trained": "greedy, max_new_tokens 160, stop ###/EOS, bf16 non-quantised modules, batch 40, length bucketing, continuous loop (P3, P7, P8)",
+  "G0a": "greedy, 300 new tokens (P5)",
+  "EXT": "greedy, 256 new tokens, batch 1 (P5)"
+ },
+ "rag": {
+  "top_k": 3,
+  "chunking": "sentence600",
+  "selection": "experiments/experiment2/runs/scoring/selection/g5_rag_selection.json",
+  "selection_sha256": "f04a75fa345c1994b18d705b87201da157d2d87ff8cbb581466c5310e357f4fb"
+ },
+ "mdd": {
+  "path": "results/experiment2/mdd.json",
+  "sha256": "0d0ac49d38af482a7ccd4dfffac39dcc334e9d9e2a6d53dcdd3092fa61e92bd2"
+ },
+ "scorers": {
+  "chexbert": "StanfordAIMI/RRG_scorers@6646433b chexbert.pth sha256 6550703c\u2026",
+  "radgraph": "radgraph==0.1.18, model radgraph (RRG_scorers@6646433b, radgraph.tar.gz sha256 7808499d\u2026), reward partial (primary), simple/complete reported",
+  "green": "StanfordAIMI/GREEN-RadLlama2-7b@832389d5 (precision: user decision before Phase 7)"
+ },
+ "reductions": [
+  "R2",
+  "R3"
+ ],
+ "planned_test_accesses": [
+  {
+   "n": "1",
+   "kind": "cache",
+   "model": "ViT/Q-Former",
+   "seed": "-",
+   "what": "test feature cache (2,986 studies), separate directory (section 9.2)"
+  },
+  {
+   "n": "2",
+   "kind": "labels",
+   "model": "C4-lab",
+   "seed": "20261015",
+   "what": "C4-lab test labels at its val F1-max thresholds (injected prompts)"
+  },
+  {
+   "n": "3",
+   "kind": "labels",
+   "model": "C4-lab",
+   "seed": "20261016",
+   "what": "C4-lab test labels at its val F1-max thresholds (injected prompts)"
+  },
+  {
+   "n": "4",
+   "kind": "labels",
+   "model": "C4-lab",
+   "seed": "20261017",
+   "what": "C4-lab test labels at its val F1-max thresholds (injected prompts)"
+  },
+  {
+   "n": "5",
+   "kind": "cls_inference",
+   "model": "C1",
+   "seed": "20261015",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "6",
+   "kind": "cls_inference",
+   "model": "C1",
+   "seed": "20261016",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "7",
+   "kind": "cls_inference",
+   "model": "C1",
+   "seed": "20261017",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "8",
+   "kind": "cls_inference",
+   "model": "C1-40",
+   "seed": "20261015",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "9",
+   "kind": "cls_inference",
+   "model": "C1-40",
+   "seed": "20261016",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "10",
+   "kind": "cls_inference",
+   "model": "C1-40",
+   "seed": "20261017",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "11",
+   "kind": "cls_inference",
+   "model": "C2",
+   "seed": "20261015",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "12",
+   "kind": "cls_inference",
+   "model": "C2",
+   "seed": "20261016",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "13",
+   "kind": "cls_inference",
+   "model": "C2",
+   "seed": "20261017",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "14",
+   "kind": "cls_inference",
+   "model": "C3",
+   "seed": "20261015",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "15",
+   "kind": "cls_inference",
+   "model": "C3",
+   "seed": "20261016",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "16",
+   "kind": "cls_inference",
+   "model": "C3",
+   "seed": "20261017",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "17",
+   "kind": "cls_inference",
+   "model": "C4",
+   "seed": "20261015",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "18",
+   "kind": "cls_inference",
+   "model": "C4",
+   "seed": "20261016",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "19",
+   "kind": "cls_inference",
+   "model": "C4",
+   "seed": "20261017",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "20",
+   "kind": "cls_inference",
+   "model": "C5",
+   "seed": "20261015",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "21",
+   "kind": "cls_inference",
+   "model": "C5",
+   "seed": "20261016",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "22",
+   "kind": "cls_inference",
+   "model": "C5",
+   "seed": "20261017",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "23",
+   "kind": "cls_inference",
+   "model": "G1-cls",
+   "seed": "20261015",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "24",
+   "kind": "cls_inference",
+   "model": "G1-cls",
+   "seed": "20261016",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "25",
+   "kind": "cls_inference",
+   "model": "G1-cls",
+   "seed": "20261017",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "26",
+   "kind": "cls_inference",
+   "model": "G4-cls",
+   "seed": "20261015",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "27",
+   "kind": "cls_inference",
+   "model": "G4-cls",
+   "seed": "20261016",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "28",
+   "kind": "cls_inference",
+   "model": "G4-cls",
+   "seed": "20261017",
+   "what": "test probabilities at the frozen checkpoint (cls-selected for G1/G4-cls)"
+  },
+  {
+   "n": "29",
+   "kind": "generation",
+   "model": "G1",
+   "seed": "20261015",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "30",
+   "kind": "generation",
+   "model": "G1",
+   "seed": "20261016",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "31",
+   "kind": "generation",
+   "model": "G1",
+   "seed": "20261017",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "32",
+   "kind": "generation",
+   "model": "G0b",
+   "seed": "20261015",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "33",
+   "kind": "generation",
+   "model": "G0b",
+   "seed": "20261016",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "34",
+   "kind": "generation",
+   "model": "G0b",
+   "seed": "20261017",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "35",
+   "kind": "generation",
+   "model": "G2",
+   "seed": "20261015",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "36",
+   "kind": "generation",
+   "model": "G2",
+   "seed": "20261016",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "37",
+   "kind": "generation",
+   "model": "G2",
+   "seed": "20261017",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "38",
+   "kind": "generation",
+   "model": "G4",
+   "seed": "20261015",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "39",
+   "kind": "generation",
+   "model": "G4",
+   "seed": "20261016",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "40",
+   "kind": "generation",
+   "model": "G4",
+   "seed": "20261017",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "41",
+   "kind": "generation",
+   "model": "G3",
+   "seed": "20261015",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "42",
+   "kind": "generation",
+   "model": "G3",
+   "seed": "20261016",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "43",
+   "kind": "generation",
+   "model": "G3",
+   "seed": "20261017",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "44",
+   "kind": "generation",
+   "model": "G2+inj",
+   "seed": "20261015",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "45",
+   "kind": "generation",
+   "model": "G2+inj",
+   "seed": "20261016",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "46",
+   "kind": "generation",
+   "model": "G2+inj",
+   "seed": "20261017",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "47",
+   "kind": "generation",
+   "model": "G5 (3, sentence600)",
+   "seed": "20261015",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "48",
+   "kind": "generation",
+   "model": "G5 (3, sentence600)",
+   "seed": "20261016",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "49",
+   "kind": "generation",
+   "model": "G5 (3, sentence600)",
+   "seed": "20261017",
+   "what": "test generation at the selected checkpoint (P8 decoding)"
+  },
+  {
+   "n": "50",
+   "kind": "generation",
+   "model": "G0a",
+   "seed": "-",
+   "what": "released XRayGPT, P5 settings"
+  },
+  {
+   "n": "51",
+   "kind": "generation",
+   "model": "EXT",
+   "seed": "-",
+   "what": "LLaVA-Rad, P5 settings"
+  },
+  {
+   "n": "52",
+   "kind": "evaluation",
+   "model": "P-cls + classification family",
+   "seed": "all",
+   "what": "evaluate_predictions.py --split test --test-run (all classification rows in one evaluation)"
+  },
+  {
+   "n": "53",
+   "kind": "evaluation",
+   "model": "P-rep + report + external families",
+   "seed": "all",
+   "what": "evaluate_predictions.py --split test --test-run (all report rows in one evaluation)"
+  }
+ ],
+ "planned_test_access_count": 53
+}

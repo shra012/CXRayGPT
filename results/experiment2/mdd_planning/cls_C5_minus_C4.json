@@ -1,0 +1,359 @@
+{
+ "endpoint": "macro_auroc_9",
+ "labels": [
+  "Atelectasis",
+  "Cardiomegaly",
+  "Consolidation",
+  "Edema",
+  "Lung Opacity",
+  "No Finding",
+  "Pleural Effusion",
+  "Pneumonia",
+  "Support Devices"
+ ],
+ "alpha": 0.008333,
+ "power": 0.8,
+ "z_sum": 3.4798920707574,
+ "n_seeds": [
+  3,
+  3
+ ],
+ "bootstrap": {
+  "method": "patient-level cluster bootstrap",
+  "n_boot": 2000,
+  "seed": 20261015,
+  "n_patients": 3596,
+  "n_studies": 11218,
+  "draws": "np.random.default_rng(seed).integers(0, n_patients, size=(n_boot, n_patients)); patients = sorted unique subject_id",
+  "ci": "percentile, two-sided 95%"
+ },
+ "val": {
+  "auroc_a": 0.7750194096234934,
+  "auroc_b": 0.8158405141021231,
+  "delta_b_minus_a": 0.040821104478629744,
+  "sd_a": 0.003556309538560201,
+  "sd_b": 0.003156408227482253,
+  "sd_delta": 0.0019238549288495283,
+  "r_macro": 0.8422608118719764,
+  "n_dropped": 0,
+  "mdd": 0.006694807512191016,
+  "label_delta_correlation_mean_offdiag": 0.0682899349360355
+ },
+ "per_label": {
+  "Atelectasis": {
+   "auroc_a": 0.7485879163926481,
+   "auroc_b": 0.7923349856530857,
+   "sd_delta_val": 0.004285104339550386,
+   "mdd_val": 0.014911700613569513,
+   "r_auroc": 0.786412678019819,
+   "r_scores": 0.7390900148670427,
+   "val_n_pos": 2126,
+   "val_n_neg": 9092
+  },
+  "Cardiomegaly": {
+   "auroc_a": 0.7414705365080897,
+   "auroc_b": 0.7909656871868668,
+   "sd_delta_val": 0.00466494860798949,
+   "mdd_val": 0.016233517671433394,
+   "r_auroc": 0.7931381553834085,
+   "r_scores": 0.735618802536917,
+   "val_n_pos": 2134,
+   "val_n_neg": 9084
+  },
+  "Consolidation": {
+   "auroc_a": 0.7596185934701758,
+   "auroc_b": 0.8003146573646096,
+   "sd_delta_val": 0.006914397759428992,
+   "mdd_val": 0.02406135793709968,
+   "r_auroc": 0.8432637483326576,
+   "r_scores": 0.7973242432825679,
+   "val_n_pos": 499,
+   "val_n_neg": 10719
+  },
+  "Edema": {
+   "auroc_a": 0.8276482346077868,
+   "auroc_b": 0.8737709208222278,
+   "sd_delta_val": 0.005427441374033031,
+   "mdd_val": 0.018886910201998192,
+   "r_auroc": 0.765037927315596,
+   "r_scores": 0.7349948036756677,
+   "val_n_pos": 1311,
+   "val_n_neg": 9907
+  },
+  "Lung Opacity": {
+   "auroc_a": 0.7089125170024202,
+   "auroc_b": 0.738360233673664,
+   "sd_delta_val": 0.0039048186450339386,
+   "mdd_val": 0.013588347440599257,
+   "r_auroc": 0.8445199789924973,
+   "r_scores": 0.7740110954163422,
+   "val_n_pos": 2387,
+   "val_n_neg": 8831
+  },
+  "No Finding": {
+   "auroc_a": 0.8198879265585163,
+   "auroc_b": 0.8507049061893057,
+   "sd_delta_val": 0.002574592456379431,
+   "mdd_val": 0.008959303874386598,
+   "r_auroc": 0.8668374142771327,
+   "r_scores": 0.8160189704164535,
+   "val_n_pos": 3996,
+   "val_n_neg": 7222
+  },
+  "Pleural Effusion": {
+   "auroc_a": 0.8429552338902232,
+   "auroc_b": 0.9001942258636436,
+   "sd_delta_val": 0.003463206898357653,
+   "mdd_val": 0.012051586224987126,
+   "r_auroc": 0.7885789908504287,
+   "r_scores": 0.6991587744524734,
+   "val_n_pos": 2542,
+   "val_n_neg": 8676
+  },
+  "Pneumonia": {
+   "auroc_a": 0.6658901781255526,
+   "auroc_b": 0.6985492331932526,
+   "sd_delta_val": 0.00781717628115248,
+   "mdd_val": 0.027202929756495336,
+   "r_auroc": 0.7558081357296415,
+   "r_scores": 0.6928102711817504,
+   "val_n_pos": 771,
+   "val_n_neg": 10447
+  },
+  "Support Devices": {
+   "auroc_a": 0.8602035500560284,
+   "auroc_b": 0.897369776972452,
+   "sd_delta_val": 0.0025998564600879528,
+   "mdd_val": 0.00904721988056747,
+   "r_auroc": 0.8264954502608647,
+   "r_scores": 0.7647678683012384,
+   "val_n_pos": 3100,
+   "val_n_neg": 8118
+  }
+ },
+ "target": {
+  "n_studies": 2986,
+  "n_patients": 289,
+  "m_star": 22.243804420629605,
+  "projection": {
+   "iid": {
+    "sd_delta_macro": 0.003286569275525236,
+    "mdd": 0.011436906361895162,
+    "per_label_variance_scale": {
+     "Atelectasis": 3.2467038339544954,
+     "Cardiomegaly": 2.8066934108531183,
+     "Consolidation": 2.6769740853340585,
+     "Edema": 2.0918227886827045,
+     "Lung Opacity": 2.7222923185375514,
+     "No Finding": 6.976133278285743,
+     "Pleural Effusion": 2.7150408069731444,
+     "Pneumonia": 2.5703358164715526,
+     "Support Devices": 3.0587976079593937
+    },
+    "per_label_mdd": {
+     "Atelectasis": 0.026868814968041048,
+     "Cardiomegaly": 0.027196318940122297,
+     "Consolidation": 0.03936789713176355,
+     "Edema": 0.02731639351446015,
+     "Lung Opacity": 0.02241991809465859,
+     "No Finding": 0.02366364554553597,
+     "Pleural Effusion": 0.019857857644924176,
+     "Pneumonia": 0.0436124630058752,
+     "Support Devices": 0.01582306150961971
+    }
+   },
+   "deff": {
+    "sd_delta_macro": 0.0038152217436717775,
+    "mdd": 0.01327655989398464,
+    "per_label_variance_scale": {
+     "Atelectasis": 2.2873328289508206,
+     "Cardiomegaly": 4.205253849138291,
+     "Consolidation": 2.494874945400407,
+     "Edema": 4.0307178814252325,
+     "Lung Opacity": 2.6208822460762207,
+     "No Finding": 17.60667718185142,
+     "Pleural Effusion": 3.1572300441997863,
+     "Pneumonia": 3.137261342959713,
+     "Support Devices": 2.7218984222129126
+    },
+    "per_label_mdd": {
+     "Atelectasis": 0.022552352821552542,
+     "Cardiomegaly": 0.033289613016057824,
+     "Consolidation": 0.03800533146133039,
+     "Edema": 0.03791858447471307,
+     "Lung Opacity": 0.02199836467746114,
+     "No Finding": 0.03759351789378213,
+     "Pleural Effusion": 0.021413976699740857,
+     "Pneumonia": 0.04818268850640938,
+     "Support Devices": 0.014926263437116647
+    }
+   }
+  },
+  "mdd_target_conservative": 0.01327655989398464,
+  "analytic_per_label_hanley_mcneil": {
+   "Atelectasis": {
+    "r": 0.786412678019819,
+    "mdd_iid": 0.02586547696644616,
+    "mdd_clustered": 0.04198408067227781
+   },
+   "Cardiomegaly": {
+    "r": 0.7931381553834085,
+    "mdd_iid": 0.023762183304294096,
+    "mdd_clustered": 0.05914865646399217
+   },
+   "Consolidation": {
+    "r": 0.8432637483326576,
+    "mdd_iid": 0.0395084690950167,
+    "mdd_clustered": 0.06033749222043876
+   },
+   "Edema": {
+    "r": 0.765037927315596,
+    "mdd_iid": 0.023450924203182576,
+    "mdd_clustered": 0.06941665804992252
+   },
+   "Lung Opacity": {
+    "r": 0.8445199789924973,
+    "mdd_iid": 0.02027004640763596,
+    "mdd_clustered": 0.03797563733285921
+   },
+   "No Finding": {
+    "r": 0.8668374142771327,
+    "mdd_iid": 0.02032716944649689,
+    "mdd_clustered": 0.03229298743705106
+   },
+   "Pleural Effusion": {
+    "r": 0.7885789908504287,
+    "mdd_iid": 0.017479127673963635,
+    "mdd_clustered": 0.053333362193747944
+   },
+   "Pneumonia": {
+    "r": 0.7558081357296415,
+    "mdd_iid": 0.04254063232114358,
+    "mdd_clustered": 0.06295007059891726
+   },
+   "Support Devices": {
+    "r": 0.8264954502608647,
+    "mdd_iid": 0.014994758481232176,
+    "mdd_clustered": 0.03956700521903857
+   }
+  },
+  "note": "target labels and patient ids only; no target-split predictions used"
+ },
+ "model_a": "C4",
+ "model_b": "C5",
+ "seeds": [
+  20261015,
+  20261016,
+  20261017
+ ],
+ "val_population": {
+  "split": "val",
+  "where": [],
+  "exclude_all_blank": false,
+  "study_list_applied": false,
+  "n_studies": 11218,
+  "n_patients": 3596,
+  "study_list": null
+ },
+ "test_accesses_logged_for_experiment_at_computation": 0,
+ "runtime_seconds": 24.57,
+ "record": {
+  "record_version": 1,
+  "harness_version": "0.1.0",
+  "timestamp_utc": "2026-10-23T17:18:56Z",
+  "experiment": "experiment2",
+  "analysis": "mdd",
+  "model_id": [
+   "C4",
+   "C5"
+  ],
+  "split": "val",
+  "seeds": [
+   20261015,
+   20261016,
+   20261017
+  ],
+  "code": {
+   "git_commit": "3db794e17d246b5f10284969e4b4074e85bcbad5",
+   "git_dirty": false
+  },
+  "data": {
+   "manifest_path": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/locked_cohort/manifest.csv",
+   "manifest_sha256": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+   "manifest_sha256_expected": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+   "manifest_verified": true,
+   "protocol_sha256": "e5ee350c99c282a70831ad205fda80bbb033254ba46ae20d83423e5adca3742f",
+   "protocol_verified": true,
+   "study_list": null
+  },
+  "model_and_run_setup": {
+   "run_configs": [],
+   "incomplete_fields": [
+    "checkpoint_path",
+    "checkpoint_sha256",
+    "base_model",
+    "seed",
+    "dataloader_seed",
+    "hardware",
+    "precision",
+    "train_batch_size",
+    "inference_batch_size",
+    "image_preprocessing"
+   ]
+  },
+  "evaluation": {
+   "bootstrap": null,
+   "calibration_method": null,
+   "params_sha256": null,
+   "scorers": {},
+   "evaluation_script_sha256": {
+    "xraybench/__init__.py": "ba059ad7c56348a48ea9079770e54f0df6a1cde9e637ea657ad1868897a6d920",
+    "xraybench/metrics.py": "80892a1c078a4bc8a412455e06df90bf254e17a14258d902132b7288f3c7615b",
+    "xraybench/stats.py": "8bcfa1560696d65c22f1d5c54bc012b784cb42f63ef08061de5f64f7c0953a17",
+    "xraybench/report_metrics.py": "5d5d1eee6230fd9562b67ddd0fa0ceffc90751a59ffd25c1ae6e3533c2e80c1c",
+    "xraybench/evaluate.py": "a275d68a2b1963c213ae77bd58ee2a22c8a47d72e052636f45cf66838a19fa2a",
+    "xraybench/radgraph_scorer.py": "0242a43e4137c5c45cf1659af8d74ed6ab35f3a352aeb3c7181c7726ad45a429",
+    "xraybench/green_scorer.py": "7b0098c6b0689104d41a8da4a7b223c6e2deb95c4c8a3ed8d23cd2950fda01b1",
+    "scripts/evaluate_predictions.py": "95714183af516045225637c300a7b73bf7dea94b3c7e51218a8bfdd479f40191"
+   },
+   "inputs_sha256": {
+    "experiments/experiment2/predictions/C4_val_seeds3.csv": "47eed418b1163b8bdc3e8742ecc345fe95f263eb5f7e2387e582fe140bcc4018",
+    "experiments/experiment2/predictions/C5_val_seeds3.csv": "ab4f23767d78d5b62ee1a693bbc9e8782abb3a33bcdfafb20f322dd974b228a7"
+   },
+   "config_hash": "5a2e3c5667a13d0400b23d2e29e787d2cc72a31ac9af2e915d6ef038299996f3",
+   "args": {
+    "cmd": "mdd",
+    "endpoint": "macro_auroc_9",
+    "a": "experiments/experiment2/predictions/C4_val_seeds3.csv",
+    "b": "experiments/experiment2/predictions/C5_val_seeds3.csv",
+    "gen_labels_a": null,
+    "gen_labels_b": null,
+    "ref_labels": null,
+    "alpha": 0.008333,
+    "experiment": "experiment2",
+    "manifest": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/locked_cohort/manifest.csv",
+    "allow_manifest_mismatch": false,
+    "n_boot": 2000,
+    "boot_seed": 20261015,
+    "target_structure": "test",
+    "out": "results/experiment2/mdd_planning/cls_C5_minus_C4.json",
+    "runs_jsonl": null,
+    "test_access_log": "/home/shravan/Workspace/XRayGpt/experiments/test_access_log.csv",
+    "study_list": null,
+    "study_list_checksums": "/home/shravan/Workspace/XRayGpt/experiments/experiment2/subsets/checksums.sha256"
+   },
+   "evaluation_host": {
+    "host": "SJSUADI",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.7",
+    "cpu_count": 20,
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "cuda_visible_devices": "",
+    "device": "cpu"
+   },
+   "test_access_id": null,
+   "results_json": "results/experiment2/mdd_planning/cls_C5_minus_C4.json"
+  }
+ }
+}

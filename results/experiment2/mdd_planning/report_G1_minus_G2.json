@@ -1,0 +1,190 @@
+{
+ "endpoint": "chexbert_micro_f1_14",
+ "alpha": 0.01,
+ "power": 0.8,
+ "z_sum": 3.4174505371218147,
+ "bootstrap": {
+  "method": "patient-level cluster bootstrap",
+  "n_boot": 2000,
+  "seed": 20261015,
+  "n_patients": 798,
+  "n_studies": 2500,
+  "draws": "np.random.default_rng(seed).integers(0, n_patients, size=(n_boot, n_patients)); patients = sorted unique subject_id",
+  "ci": "percentile, two-sided 95%"
+ },
+ "val": {
+  "point_a": 0.2982826031153201,
+  "point_b": 0.35208621577176286,
+  "delta_b_minus_a": 0.053803612656442734,
+  "sd_a": 0.009837220765042148,
+  "sd_b": 0.009161535015190118,
+  "sd_delta": 0.006093941664815031,
+  "r": 0.7965050569871953,
+  "n_dropped": 0,
+  "mdd": 0.020825744215611133,
+  "n_studies": 2500,
+  "n_patients": 798,
+  "m_star": 9.7928,
+  "icc": {
+   "delta_influence": 0.1153651655899831,
+   "label": 0.31875399864023735
+  }
+ },
+ "target": {
+  "n_studies": 2986,
+  "n_patients": 289,
+  "m_star": 22.243804420629605,
+  "projection": {
+   "delta_influence": {
+    "icc": 0.1153651655899831,
+    "deff_val": 2.0143828279996034,
+    "deff_target": 3.450795014747149,
+    "n_eff_val": 1241.0749164708884,
+    "n_eff_target": 865.3078456527195,
+    "se_delta_target": 0.007298136315314299,
+    "mdd": 0.024941019870759074
+   },
+   "label": {
+    "icc": 0.31875399864023735,
+    "deff_val": 3.802740159243879,
+    "deff_target": 7.7715476054068375,
+    "n_eff_val": 657.4206743847283,
+    "n_eff_target": 384.22205609633966,
+    "se_delta_target": 0.007971293967668906,
+    "mdd": 0.027241502851365985
+   }
+  },
+  "mdd_target_conservative": 0.027241502851365985,
+  "note": "target patient ids only; no target-split predictions or labels used"
+ },
+ "model_a": "G2",
+ "model_b": "G1",
+ "seeds": [
+  20261015,
+  20261016,
+  20261017
+ ],
+ "val_population": {
+  "split": "val",
+  "where": [],
+  "exclude_all_blank": false,
+  "study_list_applied": true,
+  "n_studies": 2500,
+  "n_patients": 798,
+  "study_list": {
+   "path": "experiments/experiment2/subsets/val_selection_subset.csv",
+   "sha256": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03",
+   "checksums_path": "/home/shravan/Workspace/XRayGpt/experiments/experiment2/subsets/checksums.sha256",
+   "n_listed": 2500
+  }
+ },
+ "reference": "CheXbert labels of target_original, U-Zero",
+ "test_accesses_logged_for_experiment_at_computation": 0,
+ "runtime_seconds": 1.25,
+ "record": {
+  "record_version": 1,
+  "harness_version": "0.1.0",
+  "timestamp_utc": "2026-10-23T17:16:59Z",
+  "experiment": "experiment2",
+  "analysis": "mdd_report",
+  "model_id": [
+   "G2",
+   "G1"
+  ],
+  "split": "val",
+  "seeds": [
+   20261015,
+   20261016,
+   20261017
+  ],
+  "code": {
+   "git_commit": "3db794e17d246b5f10284969e4b4074e85bcbad5",
+   "git_dirty": false
+  },
+  "data": {
+   "manifest_path": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/locked_cohort/manifest.csv",
+   "manifest_sha256": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+   "manifest_sha256_expected": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+   "manifest_verified": true,
+   "protocol_sha256": "e5ee350c99c282a70831ad205fda80bbb033254ba46ae20d83423e5adca3742f",
+   "protocol_verified": true,
+   "study_list": {
+    "path": "experiments/experiment2/subsets/val_selection_subset.csv",
+    "sha256": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03",
+    "checksums_path": "/home/shravan/Workspace/XRayGpt/experiments/experiment2/subsets/checksums.sha256",
+    "n_listed": 2500
+   }
+  },
+  "model_and_run_setup": {
+   "run_configs": [],
+   "incomplete_fields": [
+    "checkpoint_path",
+    "checkpoint_sha256",
+    "base_model",
+    "seed",
+    "dataloader_seed",
+    "hardware",
+    "precision",
+    "train_batch_size",
+    "inference_batch_size",
+    "image_preprocessing"
+   ]
+  },
+  "evaluation": {
+   "bootstrap": null,
+   "calibration_method": null,
+   "params_sha256": null,
+   "scorers": {},
+   "evaluation_script_sha256": {
+    "xraybench/__init__.py": "ba059ad7c56348a48ea9079770e54f0df6a1cde9e637ea657ad1868897a6d920",
+    "xraybench/metrics.py": "80892a1c078a4bc8a412455e06df90bf254e17a14258d902132b7288f3c7615b",
+    "xraybench/stats.py": "8bcfa1560696d65c22f1d5c54bc012b784cb42f63ef08061de5f64f7c0953a17",
+    "xraybench/report_metrics.py": "5d5d1eee6230fd9562b67ddd0fa0ceffc90751a59ffd25c1ae6e3533c2e80c1c",
+    "xraybench/evaluate.py": "a275d68a2b1963c213ae77bd58ee2a22c8a47d72e052636f45cf66838a19fa2a",
+    "xraybench/radgraph_scorer.py": "0242a43e4137c5c45cf1659af8d74ed6ab35f3a352aeb3c7181c7726ad45a429",
+    "xraybench/green_scorer.py": "7b0098c6b0689104d41a8da4a7b223c6e2deb95c4c8a3ed8d23cd2950fda01b1",
+    "scripts/evaluate_predictions.py": "95714183af516045225637c300a7b73bf7dea94b3c7e51218a8bfdd479f40191"
+   },
+   "inputs_sha256": {
+    "experiments/experiment2/runs/scoring/merged/G2_valsel_seeds3_chexbert.csv": "f61923139b8037562a04bd41b0eb5c7a3d5d8c324a24746f0df7789e0d2ca4b1",
+    "experiments/experiment2/runs/scoring/merged/G1_valsel_seeds3_chexbert.csv": "29ff77d3e319f31fcb9dd05d9efd2db128570cb06a4d776f564d0c977d70ac42",
+    "experiments/experiment2/runs/scoring/chexbert/ref_target_original_val.csv": "c6e8097d8a15f68f9573ff09189d4d22591e48e53ffe086363451c27d52e5013",
+    "experiments/experiment2/subsets/val_selection_subset.csv": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03"
+   },
+   "config_hash": "8bcf1ff3777dfb3033429e43f887266ba6a198e4cdfcf49f9b7f2cc8e87c4e7c",
+   "args": {
+    "cmd": "mdd",
+    "endpoint": "chexbert_micro_f1_14",
+    "a": null,
+    "b": null,
+    "gen_labels_a": "experiments/experiment2/runs/scoring/merged/G2_valsel_seeds3_chexbert.csv",
+    "gen_labels_b": "experiments/experiment2/runs/scoring/merged/G1_valsel_seeds3_chexbert.csv",
+    "ref_labels": "experiments/experiment2/runs/scoring/chexbert/ref_target_original_val.csv",
+    "alpha": 0.01,
+    "experiment": "experiment2",
+    "manifest": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/locked_cohort/manifest.csv",
+    "allow_manifest_mismatch": false,
+    "n_boot": 2000,
+    "boot_seed": 20261015,
+    "target_structure": "test",
+    "out": "results/experiment2/mdd_planning/report_G1_minus_G2.json",
+    "runs_jsonl": null,
+    "test_access_log": "/home/shravan/Workspace/XRayGpt/experiments/test_access_log.csv",
+    "study_list": "experiments/experiment2/subsets/val_selection_subset.csv",
+    "study_list_checksums": "/home/shravan/Workspace/XRayGpt/experiments/experiment2/subsets/checksums.sha256"
+   },
+   "evaluation_host": {
+    "host": "SJSUADI",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.7",
+    "cpu_count": 20,
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "cuda_visible_devices": "",
+    "device": "cpu"
+   },
+   "test_access_id": null,
+   "results_json": "results/experiment2/mdd_planning/report_G1_minus_G2.json"
+  }
+ }
+}

@@ -1,0 +1,179 @@
+{
+ "endpoint": "chexbert_micro_f1_14",
+ "alpha": 0.025,
+ "power": 0.8,
+ "z_sum": 3.083023961177861,
+ "bootstrap": {
+  "method": "patient-level cluster bootstrap",
+  "n_boot": 2000,
+  "seed": 20261015,
+  "n_patients": 3596,
+  "n_studies": 11218,
+  "draws": "np.random.default_rng(seed).integers(0, n_patients, size=(n_boot, n_patients)); patients = sorted unique subject_id",
+  "ci": "percentile, two-sided 95%"
+ },
+ "val": {
+  "point_a": 0.31282232155965684,
+  "point_b": 0.3567382100634224,
+  "delta_b_minus_a": 0.04391588850376554,
+  "sd_a": 0.004903199383660719,
+  "sd_b": 0.00476451217662889,
+  "sd_delta": 0.0027160656764606125,
+  "r": 0.8425224222977348,
+  "n_dropped": 0,
+  "mdd": 0.008373695560660824,
+  "n_studies": 11218,
+  "n_patients": 3596,
+  "m_star": 9.906935282581566,
+  "icc": {
+   "delta_influence": 0.07624696833869092,
+   "label": 0.35773707374696867
+  }
+ },
+ "target": {
+  "n_studies": 2986,
+  "n_patients": 289,
+  "m_star": 22.243804420629605,
+  "projection": {
+   "delta_influence": {
+    "icc": 0.07624696833869092,
+    "deff_val": 1.679126812485766,
+    "deff_target": 2.6197756830530876,
+    "n_eff_val": 6680.853355794469,
+    "n_eff_target": 1139.7922422579763,
+    "se_delta_target": 0.006575721154036425,
+    "mdd": 0.020273105879918436
+   },
+   "label": {
+    "icc": 0.35773707374696867,
+    "deff_val": 4.1863409640443585,
+    "deff_target": 8.59969642868895,
+    "n_eff_val": 2679.6670639943445,
+    "n_eff_target": 347.2215588957975,
+    "se_delta_target": 0.007545314476448573,
+    "mdd": 0.02326238532551314
+   }
+  },
+  "mdd_target_conservative": 0.02326238532551314,
+  "note": "target patient ids only; no target-split predictions or labels used"
+ },
+ "model_a": "G0b",
+ "model_b": "G1",
+ "seeds": [
+  20261015,
+  20261016,
+  20261017
+ ],
+ "val_population": {
+  "split": "val",
+  "where": [],
+  "exclude_all_blank": false,
+  "study_list_applied": false,
+  "n_studies": 11218,
+  "n_patients": 3596,
+  "study_list": null
+ },
+ "reference": "CheXbert labels of target_original, U-Zero",
+ "test_accesses_logged_for_experiment_at_computation": 0,
+ "runtime_seconds": 1.75,
+ "record": {
+  "record_version": 1,
+  "harness_version": "0.1.0",
+  "timestamp_utc": "2026-10-23T17:16:57Z",
+  "experiment": "experiment2",
+  "analysis": "mdd_report",
+  "model_id": [
+   "G0b",
+   "G1"
+  ],
+  "split": "val",
+  "seeds": [
+   20261015,
+   20261016,
+   20261017
+  ],
+  "code": {
+   "git_commit": "3db794e17d246b5f10284969e4b4074e85bcbad5",
+   "git_dirty": false
+  },
+  "data": {
+   "manifest_path": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/locked_cohort/manifest.csv",
+   "manifest_sha256": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+   "manifest_sha256_expected": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+   "manifest_verified": true,
+   "protocol_sha256": "e5ee350c99c282a70831ad205fda80bbb033254ba46ae20d83423e5adca3742f",
+   "protocol_verified": true,
+   "study_list": null
+  },
+  "model_and_run_setup": {
+   "run_configs": [],
+   "incomplete_fields": [
+    "checkpoint_path",
+    "checkpoint_sha256",
+    "base_model",
+    "seed",
+    "dataloader_seed",
+    "hardware",
+    "precision",
+    "train_batch_size",
+    "inference_batch_size",
+    "image_preprocessing"
+   ]
+  },
+  "evaluation": {
+   "bootstrap": null,
+   "calibration_method": null,
+   "params_sha256": null,
+   "scorers": {},
+   "evaluation_script_sha256": {
+    "xraybench/__init__.py": "ba059ad7c56348a48ea9079770e54f0df6a1cde9e637ea657ad1868897a6d920",
+    "xraybench/metrics.py": "80892a1c078a4bc8a412455e06df90bf254e17a14258d902132b7288f3c7615b",
+    "xraybench/stats.py": "8bcfa1560696d65c22f1d5c54bc012b784cb42f63ef08061de5f64f7c0953a17",
+    "xraybench/report_metrics.py": "5d5d1eee6230fd9562b67ddd0fa0ceffc90751a59ffd25c1ae6e3533c2e80c1c",
+    "xraybench/evaluate.py": "a275d68a2b1963c213ae77bd58ee2a22c8a47d72e052636f45cf66838a19fa2a",
+    "xraybench/radgraph_scorer.py": "0242a43e4137c5c45cf1659af8d74ed6ab35f3a352aeb3c7181c7726ad45a429",
+    "xraybench/green_scorer.py": "7b0098c6b0689104d41a8da4a7b223c6e2deb95c4c8a3ed8d23cd2950fda01b1",
+    "scripts/evaluate_predictions.py": "95714183af516045225637c300a7b73bf7dea94b3c7e51218a8bfdd479f40191"
+   },
+   "inputs_sha256": {
+    "experiments/experiment2/runs/scoring/merged/G0b_valfull_seeds3_chexbert.csv": "a8fedd786799cc2d5d4019c8307eb33b862805812ab0b7a30f82d152bd8776b4",
+    "experiments/experiment2/runs/scoring/merged/G1_valfull_seeds3_chexbert.csv": "8003f053b0adc4ca821860cbcd5c34fbde25927074c23d5d58ea1fd5e67f9759",
+    "experiments/experiment2/runs/scoring/chexbert/ref_target_original_val.csv": "c6e8097d8a15f68f9573ff09189d4d22591e48e53ffe086363451c27d52e5013"
+   },
+   "config_hash": "90b9d9ad30b33e8d5ac7345475ffae06fc449c949c230af66156d453704ee5da",
+   "args": {
+    "cmd": "mdd",
+    "endpoint": "chexbert_micro_f1_14",
+    "a": null,
+    "b": null,
+    "gen_labels_a": "experiments/experiment2/runs/scoring/merged/G0b_valfull_seeds3_chexbert.csv",
+    "gen_labels_b": "experiments/experiment2/runs/scoring/merged/G1_valfull_seeds3_chexbert.csv",
+    "ref_labels": "experiments/experiment2/runs/scoring/chexbert/ref_target_original_val.csv",
+    "alpha": 0.025,
+    "experiment": "experiment2",
+    "manifest": "/home/shravan/Workspace/XRayGpt/experiments/experiment1/locked_cohort/manifest.csv",
+    "allow_manifest_mismatch": false,
+    "n_boot": 2000,
+    "boot_seed": 20261015,
+    "target_structure": "test",
+    "out": "results/experiment2/mdd_prep.json",
+    "runs_jsonl": null,
+    "test_access_log": "/home/shravan/Workspace/XRayGpt/experiments/test_access_log.csv",
+    "study_list": null,
+    "study_list_checksums": "/home/shravan/Workspace/XRayGpt/experiments/experiment2/subsets/checksums.sha256"
+   },
+   "evaluation_host": {
+    "host": "SJSUADI",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.7",
+    "cpu_count": 20,
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "cuda_visible_devices": "",
+    "device": "cpu"
+   },
+   "test_access_id": null,
+   "results_json": "results/experiment2/mdd_prep.json"
+  }
+ }
+}
