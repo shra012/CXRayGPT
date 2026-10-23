@@ -28,7 +28,10 @@ Reductions (DESIGN.md section 10): R2 and R3 are applied by default; R1 is NOT a
 sentence600; R3 = external pipeline checks on 200 studies. ``--without R2`` (etc.) restores
 the unreduced plan for that item.
 
-Nothing here reads or writes the test split. Phase 7 is a printed plan only (``test-plan``).
+Phases 5-6 never read the test split. Phase 7 (``run --phase phase7_preflight`` on val, then
+``run --phase phase7_test`` once; ``scripts/run_phase7_test.sh``) executes exactly the 53 planned
+test accesses of ``ANALYSIS_FREEZE.json`` (verified before anything runs), with no automatic retry:
+see the "Phase 7" section below.
 """
 from __future__ import annotations
 
@@ -127,6 +130,8 @@ class Job:
     blocked: Optional[str] = None       # dry-run placeholder: depends on a not-yet-existing output
     require_finished: bool = False      # the first output is a JSON record that must contain finished_utc
     extra_env: Dict[str, str] = field(default_factory=dict)
+    done_key: str = "finished_utc"      # the JSON key that marks completion (feature caches: "complete")
+    access: Optional[Dict[str, str]] = None   # Phase 7: the planned test access this job performs (n, kind, ...)
 
     def python(self) -> str:
         return PY["base"] if self.env == "self" else PY[self.env]
@@ -139,7 +144,7 @@ class Job:
              "PYTHONUNBUFFERED": "1"}
         # P12: allocator setting only (no numerical change); torch >= 2.0 envs only, since the
         # xraygpt env (torch 1.12) rejects the option at import time
-        if self.resource == "gpu" and self.env in ("xrb-llm", "self"):
+        if self.resource == "gpu" and self.env in ("xrb-llm", "self", "base"):
             e["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
         e.update(self.extra_env)
         return e
@@ -153,7 +158,7 @@ class Job:
             return False
         if self.require_finished:
             try:
-                return bool(json.loads(Path(self.outputs[0]).read_text()).get("finished_utc"))
+                return bool(json.loads(Path(self.outputs[0]).read_text()).get(self.done_key))
             except (OSError, ValueError):
                 return False
         return True
@@ -266,6 +271,7 @@ class Ctx:
     reductions: Tuple[str, ...]
     allow_partial: bool = False
     missing: List[str] = field(default_factory=list)
+    resume_approved: Optional[str] = None
 
 
 def _run_dir(ctx: Ctx, v: str, s: int) -> Optional[Path]:
@@ -563,13 +569,22 @@ class Runner:
     def __init__(self, phase: str, ctx: Ctx, dry_run: bool, logs: Path = LOGS,
                  gpu_mem: Callable[[], Optional[int]] = gpu_mem_used,
                  phase4_busy: Callable[[], bool] = phase4_running, idle_wait_s: int = IDLE_WAIT_S,
-                 vram_limit: int = VRAM_LIMIT_MIB, monitor_interval: float = MONITOR_INTERVAL_S):
+                 vram_limit: int = VRAM_LIMIT_MIB, monitor_interval: float = MONITOR_INTERVAL_S,
+                 no_retry: bool = False, resume_approved: Optional[str] = None, rerun_access: Sequence[int] = (),
+                 test_access_log: Optional[Path] = None, failure_path: Optional[Path] = None):
         self.phase, self.ctx, self.dry = phase, ctx, dry_run
         self.logs = Path(logs)
         self.status_path = self.logs / f"{phase}_queue.status"
         self.gpu_mem, self.phase4_busy = gpu_mem, phase4_busy
         self.idle_wait_s, self.vram_limit, self.monitor_interval = idle_wait_s, vram_limit, monitor_interval
         self.child: Optional[subprocess.Popen] = None
+        # Phase 7 (no automatic retry): a second start needs a documented approval; a test access that
+        # is already in the log is never repeated unless its number is listed explicitly.
+        self.no_retry, self.resume_approved = no_retry, resume_approved
+        self.rerun_access = {int(n) for n in rerun_access}
+        self.test_access_log = Path(test_access_log) if test_access_log else TEST_ACCESS_LOG
+        self.failure_path = failure_path
+        self.current: Optional[Job] = None
 
     def status(self, msg: str):
         line = f"{msg} {utc()}"
@@ -581,7 +596,23 @@ class Runner:
 
     def stop(self, reason: str):
         self.status(f"STOPPED reason={reason}")
+        self.record_failure(reason)
         raise Stop(reason)
+
+    def record_failure(self, reason: str) -> None:
+        """Phase 7: the first failure stops the queue and is written down (no automatic retry)."""
+        if self.dry or not self.failure_path:
+            return
+        job = self.current
+        rec = {"phase": self.phase, "stopped_utc": utc(), "reason": reason,
+               "job": job.id if job else None, "access": job.access if job else None,
+               "log": rel(self.logs / f"{self.phase}_{job.id}.log") if job else None,
+               "access_logged_for_this_job": bool(job and job.access and
+                                                  logged_access_numbers(self.test_access_log).get(int(job.access["n"]))),
+               "rule": "no automatic retry: a rerun needs a documented bug, a DEVIATIONS.md entry and user approval "
+                       "(then: run --phase phase7_test --resume-approved <deviation id> [--rerun-access <n>])"}
+        Path(self.failure_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(self.failure_path).write_text(json.dumps(rec, indent=1))
 
     def wait_gpu_idle(self):
         if self.phase4_busy():
@@ -612,7 +643,8 @@ class Runner:
                     peak["smi"] = max(peak["smi"], m)
 
         mon = threading.Thread(target=monitor, daemon=True) if job.resource == "gpu" else None
-        self.status(f"START {job.id} log={rel(log)}")
+        self.status(f"START {job.id} log={rel(log)}" + (f" access={job.access['n']}/{PLANNED_TEST_ACCESSES}"
+                                                         if job.access else ""))
         t0 = time.time()
         env = {**os.environ, **job.env_vars()}
         with open(log, "w") as fh:
@@ -644,7 +676,8 @@ class Runner:
 
     def print_job(self, i: int, job: Job):
         state = "skip" if job.done() else ("blocked" if job.blocked else job.resource)
-        print(f"{i:<4} {state:<8} {job.id}")
+        acc = f"  [test access {job.access['n']}/{PLANNED_TEST_ACCESSES}: {job.access['kind']}]" if job.access else ""
+        print(f"{i:<4} {state:<8} {job.id}{acc}")
         print(f"     {job.desc}")
         if job.blocked and not job.done():
             print(f"     (planned; {job.blocked})")
@@ -662,6 +695,15 @@ class Runner:
                 return 75
             for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
                 signal.signal(sig, self._on_signal)
+        if not self.dry and self.no_retry and self.status_path.exists() and self.status_path.stat().st_size:
+            if not self.resume_approved:
+                self.status("REFUSED reason=previous_queue_start_exists (no automatic retry; pass --resume-approved "
+                            "<deviation id> after user approval)")
+                print(f"REFUSED: {rel(self.status_path)} shows an earlier {self.phase} start; Phase 7 is never "
+                      "restarted automatically (pass --resume-approved <deviation id> after user approval)",
+                      file=sys.stderr)
+                return 2
+            self.status(f"RESUME_APPROVED id={self.resume_approved} rerun_access={sorted(self.rerun_access)}")
         commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True,
                                 text=True).stdout.strip()
         self.status(f"QUEUE_START pid={os.getpid()} commit={commit} reductions={','.join(self.ctx.reductions) or 'none'}")
@@ -687,7 +729,13 @@ class Runner:
                     if job.done():
                         self.status(f"SKIP {job.id} complete")
                         continue
+                    self.current = job
+                    if job.access and self.no_retry:
+                        n_acc = int(job.access["n"])
+                        if logged_access_numbers(self.test_access_log).get(n_acc) and n_acc not in self.rerun_access:
+                            self.stop(f"{job.id}_access_{n_acc}_already_logged")
                     self.run_job(job)
+                    self.current = None
         except Stop as exc:
             print(f"STOPPED: {exc}", file=sys.stderr)
             return 1
@@ -702,6 +750,7 @@ class Runner:
             except subprocess.TimeoutExpired:
                 self.child.kill()
         self.status(f"STOPPED reason=signal_{signal.Signals(signum).name}")
+        self.record_failure(f"signal_{signal.Signals(signum).name}")
         sys.exit(130)
 
 
@@ -958,6 +1007,31 @@ def verify_test_accesses(log_path: Path, plan: List[Dict[str, str]]) -> Dict[str
     ids = [r.get("access_id") for r in rows]
     if len(set(ids)) != len(ids):
         problems.append("duplicate access ids")
+    # Phase 7 executor: every planned access number appears exactly once in the reasons, with its kind
+    import re
+
+    pat = re.compile(r"planned access (\d+)/" + str(len(plan)) + r"\b")
+    seen: Dict[int, int] = {}
+    want_analysis = {"cache": {"feature_cache"}, "labels": {"inference"}, "cls_inference": {"cls_inference", "inference"},
+                     "generation": {"generation"}, "evaluation": {"evaluate", "compare"}}
+    for r in rows:
+        m = pat.search(r.get("reason") or "")
+        if not m:
+            problems.append("a row's reason names no planned access number")
+            continue
+        n_ = int(m.group(1))
+        seen[n_] = seen.get(n_, 0) + 1
+        if not 1 <= n_ <= len(plan):
+            problems.append(f"access number {n_} is outside the plan")
+        elif r.get("analysis") not in want_analysis.get(plan[n_ - 1]["kind"], set()):
+            problems.append(f"access {n_}: logged analysis {r.get('analysis')!r} does not match the planned kind "
+                            f"{plan[n_ - 1]['kind']!r}")
+    missing = [n_ for n_ in range(1, len(plan) + 1) if seen.get(n_, 0) == 0]
+    repeated = sorted(n_ for n_, c in seen.items() if c > 1)
+    if missing:
+        problems.append(f"planned accesses not logged: {missing[:10]}")
+    if repeated:
+        problems.append(f"planned accesses logged more than once: {repeated[:10]}")
     return {"gate": "G-ACCESS", "passed": not problems, "planned": len(plan), "logged": len(rows),
             "planned_by_kind": want_kind, "logged_by_kind": got_kind, "problems": problems}
 
@@ -1047,6 +1121,797 @@ def cmd_freeze(args) -> int:
     return 0
 
 
+# ================================================================ Phase 7 (test, once)
+# Executes exactly the 53 planned test accesses of ANALYSIS_FREEZE.json (DESIGN section 9; P6(9), P10(3)).
+# * Every test job passes --test-run --reason "Exp2 Phase 7 planned access k/53 ..." through the xraybench
+#   guard, which appends one row to experiments/test_access_log.csv; scoring of already-generated test text
+#   (CheXbert / RadGraph / GREEN) and labelling of the test reference text are not accesses (P10(3)).
+# * Before anything runs: the executor's access list must equal the frozen list entry by entry (n, kind,
+#   model, seed), the frozen files must still have their frozen sha256, the log must hold no experiment2
+#   row, the tracked tree must be clean and the val preflight (phase7_preflight) must have passed with
+#   the same code.
+# * No automatic retry: the first failure stops the queue and writes runs/scoring/test/phase7_failure.json;
+#   a second start is refused without --resume-approved <deviation id>, and a logged access is never
+#   repeated unless --rerun-access <n> names it (DESIGN 9.6: documented bug, deviation, user approval).
+TEST_ACCESS_LOG = REPO / "experiments" / "test_access_log.csv"
+FREEZE_JSON = E2 / "ANALYSIS_FREEZE.json"
+TEST_DIR = SCORING / "test"
+TEST_GEN_DIR = RUNS / "generations_test"
+TEST_PRED_DIR = RUNS / "test_predictions"
+TEST_LAB_DIR = TEST_DIR / "chexbert"
+TEST_RG_DIR = TEST_DIR / "radgraph"
+TEST_GREEN_DIR = TEST_DIR / "green"
+TEST_MERGED_DIR = TEST_DIR / "merged"
+TEST_EVAL_DIR = TEST_DIR / "eval"
+P7_FAILURE = TEST_DIR / "phase7_failure.json"
+P7_PRECHECK = TEST_DIR / "precheck.json"
+PREFLIGHT_DIR = SCORING / "preflight"
+PREFLIGHT_JSON = PREFLIGHT_DIR / "PREFLIGHT.json"
+SCORER_CACHE = E2 / "scorer_cache"
+CLS_SPEC_TEST, REP_SPEC_TEST = TEST_DIR / "spec_cls_test.json", TEST_DIR / "spec_report_test.json"
+CLS_RESULT_TEST = TEST_EVAL_DIR / "P-cls_classification_family_test.json"
+REP_RESULT_TEST = TEST_EVAL_DIR / "P-rep_report_external_families_test.json"
+TEST_CACHE_DIR = (REPO / "data" / "cache" / "exp2_visual_test" / "exp2vis_ed6a787cd3bd_blip2_eval_224_fp16"
+                  / "test__vit")
+N_TEST_STUDIES = 2986
+REASON_FMT = "Exp2 Phase 7 planned access {n}/" + str(PLANNED_TEST_ACCESSES)
+CLS_RUN_DIRS = {"C1": "c1_densenet121_224_seed{s}", "C1-40": "c1_40_densenet121_224_seed{s}",
+                "C2": "c2_convnext_tiny_224_seed{s}", "C3": "c3_seed{s}", "C4": "c4_seed{s}", "C5": "c5_seed{s}"}
+CLS_KIND = {"C1": "cnn", "C1-40": "cnn", "C2": "cnn", "C3": "cached", "C4": "cached", "C5": "cached",
+            "G1-cls": "gcls", "G4-cls": "gcls"}
+CLS_ENV = {"cnn": "base", "cached": "xrb-llm", "gcls": "xrb-llm"}
+ANALYSIS_IDS = ("P-cls + classification family", "P-rep + report + external families")
+CODE_GLOBS = ("scripts/*.py", "scripts/*.sh", "xraybench/*.py")
+FAMILY_ISOLATES = {
+    "G1-cls - C2": "full system vs a modern CNN", "G4-cls - C4": "multitask LM supervision of llama_proj",
+    "G1-cls - G4-cls": "LoRA, indirect effect", "C4 - C3": "projection trainability", "C5 - C4": "Q-Former trainability",
+    "C4 - C1-40": "frozen foundation features + projection vs CNN, matched data",
+    "G1 - G2": "label injection, training matched", "G1 - G3": "image tokens, given the same labels",
+    "G1 - G4": "LoRA", "G5 - G1": "RAG", "G2+inj - G2": "legacy zero-shot injection"}
+
+
+def logged_access_numbers(log_path: Path = TEST_ACCESS_LOG) -> Dict[int, int]:
+    """{planned access number: experiment2 log rows whose reason names it} (log metadata only)."""
+    import re
+
+    out: Dict[int, int] = {}
+    if not Path(log_path).exists() or not Path(log_path).stat().st_size:
+        return out
+    pat = re.compile(r"planned access (\d+)/" + str(PLANNED_TEST_ACCESSES) + r"\b")
+    with open(log_path, newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("experiment") != "experiment2":
+                continue
+            m = pat.search(r.get("reason") or "")
+            if m:
+                out[int(m.group(1))] = out.get(int(m.group(1)), 0) + 1
+    return out
+
+
+def experiment2_log_rows(log_path: Path = TEST_ACCESS_LOG) -> int:
+    if not Path(log_path).exists() or not Path(log_path).stat().st_size:
+        return 0
+    with open(log_path, newline="") as f:
+        return sum(1 for r in csv.DictReader(f) if r.get("experiment") == "experiment2")
+
+
+def code_fingerprint() -> Dict[str, str]:
+    files = sorted({p for g in CODE_GLOBS for p in REPO.glob(g)})
+    return {rel(p): sha256_file(p) for p in files}
+
+
+def _freeze() -> dict:
+    fz = load_json(FREEZE_JSON)
+    if fz is None:
+        raise SystemExit(f"{rel(FREEZE_JSON)} missing (G-FREEZE)")
+    return fz
+
+
+def _gen_entry(fz: dict, v: str, s: int) -> dict:
+    return fz["selected_checkpoints"]["generators"][v][str(s)]
+
+
+def _rag_label(fz: dict) -> str:
+    return f"G5 ({fz['rag']['top_k']}, {fz['rag']['chunking']})"
+
+
+def _reason(acc: Dict[str, str]) -> str:
+    seed = "" if acc["seed"] in ("-", "all") else f" seed {acc['seed']}"
+    return f"{REASON_FMT.format(n=acc['n'])}: {acc['kind']} {acc['model']}{seed}"
+
+
+class _AccessCounter:
+    def __init__(self):
+        self.n = 0
+
+    def next(self, kind: str, model: str, seed) -> Dict[str, str]:
+        self.n += 1
+        return {"n": str(self.n), "kind": kind, "model": model, "seed": str(seed)}
+
+
+def _test_gen_name(v: str, s, ck: Optional[str], fz: dict) -> str:
+    if v in ("G0a", "EXT"):
+        return f"{v}_test"
+    if v == "G5":
+        return f"G5_top{fz['rag']['top_k']}_{fz['rag']['chunking']}_seed{s}_test_{ck}"
+    return f"{v.replace('+', '')}_seed{s}_test_{ck}"
+
+
+def phase7_generation_sets(fz: dict) -> List[Dict[str, object]]:
+    """The 23 report generation sets of the freeze, in planned order (row, seed, name, model_id)."""
+    out = []
+    for v in (*GENERATORS, "G2+inj", "G5"):
+        base = {"G2+inj": "G2", "G5": "G1"}.get(v, v)
+        for s in SEEDS:
+            ck = _gen_entry(fz, base, s)["chosen"]
+            mid = f"G5_top{fz['rag']['top_k']}_{fz['rag']['chunking']}" if v == "G5" else v
+            out.append({"row": v, "seed": s, "base": base, "ckpt": ck, "name": _test_gen_name(v, s, ck, fz),
+                        "model_id": mid})
+    for v in ("G0a", "EXT"):
+        out.append({"row": v, "seed": 0, "base": None, "ckpt": None, "name": _test_gen_name(v, "-", None, fz),
+                    "model_id": v})
+    return out
+
+
+def stage_7_access_jobs(ctx: Ctx) -> List[Job]:
+    """Planned accesses 1-51: test feature cache, C4-lab test labels, classifier test inference, generation."""
+    fz = _freeze()
+    acc = _AccessCounter()
+    jobs: List[Job] = []
+    a = acc.next("cache", "ViT/Q-Former", "-")
+    jobs.append(Job("p7_cache_test", "gpu", "xrb-llm",
+                    ["scripts/cache_visual_features.py", "--split", "test", "--kinds", "qformer", "vit",
+                     "--test-run", "--reason", _reason(a)],
+                    [TEST_CACHE_DIR / "meta.json"], "test feature cache: Q-Former outputs + ViT tokens of the 2,986 "
+                    "test studies in the separate test root (section 9.2); one access", require_finished=True,
+                    done_key="complete", access=a))
+    for s in SEEDS:
+        a = acc.next("labels", "C4-lab", s)
+        out = RUNS / f"c4lab_labels_seed{s}_test"
+        jobs.append(Job(f"p7_c4lab_labels_seed{s}", "gpu", "xrb-llm",
+                        ["scripts/train_cached_classifier.py", "predict-labels", "--run", rel(RUNS / f"c4lab_seed{s}_full"),
+                         "--labels-dir", rel(labels_dir(s)), "--out-dir", rel(out), "--seed", str(s),
+                         "--expect-manifest-sha256", fz["c4lab_label_manifests"][str(s)]["sha256"],
+                         "--split", "test", "--test-run", "--reason", _reason(a)],
+                        [out / "label_manifest.json"], f"C4-lab seed {s}: test labels at its frozen val F1-max "
+                        "thresholds (injected prompts, G5 retrieval)", require_finished=True, access=a))
+    for row in (*CLS_ROWS, "G1-cls", "G4-cls"):
+        for s in SEEDS:
+            a = acc.next("cls_inference", row, s)
+            kind = CLS_KIND[row]
+            out = TEST_PRED_DIR / f"{row}_seed{s}_test.csv"
+            argv = ["scripts/classifier_inference.py", "--kind", kind, "--model-id", row, "--expect-seed", str(s)]
+            if kind == "gcls":
+                e = fz["selected_checkpoints"]["classifiers"][row][str(s)]
+                argv += ["--run-dir", e["run_dir"], "--checkpoint", e["chosen"],
+                         "--expect-checkpoint-sha256", e["checkpoint_sha256"]]
+            else:
+                argv += ["--run-dir", rel(RUNS / CLS_RUN_DIRS[row].format(s=s))]
+            argv += ["--split", "test", "--test-run", "--reason", _reason(a), "--out", rel(out)]
+            jobs.append(Job(f"p7_cls_{row}_seed{s}", "gpu", CLS_ENV[kind], argv,
+                            [Path(str(out) + ".json"), out], f"{row} seed {s}: test probabilities at the frozen "
+                            "checkpoint", require_finished=True, access=a))
+    rag_model = _rag_label(fz)
+    for g in phase7_generation_sets(fz):
+        v, s = g["row"], g["seed"]
+        a = acc.next("generation", rag_model if v == "G5" else v, s if v not in ("G0a", "EXT") else "-")
+        if v in ("G0a", "EXT"):
+            ga = ["--source", v.lower()]
+        else:
+            e = _gen_entry(fz, g["base"], s)
+            ga = ["--source", "trained", "--run-dir", e["run_dir"], "--checkpoint", g["ckpt"]]
+            if v in ("G2+inj", "G5"):
+                ga += ["--inference-variant", v]
+            if v in INJECTED or v in ("G2+inj", "G5"):
+                ga += ["--labels-dir", rel(RUNS / f"c4lab_labels_seed{s}_test")]
+            if v == "G5":
+                ga += ["--batch-size", str(G5_BATCH), "--rag-top-k", str(fz["rag"]["top_k"]),
+                       "--rag-chunking", fz["rag"]["chunking"]]
+        ga = [GEN, *ga, "--split", "test", "--full-split", "--test-run", "--reason", _reason(a),
+              "--out-dir", rel(TEST_GEN_DIR), "--name", g["name"]]
+        jobs.append(Job(f"p7_gen_{g['name']}", "gpu", "xrb-llm", ga,
+                        [TEST_GEN_DIR / f"{g['name']}.json", TEST_GEN_DIR / f"{g['name']}.csv"],
+                        f"{v} {'seed ' + str(s) if s else ''} test generation ({'P5' if v in ('G0a', 'EXT') else 'P8'} "
+                        "decoding)", require_finished=True, access=a))
+    return jobs
+
+
+def stage_7_scoring(ctx: Ctx) -> List[Job]:
+    """Scoring of the test text (not accesses, P10(3)): CheXbert labels of the two reference columns and of
+    every generation set, RadGraph F1 (reference annotations on the CPU first, as in Phase 6), GREEN 4-bit
+    for the primary pair (G1, G0b x 3 seeds; P10(2))."""
+    fz = _freeze()
+    sets = phase7_generation_sets(fz)
+    lab_cache = TEST_LAB_DIR / "chexbert_cache_test.npz"
+    rg_cache = SCORER_CACHE / "radgraph_radgraph_annotations_test.json.gz"
+    jobs: List[Job] = []
+    for col in ("target_original", "report_target"):
+        out = TEST_LAB_DIR / f"ref_{col}_test.csv"
+        jobs.append(Job(f"p7_chexbert_ref_{col}", "gpu", "xraygpt",
+                        [EVAL, "chexbert-label", "--manifest-column", col, "--split", "test", "--out", rel(out),
+                         "--cache", rel(lab_cache), "--device", "cuda"], [out],
+                        f"CheXbert labels of the test {col} ({'primary' if col == 'target_original' else 'sensitivity'} "
+                        "reference)"))
+    for g in sets:
+        out = TEST_LAB_DIR / f"{g['name']}.csv"
+        jobs.append(Job(f"p7_chexbert_{g['name']}", "gpu", "xraygpt",
+                        [EVAL, "chexbert-label", "--predictions", rel(TEST_GEN_DIR / f"{g['name']}.csv"), "--out", rel(out),
+                         "--cache", rel(lab_cache), "--device", "cuda"], [out], f"CheXbert labels of {g['name']}"))
+    out = TEST_RG_DIR / "ref_report_target_test.annotate.json"
+    jobs.append(Job("p7_radgraph_ref_report_target", "cpu", "xrb-radgraph",
+                    [EVAL, "radgraph-annotate", "--manifest-column", "report_target", "--split", "test", "--out", rel(out),
+                     "--cache", rel(rg_cache), "--device", "cpu"], [out],
+                    "RadGraph annotations of the test reference report_target (CPU)", require_finished=True,
+                    extra_env={"OMP_NUM_THREADS": "8", "MKL_NUM_THREADS": "8"}))
+    for g in sets:
+        out = TEST_RG_DIR / f"{g['name']}.csv"
+        jobs.append(Job(f"p7_radgraph_{g['name']}", "gpu", "xrb-radgraph",
+                        [EVAL, "radgraph-score", "--predictions", rel(TEST_GEN_DIR / f"{g['name']}.csv"), "--split",
+                         "test", "--reference-column", "report_target", "--cache", rel(rg_cache), "--out", rel(out),
+                         "--device", "cuda"], [out], f"RadGraph F1 (partial primary) of {g['name']} vs report_target"))
+    for g in sets:
+        if g["row"] not in ("G1", "G0b"):
+            continue
+        out = TEST_GREEN_DIR / f"{g['name']}.csv"
+        jobs.append(Job(f"p7_green_{g['name']}", "gpu", "xrb-llm",
+                        [EVAL, "green-score", "--predictions", rel(TEST_GEN_DIR / f"{g['name']}.csv"), "--split", "test",
+                         "--reference-column", "report_target", "--precision", "4bit",
+                         "--cache", rel(SCORER_CACHE / "green_4bit_completions_test.json.gz"), "--out", rel(out)],
+                        [out], f"GREEN (4-bit NF4, P10) of {g['name']} vs report_target"))
+    return jobs
+
+
+def _test_rows_report(fz: dict) -> Dict[str, List[Dict[str, object]]]:
+    rows: Dict[str, List[Dict[str, object]]] = {}
+    for g in phase7_generation_sets(fz):
+        rows.setdefault(g["row"], []).append(g)
+    return rows
+
+
+def stage_7_merge(ctx: Ctx) -> List[Job]:
+    fz = _freeze()
+    jobs: List[Job] = []
+    for row in (*CLS_ROWS, "G1-cls", "G4-cls"):
+        out = TEST_MERGED_DIR / f"{row}_test_seeds3.csv"
+        jobs.append(Job(f"p7_merge_cls_{row}", "cpu", "self",
+                        [SELF, "merge", "--out", rel(out), *[rel(TEST_PRED_DIR / f"{row}_seed{s}_test.csv") for s in SEEDS]],
+                        [out], f"merge {row} test predictions (3 seeds)"))
+    for row, sets in _test_rows_report(fz).items():
+        if len(sets) == 1:
+            continue
+        tag = row.replace("+", "")
+        kinds = [("chexbert", TEST_LAB_DIR), ("radgraph", TEST_RG_DIR)] + (
+            [("green", TEST_GREEN_DIR)] if row in ("G1", "G0b") else [])
+        for kind, d in kinds:
+            out = TEST_MERGED_DIR / f"{tag}_test_seeds3_{kind}.csv"
+            jobs.append(Job(f"p7_merge_{kind}_{tag}", "cpu", "self",
+                            [SELF, "merge", "--out", rel(out), *[rel(d / f"{g['name']}.csv") for g in sets]], [out],
+                            f"merge {kind} of {row} (3 seeds)"))
+    return jobs
+
+
+def stage_7_evaluation(ctx: Ctx) -> List[Job]:
+    """Planned accesses 52 and 53: the two frozen analyses, each one guarded `analysis` call."""
+    jobs = []
+    for i, (spec, out, aid) in enumerate(((CLS_SPEC_TEST, CLS_RESULT_TEST, ANALYSIS_IDS[0]),
+                                          (REP_SPEC_TEST, REP_RESULT_TEST, ANALYSIS_IDS[1]))):
+        a = {"n": str(PLANNED_TEST_ACCESSES - 1 + i), "kind": "evaluation", "model": aid, "seed": "all"}
+        jobs.append(Job(f"p7_analysis_{'cls' if i == 0 else 'report'}", "cpu", "base",
+                        [EVAL, "analysis", "--spec", rel(spec), "--split", "test", "--test-run", "--reason", _reason(a),
+                         "--out", rel(out)], [out], f"{aid}: every row, the co-primary, the Holm families and the "
+                        "prespecified sensitivity analyses in one evaluation (section 9.4)", access=a))
+    return jobs
+
+
+def stage_7_gaccess(ctx: Ctx) -> List[Job]:
+    return [Job("p7_g_access", "cpu", "self", [SELF, "g-access"], [G_ACCESS_JSON],
+                "gate G-ACCESS: the access log equals the 53 planned accesses; writes G_ACCESS.json (section 9.5)")]
+
+
+def phase7_all_jobs(ctx: Ctx) -> List[Job]:
+    return [j for _, fn in PHASES_P7_TEST for j in fn(ctx)]
+
+
+def executor_access_list(jobs: Sequence[Job]) -> List[Dict[str, str]]:
+    return [dict(j.access) for j in jobs if j.access]
+
+
+def compare_access_lists(executor: Sequence[Mapping[str, str]], frozen: Sequence[Mapping[str, str]]) -> List[str]:
+    """Entry-by-entry equality on (n, kind, model, seed); returns the differences (empty = equal)."""
+    keys = ("n", "kind", "model", "seed")
+    problems = []
+    if len(executor) != len(frozen):
+        problems.append(f"executor has {len(executor)} accesses, the freeze {len(frozen)}")
+    for i, (e, f) in enumerate(zip(executor, frozen)):
+        de = {k: str(e.get(k)) for k in keys}
+        df = {k: str(f.get(k)) for k in keys}
+        if de != df:
+            problems.append(f"entry {i + 1}: executor {de} != frozen {df}")
+    return problems
+
+
+def kind_counts(entries: Sequence[Mapping[str, str]]) -> Dict[str, int]:
+    out: Dict[str, int] = {}
+    for e in entries:
+        out[e["kind"]] = out.get(e["kind"], 0) + 1
+    return out
+
+
+def freeze_file_checks(fz: dict, *, hash_checkpoints: bool = True) -> Tuple[Dict[str, object], List[str]]:
+    """Every file the freeze hashes must still have its frozen sha256."""
+    problems: List[str] = []
+    checks: Dict[str, object] = {}
+
+    def chk(name, path, want):
+        p = REPO / path if not Path(path).is_absolute() else Path(path)
+        got = sha256_file(p) if p.exists() else None
+        checks[name] = got == want
+        if got != want:
+            problems.append(f"{name}: sha256 {'missing' if got is None else got[:12]} != frozen {str(want)[:12]}")
+
+    chk("DESIGN.md", "experiments/experiment2/DESIGN.md", fz["design_sha256"])
+    chk("PROTOCOL_AMENDMENTS.md", "experiments/experiment2/PROTOCOL_AMENDMENTS.md", fz["protocol_amendments_sha256"])
+    chk("mdd.json", fz["mdd"]["path"], fz["mdd"]["sha256"])
+    chk("g5_rag_selection.json", fz["rag"]["selection"], fz["rag"]["selection_sha256"])
+    for row, e in fz["classifier_params"].items():
+        chk(f"params {row}", e["path"], e["sha256"])
+    for s, e in fz["c4lab_label_manifests"].items():
+        chk(f"C4-lab label manifest {s}", e["path"], e["sha256"])
+    for name, sha in fz["prompt_template_sha256"].items():
+        chk(f"prompt {name}", f"experiments/experiment2/prompts/{name}", sha)
+    if hash_checkpoints:
+        for kind in ("generators", "classifiers"):
+            for row, per in fz["selected_checkpoints"][kind].items():
+                for s, e in per.items():
+                    chk(f"checkpoint {row} {s}", e["checkpoint_path"], e["checkpoint_sha256"])
+    return checks, problems
+
+
+def phase7_precheck(ctx: Ctx, *, require_preflight: bool = True, log_path: Path = TEST_ACCESS_LOG,
+                    hash_checkpoints: bool = True) -> Dict[str, object]:
+    """All conditions that must hold before the first Phase 7 test access (refuse otherwise)."""
+    fz = _freeze()
+    problems: List[str] = []
+    jobs = phase7_all_jobs(ctx)
+    exec_list = executor_access_list(jobs)
+    frozen = fz["planned_test_accesses"]
+    diff = compare_access_lists(exec_list, frozen)
+    problems += diff
+    plan_now = test_access_plan(load_json(RAG_JSON))
+    if [dict(p) for p in plan_now] != [dict(p) for p in frozen]:
+        problems.append("test_access_plan() no longer reproduces the frozen list")
+    if len(frozen) != PLANNED_TEST_ACCESSES or fz.get("planned_test_access_count") != PLANNED_TEST_ACCESSES:
+        problems.append(f"frozen list length {len(frozen)} != {PLANNED_TEST_ACCESSES}")
+    checks, p2 = freeze_file_checks(fz, hash_checkpoints=hash_checkpoints)
+    problems += p2
+    for s in SEEDS:   # cross-check: the C4-lab test labels come from the run the frozen manifest names
+        man = load_json(labels_dir(s) / "label_manifest.json") or {}
+        if (man.get("sources", {}).get("full", {}).get("run_id")) != f"c4lab_seed{s}_full":
+            problems.append(f"C4-lab label manifest {s} does not name run c4lab_seed{s}_full")
+    for g in phase7_generation_sets(fz):
+        if g["base"]:
+            e = _gen_entry(fz, g["base"], g["seed"])
+            rec = load_json(REPO / e["run_dir"] / "run_record.json") or {}
+            cks = {c["tag"]: c for c in rec.get("checkpoints", [])}
+            if cks.get(g["ckpt"], {}).get("sha256") != e["checkpoint_sha256"]:
+                problems.append(f"{g['name']}: run record checkpoint sha256 differs from the freeze")
+    n_logged = experiment2_log_rows(log_path)
+    if n_logged and not ctx.resume_approved:
+        problems.append(f"the test access log already holds {n_logged} experiment2 rows")
+    dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--untracked-files=no"],
+                           capture_output=True, text=True).stdout.strip()
+    if dirty:
+        problems.append("tracked files are modified (commit first: the access log records the commit)")
+    pre = load_json(PREFLIGHT_JSON)
+    fp = code_fingerprint()
+    if require_preflight:
+        if not pre or not pre.get("passed"):
+            problems.append(f"{rel(PREFLIGHT_JSON)} missing or not passed (run --phase phase7_preflight)")
+        elif pre.get("code_fingerprint") != fp:
+            changed = sorted(k for k in set(fp) | set(pre.get("code_fingerprint", {}))
+                             if fp.get(k) != pre.get("code_fingerprint", {}).get(k))
+            problems.append(f"code changed since the preflight: {changed[:6]}")
+    return {"created_utc": utc(), "passed": not problems, "problems": problems,
+            "planned": len(frozen), "executor": len(exec_list), "executor_by_kind": kind_counts(exec_list),
+            "frozen_by_kind": kind_counts(frozen), "access_lists_equal": not diff, "freeze_file_checks": checks,
+            "experiment2_rows_in_log": n_logged, "commit": subprocess.run(
+                ["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
+            "preflight": {k: (pre or {}).get(k) for k in ("passed", "created_utc", "commit")}}
+
+
+# ---------------------------------------------------------------- analysis specs (paths + frozen values)
+def _mdd_target(mdd: dict, key: Optional[str]) -> Optional[float]:
+    if key is None:
+        return None
+    try:
+        e = mdd["primary"][key] if key in ("P-cls", "P-rep") else mdd["planning"][key]
+        return float(e["target"]["mdd_target_conservative"])
+    except (KeyError, TypeError):
+        return None
+
+
+def _cls_contrasts(mdd: dict) -> List[Dict[str, object]]:
+    out = []
+    for first, second in CLS_FAMILY:
+        cid = f"{first} - {second}"
+        out.append({"id": cid, "a": second, "b": first, "isolates": FAMILY_ISOLATES.get(cid),
+                    "component": None if cid == "G1-cls - C2" else FAMILY_ISOLATES.get(cid),
+                    "mdd": _mdd_target(mdd, f"cls_{first}_minus_{second}")})
+    return out
+
+
+def build_specs(split: str, fz: dict) -> Tuple[dict, dict]:
+    """The two analysis specs. ``split='test'``: the Phase 7 inputs; ``'val'``: the same analyses on the
+    frozen val outputs (preflight; report rows on the val selection subset, no GREEN, no external rows)."""
+    mdd = load_json(REPO / fz["mdd"]["path"]) or {}
+    test = split == "test"
+    cls_rows = {}
+    for row in (*CLS_ROWS, "G1-cls", "G4-cls"):
+        pred = TEST_MERGED_DIR / f"{row}_test_seeds3.csv" if test else PREDICTIONS / f"{row}_val_seeds3.csv"
+        cls_rows[row] = {"predictions": rel(pred), "params": fz["classifier_params"][row]["path"],
+                         "params_sha256": fz["classifier_params"][row]["sha256"], "seeds": list(SEEDS)}
+    cls = {"spec_version": 1, "kind": "classification", "split": split, "analysis_id": ANALYSIS_IDS[0],
+           "rows": cls_rows,
+           "primary": {"id": "P-cls", "a": "C1", "b": "G1-cls", "endpoint": "macro_auroc_9", "alpha": PRIMARY_ALPHA,
+                       "mdd": _mdd_target(mdd, "P-cls")},
+           "primary_sensitivity_contrasts": [{"id": "G1-cls - C1-40", "a": "C1-40", "b": "G1-cls",
+                                              "note": "prespecified data-matched sensitivity of P-cls (not a "
+                                                      "separate hypothesis)"}],
+           "family_name": "classification", "contrasts": _cls_contrasts(mdd),
+           "s2b": {"characterisation": "experiments/experiment1/label_audit/all_blank_characterisation.csv",
+                   "keep_category": "a_normal"}}
+    if test:
+        cls["s1"] = {"radiologist_labels": "data/mimic-cxr-jpg-meta/mimic-cxr-2.1.0-test-set-labeled.csv",
+                     "rename": {"Airspace Opacity": "Lung Opacity"}, "exclude_studies": [57554917, 58286219],
+                     "min_positives": 30}
+    rep_rows: Dict[str, dict] = {}
+    if test:
+        for row, sets in _test_rows_report(fz).items():
+            tag = row.replace("+", "")
+            if len(sets) == 1:
+                g = sets[0]
+                rep_rows[row] = {"labels": rel(TEST_LAB_DIR / f"{g['name']}.csv"),
+                                 "radgraph": rel(TEST_RG_DIR / f"{g['name']}.csv"), "model_id": g["model_id"],
+                                 "seeds": [0]}
+            else:
+                r = {"labels": rel(TEST_MERGED_DIR / f"{tag}_test_seeds3_chexbert.csv"),
+                     "radgraph": rel(TEST_MERGED_DIR / f"{tag}_test_seeds3_radgraph.csv"),
+                     "model_id": sets[0]["model_id"], "seeds": list(SEEDS)}
+                if row in ("G1", "G0b"):
+                    r["green"] = rel(TEST_MERGED_DIR / f"{tag}_test_seeds3_green.csv")
+                rep_rows[row] = r
+    else:
+        for row, sets in _test_rows_report(fz).items():
+            if len(sets) == 1:
+                continue
+            tag = row.replace("+", "")
+            rep_rows[row] = {"labels": rel(MERGED_DIR / f"{tag}_valsel_seeds3_chexbert.csv"),
+                             "radgraph": rel(MERGED_DIR / f"{tag}_valsel_seeds3_radgraph.csv"),
+                             "model_id": sets[0]["model_id"], "seeds": list(SEEDS)}
+    rep_fam = []
+    for first, second in REPORT_FAMILY:
+        cid = f"{first} - {second}"
+        key = f"report_{first.replace('+', '')}_minus_{second.replace('+', '')}"
+        rep_fam.append({"id": cid, "a": second, "b": first, "isolates": FAMILY_ISOLATES.get(cid),
+                        "component": FAMILY_ISOLATES.get(cid), "mdd": _mdd_target(mdd, key)})
+    families = {"report": rep_fam}
+    if test:
+        families["external"] = [{"id": "G1 - G0a", "a": "G0a", "b": "G1"}, {"id": "G1 - EXT", "a": "EXT", "b": "G1"}]
+    rep = {"spec_version": 1, "kind": "report", "split": split, "analysis_id": ANALYSIS_IDS[1], "rows": rep_rows,
+           "ref_labels": rel(TEST_LAB_DIR / "ref_target_original_test.csv") if test else rel(REF_PRIMARY),
+           "ref_labels_sensitivity": {"report_target": rel(TEST_LAB_DIR / "ref_report_target_test.csv")
+                                      if test else rel(REF_SENS)},
+           "primary": {"id": "P-rep", "a": "G0b", "b": "G1", "endpoint": "chexbert_micro_f1_14",
+                       "alpha": PRIMARY_ALPHA, "mdd": _mdd_target(mdd, "P-rep")},
+           "families": families, "credit_families": ["report"],
+           "joint_with": {"results": rel(CLS_RESULT_TEST if test else PREFLIGHT_DIR / "analysis_cls_val.json"),
+                          "analysis_id": ANALYSIS_IDS[0]}}
+    if not test:
+        rep["study_list"] = rel(VAL_SUBSET)
+        rep["note"] = "preflight on the val selection subset (no GREEN on val, external rows have no val metric)"
+    return cls, rep
+
+
+def cmd_phase7_spec(args) -> int:
+    fz = _freeze()
+    cls, rep = build_specs(args.split, fz)
+    for spec, path in ((cls, Path(args.out_cls)), (rep, Path(args.out_report))):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(spec, indent=1))
+    print(json.dumps({"split": args.split, "cls_spec": rel(args.out_cls), "report_spec": rel(args.out_report)}))
+    return 0
+
+
+# ---------------------------------------------------------------- preflight (val only; no test access)
+def _pf(name: str) -> Path:
+    return PREFLIGHT_DIR / name
+
+
+def stage_7pf_verify(ctx: Ctx) -> List[Job]:
+    return [Job("pf_verify", "cpu", "self", [SELF, "phase7-verify", "--out", rel(_pf("verify.json"))],
+                [_pf("verify.json")], "freeze hashes, run-dir <-> frozen val predictions, access-list equality",
+                require_finished=True)]
+
+
+def stage_7pf_cls(ctx: Ctx) -> List[Job]:
+    fz = _freeze()
+    jobs = []
+    for s in SEEDS:
+        out = _pf(f"labels_seed{s}")
+        jobs.append(Job(f"pf_c4lab_labels_seed{s}", "gpu", "xrb-llm",
+                        ["scripts/train_cached_classifier.py", "predict-labels", "--run", rel(RUNS / f"c4lab_seed{s}_full"),
+                         "--labels-dir", rel(labels_dir(s)), "--out-dir", rel(out), "--seed", str(s),
+                         "--expect-manifest-sha256", fz["c4lab_label_manifests"][str(s)]["sha256"], "--split", "val"],
+                        [out / "preflight_val.json"], f"C4-lab seed {s}: val labels re-predicted == frozen val labels",
+                        require_finished=True))
+    for row in (*CLS_ROWS, "G1-cls", "G4-cls"):
+        for s in SEEDS:
+            kind = CLS_KIND[row]
+            out = _pf(f"cls/{row}_seed{s}_val.csv")
+            argv = ["scripts/classifier_inference.py", "--kind", kind, "--model-id", row, "--expect-seed", str(s)]
+            if kind == "gcls":
+                e = fz["selected_checkpoints"]["classifiers"][row][str(s)]
+                argv += ["--run-dir", e["run_dir"], "--checkpoint", e["chosen"],
+                         "--expect-checkpoint-sha256", e["checkpoint_sha256"],
+                         "--compare-to", rel(REPO / e["run_dir"] / f"val_cls_predictions_{e['chosen']}.csv")]
+            else:
+                rd = RUNS / CLS_RUN_DIRS[row].format(s=s)
+                argv += ["--run-dir", rel(rd), "--compare-to", rel(rd / "val_predictions.csv")]
+            argv += ["--split", "val", "--out", rel(out)]
+            jobs.append(Job(f"pf_cls_{row}_seed{s}", "gpu", CLS_ENV[kind], argv, [Path(str(out) + ".json"), out],
+                            f"{row} seed {s}: val re-prediction == training-time val predictions", require_finished=True))
+    return jobs
+
+
+def stage_7pf_gen(ctx: Ctx) -> List[Job]:
+    """16-study val pipeline checks of the generation paths touched for Phase 7 (load before guard)."""
+    fz = _freeze()
+    s1 = SEEDS[0]
+    jobs = []
+    e = _gen_entry(fz, "G1", s1)
+    for name, ga in (
+            ("G1", ["--source", "trained", "--run-dir", e["run_dir"], "--checkpoint", e["chosen"], "--labels-dir",
+                    rel(labels_dir(s1))]),
+            ("G5", ["--source", "trained", "--run-dir", e["run_dir"], "--checkpoint", e["chosen"], "--inference-variant",
+                    "G5", "--labels-dir", rel(labels_dir(s1)), "--batch-size", str(G5_BATCH), "--rag-top-k",
+                    str(fz["rag"]["top_k"]), "--rag-chunking", fz["rag"]["chunking"]]),
+            ("G0a", ["--source", "g0a"]), ("EXT", ["--source", "ext"])):
+        n = f"pf_{name}_val16"
+        jobs.append(Job(f"pf_gen_{name}", "gpu", "xrb-llm", [GEN, *ga, "--limit", "16", "--out-dir", rel(_pf("gen")),
+                                                             "--name", n],
+                        [_pf(f"gen/{n}.json"), _pf(f"gen/{n}.csv")], f"{name}: 16 val-subset studies (pipeline check)",
+                        require_finished=True))
+    return jobs
+
+
+def stage_7pf_green(ctx: Ctx) -> List[Job]:
+    src = GEN_DIR / f"G1_seed{SEEDS[0]}_valsel_{_gen_entry(_freeze(), 'G1', SEEDS[0])['chosen']}.csv"
+    inp, out = _pf("green_input_val16.csv"), _pf("green_val16.csv")
+    return [Job("pf_green_input", "cpu", "self", [SELF, "head-rows", "--n", "16", "--out", rel(inp), rel(src)], [inp],
+                "first 16 rows of a val generation set (GREEN pipeline check input)"),
+            Job("pf_green", "gpu", "xrb-llm",
+                [EVAL, "green-score", "--predictions", rel(inp), "--split", "val", "--reference-column", "report_target",
+                 "--precision", "4bit", "--cache", rel(_pf("green_cache_val16.json.gz")), "--out", rel(out)], [out],
+                "GREEN 4-bit on 16 val pairs: load, VRAM, s/pair (pipeline check only; no metric is used)")]
+
+
+def stage_7pf_analysis(ctx: Ctx) -> List[Job]:
+    cs, rs = _pf("spec_cls_val.json"), _pf("spec_report_val.json")
+    return [Job("pf_spec", "cpu", "self", [SELF, "phase7-spec", "--split", "val", "--out-cls", rel(cs),
+                                           "--out-report", rel(rs)], [], "analysis specs on val"),
+            Job("pf_analysis_cls", "cpu", "base", [EVAL, "analysis", "--spec", rel(cs), "--split", "val", "--out",
+                                                   rel(_pf("analysis_cls_val.json")), "--runs-jsonl",
+                                                   rel(_pf("runs_preflight.jsonl"))], [_pf("analysis_cls_val.json")],
+                "classification analysis code on full val (frozen val predictions)"),
+            Job("pf_analysis_report", "cpu", "base", [EVAL, "analysis", "--spec", rel(rs), "--split", "val", "--out",
+                                                      rel(_pf("analysis_report_val.json")), "--runs-jsonl",
+                                                      rel(_pf("runs_preflight.jsonl"))],
+                [_pf("analysis_report_val.json")], "report analysis code on the val selection subset")]
+
+
+def stage_7pf_record(ctx: Ctx) -> List[Job]:
+    return [Job("pf_record", "cpu", "self", [SELF, "phase7-preflight-record"], [],
+                "PREFLIGHT.json: every check passed (required by phase7_test, same code fingerprint)")]
+
+
+def _verify_val_mapping(fz: dict) -> List[str]:
+    """Each row's per-seed run outputs are exactly the rows of the frozen pooled val predictions whose
+    sha256 the frozen params record (so test inference uses the frozen models)."""
+    import pandas as pd
+
+    problems = []
+    for row in (*CLS_ROWS, "G1-cls", "G4-cls"):
+        pooled = PREDICTIONS / f"{row}_val_seeds3.csv"
+        params = load_json(REPO / fz["classifier_params"][row]["path"]) or {}
+        if not pooled.exists() or sha256_file(pooled) != params.get("val_predictions_sha256"):
+            problems.append(f"{row}: pooled val predictions do not match the frozen params")
+            continue
+        P = pd.read_csv(pooled)
+        for s in SEEDS:
+            if row in CLS_RUN_DIRS:
+                f = RUNS / CLS_RUN_DIRS[row].format(s=s) / "val_predictions.csv"
+            else:
+                e = fz["selected_checkpoints"]["classifiers"][row][str(s)]
+                f = REPO / e["run_dir"] / f"val_cls_predictions_{e['chosen']}.csv"
+            if not f.exists():
+                problems.append(f"{row} seed {s}: {rel(f)} missing")
+                continue
+            a = pd.read_csv(f).sort_values("study_id").reset_index(drop=True)
+            b = P[P["seed"] == s].sort_values("study_id").reset_index(drop=True)
+            cols = [c for c in a.columns if c.startswith("prob_")]
+            if len(a) != len(b) or not (a["study_id"].to_numpy() == b["study_id"].to_numpy()).all() or \
+                    float(abs(a[cols].to_numpy() - b[cols].to_numpy()).max()) > 1e-5:
+                problems.append(f"{row} seed {s}: run outputs differ from the frozen pooled val predictions")
+    return problems
+
+
+def cmd_phase7_verify(args) -> int:
+    fz = _freeze()
+    ctx = Ctx({}, DEFAULT_REDUCTIONS)
+    checks, problems = freeze_file_checks(fz)
+    problems += _verify_val_mapping(fz)
+    jobs = phase7_all_jobs(ctx)
+    problems += compare_access_lists(executor_access_list(jobs), fz["planned_test_accesses"])
+    rec = {"created_utc": utc(), "passed": not problems, "problems": problems, "freeze_file_checks": checks,
+           "executor_by_kind": kind_counts(executor_access_list(jobs)), "finished_utc": utc()}
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(rec, indent=1))
+    print(json.dumps({"passed": rec["passed"], "n_problems": len(problems)}))
+    return 0 if rec["passed"] else 2
+
+
+def _has_error(obj) -> bool:
+    if isinstance(obj, dict):
+        return "error" in obj or any(_has_error(v) for v in obj.values())
+    if isinstance(obj, list):
+        return any(_has_error(v) for v in obj)
+    return False
+
+
+def cmd_phase7_preflight_record(args) -> int:
+    problems: List[str] = []
+    ver = load_json(_pf("verify.json")) or {}
+    if not ver.get("passed"):
+        problems.append("verify did not pass")
+    labels = {s: load_json(_pf(f"labels_seed{s}/preflight_val.json")) or {} for s in SEEDS}
+    problems += [f"C4-lab labels seed {s} differ" for s, r in labels.items() if not r.get("pass")]
+    cls = {}
+    for row in (*CLS_ROWS, "G1-cls", "G4-cls"):
+        for s in SEEDS:
+            r = (load_json(_pf(f"cls/{row}_seed{s}_val.csv.json")) or {}).get("compare_val") or {}
+            cls[f"{row}:{s}"] = {k: r.get(k) for k in ("pass", "max_abs_diff", "abs_diff_macro_auroc_9")}
+            if not r.get("pass"):
+                problems.append(f"{row} seed {s}: val re-prediction differs")
+    gens = {}
+    for name in ("G1", "G5", "G0a", "EXT"):
+        r = load_json(_pf(f"gen/pf_{name}_val16.json")) or {}
+        gens[name] = {"finished": bool(r.get("finished_utc")), "seconds_per_study": r.get("seconds_per_study"),
+                      "peak_vram": r.get("peak_vram"), "empty_output_rate": (r.get("aggregates") or {}).get(
+                          "empty_output_rate")}
+        if not r.get("finished_utc"):
+            problems.append(f"{name}: val generation check did not finish")
+    green = load_json(Path(str(_pf("green_val16.csv")) + ".json")) or {}
+    if not green.get("rows"):
+        problems.append("GREEN val check did not finish")
+    analyses = {}
+    for k in ("cls", "report"):
+        r = load_json(_pf(f"analysis_{k}_val.json"))
+        analyses[k] = {"finished": r is not None, "errors_recorded": _has_error((r or {}).get("results")),
+                       "runtime_seconds": (r or {}).get("runtime_seconds")}
+        if r is None:
+            problems.append(f"{k} analysis did not run on val")
+        elif analyses[k]["errors_recorded"]:
+            problems.append(f"{k} analysis recorded an error in a sensitivity block on val")
+    rec = {"created_utc": utc(), "passed": not problems, "problems": problems,
+           "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True,
+                                    text=True).stdout.strip(),
+           "code_fingerprint": code_fingerprint(), "c4lab_labels": labels, "classifiers": cls, "generation": gens,
+           "green": {"rows": green.get("rows"), "runtime_seconds": green.get("runtime_seconds"),
+                     "seconds_per_pair": (green.get("runtime_seconds") or 0) / max(1, green.get("rows") or 1),
+                     "peak_vram_mib": (green.get("scorer") or {}).get("peak_vram_mib")},
+           "analyses": analyses, "note": "val only; no test access; no val metric is used for any decision"}
+    PREFLIGHT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    PREFLIGHT_JSON.write_text(json.dumps(rec, indent=1))
+    print(json.dumps({"passed": rec["passed"], "problems": problems[:10]}))
+    return 0 if rec["passed"] else 2
+
+
+def cmd_head_rows(args) -> int:
+    import pandas as pd
+
+    df = pd.read_csv(args.input).head(args.n)
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(args.out, index=False)
+    print(json.dumps({"rows": int(len(df)), "out": rel(args.out)}))
+    return 0
+
+
+# ---------------------------------------------------------------- estimate and plan printing
+def phase7_estimate(fz: dict) -> Dict[str, float]:
+    """GPU-h estimate of phase7_test from the measured val timings (no test information)."""
+    gen = 0.0
+    for g in phase7_generation_sets(fz):
+        if g["row"] in ("G0a", "EXT"):
+            r = load_json(GEN_DIR / f"{g['row']}_valsel_first200.json") or {}
+        elif g["row"] == "G5":
+            r = load_json(GEN_DIR / f"G5_top{fz['rag']['top_k']}_{fz['rag']['chunking']}_seed{g['seed']}_valsel_{g['ckpt']}.json") or {}
+        else:
+            r = load_json(GEN_DIR / f"{sel_name(g['row'], g['seed'], g['ckpt'])}.json") or {}
+        sps = r.get("seconds_per_study") or 1.0
+        gen += (sps * N_TEST_STUDIES + (r.get("load_seconds") or 120)) / 3600
+    pre = load_json(PREFLIGHT_JSON) or {}
+    green_spp = (pre.get("green") or {}).get("seconds_per_pair")
+    green = 6 * (green_spp * N_TEST_STUDIES / 3600 if green_spp else 1.5)
+    other = (2 + 3 + 24) * 2 / 60 + 25 * 0.5 / 60 + 23 * 1.5 / 60     # cache, labels, cls; CheXbert; RadGraph
+    return {"generation": round(gen, 2), "green": round(green, 2), "other_gpu": round(other, 2),
+            "total_gpu_h": round(gen + green + other, 1), "green_basis": "preflight s/pair" if green_spp else
+            "DESIGN estimate 1.5 h/set"}
+
+
+def print_phase7_plan(ctx: Ctx) -> Dict[str, object]:
+    fz = _freeze()
+    jobs = phase7_all_jobs(ctx)
+    exec_list = executor_access_list(jobs)
+    frozen = fz["planned_test_accesses"]
+    diff = compare_access_lists(exec_list, frozen)
+    print(f"\nPhase 7 test plan: {len(jobs)} jobs, {len(exec_list)} logged test accesses")
+    print(f"  executor accesses by kind: {json.dumps(kind_counts(exec_list))}")
+    print(f"  frozen accesses by kind:   {json.dumps(kind_counts(frozen))}")
+    print(f"  entry-by-entry equality with ANALYSIS_FREEZE.json (n, kind, model, seed): "
+          f"{'EQUAL' if not diff else 'DIFFERENT'}")
+    for d in diff[:10]:
+        print(f"    {d}")
+    est = phase7_estimate(fz)
+    print(f"  estimated GPU-h: {json.dumps(est)}")
+    return {"equal": not diff, "estimate": est}
+
+
+PHASES_P7_TEST: List[Stage] = [("access", stage_7_access_jobs), ("scoring", stage_7_scoring), ("merge", stage_7_merge),
+                               ("evaluation", stage_7_evaluation), ("g-access", stage_7_gaccess)]
+PHASES_P7_PREFLIGHT: List[Stage] = [("verify", stage_7pf_verify), ("cls-val", stage_7pf_cls), ("gen-val", stage_7pf_gen),
+                                    ("green-val", stage_7pf_green), ("analysis-val", stage_7pf_analysis),
+                                    ("record", stage_7pf_record)]
+PHASES["phase7_preflight"] = PHASES_P7_PREFLIGHT
+PHASES["phase7_test"] = PHASES_P7_TEST
+
+
+def write_phase7_specs() -> None:
+    fz = _freeze()
+    cls, rep = build_specs("test", fz)
+    for spec, path in ((cls, CLS_SPEC_TEST), (rep, REP_SPEC_TEST)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(spec, indent=1))
+
+
+def run_phase7_test(ctx: Ctx, args, *, logs: Path = LOGS, log_path: Path = TEST_ACCESS_LOG, **runner_kw) -> int:
+    """``run --phase phase7_test``: precheck (refuse on any problem), then the no-retry queue."""
+    pre = phase7_precheck(ctx, log_path=log_path)
+    if args.dry_run:
+        Runner("phase7_test", ctx, True, logs=logs).run(PHASES_P7_TEST)
+        print_phase7_plan(ctx)
+        print(f"  precheck: {'PASS' if pre['passed'] else 'FAIL'}")
+        for pr_ in pre["problems"]:
+            print(f"    - {pr_}")
+        return 0 if pre["access_lists_equal"] else 1
+    P7_PRECHECK.parent.mkdir(parents=True, exist_ok=True)
+    P7_PRECHECK.write_text(json.dumps(pre, indent=1))
+    if not pre["passed"]:
+        print("REFUSED: Phase 7 precheck failed:\n  " + "\n  ".join(pre["problems"]), file=sys.stderr)
+        return 2
+    write_phase7_specs()
+    return Runner("phase7_test", ctx, False, logs=logs, no_retry=True, resume_approved=args.resume_approved,
+                  rerun_access=args.rerun_access, test_access_log=log_path, failure_path=P7_FAILURE,
+                  **runner_kw).run(PHASES_P7_TEST)
+
+
+def cmd_phase7_check(args) -> int:
+    ctx = Ctx({}, DEFAULT_REDUCTIONS)
+    pre = phase7_precheck(ctx, require_preflight=not args.no_preflight, hash_checkpoints=not args.fast)
+    print(json.dumps({k: pre[k] for k in ("passed", "planned", "executor", "executor_by_kind", "frozen_by_kind",
+                                          "access_lists_equal", "experiment2_rows_in_log", "problems")}, indent=1))
+    return 0 if pre["passed"] else 2
+
+
 # --------------------------------------------------------------------- CLI
 def parse_reductions(without: Sequence[str]) -> Tuple[str, ...]:
     bad = [w for w in without if w not in REDUCTIONS]
@@ -1064,6 +1929,10 @@ def main(argv=None) -> int:
     r.add_argument("--allow-partial", action="store_true",
                    help="process the runs that are complete and skip the others (default: stop)")
     r.add_argument("--without", action="append", default=[], help="drop a reduction (R1, R2, R3)")
+    r.add_argument("--resume-approved", default=None,
+                   help="phase7_test only: deviation id of a user-approved restart (no automatic retry)")
+    r.add_argument("--rerun-access", type=int, action="append", default=[],
+                   help="phase7_test only, with --resume-approved: planned access number that may be repeated")
     s = sub.add_parser("select-checkpoints")
     s.add_argument("--out", default=str(SELECTION_JSON))
     s.add_argument("--allow-partial", action="store_true")
@@ -1085,15 +1954,39 @@ def main(argv=None) -> int:
                                          "and write G_ACCESS.json (refuses if counts differ)")
     ga.add_argument("--log", default=str(REPO / "experiments" / "test_access_log.csv"))
     ga.add_argument("--out", default=str(G_ACCESS_JSON))
+    ck = sub.add_parser("phase7-check", help="Phase 7 precheck (plan equality, freeze hashes, log, preflight); "
+                                             "prints the result, runs nothing")
+    ck.add_argument("--no-preflight", action="store_true", help="skip the preflight requirement (inspection only)")
+    ck.add_argument("--fast", action="store_true", help="do not re-hash the checkpoints")
+    vf_ = sub.add_parser("phase7-verify", help="preflight: freeze hashes + run-dir mapping + plan equality (CPU)")
+    vf_.add_argument("--out", required=True)
+    sp = sub.add_parser("phase7-spec", help="write the two analysis specs (paths + frozen values)")
+    sp.add_argument("--split", required=True, choices=("val", "test"))
+    sp.add_argument("--out-cls", required=True)
+    sp.add_argument("--out-report", required=True)
+    sub.add_parser("phase7-preflight-record", help="collect the preflight outputs into PREFLIGHT.json")
+    hr = sub.add_parser("head-rows", help="first N rows of a CSV (preflight inputs)")
+    hr.add_argument("--n", type=int, required=True)
+    hr.add_argument("--out", required=True)
+    hr.add_argument("input")
     args = ap.parse_args(argv)
     if args.cmd == "run":
-        ctx = Ctx(discover_runs(), parse_reductions(args.without), args.allow_partial)
-        return Runner(args.phase, ctx, args.dry_run).run(PHASES[args.phase])
+        ctx = Ctx(discover_runs(), parse_reductions(args.without), args.allow_partial,
+                  resume_approved=args.resume_approved)
+        if args.phase != "phase7_test":
+            if args.resume_approved or args.rerun_access:
+                raise SystemExit("--resume-approved / --rerun-access are for phase7_test only")
+            return Runner(args.phase, ctx, args.dry_run).run(PHASES[args.phase])
+        if args.rerun_access and not args.resume_approved:
+            raise SystemExit("--rerun-access needs --resume-approved <deviation id>")
+        return run_phase7_test(ctx, args)
     if args.cmd == "freeze":
         args.reductions = parse_reductions(args.without)
         return cmd_freeze(args)
     return {"select-checkpoints": cmd_select_checkpoints, "select-rag": cmd_select_rag, "merge": cmd_merge,
-            "mdd-summary": cmd_mdd_summary, "test-plan": cmd_test_plan, "g-access": cmd_g_access}[args.cmd](args)
+            "mdd-summary": cmd_mdd_summary, "test-plan": cmd_test_plan, "g-access": cmd_g_access,
+            "phase7-check": cmd_phase7_check, "phase7-verify": cmd_phase7_verify, "phase7-spec": cmd_phase7_spec,
+            "phase7-preflight-record": cmd_phase7_preflight_record, "head-rows": cmd_head_rows}[args.cmd](args)
 
 
 if __name__ == "__main__":

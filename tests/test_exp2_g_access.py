@@ -20,7 +20,7 @@ ANALYSIS = {"cache": "feature_cache", "labels": "inference", "cls_inference": "i
 
 def write_log(path: Path, plan, *, drop=0, extra=(), other_experiment=3):
     rows = [{"access_id": f"a{i}", "experiment": "experiment2", "analysis": ANALYSIS[p["kind"]], "split": "test",
-             "reason": "Phase 7", "model_id": p["model"]} for i, p in enumerate(plan[drop:])]
+             "reason": P._reason(p), "model_id": p["model"]} for i, p in enumerate(plan[drop:])]
     rows += list(extra)
     rows += [{"access_id": f"x{i}", "experiment": "experiment3", "analysis": "generation", "split": "test",
               "reason": "Exp 3"} for i in range(other_experiment)]

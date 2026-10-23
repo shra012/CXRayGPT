@@ -276,35 +276,96 @@ def assemble_labels(seed: int, fold_runs: Dict[int, Path], full_run: Path, out_d
 
 
 def run_predict_labels(args) -> None:
-    """Phase 7: test labels from the full C4-lab model at its frozen val thresholds (logged)."""
-    from xraybench.evaluate import guard_split_access
+    """Phase 7: binarised C4-lab labels from the full model at its frozen val thresholds.
 
-    if args.split != "test":
-        raise SystemExit("predict-labels is for split=test (val labels come from the full run)")
+    ``--split test`` (one logged access, ``analysis=inference``): the checkpoint and params are
+    loaded and checked first, then the guard logs the access, then the test feature cache is read.
+    The frozen label set (``--labels-dir``, hashed in ANALYSIS_FREEZE.json) is never modified: the
+    test labels and their own ``label_manifest.json`` go to ``--out-dir`` (a new directory), which
+    ``generate_reports.py --labels-dir`` reads for the test split.
+    ``--split val`` (preflight, no access): re-predicts full val and compares with the frozen
+    ``val_labels.csv`` of the run (aggregates only); exit 4 on any disagreement."""
+    from xraybench.evaluate import TEST_ACCESS_LOG, guard_split_access
+
     rec = json.loads((args.run / "run_record.json").read_text())
     if rec.get("variant") != "C4-lab" or rec.get("fold") is not None:
         raise SystemExit("predict-labels needs the full C4-lab run")
-    guard_split_access("test", args.test_run, args.reason, model_id="C4-lab", experiment="experiment2",
-                       analysis="inference", seeds=[int(rec["seed"])], inputs_sha256=rec["checkpoint"]["sha256"])
-    frame, manifest_sha = load_manifest(args.manifest, expected_sha256=args.manifest_sha256)
-    test_ids = frame.loc[frame["split"] == "test", "study_id"].tolist()
-    cache = find_cache("test", "qformer", test_ids, manifest_sha=manifest_sha, transform=args.transform,
-                       precision=args.feature_precision, cache_root=args.cache_root, subset_names=(None,),
-                       allow_test=True)
-    model = cc.build_model("C4-lab")
-    state = torch.load(args.run / "best.pt", map_location="cpu", weights_only=True)["trainable_state"]
-    model.load_state_dict(state, strict=False)
-    params = json.loads((args.run / "params.json").read_text())
-    cfg = cc.TrainConfig(seed=int(rec["seed"]), max_epochs=1, device=args.device)
-    P = cc.predict_probs(model, feature_source(cache, test_ids, "qformer", True), cfg)
-    out = cc.label_frame(test_ids, cc.binarize_with_params(P, params, int(rec["seed"])))
-    args.labels_dir.mkdir(parents=True, exist_ok=True)
-    out.to_csv(args.labels_dir / "test_labels.csv", index=False)
-    man_path = args.labels_dir / "label_manifest.json"
+    seed = int(rec["seed"])
+    if args.seed is not None and seed != args.seed:
+        raise SystemExit(f"run seed {seed} != --seed {args.seed}")
+    man_path = Path(args.labels_dir) / "label_manifest.json"
+    if args.expect_manifest_sha256 and rr.sha256_file(man_path) != args.expect_manifest_sha256:
+        raise SystemExit("frozen label manifest sha256 differs from the expected (ANALYSIS_FREEZE) value")
     man = json.loads(man_path.read_text())
-    man["files"]["test"] = {"path": "test_labels.csv", "sha256": rr.sha256_file(args.labels_dir / "test_labels.csv"),
-                            "source_run": rec["run_id"], "created_utc": rr.utc_stamp()}
-    man_path.write_text(json.dumps(man, indent=2))
+    if int(man["seed"]) != seed or man.get("sources", {}).get("full", {}).get("run_id") not in (None, rec["run_id"]):
+        raise SystemExit("label manifest does not belong to this C4-lab run")
+    ckpt = args.run / "best.pt"
+    if rr.sha256_file(ckpt) != rec["checkpoint"]["sha256"]:
+        raise SystemExit("C4-lab checkpoint sha256 changed since training")
+    params = json.loads((args.run / "params.json").read_text())
+    if rr.sha256_file(args.run / "params.json") != rec["params"]["sha256"]:
+        raise SystemExit("C4-lab params.json changed since training")
+    model = cc.build_model("C4-lab")
+    state = torch.load(ckpt, map_location="cpu", weights_only=True)["trainable_state"]
+    missing, unexpected = model.load_state_dict(state, strict=False)
+    if unexpected or any(k.startswith(("llama_proj.", "classifier.")) for k in missing):
+        raise SystemExit("C4-lab checkpoint does not match the model (missing or unknown tensors)")
+    model.to(args.device)
+    model.eval()
+    cfg = cc.TrainConfig(seed=seed, max_epochs=1, device=args.device, precision=rec.get("precision", "fp32"),
+                         eval_batch_size=int(rec.get("eval_batch_size") or 512))
+    access_id = None
+    if args.split == "test":
+        if args.out_dir is None:
+            raise SystemExit("--split test needs --out-dir (a new directory; the frozen label set is read-only)")
+        if Path(args.out_dir).resolve() == Path(args.labels_dir).resolve():
+            raise SystemExit("--out-dir must differ from the frozen --labels-dir")
+        if (Path(args.out_dir) / "label_manifest.json").exists():
+            raise SystemExit(f"{args.out_dir} already holds a test label manifest")
+        access_id = guard_split_access("test", args.test_run, args.reason, model_id="C4-lab", experiment="experiment2",
+                                       analysis="inference", seeds=[seed], inputs_sha256=rec["checkpoint"]["sha256"],
+                                       log_path=args.test_access_log or TEST_ACCESS_LOG)
+    elif args.test_run or args.reason:
+        raise SystemExit("--test-run/--reason are for --split test only")
+    frame, manifest_sha = load_manifest(args.manifest, expected_sha256=args.manifest_sha256)
+    ids = frame.loc[frame["split"] == args.split, "study_id"].tolist()
+    cache = find_cache(args.split, "qformer", ids, manifest_sha=manifest_sha, transform=args.transform,
+                       precision=args.feature_precision, cache_root=args.cache_root, subset_names=(None,),
+                       allow_test=args.split == "test" and args.test_run)
+    P = cc.predict_probs(model, feature_source(cache, ids, "qformer", True), cfg)
+    out = cc.label_frame(ids, cc.binarize_with_params(P, params, seed))
+    if args.split == "val":
+        ref = pd.read_csv(args.run / "val_labels.csv", dtype={"study_id": "string"}).set_index("study_id")
+        got = out.set_index("study_id")
+        same_ids = set(ref.index.astype(str)) == set(got.index.astype(str))
+        agree = float((got.loc[ref.index, list(cc.PRED_COLUMNS)].to_numpy() ==
+                       ref[list(cc.PRED_COLUMNS)].to_numpy()).mean()) if same_ids else 0.0
+        vp = pd.read_csv(args.run / "val_predictions.csv", dtype={"study_id": "string"}).set_index("study_id")
+        max_abs = float(np.abs(vp.loc[ids, [c for c in vp.columns if c.startswith("prob_")]].to_numpy(float) - P).max())
+        res = {"seed": seed, "split": "val", "n": len(ids), "same_study_set": same_ids, "label_cell_agreement": agree,
+               "max_abs_prob_diff": max_abs, "pass": bool(same_ids and agree == 1.0 and max_abs <= 0.02),
+               "finished_utc": rr.utc_stamp()}
+        if args.out_dir is not None:
+            Path(args.out_dir).mkdir(parents=True, exist_ok=True)
+            (Path(args.out_dir) / "preflight_val.json").write_text(json.dumps(res, indent=1))
+        print(json.dumps(res), flush=True)
+        if not res["pass"]:
+            raise SystemExit(4)
+        return
+    od = Path(args.out_dir)
+    od.mkdir(parents=True, exist_ok=True)
+    out.to_csv(od / "test_labels.csv", index=False)
+    test_man = {"gate": "Phase 7 C4-lab test labels", "seed": seed, "label_order": man.get("label_order"),
+                "pred_columns": man.get("pred_columns"), "binarisation": man.get("binarisation"),
+                "files": {"test": {"path": "test_labels.csv", "sha256": rr.sha256_file(od / "test_labels.csv"),
+                                   "source_run": rec["run_id"], "created_utc": rr.utc_stamp()}},
+                "derived_from": {"labels_dir": rr.repo_rel(args.labels_dir),
+                                 "label_manifest_sha256": rr.sha256_file(man_path),
+                                 "checkpoint_sha256": rec["checkpoint"]["sha256"],
+                                 "params_sha256": rec["params"]["sha256"]},
+                "test_access_id": access_id, "n_studies": len(ids),
+                "mean_positive_labels": float(out["n_positive"].mean()), "finished_utc": rr.utc_stamp()}
+    (od / "label_manifest.json").write_text(json.dumps(test_man, indent=2))
     print(f"[labels] test labels written ({len(out)} studies)", flush=True)
 
 
@@ -350,12 +411,16 @@ def parse_args(argv=None):
     a.add_argument("--labels-dir", type=Path, required=True)
     a.add_argument("--generator-csv", type=Path, default=GENERATOR_CSV)
     a.add_argument("--checksums", type=Path, default=CHECKSUMS)
-    pl = sub.add_parser("predict-labels", help="Phase 7: C4-lab test labels (logged test access)")
+    pl = sub.add_parser("predict-labels", help="Phase 7: C4-lab test labels (logged test access); val = preflight")
     pl.add_argument("--run", type=Path, required=True, help="full C4-lab run dir")
-    pl.add_argument("--labels-dir", type=Path, required=True)
-    pl.add_argument("--split", default="test", choices=("test",))
+    pl.add_argument("--labels-dir", type=Path, required=True, help="frozen label set of the seed (read only)")
+    pl.add_argument("--out-dir", type=Path, default=None, help="test: new directory for test_labels.csv + manifest")
+    pl.add_argument("--expect-manifest-sha256", default=None, help="frozen label_manifest.json sha256 (freeze)")
+    pl.add_argument("--seed", type=int, default=None, help="expected seed of the run")
+    pl.add_argument("--split", default="test", choices=("test", "val"))
     pl.add_argument("--test-run", action="store_true")
     pl.add_argument("--reason", default=None)
+    pl.add_argument("--test-access-log", type=Path, default=None, help="tests only")
     pl.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     pl.add_argument("--manifest-sha256", default=None, help="tests only: expected manifest sha256 (default: the frozen hash)")
     pl.add_argument("--cache-root", type=Path, default=None)

@@ -96,6 +96,7 @@ def parse_args(argv=None):
     p.add_argument("--limit", type=int, default=None, help="first N studies of the list (pipeline checks)")
     p.add_argument("--test-run", action="store_true")
     p.add_argument("--reason", default=None)
+    p.add_argument("--test-access-log", type=Path, default=None, help="tests only (default: the xraybench log)")
     p.add_argument("--batch-size", type=int, default=None,
                    help="default 40 (trained; P7 + addendum 2026-10-17: 48 exceeded the VRAM limit), 1 (g0a/ext)")
     p.add_argument("--llm-path", type=Path, default=vb.VICUNA_RADIOLOGY_PATH)
@@ -436,6 +437,19 @@ def run_conditions(args, frame: pd.DataFrame, manifest_sha: str, access_id, allo
     return 0
 
 
+def _log_test_access(args, model_id: str, seed, inputs_sha256: str = ""):
+    """Experiment 2 test generation: one logged access, after the model is loaded and verified and
+    before any test feature, label or image is read (DESIGN 9.3). None on val."""
+    if args.split != "test":
+        return None
+    from xraybench.evaluate import TEST_ACCESS_LOG, guard_split_access
+
+    return guard_split_access("test", args.test_run, args.reason, experiment="experiment2", analysis="generation",
+                              model_id=model_id, seeds=[seed] if seed is not None else [],
+                              config_hash=rr.sha256_file(Path(__file__)), inputs_sha256=inputs_sha256,
+                              log_path=args.test_access_log or TEST_ACCESS_LOG)
+
+
 def main(argv=None) -> int:
     args = parse_args(argv)
     if args.device.startswith("cuda") and not torch.cuda.is_available():
@@ -458,14 +472,17 @@ def main(argv=None) -> int:
             raise SystemExit("condition manifest sha256 differs from --conditions-sha256")
         precheck_conditions(args)          # before any test access is logged
     access_id = None
-    if args.split == "test":
+    if args.split == "test" and args.conditions is not None:
         from xraybench.evaluate import guard_split_access
 
-        access_id = guard_split_access("test", args.test_run, args.reason,
-                                       experiment="experiment3" if args.conditions else "experiment2",
+        access_id = guard_split_access("test", args.test_run, args.reason, experiment="experiment3",
                                        analysis="generation", model_id=args.inference_variant or args.source,
                                        config_hash=rr.sha256_file(Path(__file__)),
-                                       inputs_sha256=rr.sha256_file(args.conditions) if args.conditions else "")
+                                       inputs_sha256=rr.sha256_file(args.conditions))
+    elif args.split == "test" and (not args.test_run or not (args.reason or "").strip()):
+        from xraybench.evaluate import guard_split_access
+
+        guard_split_access("test", args.test_run, args.reason)    # raises TestAccessError; nothing is logged
     allow_test = args.split == "test" and args.test_run
     check_split_access(args.split, allow_test)
     frame, manifest_sha = load_manifest(args.manifest, expected_sha256=args.manifest_sha256)
@@ -500,6 +517,7 @@ def main(argv=None) -> int:
         model_id, seed, bs = "EXT", 0, 1
         record["model"] = {"model_id": model_id, **adapter.record()}
         record["load_seconds"] = time.time() - t_load
+        access_id = record["test_access_id"] = _log_test_access(args, model_id, None)
         paths = frame.set_index("study_id").loc[ids, "relative_image_path"].tolist()
         t0 = time.time()
         for s in range(0, len(ids)):
@@ -519,6 +537,8 @@ def main(argv=None) -> int:
             record["model"] = {"model_id": model_id, **ck_info}
             bs = args.batch_size or 40
         record["load_seconds"] = time.time() - t_load
+        access_id = record["test_access_id"] = _log_test_access(args, model_id, seed if args.source == "trained" else None,
+                                                                record["model"].get("checkpoint_sha256", ""))
         labels = None
         if variant.needs_labels_infer:
             if args.smoke_label_source == "manifest_uzero":

@@ -258,13 +258,17 @@ class TestGLabPipeline(unittest.TestCase):
         self.assertTrue(((pred.filter(like="prob_") >= 0) & (pred.filter(like="prob_") <= 1)).all().all())
 
     def test_test_labels_need_guard(self):
-        from xraybench.evaluate import TestAccessError
-
-        args = self.mod.parse_args(["predict-labels", "--run", str(self.root), "--labels-dir", str(self.root / "x")])
+        # The full guard path (load and verify first, then one logged access, frozen label set untouched)
+        # is covered in tests/test_exp2_phase7.py; here: a broken run is refused and nothing is logged.
+        log = self.root / "guard_log.csv"
+        args = self.mod.parse_args(["predict-labels", "--run", str(self.root), "--labels-dir", str(self.root / "x"),
+                                    "--out-dir", str(self.root / "y"), "--test-access-log", str(log)])
         (self.root / "run_record.json").write_text(json.dumps({"variant": "C4-lab", "fold": None, "seed": 1,
                                                                "checkpoint": {"sha256": ""}}))
-        with self.assertRaises(TestAccessError):
+        with self.assertRaises((FileNotFoundError, SystemExit)):
             self.mod.run_predict_labels(args)
+        self.assertFalse(log.exists())
+        self.assertFalse((self.root / "y").exists())
 
 
 if __name__ == "__main__":

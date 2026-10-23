@@ -158,7 +158,8 @@ def host_hardware() -> Dict[str, object]:
 
 def harness_hashes() -> Dict[str, str]:
     files = [Path(__file__).parent / f for f in ("__init__.py", "metrics.py", "stats.py", "report_metrics.py",
-                                                 "evaluate.py", "radgraph_scorer.py", "green_scorer.py")]
+                                                 "evaluate.py", "radgraph_scorer.py", "green_scorer.py",
+                                                 "exp2_analysis.py")]
     files.append(REPO_ROOT / "scripts" / "evaluate_predictions.py")
     return {str(f.relative_to(REPO_ROOT)): sha256_file(f) for f in files if f.exists()}
 
@@ -714,6 +715,20 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--runs-jsonl")
     m.add_argument("--test-access-log", default=str(TEST_ACCESS_LOG))
     _add_study_list_args(m)
+    an = sub.add_parser("analysis", help="Experiment 2 Phase 7: one frozen multi-row analysis (all rows, primary, "
+                                         "families, sensitivity analyses) in ONE guarded access (xraybench.exp2_analysis)")
+    an.add_argument("--spec", required=True, help="analysis spec JSON (scripts/exp2_pipeline.py phase7-spec)")
+    an.add_argument("--split", required=True, choices=SPLITS)
+    an.add_argument("--experiment", default="experiment2")
+    an.add_argument("--manifest", default=str(LOCKED_MANIFEST))
+    an.add_argument("--allow-manifest-mismatch", action="store_true")
+    an.add_argument("--n-boot", type=int, default=N_BOOTSTRAP)
+    an.add_argument("--boot-seed", type=int, default=BOOTSTRAP_SEED)
+    an.add_argument("--out", required=True)
+    an.add_argument("--runs-jsonl")
+    an.add_argument("--test-access-log", default=str(TEST_ACCESS_LOG))
+    an.add_argument("--test-run", action="store_true")
+    an.add_argument("--reason")
     lb = sub.add_parser("chexbert-label", help="GPU: CheXbert label codes for generated or reference text")
     lb.add_argument("--predictions", help="file with generated_report or generated_report_path")
     lb.add_argument("--manifest-column", choices=("target_original", "report_target", "target_gilbert_v2"))
@@ -1236,6 +1251,12 @@ def cmd_chexbert_label(args) -> Dict[str, object]:
     return summary
 
 
+def cmd_analysis(args) -> Dict[str, object]:
+    from .exp2_analysis import run_analysis
+
+    return run_analysis(args)
+
+
 def _print_summary(res: Dict[str, object]) -> None:
     """Aggregate-only console summary."""
     lines = []
@@ -1275,7 +1296,7 @@ def _print_summary(res: Dict[str, object]) -> None:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
-    handler = {"evaluate": cmd_evaluate, "compare": cmd_compare, "mdd": cmd_mdd,
+    handler = {"evaluate": cmd_evaluate, "compare": cmd_compare, "mdd": cmd_mdd, "analysis": cmd_analysis,
                "chexbert-label": cmd_chexbert_label, "radgraph-score": cmd_radgraph_score,
                "radgraph-annotate": cmd_radgraph_annotate, "green-score": cmd_green_score}[args.cmd]
     try:
@@ -1283,6 +1304,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except TestAccessError as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 3
-    if args.cmd not in ("chexbert-label", "radgraph-score", "radgraph-annotate", "green-score"):
+    if args.cmd == "analysis":
+        from .exp2_analysis import summary_lines
+
+        print("\n".join(summary_lines(res)))
+    elif args.cmd not in ("chexbert-label", "radgraph-score", "radgraph-annotate", "green-score"):
         _print_summary(res)
     return 0

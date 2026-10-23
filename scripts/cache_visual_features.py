@@ -135,6 +135,7 @@ def parse_args(argv=None):
     p.add_argument("--max-batches", type=int, default=None, help="debug: stop early (cache stays incomplete)")
     p.add_argument("--test-run", action="store_true", help="Phase 7 only: allow split=test (logged)")
     p.add_argument("--reason", default=None, help="purpose of the test access (required with --test-run)")
+    p.add_argument("--test-access-log", type=Path, default=None, help="tests only (default: the xraybench log)")
     return p.parse_args(argv)
 
 
@@ -144,12 +145,20 @@ def main(argv=None) -> int:
         raise SystemExit("CUDA requested but not available (use --device cpu --precision fp32 for CPU)")
     if args.device == "cpu" and args.precision == "fp16":
         raise SystemExit("fp16 ViT on CPU is not supported; use --precision fp32 (upstream vit_to_cpu)")
+    encoder = None
     if "test" in args.split:
-        from xraybench.evaluate import guard_split_access
+        from xraybench.evaluate import TEST_ACCESS_LOG, guard_split_access
 
-        # Logged before any test row is read (DESIGN.md 9.2: the cache creation is a test access).
+        if not args.test_run or not (args.reason or "").strip():
+            guard_split_access("test", args.test_run, args.reason)       # raises; nothing is logged
+        # Phase 7: weights loaded and sha256-verified first, so a load failure cannot cost an access;
+        # then the access is logged before any test row is read (DESIGN.md 9.2).
+        encoder = vb.VisualBackbone.build(eva_path=args.eva_weights, qformer_path=args.qformer_weights,
+                                          precision=args.precision, device=args.device,
+                                          verify_sha=not args.no_verify_weights)
         guard_split_access("test", args.test_run, args.reason, model_id="exp2_visual_features",
-                           experiment="experiment2", analysis="feature_cache")
+                           experiment="experiment2", analysis="feature_cache",
+                           log_path=args.test_access_log or TEST_ACCESS_LOG)
     subset = None
     if args.study_list is not None:
         ids, sha = load_study_list(args.study_list, checksums_path=args.study_list_checksums)
@@ -157,7 +166,6 @@ def main(argv=None) -> int:
                   if args.study_list.resolve().is_relative_to(REPO_ROOT) else str(args.study_list),
                   "sha256": sha, "study_ids": ids}
     frame, manifest_sha = load_manifest(args.manifest, expected_sha256=args.manifest_sha256)
-    encoder = None
     for split in args.split:
         check_split_access(split, allow_test=(split == "test" and args.test_run))
         rows = frame[frame["split"] == split].reset_index(drop=True)
