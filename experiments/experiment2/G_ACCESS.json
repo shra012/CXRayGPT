@@ -1,0 +1,23 @@
+{
+ "gate": "G-ACCESS",
+ "passed": true,
+ "planned": 53,
+ "logged": 53,
+ "planned_by_kind": {
+  "cache": 1,
+  "inference": 27,
+  "generation": 23,
+  "evaluation": 2
+ },
+ "logged_by_kind": {
+  "cache": 1,
+  "inference": 27,
+  "generation": 23,
+  "evaluation": 2
+ },
+ "problems": [],
+ "created_utc": "2026-10-25T19:36:53Z",
+ "log": "experiments/test_access_log.csv",
+ "log_sha256": "5bb3aa772a3cbe622bf55e99eab7fd32f3cff0ce6108312d51e7620765a2d491",
+ "commit": "84b0c5075c670e234413b7c94357646d9924639f"
+}

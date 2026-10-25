@@ -1,6 +1,6 @@
 # Revision plan progress tracker
 
-Source plan: `Experimental_Revision_Plan.docx`. Gates are sequential; Experiment 1 gate PASSED 2026-10-16; next: Experiment 2.
+Source plan: `Experimental_Revision_Plan.docx`. Gates are sequential; Experiment 1 gate PASSED 2026-10-16; Experiment 2 DONE 2026-10-25 (G-ACCESS 53/53; report `experiments/experiment2/EXPERIMENT2_REPORT.md`); next: Experiment 3 test phase.
 
 Hardware: RTX 3080 Laptop 16 GB VRAM, 23 GB RAM, ~290 GB free disk (2026-10-15).
 Rule: one GPU job at a time; CPU/data prep may run in parallel.
@@ -75,7 +75,15 @@ train 27,380 pts / 87,765 studies; val 3,596 / 11,218 (official 1,583 + carve-ou
 - Deliverables: experiments/experiment1/EXPERIMENT1_REPORT.md, FREEZE.md, EVALUATION_PROTOCOL.md (FROZEN), figures/cohort_flow.png, split_label_prevalence.png, duplicate_overlap_audit.png.
 - Open for Exp 2: MDD for 9-label macro-AUROC from val inter-model correlation before any test access; train-subset escalation check (A6).
 
-## Experiment 2 — Fair baselines and factorial ablation (STARTED 2026-10-16)
+## Experiment 2 — Fair baselines and factorial ablation (DONE 2026-10-25; G-ACCESS PASSED 53/53)
+Final report: `experiments/experiment2/EXPERIMENT2_REPORT.md`; aggregates `experiments/experiment2/experiment2_results_summary.json`; figures `experiments/experiment2/figures/` (forest plot; params/latency vs performance). Test results (3-seed means, 2,986 studies / 289 patients):
+- P-cls (alpha 0.025): G1-cls 0.666 vs DenseNet-121 C1 0.781 macro-AUROC-9, delta -0.115, 97.5% CI [-0.128, -0.101], MDD 0.019 -> INFERIOR. Data-matched (vs C1-40): -0.105. Stable under Youden/U-Ones/S1/S2.
+- P-rep (alpha 0.025): G1 0.322 vs G0b 0.259 CheXbert micro-F1-14, delta +0.062, 97.5% CI [+0.050, +0.074], MDD 0.023 -> SUPERIOR (per-seed +0.054/+0.018/+0.115). RadGraph +0.014; GREEN (B2 subset 1,011 studies) 0.180 vs 0.136, +0.044.
+- Credit rule (Holm p<0.05 + 95% CI + 3/3 seeds): PASS label injection (G1-G2 +0.065; zero-shot G2+inj-G2 +0.057), projection training (C4-C3 +0.023), Q-Former trainability (C5-C4 +0.050), LoRA indirect on classifier (+0.006). FAIL image tokens (G1-G3 +0.005 [-0.004, +0.013], not detectable), LoRA report (G1-G4 +0.030, one seed negative), RAG (G5-G1 -0.066, harmful), LM supervision of proj (G4cls-C4 -0.044), frozen features vs CNN (C4-C1-40 -0.066). Data size C1 vs C1-40 +0.010 descriptive only.
+- External (clean test, val-contaminated, credits nothing): released XRayGPT G0a 0.377, LLaVA-Rad 0.562 micro-F1-14 (G1 -0.055 / -0.240).
+- ~159 GPU-h recorded (over 150 ceiling by B1/B2). Claims: report gain is label-prompt-driven; classifier weaker than CNNs; no grounding/RAG/clinical claims.
+
+Earlier log (STARTED 2026-10-16):
 Parallel, non-overlapping:
 - [CPU] architecture + trainable-module/loss-path matrix + weight contamination audit + design draft -> experiments/experiment2/{ARCHITECTURE,CONTAMINATION,DESIGN_DRAFT}.md
 - [CPU] shared evaluation harness (xraybench/metrics, stats, report_metrics, evaluate; test-access guard)
@@ -144,3 +152,8 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - Monitor: experiments/experiment2/logs/phase7_test_queue.status; failure record runs/scoring/test/phase7_failure.json.
 - Phase 7 test queue RUNNING (started 2026-10-23; 133 jobs, 53 logged accesses = frozen list). Preflight on val passed. Executor commits 4a27441, 55495f0.
 - B1 (user 2026-10-23): GREEN on full test set accepted (~50-61 GPU-h; Phase 7 ~80-87 GPU-h; Exp 2 over 150 GPU-h ceiling by decision). See experiments/experiment2/BUDGET_LOG.md.
+
+## 2026-10-25 — Experiment 2 COMPLETE
+- Phase 7 test queue finished; G-ACCESS passed (53/53 logged = planned; `experiments/experiment2/G_ACCESS.json`).
+- Final report, summary JSON and figures written from the two frozen test evaluations only (no new test access). Headline numbers in the Experiment 2 section above.
+- Next: Experiment 3 test phase (gated on G-ACCESS).

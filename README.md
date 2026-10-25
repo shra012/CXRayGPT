@@ -34,6 +34,16 @@ python3 scripts/build_experiment1_cohort.py build \
   --config experiments/experiment1/cohort_config.json
 ```
 
+## Experiment 2 (complete 2026-10-25)
+
+Fair baselines and factorial ablation. Start with
+[`experiments/experiment2/EXPERIMENT2_REPORT.md`](experiments/experiment2/EXPERIMENT2_REPORT.md)
+(co-primaries, Holm families, credit-rule verdicts, claim control), then
+`DESIGN.md`, `PROTOCOL_AMENDMENTS.md`, `DEVIATIONS.md` and `BUDGET_LOG.md`.
+Aggregates are in `experiment2_results_summary.json`; figures in
+`experiments/experiment2/figures/` (rebuilt by `scripts/exp2_report_summary.py`
+and `scripts/exp2_report_figures.py`).
+
 ## Data handling
 
 MIMIC-CXR, MIMIC-CXR-JPG, CXR-PRO and MS-CXR are PhysioNet credentialed data.

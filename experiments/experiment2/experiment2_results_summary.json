@@ -1,0 +1,2796 @@
+{
+ "experiment": "experiment2",
+ "title": "Fair baselines and factorial architecture ablation: aggregate results",
+ "created": "2026-10-25",
+ "note": "Aggregates only. Built from the two frozen Phase 7 test evaluations and val records; no new test access. p-values from the paired patient cluster bootstrap (B = 2000) have resolution 1/2001 = 0.0005; 0.0005 means p <= 0.0005.",
+ "sources": {
+  "P-cls": {
+   "path": "experiments/experiment2/runs/scoring/test/eval/P-cls_classification_family_test.json",
+   "sha256": "de1dc389ccdb702ee4a8c575552df75d25f62dd3381f24ca0b1fcc6735e4823d"
+  },
+  "P-rep": {
+   "path": "experiments/experiment2/runs/scoring/test/eval/P-rep_report_external_families_test.json",
+   "sha256": "087b0590f9e42380d1b431ae5495c707b141d10b1d2122a89696eeca8418cf59"
+  },
+  "mdd": {
+   "path": "results/experiment2/mdd.json",
+   "sha256": "0d0ac49d38af482a7ccd4dfffac39dcc334e9d9e2a6d53dcdd3092fa61e92bd2"
+  },
+  "g_access": {
+   "path": "experiments/experiment2/G_ACCESS.json",
+   "sha256": "02f26bd080f6535611d726e499c11ee048ca18958c191a44ab8f75f7d6287bc9"
+  }
+ },
+ "population": {
+  "test_studies": 2986,
+  "test_patients": 289
+ },
+ "g_access": {
+  "passed": true,
+  "planned": 53,
+  "logged": 53,
+  "by_kind": {
+   "cache": 1,
+   "inference": 27,
+   "generation": 23,
+   "evaluation": 2
+  }
+ },
+ "primary": {
+  "P-cls": {
+   "a_value": {
+    "point": 0.7808,
+    "ci95": [
+     0.7674,
+     0.7925
+    ]
+   },
+   "b_value": {
+    "point": 0.6662,
+    "ci95": [
+     0.6499,
+     0.6817
+    ]
+   },
+   "delta": -0.1146,
+   "ci95": [
+    -0.1259,
+    -0.1029
+   ],
+   "p_boot": 0.0005,
+   "ci975": [
+    -0.1281,
+    -0.1011
+   ],
+   "per_seed_delta": {
+    "20261015": -0.1147,
+    "20261016": -0.1145,
+    "20261017": -0.1146
+   },
+   "mdd": 0.0186,
+   "not_detectable_flag": false,
+   "id": "P-cls",
+   "contrast": "G1-cls - C1",
+   "endpoint": "macro_auroc_9",
+   "alpha": 0.025,
+   "decision": "inferior",
+   "secondary_deltas": {
+    "macro_auroc_14": {
+     "delta": -0.1142,
+     "ci95": [
+      -0.1279,
+      -0.0998
+     ],
+     "a": 0.7699,
+     "b": 0.6557
+    },
+    "macro_auprc_9": {
+     "delta": -0.135,
+     "ci95": [
+      -0.1501,
+      -0.1186
+     ],
+     "a": 0.4939,
+     "b": 0.3589
+    },
+    "macro_f1_9": {
+     "delta": -0.0906,
+     "ci95": [
+      -0.1042,
+      -0.0766
+     ],
+     "a": 0.5101,
+     "b": 0.4194
+    },
+    "macro_ece_9": {
+     "delta": 0.0125,
+     "ci95": [
+      0.0043,
+      0.0191
+     ],
+     "a": 0.0289,
+     "b": 0.0414
+    },
+    "macro_brier_9": {
+     "delta": 0.023,
+     "ci95": [
+      0.0207,
+      0.0255
+     ],
+     "a": 0.1304,
+     "b": 0.1534
+    }
+   },
+   "per_label_auroc_delta": {
+    "Atelectasis": {
+     "delta": -0.088,
+     "ci95": [
+      -0.1191,
+      -0.0577
+     ]
+    },
+    "Cardiomegaly": {
+     "delta": -0.1072,
+     "ci95": [
+      -0.1359,
+      -0.0796
+     ]
+    },
+    "Consolidation": {
+     "delta": -0.158,
+     "ci95": [
+      -0.2026,
+      -0.1104
+     ]
+    },
+    "Edema": {
+     "delta": -0.1024,
+     "ci95": [
+      -0.1346,
+      -0.0753
+     ]
+    },
+    "Enlarged Cardiomediastinum": {
+     "delta": -0.0672,
+     "ci95": [
+      -0.1219,
+      -0.0093
+     ]
+    },
+    "Fracture": {
+     "delta": -0.0494,
+     "ci95": [
+      -0.1282,
+      0.0282
+     ]
+    },
+    "Lung Lesion": {
+     "delta": -0.1139,
+     "ci95": [
+      -0.1993,
+      -0.0347
+     ]
+    },
+    "Lung Opacity": {
+     "delta": -0.0988,
+     "ci95": [
+      -0.1232,
+      -0.0758
+     ]
+    },
+    "No Finding": {
+     "delta": -0.1064,
+     "ci95": [
+      -0.1319,
+      -0.0822
+     ]
+    },
+    "Pleural Effusion": {
+     "delta": -0.1707,
+     "ci95": [
+      -0.2022,
+      -0.1415
+     ]
+    },
+    "Pleural Other": {
+     "delta": -0.209,
+     "ci95": [
+      -0.284,
+      -0.1389
+     ]
+    },
+    "Pneumonia": {
+     "delta": -0.1359,
+     "ci95": [
+      -0.1822,
+      -0.0851
+     ]
+    },
+    "Pneumothorax": {
+     "delta": -0.1282,
+     "ci95": [
+      -0.2085,
+      -0.0409
+     ]
+    },
+    "Support Devices": {
+     "delta": -0.0641,
+     "ci95": [
+      -0.0767,
+      -0.0509
+     ]
+    }
+   },
+   "per_label_holm_9": {
+    "Atelectasis": {
+     "p_holm": 0.0045,
+     "reject": true
+    },
+    "Cardiomegaly": {
+     "p_holm": 0.0045,
+     "reject": true
+    },
+    "Consolidation": {
+     "p_holm": 0.0045,
+     "reject": true
+    },
+    "Edema": {
+     "p_holm": 0.0045,
+     "reject": true
+    },
+    "Lung Opacity": {
+     "p_holm": 0.0045,
+     "reject": true
+    },
+    "No Finding": {
+     "p_holm": 0.0045,
+     "reject": true
+    },
+    "Pleural Effusion": {
+     "p_holm": 0.0045,
+     "reject": true
+    },
+    "Pneumonia": {
+     "p_holm": 0.0045,
+     "reject": true
+    },
+    "Support Devices": {
+     "p_holm": 0.0045,
+     "reject": true
+    }
+   },
+   "data_matched_sensitivity_G1cls_minus_C1_40": {
+    "a_value": {
+     "point": 0.7709,
+     "ci95": [
+      0.7573,
+      0.7831
+     ]
+    },
+    "b_value": {
+     "point": 0.6662,
+     "ci95": [
+      0.6499,
+      0.6817
+     ]
+    },
+    "delta": -0.1047,
+    "ci95": [
+     -0.1171,
+     -0.0921
+    ],
+    "p_boot": 0.0005,
+    "ci975": [
+     -0.119,
+     -0.0905
+    ],
+    "per_seed_delta": {
+     "20261015": -0.1055,
+     "20261016": -0.1053,
+     "20261017": -0.1033
+    }
+   },
+   "sensitivity": {
+    "youden": {
+     "a_value": {
+      "point": 0.4953,
+      "ci95": [
+       0.4821,
+       0.5068
+      ]
+     },
+     "b_value": {
+      "point": 0.4189,
+      "ci95": [
+       0.4035,
+       0.4327
+      ]
+     },
+     "delta": -0.0763,
+     "ci95": [
+      -0.0874,
+      -0.0658
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.0753,
+      "20261016": -0.0769,
+      "20261017": -0.0768
+     },
+     "endpoint": "macro_f1_9_youden"
+    },
+    "u_ones": {
+     "a_value": {
+      "point": 0.7737,
+      "ci95": [
+       0.7608,
+       0.7858
+      ]
+     },
+     "b_value": {
+      "point": 0.6643,
+      "ci95": [
+       0.6486,
+       0.6795
+      ]
+     },
+     "delta": -0.1093,
+     "ci95": [
+      -0.1204,
+      -0.0983
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.1094,
+      "20261016": -0.1093,
+      "20261017": -0.1093
+     },
+     "endpoint": "macro_auroc_9"
+    },
+    "s2a": {
+     "a_value": {
+      "point": 0.7802,
+      "ci95": [
+       0.7667,
+       0.792
+      ]
+     },
+     "b_value": {
+      "point": 0.6652,
+      "ci95": [
+       0.649,
+       0.6809
+      ]
+     },
+     "delta": -0.115,
+     "ci95": [
+      -0.1263,
+      -0.1034
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.1151,
+      "20261016": -0.1148,
+      "20261017": -0.1151
+     },
+     "endpoint": "macro_auroc_9",
+     "n_studies": 2966
+    },
+    "s2b": {
+     "a_value": {
+      "point": 0.7807,
+      "ci95": [
+       0.7672,
+       0.7924
+      ]
+     },
+     "b_value": {
+      "point": 0.6661,
+      "ci95": [
+       0.6498,
+       0.6815
+      ]
+     },
+     "delta": -0.1146,
+     "ci95": [
+      -0.1259,
+      -0.103
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.1147,
+      "20261016": -0.1145,
+      "20261017": -0.1147
+     },
+     "endpoint": "macro_auroc_9",
+     "n_studies": 2980
+    },
+    "s1_radiologist": {
+     "a_value": {
+      "point": 0.8035,
+      "ci95": [
+       0.7855,
+       0.8212
+      ]
+     },
+     "b_value": {
+      "point": 0.6752,
+      "ci95": [
+       0.6531,
+       0.6965
+      ]
+     },
+     "delta": -0.1283,
+     "ci95": [
+      -0.1506,
+      -0.1063
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.126,
+      "20261016": -0.1283,
+      "20261017": -0.1305
+     }
+    },
+    "s1_chexpert_same_studies": {
+     "a_value": {
+      "point": 0.7542,
+      "ci95": [
+       0.7322,
+       0.7768
+      ]
+     },
+     "b_value": {
+      "point": 0.6476,
+      "ci95": [
+       0.6245,
+       0.6739
+      ]
+     },
+     "delta": -0.1067,
+     "ci95": [
+      -0.1272,
+      -0.0853
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.1068,
+      "20261016": -0.1058,
+      "20261017": -0.1074
+     }
+    },
+    "s1_n_studies": 589,
+    "s1_n_patients": 267,
+    "s1_eligible_labels": [
+     "Atelectasis",
+     "Cardiomegaly",
+     "Consolidation",
+     "Edema",
+     "Lung Opacity",
+     "Pleural Effusion",
+     "Pneumonia",
+     "Support Devices"
+    ]
+   }
+  },
+  "P-rep": {
+   "a_value": {
+    "point": 0.2593,
+    "ci95": [
+     0.2409,
+     0.277
+    ]
+   },
+   "b_value": {
+    "point": 0.3217,
+    "ci95": [
+     0.3021,
+     0.3393
+    ]
+   },
+   "delta": 0.0624,
+   "ci95": [
+    0.0517,
+    0.0726
+   ],
+   "p_boot": 0.0005,
+   "ci975": [
+    0.0502,
+    0.0741
+   ],
+   "per_seed_delta": {
+    "20261015": 0.0538,
+    "20261016": 0.0184,
+    "20261017": 0.1149
+   },
+   "mdd": 0.0233,
+   "not_detectable_flag": false,
+   "id": "P-rep",
+   "contrast": "G1 - G0b",
+   "endpoint": "chexbert_micro_f1_14",
+   "reference": "CheXbert labels of target_original, U-Zero",
+   "alpha": 0.025,
+   "decision": "superior",
+   "secondary_deltas": {
+    "chexbert_macro_f1_14": {
+     "delta": 0.041,
+     "ci95": [
+      0.035,
+      0.0469
+     ],
+     "a": 0.1142,
+     "b": 0.1553
+    },
+    "chexbert_micro_f1_5": {
+     "delta": 0.1047,
+     "ci95": [
+      0.0874,
+      0.1206
+     ],
+     "a": 0.2207,
+     "b": 0.3253
+    },
+    "chexbert_macro_f1_5": {
+     "delta": 0.0871,
+     "ci95": [
+      0.0741,
+      0.0994
+     ],
+     "a": 0.1554,
+     "b": 0.2425
+    },
+    "radgraph_f1": {
+     "delta": 0.0144,
+     "ci95": [
+      0.0108,
+      0.018
+     ],
+     "a": 0.1434,
+     "b": 0.1578
+    },
+    "chexbert_micro_precision_14": {
+     "delta": 0.0454,
+     "ci95": [
+      0.0338,
+      0.0565
+     ],
+     "a": 0.3417,
+     "b": 0.3871
+    },
+    "chexbert_micro_recall_14": {
+     "delta": 0.0663,
+     "ci95": [
+      0.0558,
+      0.0761
+     ],
+     "a": 0.2092,
+     "b": 0.2754
+    }
+   },
+   "sensitivity": {
+    "u_ones": {
+     "a_value": {
+      "point": 0.238,
+      "ci95": [
+       0.22,
+       0.2553
+      ]
+     },
+     "b_value": {
+      "point": 0.309,
+      "ci95": [
+       0.2896,
+       0.3261
+      ]
+     },
+     "delta": 0.071,
+     "ci95": [
+      0.0603,
+      0.0813
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": 0.0603,
+      "20261016": 0.0313,
+      "20261017": 0.1213
+     }
+    },
+    "reference_report_target": {
+     "a_value": {
+      "point": 0.2611,
+      "ci95": [
+       0.2427,
+       0.2778
+      ]
+     },
+     "b_value": {
+      "point": 0.3216,
+      "ci95": [
+       0.3028,
+       0.3387
+      ]
+     },
+     "delta": 0.0605,
+     "ci95": [
+      0.0501,
+      0.0704
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": 0.0504,
+      "20261016": 0.0181,
+      "20261017": 0.113
+     }
+    }
+   }
+  }
+ },
+ "green_subset": {
+  "decision": "B2",
+  "n_studies": 1011,
+  "n_patients": 92,
+  "precision": "4-bit NF4 (P10)",
+  "green_G1_minus_G0b": {
+   "a_value": {
+    "point": 0.1361,
+    "ci95": [
+     0.1138,
+     0.1661
+    ]
+   },
+   "b_value": {
+    "point": 0.1798,
+    "ci95": [
+     0.1536,
+     0.2144
+    ]
+   },
+   "delta": 0.0436,
+   "ci95": [
+    0.0353,
+    0.053
+   ],
+   "p_boot": 0.0005,
+   "per_seed_delta": {
+    "20261015": 0.0487,
+    "20261016": 0.0252,
+    "20261017": 0.0571
+   }
+  },
+  "chexbert_micro_f1_14_on_subset_G1_minus_G0b": {
+   "a_value": {
+    "point": 0.2556,
+    "ci95": [
+     0.2215,
+     0.2872
+    ]
+   },
+   "b_value": {
+    "point": 0.3335,
+    "ci95": [
+     0.3002,
+     0.359
+    ]
+   },
+   "delta": 0.0779,
+   "ci95": [
+    0.0586,
+    0.0957
+   ],
+   "p_boot": 0.0005,
+   "per_seed_delta": {
+    "20261015": 0.0705,
+    "20261016": 0.0252,
+    "20261017": 0.138
+   }
+  },
+  "components_mean_per_report": {
+   "G1": {
+    "green_matched": 1.0303,
+    "green_sig_total": 5.3129,
+    "green_insig_total": 0.0712
+   },
+   "G0b": {
+    "green_matched": 0.7791,
+    "green_sig_total": 5.7062,
+    "green_insig_total": 0.0376
+   }
+  }
+ },
+ "secondary_holm": {
+  "secondary_primary_pairs": {
+   "m": 10,
+   "tests": {
+    "P-cls/macro_auroc_14": {
+     "p": 0.0005,
+     "p_holm": 0.005,
+     "reject": true
+    },
+    "P-cls/macro_auprc_9": {
+     "p": 0.0005,
+     "p_holm": 0.005,
+     "reject": true
+    },
+    "P-cls/macro_f1_9": {
+     "p": 0.0005,
+     "p_holm": 0.005,
+     "reject": true
+    },
+    "P-cls/macro_ece_9": {
+     "p": 0.0035,
+     "p_holm": 0.005,
+     "reject": true
+    },
+    "P-cls/macro_brier_9": {
+     "p": 0.0005,
+     "p_holm": 0.005,
+     "reject": true
+    },
+    "P-rep/chexbert_macro_f1_14": {
+     "p": 0.0005,
+     "p_holm": 0.005,
+     "reject": true
+    },
+    "P-rep/chexbert_micro_f1_5": {
+     "p": 0.0005,
+     "p_holm": 0.005,
+     "reject": true
+    },
+    "P-rep/chexbert_macro_f1_5": {
+     "p": 0.0005,
+     "p_holm": 0.005,
+     "reject": true
+    },
+    "P-rep/radgraph_f1": {
+     "p": 0.0005,
+     "p_holm": 0.005,
+     "reject": true
+    },
+    "P-rep/green": {
+     "p": 0.0005,
+     "p_holm": 0.005,
+     "reject": true
+    }
+   }
+  },
+  "secondary_ablation": {
+   "m": 17,
+   "tests": {
+    "G1-cls - C2/macro_auprc_9": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "G1-cls - C2/macro_ece_9": {
+     "p": 0.0025,
+     "p_holm": 0.015,
+     "reject": true
+    },
+    "G4-cls - C4/macro_auprc_9": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "G4-cls - C4/macro_ece_9": {
+     "p": 0.0025,
+     "p_holm": 0.015,
+     "reject": true
+    },
+    "G1-cls - G4-cls/macro_auprc_9": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "G1-cls - G4-cls/macro_ece_9": {
+     "p": 0.4243,
+     "p_holm": 0.8486,
+     "reject": false
+    },
+    "C4 - C3/macro_auprc_9": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "C4 - C3/macro_ece_9": {
+     "p": 0.0105,
+     "p_holm": 0.042,
+     "reject": true
+    },
+    "C5 - C4/macro_auprc_9": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "C5 - C4/macro_ece_9": {
+     "p": 0.0265,
+     "p_holm": 0.0795,
+     "reject": false
+    },
+    "C4 - C1-40/macro_auprc_9": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "C4 - C1-40/macro_ece_9": {
+     "p": 0.8981,
+     "p_holm": 0.8981,
+     "reject": false
+    },
+    "G1 - G2/radgraph_f1": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "G1 - G3/radgraph_f1": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "G1 - G4/radgraph_f1": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "G5 - G1/radgraph_f1": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    },
+    "G2+inj - G2/radgraph_f1": {
+     "p": 0.0005,
+     "p_holm": 0.0085,
+     "reject": true
+    }
+   }
+  }
+ },
+ "families": {
+  "classification": {
+   "endpoint": "macro_auroc_9",
+   "m": 6,
+   "contrasts": {
+    "G1-cls - C2": {
+     "a_value": {
+      "point": 0.7878,
+      "ci95": [
+       0.7741,
+       0.7995
+      ]
+     },
+     "b_value": {
+      "point": 0.6662,
+      "ci95": [
+       0.6499,
+       0.6817
+      ]
+     },
+     "delta": -0.1217,
+     "ci95": [
+      -0.1329,
+      -0.1094
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.1212,
+      "20261016": -0.1218,
+      "20261017": -0.122
+     },
+     "mdd": 0.021,
+     "not_detectable_flag": false,
+     "isolates": "full system vs a modern CNN",
+     "p_holm": 0.003,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": false,
+      "all_seed_deltas_positive": false,
+      "status": "not credited: significant decrease"
+     },
+     "macro_auprc_9_delta": {
+      "delta": -0.1451,
+      "ci95": [
+       -0.1601,
+       -0.1295
+      ]
+     },
+     "macro_ece_9_delta": {
+      "delta": 0.0131,
+      "ci95": [
+       0.0046,
+       0.0198
+      ]
+     }
+    },
+    "G4-cls - C4": {
+     "a_value": {
+      "point": 0.7046,
+      "ci95": [
+       0.69,
+       0.7179
+      ]
+     },
+     "b_value": {
+      "point": 0.6602,
+      "ci95": [
+       0.6437,
+       0.6756
+      ]
+     },
+     "delta": -0.0444,
+     "ci95": [
+      -0.0534,
+      -0.0352
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.0444,
+      "20261016": -0.0445,
+      "20261017": -0.0442
+     },
+     "mdd": 0.0123,
+     "not_detectable_flag": false,
+     "isolates": "multitask LM supervision of llama_proj",
+     "p_holm": 0.003,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": false,
+      "all_seed_deltas_positive": false,
+      "status": "not credited: significant decrease"
+     },
+     "macro_auprc_9_delta": {
+      "delta": -0.0483,
+      "ci95": [
+       -0.0571,
+       -0.0389
+      ]
+     },
+     "macro_ece_9_delta": {
+      "delta": 0.0086,
+      "ci95": [
+       0.0024,
+       0.0126
+      ]
+     }
+    },
+    "G1-cls - G4-cls": {
+     "a_value": {
+      "point": 0.6602,
+      "ci95": [
+       0.6437,
+       0.6756
+      ]
+     },
+     "b_value": {
+      "point": 0.6662,
+      "ci95": [
+       0.6499,
+       0.6817
+      ]
+     },
+     "delta": 0.006,
+     "ci95": [
+      0.0045,
+      0.0074
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": 0.0054,
+      "20261016": 0.0067,
+      "20261017": 0.0057
+     },
+     "mdd": 0.0026,
+     "not_detectable_flag": false,
+     "isolates": "LoRA, indirect effect",
+     "p_holm": 0.003,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": true,
+      "all_seed_deltas_positive": true,
+      "status": "credited"
+     },
+     "macro_auprc_9_delta": {
+      "delta": 0.0049,
+      "ci95": [
+       0.0034,
+       0.0062
+      ]
+     },
+     "macro_ece_9_delta": {
+      "delta": -0.0006,
+      "ci95": [
+       -0.0023,
+       0.0009
+      ]
+     }
+    },
+    "C4 - C3": {
+     "a_value": {
+      "point": 0.682,
+      "ci95": [
+       0.6665,
+       0.697
+      ]
+     },
+     "b_value": {
+      "point": 0.7046,
+      "ci95": [
+       0.69,
+       0.7179
+      ]
+     },
+     "delta": 0.0226,
+     "ci95": [
+      0.0169,
+      0.0282
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": 0.0222,
+      "20261016": 0.0226,
+      "20261017": 0.0228
+     },
+     "mdd": 0.0079,
+     "not_detectable_flag": false,
+     "isolates": "projection trainability",
+     "p_holm": 0.003,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": true,
+      "all_seed_deltas_positive": true,
+      "status": "credited"
+     },
+     "macro_auprc_9_delta": {
+      "delta": 0.0281,
+      "ci95": [
+       0.0212,
+       0.0342
+      ]
+     },
+     "macro_ece_9_delta": {
+      "delta": -0.0062,
+      "ci95": [
+       -0.0094,
+       -0.0011
+      ]
+     }
+    },
+    "C5 - C4": {
+     "a_value": {
+      "point": 0.7046,
+      "ci95": [
+       0.69,
+       0.7179
+      ]
+     },
+     "b_value": {
+      "point": 0.7542,
+      "ci95": [
+       0.741,
+       0.7657
+      ]
+     },
+     "delta": 0.0496,
+     "ci95": [
+      0.0419,
+      0.0569
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": 0.048,
+      "20261016": 0.0508,
+      "20261017": 0.05
+     },
+     "mdd": 0.0133,
+     "not_detectable_flag": false,
+     "isolates": "Q-Former trainability",
+     "p_holm": 0.003,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": true,
+      "all_seed_deltas_positive": true,
+      "status": "credited"
+     },
+     "macro_auprc_9_delta": {
+      "delta": 0.058,
+      "ci95": [
+       0.0474,
+       0.0685
+      ]
+     },
+     "macro_ece_9_delta": {
+      "delta": 0.0073,
+      "ci95": [
+       0.0007,
+       0.0106
+      ]
+     }
+    },
+    "C4 - C1-40": {
+     "a_value": {
+      "point": 0.7709,
+      "ci95": [
+       0.7573,
+       0.7831
+      ]
+     },
+     "b_value": {
+      "point": 0.7046,
+      "ci95": [
+       0.69,
+       0.7179
+      ]
+     },
+     "delta": -0.0663,
+     "ci95": [
+      -0.0758,
+      -0.0567
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.0666,
+      "20261016": -0.0675,
+      "20261017": -0.0649
+     },
+     "mdd": 0.0163,
+     "not_detectable_flag": false,
+     "isolates": "frozen foundation features + projection vs CNN, matched data",
+     "p_holm": 0.003,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": false,
+      "all_seed_deltas_positive": false,
+      "status": "not credited: significant decrease"
+     },
+     "macro_auprc_9_delta": {
+      "delta": -0.0798,
+      "ci95": [
+       -0.0919,
+       -0.0678
+      ]
+     },
+     "macro_ece_9_delta": {
+      "delta": -0.0009,
+      "ci95": [
+       -0.0062,
+       0.0057
+      ]
+     }
+    }
+   }
+  },
+  "report": {
+   "endpoint": "chexbert_micro_f1_14",
+   "m": 5,
+   "contrasts": {
+    "G1 - G2": {
+     "a_value": {
+      "point": 0.2562,
+      "ci95": [
+       0.2362,
+       0.2749
+      ]
+     },
+     "b_value": {
+      "point": 0.3217,
+      "ci95": [
+       0.3021,
+       0.3393
+      ]
+     },
+     "delta": 0.0654,
+     "ci95": [
+      0.0548,
+      0.0761
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": 0.0423,
+      "20261016": 0.0635,
+      "20261017": 0.0905
+     },
+     "mdd": 0.0272,
+     "not_detectable_flag": false,
+     "isolates": "label injection, training matched",
+     "p_holm": 0.0025,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": true,
+      "all_seed_deltas_positive": true,
+      "status": "credited"
+     },
+     "radgraph_f1_delta": {
+      "delta": 0.0128,
+      "ci95": [
+       0.0103,
+       0.0152
+      ]
+     }
+    },
+    "G1 - G3": {
+     "a_value": {
+      "point": 0.3169,
+      "ci95": [
+       0.2966,
+       0.3355
+      ]
+     },
+     "b_value": {
+      "point": 0.3217,
+      "ci95": [
+       0.3021,
+       0.3393
+      ]
+     },
+     "delta": 0.0047,
+     "ci95": [
+      -0.004,
+      0.0131
+     ],
+     "p_boot": 0.2794,
+     "per_seed_delta": {
+      "20261015": -0.0087,
+      "20261016": -0.0289,
+      "20261017": 0.0518
+     },
+     "mdd": 0.0188,
+     "not_detectable_flag": true,
+     "isolates": "image tokens, given the same labels",
+     "p_holm": 0.2794,
+     "holm_reject": false,
+     "credit": {
+      "holm_p_lt_0.05": false,
+      "ci95_excludes_0_benefit": false,
+      "all_seed_deltas_positive": false,
+      "status": "not detectable at this sample size"
+     },
+     "radgraph_f1_delta": {
+      "delta": 0.0059,
+      "ci95": [
+       0.0029,
+       0.009
+      ]
+     }
+    },
+    "G1 - G4": {
+     "a_value": {
+      "point": 0.2919,
+      "ci95": [
+       0.2725,
+       0.3105
+      ]
+     },
+     "b_value": {
+      "point": 0.3217,
+      "ci95": [
+       0.3021,
+       0.3393
+      ]
+     },
+     "delta": 0.0298,
+     "ci95": [
+      0.0201,
+      0.0391
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": 0.0189,
+      "20261016": -0.0124,
+      "20261017": 0.0828
+     },
+     "mdd": 0.0266,
+     "not_detectable_flag": false,
+     "isolates": "LoRA",
+     "p_holm": 0.0025,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": true,
+      "all_seed_deltas_positive": false,
+      "status": "not credited"
+     },
+     "radgraph_f1_delta": {
+      "delta": 0.0075,
+      "ci95": [
+       0.0039,
+       0.0111
+      ]
+     }
+    },
+    "G5 - G1": {
+     "a_value": {
+      "point": 0.3217,
+      "ci95": [
+       0.3021,
+       0.3393
+      ]
+     },
+     "b_value": {
+      "point": 0.2558,
+      "ci95": [
+       0.2409,
+       0.2697
+      ]
+     },
+     "delta": -0.0658,
+     "ci95": [
+      -0.0769,
+      -0.0549
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": -0.0432,
+      "20261016": -0.0037,
+      "20261017": -0.1507
+     },
+     "mdd": 0.0359,
+     "not_detectable_flag": false,
+     "isolates": "RAG",
+     "p_holm": 0.0025,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": false,
+      "all_seed_deltas_positive": false,
+      "status": "not credited: significant decrease"
+     },
+     "radgraph_f1_delta": {
+      "delta": -0.0321,
+      "ci95": [
+       -0.0365,
+       -0.0281
+      ]
+     }
+    },
+    "G2+inj - G2": {
+     "a_value": {
+      "point": 0.2562,
+      "ci95": [
+       0.2362,
+       0.2749
+      ]
+     },
+     "b_value": {
+      "point": 0.3132,
+      "ci95": [
+       0.2966,
+       0.3286
+      ]
+     },
+     "delta": 0.057,
+     "ci95": [
+      0.047,
+      0.0674
+     ],
+     "p_boot": 0.0005,
+     "per_seed_delta": {
+      "20261015": 0.0892,
+      "20261016": 0.0482,
+      "20261017": 0.0336
+     },
+     "mdd": 0.0279,
+     "not_detectable_flag": false,
+     "isolates": "legacy zero-shot injection",
+     "p_holm": 0.0025,
+     "holm_reject": true,
+     "credit": {
+      "holm_p_lt_0.05": true,
+      "ci95_excludes_0_benefit": true,
+      "all_seed_deltas_positive": true,
+      "status": "credited"
+     },
+     "radgraph_f1_delta": {
+      "delta": -0.0055,
+      "ci95": [
+       -0.0088,
+       -0.0024
+      ]
+     }
+    }
+   }
+  },
+  "external": {
+   "endpoint": "chexbert_micro_f1_14",
+   "m": 2,
+   "contrasts": {
+    "G1 - G0a": {
+     "a_value": {
+      "point": 0.377,
+      "ci95": [
+       0.3531,
+       0.3996
+      ]
+     },
+     "b_value": {
+      "point": 0.3217,
+      "ci95": [
+       0.3021,
+       0.3393
+      ]
+     },
+     "delta": -0.0554,
+     "ci95": [
+      -0.0701,
+      -0.0405
+     ],
+     "p_boot": 0.0005,
+     "isolates": null,
+     "p_holm": 0.001,
+     "holm_reject": true,
+     "credit": {
+      "status": "credits no component (external reference, A15)"
+     },
+     "radgraph_f1_delta": {
+      "delta": -0.0413,
+      "ci95": [
+       -0.0461,
+       -0.0363
+      ]
+     }
+    },
+    "G1 - EXT": {
+     "a_value": {
+      "point": 0.5622,
+      "ci95": [
+       0.5453,
+       0.5783
+      ]
+     },
+     "b_value": {
+      "point": 0.3217,
+      "ci95": [
+       0.3021,
+       0.3393
+      ]
+     },
+     "delta": -0.2405,
+     "ci95": [
+      -0.2543,
+      -0.2266
+     ],
+     "p_boot": 0.0005,
+     "isolates": null,
+     "p_holm": 0.001,
+     "holm_reject": true,
+     "credit": {
+      "status": "credits no component (external reference, A15)"
+     },
+     "radgraph_f1_delta": {
+      "delta": -0.0395,
+      "ci95": [
+       -0.0465,
+       -0.0323
+      ]
+     }
+    }
+   }
+  }
+ },
+ "rows_test": {
+  "classification": {
+   "C1": {
+    "macro_auroc_9": {
+     "point": 0.7808,
+     "ci95": [
+      0.7674,
+      0.7925
+     ]
+    },
+    "macro_auroc_14": {
+     "point": 0.7699,
+     "ci95": [
+      0.7563,
+      0.7829
+     ]
+    },
+    "macro_auprc_9": {
+     "point": 0.4939,
+     "ci95": [
+      0.4782,
+      0.5087
+     ]
+    },
+    "macro_f1_9": {
+     "point": 0.5101,
+     "ci95": [
+      0.4945,
+      0.5224
+     ]
+    },
+    "macro_ece_9": {
+     "point": 0.0289,
+     "ci95": [
+      0.0298,
+      0.0379
+     ]
+    },
+    "macro_brier_9": {
+     "point": 0.1304,
+     "ci95": [
+      0.1256,
+      0.1353
+     ]
+    },
+    "macro_ece_9_uncalibrated": {
+     "point": 0.0326,
+     "ci95": [
+      0.033,
+      0.0417
+     ]
+    },
+    "seed_sd_macro_auroc_9": 0.00029,
+    "per_seed_macro_auroc_9": {
+     "20261015": 0.7804,
+     "20261016": 0.7809,
+     "20261017": 0.781
+    }
+   },
+   "C1-40": {
+    "macro_auroc_9": {
+     "point": 0.7709,
+     "ci95": [
+      0.7573,
+      0.7831
+     ]
+    },
+    "macro_auroc_14": {
+     "point": 0.752,
+     "ci95": [
+      0.7381,
+      0.7654
+     ]
+    },
+    "macro_auprc_9": {
+     "point": 0.4823,
+     "ci95": [
+      0.4671,
+      0.4976
+     ]
+    },
+    "macro_f1_9": {
+     "point": 0.5032,
+     "ci95": [
+      0.4884,
+      0.5155
+     ]
+    },
+    "macro_ece_9": {
+     "point": 0.0344,
+     "ci95": [
+      0.0341,
+      0.0434
+     ]
+    },
+    "macro_brier_9": {
+     "point": 0.1334,
+     "ci95": [
+      0.1285,
+      0.1382
+     ]
+    },
+    "macro_ece_9_uncalibrated": {
+     "point": 0.0395,
+     "ci95": [
+      0.038,
+      0.0483
+     ]
+    },
+    "seed_sd_macro_auroc_9": 0.0011,
+    "per_seed_macro_auroc_9": {
+     "20261015": 0.7713,
+     "20261016": 0.7717,
+     "20261017": 0.7697
+    }
+   },
+   "C2": {
+    "macro_auroc_9": {
+     "point": 0.7878,
+     "ci95": [
+      0.7741,
+      0.7995
+     ]
+    },
+    "macro_auroc_14": {
+     "point": 0.7789,
+     "ci95": [
+      0.7652,
+      0.7917
+     ]
+    },
+    "macro_auprc_9": {
+     "point": 0.5041,
+     "ci95": [
+      0.488,
+      0.5198
+     ]
+    },
+    "macro_f1_9": {
+     "point": 0.5178,
+     "ci95": [
+      0.5021,
+      0.5308
+     ]
+    },
+    "macro_ece_9": {
+     "point": 0.0283,
+     "ci95": [
+      0.0291,
+      0.0369
+     ]
+    },
+    "macro_brier_9": {
+     "point": 0.1285,
+     "ci95": [
+      0.1237,
+      0.1333
+     ]
+    },
+    "macro_ece_9_uncalibrated": {
+     "point": 0.0314,
+     "ci95": [
+      0.0319,
+      0.0398
+     ]
+    },
+    "seed_sd_macro_auroc_9": 0.00074,
+    "per_seed_macro_auroc_9": {
+     "20261015": 0.787,
+     "20261016": 0.7882,
+     "20261017": 0.7883
+    }
+   },
+   "C3": {
+    "macro_auroc_9": {
+     "point": 0.682,
+     "ci95": [
+      0.6665,
+      0.697
+     ]
+    },
+    "macro_auroc_14": {
+     "point": 0.6693,
+     "ci95": [
+      0.6529,
+      0.6859
+     ]
+    },
+    "macro_auprc_9": {
+     "point": 0.3743,
+     "ci95": [
+      0.36,
+      0.3899
+     ]
+    },
+    "macro_f1_9": {
+     "point": 0.4318,
+     "ci95": [
+      0.4159,
+      0.4452
+     ]
+    },
+    "macro_ece_9": {
+     "point": 0.0397,
+     "ci95": [
+      0.0362,
+      0.0518
+     ]
+    },
+    "macro_brier_9": {
+     "point": 0.151,
+     "ci95": [
+      0.1457,
+      0.1561
+     ]
+    },
+    "macro_ece_9_uncalibrated": {
+     "point": 0.0373,
+     "ci95": [
+      0.0346,
+      0.0494
+     ]
+    },
+    "seed_sd_macro_auroc_9": 0.00046,
+    "per_seed_macro_auroc_9": {
+     "20261015": 0.6825,
+     "20261016": 0.6816,
+     "20261017": 0.6819
+    }
+   },
+   "C4": {
+    "macro_auroc_9": {
+     "point": 0.7046,
+     "ci95": [
+      0.69,
+      0.7179
+     ]
+    },
+    "macro_auroc_14": {
+     "point": 0.6848,
+     "ci95": [
+      0.6689,
+      0.7002
+     ]
+    },
+    "macro_auprc_9": {
+     "point": 0.4024,
+     "ci95": [
+      0.3875,
+      0.4179
+     ]
+    },
+    "macro_f1_9": {
+     "point": 0.4443,
+     "ci95": [
+      0.4284,
+      0.4572
+     ]
+    },
+    "macro_ece_9": {
+     "point": 0.0334,
+     "ci95": [
+      0.032,
+      0.0453
+     ]
+    },
+    "macro_brier_9": {
+     "point": 0.1467,
+     "ci95": [
+      0.1418,
+      0.1517
+     ]
+    },
+    "macro_ece_9_uncalibrated": {
+     "point": 0.0333,
+     "ci95": [
+      0.0322,
+      0.045
+     ]
+    },
+    "seed_sd_macro_auroc_9": 0.00031,
+    "per_seed_macro_auroc_9": {
+     "20261015": 0.7047,
+     "20261016": 0.7042,
+     "20261017": 0.7048
+    }
+   },
+   "C5": {
+    "macro_auroc_9": {
+     "point": 0.7542,
+     "ci95": [
+      0.741,
+      0.7657
+     ]
+    },
+    "macro_auroc_14": {
+     "point": 0.7384,
+     "ci95": [
+      0.7247,
+      0.7511
+     ]
+    },
+    "macro_auprc_9": {
+     "point": 0.4605,
+     "ci95": [
+      0.4457,
+      0.4759
+     ]
+    },
+    "macro_f1_9": {
+     "point": 0.4916,
+     "ci95": [
+      0.4767,
+      0.5036
+     ]
+    },
+    "macro_ece_9": {
+     "point": 0.0407,
+     "ci95": [
+      0.0403,
+      0.0481
+     ]
+    },
+    "macro_brier_9": {
+     "point": 0.1384,
+     "ci95": [
+      0.1336,
+      0.1433
+     ]
+    },
+    "macro_ece_9_uncalibrated": {
+     "point": 0.0511,
+     "ci95": [
+      0.0505,
+      0.0577
+     ]
+    },
+    "seed_sd_macro_auroc_9": 0.00127,
+    "per_seed_macro_auroc_9": {
+     "20261015": 0.7527,
+     "20261016": 0.755,
+     "20261017": 0.7548
+    }
+   },
+   "G1-cls": {
+    "macro_auroc_9": {
+     "point": 0.6662,
+     "ci95": [
+      0.6499,
+      0.6817
+     ]
+    },
+    "macro_auroc_14": {
+     "point": 0.6557,
+     "ci95": [
+      0.6399,
+      0.6727
+     ]
+    },
+    "macro_auprc_9": {
+     "point": 0.3589,
+     "ci95": [
+      0.3444,
+      0.3748
+     ]
+    },
+    "macro_f1_9": {
+     "point": 0.4194,
+     "ci95": [
+      0.4028,
+      0.4333
+     ]
+    },
+    "macro_ece_9": {
+     "point": 0.0414,
+     "ci95": [
+      0.0371,
+      0.0541
+     ]
+    },
+    "macro_brier_9": {
+     "point": 0.1534,
+     "ci95": [
+      0.148,
+      0.1585
+     ]
+    },
+    "macro_ece_9_uncalibrated": {
+     "point": 0.0401,
+     "ci95": [
+      0.0364,
+      0.0525
+     ]
+    },
+    "seed_sd_macro_auroc_9": 0.00037,
+    "per_seed_macro_auroc_9": {
+     "20261015": 0.6657,
+     "20261016": 0.6664,
+     "20261017": 0.6663
+    }
+   },
+   "G4-cls": {
+    "macro_auroc_9": {
+     "point": 0.6602,
+     "ci95": [
+      0.6437,
+      0.6756
+     ]
+    },
+    "macro_auroc_14": {
+     "point": 0.6511,
+     "ci95": [
+      0.635,
+      0.6684
+     ]
+    },
+    "macro_auprc_9": {
+     "point": 0.3541,
+     "ci95": [
+      0.3396,
+      0.3699
+     ]
+    },
+    "macro_f1_9": {
+     "point": 0.4162,
+     "ci95": [
+      0.3996,
+      0.4302
+     ]
+    },
+    "macro_ece_9": {
+     "point": 0.042,
+     "ci95": [
+      0.0375,
+      0.0552
+     ]
+    },
+    "macro_brier_9": {
+     "point": 0.1544,
+     "ci95": [
+      0.1489,
+      0.1595
+     ]
+    },
+    "macro_ece_9_uncalibrated": {
+     "point": 0.0415,
+     "ci95": [
+      0.0365,
+      0.0538
+     ]
+    },
+    "seed_sd_macro_auroc_9": 0.00045,
+    "per_seed_macro_auroc_9": {
+     "20261015": 0.6603,
+     "20261016": 0.6597,
+     "20261017": 0.6606
+    }
+   }
+  },
+  "report": {
+   "G1": {
+    "chexbert_micro_f1_14": {
+     "point": 0.3217,
+     "ci95": [
+      0.3021,
+      0.3393
+     ]
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.1553,
+     "ci95": [
+      0.1487,
+      0.1612
+     ]
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.3253,
+     "ci95": [
+      0.3074,
+      0.3412
+     ]
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.2425,
+     "ci95": [
+      0.2288,
+      0.2545
+     ]
+    },
+    "radgraph_f1": {
+     "point": 0.1578,
+     "ci95": [
+      0.1513,
+      0.1645
+     ]
+    },
+    "seed_sd_micro_f1_14": 0.0354,
+    "per_seed_micro_f1_14": {
+     "20261015": 0.3068,
+     "20261016": 0.296,
+     "20261017": 0.3621
+    }
+   },
+   "G0b": {
+    "chexbert_micro_f1_14": {
+     "point": 0.2593,
+     "ci95": [
+      0.2409,
+      0.277
+     ]
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.1142,
+     "ci95": [
+      0.1077,
+      0.1202
+     ]
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.2207,
+     "ci95": [
+      0.2022,
+      0.2384
+     ]
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.1554,
+     "ci95": [
+      0.1419,
+      0.1681
+     ]
+    },
+    "radgraph_f1": {
+     "point": 0.1434,
+     "ci95": [
+      0.1371,
+      0.1495
+     ]
+    },
+    "seed_sd_micro_f1_14": 0.0162,
+    "per_seed_micro_f1_14": {
+     "20261015": 0.253,
+     "20261016": 0.2777,
+     "20261017": 0.2471
+    }
+   },
+   "G2": {
+    "chexbert_micro_f1_14": {
+     "point": 0.2562,
+     "ci95": [
+      0.2362,
+      0.2749
+     ]
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.1139,
+     "ci95": [
+      0.1073,
+      0.1198
+     ]
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.2031,
+     "ci95": [
+      0.1862,
+      0.2182
+     ]
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.1474,
+     "ci95": [
+      0.1354,
+      0.158
+     ]
+    },
+    "radgraph_f1": {
+     "point": 0.145,
+     "ci95": [
+      0.1379,
+      0.1525
+     ]
+    },
+    "seed_sd_micro_f1_14": 0.0208,
+    "per_seed_micro_f1_14": {
+     "20261015": 0.2645,
+     "20261016": 0.2325,
+     "20261017": 0.2716
+    }
+   },
+   "G4": {
+    "chexbert_micro_f1_14": {
+     "point": 0.2919,
+     "ci95": [
+      0.2725,
+      0.3105
+     ]
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.1282,
+     "ci95": [
+      0.1215,
+      0.1345
+     ]
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.2674,
+     "ci95": [
+      0.2484,
+      0.286
+     ]
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.1748,
+     "ci95": [
+      0.1614,
+      0.188
+     ]
+    },
+    "radgraph_f1": {
+     "point": 0.1504,
+     "ci95": [
+      0.1449,
+      0.1557
+     ]
+    },
+    "seed_sd_micro_f1_14": 0.015,
+    "per_seed_micro_f1_14": {
+     "20261015": 0.288,
+     "20261016": 0.3085,
+     "20261017": 0.2793
+    }
+   },
+   "G3": {
+    "chexbert_micro_f1_14": {
+     "point": 0.3169,
+     "ci95": [
+      0.2966,
+      0.3355
+     ]
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.137,
+     "ci95": [
+      0.1307,
+      0.1425
+     ]
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.2999,
+     "ci95": [
+      0.2769,
+      0.3229
+     ]
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.2079,
+     "ci95": [
+      0.1921,
+      0.2215
+     ]
+    },
+    "radgraph_f1": {
+     "point": 0.1519,
+     "ci95": [
+      0.145,
+      0.1591
+     ]
+    },
+    "seed_sd_micro_f1_14": 0.0074,
+    "per_seed_micro_f1_14": {
+     "20261015": 0.3155,
+     "20261016": 0.325,
+     "20261017": 0.3103
+    }
+   },
+   "G2+inj": {
+    "chexbert_micro_f1_14": {
+     "point": 0.3132,
+     "ci95": [
+      0.2966,
+      0.3286
+     ]
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.1678,
+     "ci95": [
+      0.161,
+      0.1736
+     ]
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.3071,
+     "ci95": [
+      0.2897,
+      0.323
+     ]
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.2375,
+     "ci95": [
+      0.223,
+      0.2497
+     ]
+    },
+    "radgraph_f1": {
+     "point": 0.1395,
+     "ci95": [
+      0.1331,
+      0.146
+     ]
+    },
+    "seed_sd_micro_f1_14": 0.0372,
+    "per_seed_micro_f1_14": {
+     "20261015": 0.3538,
+     "20261016": 0.2807,
+     "20261017": 0.3051
+    }
+   },
+   "G5": {
+    "chexbert_micro_f1_14": {
+     "point": 0.2558,
+     "ci95": [
+      0.2409,
+      0.2697
+     ]
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.1235,
+     "ci95": [
+      0.1175,
+      0.1294
+     ]
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.2358,
+     "ci95": [
+      0.2171,
+      0.2542
+     ]
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.1759,
+     "ci95": [
+      0.161,
+      0.1898
+     ]
+    },
+    "radgraph_f1": {
+     "point": 0.1258,
+     "ci95": [
+      0.1207,
+      0.1308
+     ]
+    },
+    "seed_sd_micro_f1_14": 0.0411,
+    "per_seed_micro_f1_14": {
+     "20261015": 0.2636,
+     "20261016": 0.2924,
+     "20261017": 0.2114
+    }
+   },
+   "G0a": {
+    "chexbert_micro_f1_14": {
+     "point": 0.377,
+     "ci95": [
+      0.3531,
+      0.3996
+     ]
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.1899,
+     "ci95": [
+      0.1792,
+      0.1994
+     ]
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.4026,
+     "ci95": [
+      0.3741,
+      0.4289
+     ]
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.3202,
+     "ci95": [
+      0.2952,
+      0.3434
+     ]
+    },
+    "radgraph_f1": {
+     "point": 0.1991,
+     "ci95": [
+      0.1928,
+      0.2052
+     ]
+    }
+   },
+   "EXT": {
+    "chexbert_micro_f1_14": {
+     "point": 0.5622,
+     "ci95": [
+      0.5453,
+      0.5783
+     ]
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.3747,
+     "ci95": [
+      0.3519,
+      0.3937
+     ]
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.5707,
+     "ci95": [
+      0.5478,
+      0.5913
+     ]
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.4673,
+     "ci95": [
+      0.445,
+      0.4869
+     ]
+    },
+    "radgraph_f1": {
+     "point": 0.1973,
+     "ci95": [
+      0.1903,
+      0.2044
+     ]
+    }
+   }
+  }
+ },
+ "val_reference": {
+  "P-cls_full_val": {
+   "C1": 0.8361,
+   "G1-cls": 0.7493
+  },
+  "P-rep_full_val": {
+   "G0b": 0.3128,
+   "G1": 0.3567
+  },
+  "report_val_selection_subset_micro_f1_14": {
+   "G0b": 0.3035,
+   "G1": 0.3521,
+   "G2": 0.2983,
+   "G2+inj": 0.3427,
+   "G3": 0.3436,
+   "G4": 0.3329,
+   "G5": 0.3049
+  }
+ },
+ "mdd": {
+  "P-cls": 0.0186,
+  "P-rep": 0.0233
+ },
+ "efficiency": {
+  "C1-40": {
+   "trainable_parameters": 6968206,
+   "train_gpu_h_mean": 0.28,
+   "train_peak_reserved_mib_max": 5260.0,
+   "test_inference_seconds_mean": 7.78,
+   "classifier_studies_per_s_end_to_end": 384.0,
+   "inference_peak_reserved_mib": 1134.0,
+   "total_parameters_approx": 6968206
+  },
+  "G2": {
+   "trainable_parameters": 43192334,
+   "train_gpu_h_mean": 5.01,
+   "train_peak_reserved_mib_max": 7262.0,
+   "generation_s_per_study_mean": 0.723,
+   "generation_batch": 40,
+   "decode_loop": "continuous",
+   "generation_peak_reserved_mib_max": 10082.0,
+   "mean_new_tokens": 68.2,
+   "total_parameters_approx": 7874382334
+  },
+  "G3": {
+   "trainable_parameters": 39976960,
+   "train_gpu_h_mean": 4.67,
+   "train_peak_reserved_mib_max": 7442.0,
+   "generation_s_per_study_mean": 0.736,
+   "generation_batch": 40,
+   "decode_loop": "continuous",
+   "generation_peak_reserved_mib_max": 10202.0,
+   "mean_new_tokens": 84.1,
+   "total_parameters_approx": 6779976960
+  },
+  "C2": {
+   "trainable_parameters": 27830894,
+   "train_gpu_h_mean": 0.52,
+   "train_peak_reserved_mib_max": 5262.0,
+   "test_inference_seconds_mean": 9.65,
+   "classifier_studies_per_s_end_to_end": 309.3,
+   "inference_peak_reserved_mib": 1592.0,
+   "total_parameters_approx": 27830894
+  },
+  "G0b": {
+   "trainable_parameters": 3149824,
+   "train_gpu_h_mean": 4.32,
+   "train_peak_reserved_mib_max": 6426.0,
+   "generation_s_per_study_mean": 0.776,
+   "generation_batch": 40,
+   "decode_loop": "continuous",
+   "generation_peak_reserved_mib_max": 10044.0,
+   "mean_new_tokens": 83.1,
+   "total_parameters_approx": 7834339824
+  },
+  "C5": {
+   "trainable_parameters": 108377614,
+   "train_gpu_h_mean": 0.37,
+   "train_peak_reserved_mib_max": 7154.0,
+   "test_inference_seconds_mean": 8.06,
+   "classifier_studies_per_s_end_to_end": 36.5,
+   "inference_peak_reserved_mib": 2846.0,
+   "total_parameters_approx": 1094405374
+  },
+  "C1": {
+   "trainable_parameters": 6968206,
+   "train_gpu_h_mean": 0.77,
+   "train_peak_reserved_mib_max": 5260.0,
+   "test_inference_seconds_mean": 8.12,
+   "classifier_studies_per_s_end_to_end": 367.6,
+   "inference_peak_reserved_mib": 1134.0,
+   "total_parameters_approx": 6968206
+  },
+  "C4": {
+   "trainable_parameters": 3215374,
+   "train_gpu_h_mean": 0.01,
+   "train_peak_reserved_mib_max": 106.0,
+   "test_inference_seconds_mean": 1.41,
+   "classifier_studies_per_s_end_to_end": 39.8,
+   "inference_peak_reserved_mib": 62.0,
+   "total_parameters_approx": 1094405374
+  },
+  "C3": {
+   "trainable_parameters": 65550,
+   "train_gpu_h_mean": 0.01,
+   "train_peak_reserved_mib_max": 58.0,
+   "test_inference_seconds_mean": 1.46,
+   "classifier_studies_per_s_end_to_end": 39.8,
+   "inference_peak_reserved_mib": 62.0,
+   "total_parameters_approx": 1094405374
+  },
+  "G4": {
+   "trainable_parameters": 3215374,
+   "train_gpu_h_mean": 4.24,
+   "train_peak_reserved_mib_max": 6926.0,
+   "generation_s_per_study_mean": 0.726,
+   "generation_batch": 40,
+   "decode_loop": "continuous",
+   "generation_peak_reserved_mib_max": 11206.0,
+   "mean_new_tokens": 74.8,
+   "total_parameters_approx": 7834405374
+  },
+  "G1": {
+   "trainable_parameters": 43192334,
+   "train_gpu_h_mean": 5.43,
+   "train_peak_reserved_mib_max": 14226.0,
+   "generation_s_per_study_mean": 0.692,
+   "generation_batch": 40,
+   "decode_loop": "continuous",
+   "generation_peak_reserved_mib_max": 11484.0,
+   "mean_new_tokens": 74.0,
+   "total_parameters_approx": 7874382334
+  },
+  "G1-cls": {
+   "trainable_parameters": 43192334,
+   "train_gpu_h_mean": 5.43,
+   "train_peak_reserved_mib_max": 14226.0,
+   "test_inference_seconds_mean": 1.46,
+   "classifier_studies_per_s_end_to_end": 39.8,
+   "inference_peak_reserved_mib": 242.0,
+   "total_parameters_approx": 1094405374
+  },
+  "G4-cls": {
+   "trainable_parameters": 3215374,
+   "train_gpu_h_mean": 4.24,
+   "train_peak_reserved_mib_max": 6926.0,
+   "test_inference_seconds_mean": 1.56,
+   "classifier_studies_per_s_end_to_end": 39.7,
+   "inference_peak_reserved_mib": 242.0,
+   "total_parameters_approx": 1094405374
+  },
+  "_vision_feature_cache_test": {
+   "seconds": 73.6,
+   "images_per_s": 40.5,
+   "batch": 32,
+   "note": "EVA ViT-g + Q-Former, fp16, batch 32, incl. writing ViT tokens"
+  },
+  "G2+inj": {
+   "generation_s_per_study_mean": 0.668,
+   "generation_batch": 40,
+   "decode_loop": "continuous",
+   "generation_peak_reserved_mib_max": 11222.0,
+   "mean_new_tokens": 68.1,
+   "trainable_parameters": 43192334,
+   "note": "G2 checkpoint, injected prompt at inference",
+   "total_parameters_approx": 7874382334
+  },
+  "G5": {
+   "generation_s_per_study_mean": 3.121,
+   "generation_batch": 8,
+   "decode_loop": "continuous",
+   "generation_peak_reserved_mib_max": 8678.0,
+   "mean_new_tokens": 75.8,
+   "trainable_parameters": 43192334,
+   "note": "G1 checkpoint + RAG evidence block, batch 8 (P13)",
+   "total_parameters_approx": 7874382334
+  },
+  "EXT": {
+   "generation_s_per_study_mean": 7.448,
+   "generation_batch": 1,
+   "decode_loop": "hf",
+   "generation_peak_reserved_mib_max": 14330.0,
+   "mean_new_tokens": 89.1,
+   "trainable_parameters": 0,
+   "note": "LLaVA-Rad, inference only, fp16, batch 1",
+   "total_parameters_approx": 7117130000
+  },
+  "G0a": {
+   "generation_s_per_study_mean": 6.484,
+   "generation_batch": 1,
+   "decode_loop": "hf",
+   "generation_peak_reserved_mib_max": 13156.0,
+   "mean_new_tokens": 93.9,
+   "trainable_parameters": 0,
+   "note": "released XRayGPT, inference only, fp16, batch 1",
+   "total_parameters_approx": 7834339824
+  },
+  "_notes": "Generation s/study is amortised wall time on the 2,986 test studies at the stated batch (continuous greedy loop for trained generators; HF loop batch 1 for G0a/EXT); it is not a p50/p95 single-study latency. Classifier studies/s include the test vision-feature cache time for cached-feature models and JPEG decoding for CNNs. Total parameter counts are approximate; the LLM is 4-bit NF4 for trained generators, fp16 for G0a/EXT. EXT LoRA is merged into the LLM, its vision count includes the unused text tower. G1-cls/G4-cls total = classification path only (ViT + Q-Former + proj + head; Vicuna and LoRA are not run for classification); G3 total = LLM + LoRA (no image path)."
+ },
+ "gpu_hours": {
+  "generator_training": 71.0,
+  "classifier_training": 5.8,
+  "val_generation": 34.1,
+  "test_generation": 30.1,
+  "green_test_subset": 17.5,
+  "sum_recorded": 158.5,
+  "note": "Recorded job time only; excludes C4-lab and fold models, A6 50% run, feature caching, smoke runs, CheXbert/RadGraph scoring, preflight and idle/sleep losses. Exceeds the 150 GPU-h ceiling by user decision (B1/B2)."
+ },
+ "credit_rule": {
+  "rule": "Holm p < 0.05 within family AND 95% CI of seed-averaged delta excludes 0 in the benefit direction AND all three seed-wise deltas share that sign (DESIGN.md section 5)",
+  "verdicts": [
+   {
+    "component": "Label injection (trained + inferred with injected labels)",
+    "family": "report",
+    "contrast": "G1 - G2",
+    "delta": 0.0654,
+    "ci95": [
+     0.0548,
+     0.0761
+    ],
+    "p_holm": 0.0025,
+    "per_seed_delta": {
+     "20261015": 0.0423,
+     "20261016": 0.0635,
+     "20261017": 0.0905
+    },
+    "mdd": 0.0272,
+    "criteria": {
+     "holm_p_lt_0.05": true,
+     "ci95_excludes_0_benefit": true,
+     "all_3_seeds_benefit": true
+    },
+    "harness_status": "credited",
+    "verdict": "PASS",
+    "note": ""
+   },
+   {
+    "component": "Label injection, legacy zero-shot (inference only)",
+    "family": "report",
+    "contrast": "G2+inj - G2",
+    "delta": 0.057,
+    "ci95": [
+     0.047,
+     0.0674
+    ],
+    "p_holm": 0.0025,
+    "per_seed_delta": {
+     "20261015": 0.0892,
+     "20261016": 0.0482,
+     "20261017": 0.0336
+    },
+    "mdd": 0.0279,
+    "criteria": {
+     "holm_p_lt_0.05": true,
+     "ci95_excludes_0_benefit": true,
+     "all_3_seeds_benefit": true
+    },
+    "harness_status": "credited",
+    "verdict": "PASS",
+    "note": ""
+   },
+   {
+    "component": "Image path (image tokens, given the same labels)",
+    "family": "report",
+    "contrast": "G1 - G3",
+    "delta": 0.0047,
+    "ci95": [
+     -0.004,
+     0.0131
+    ],
+    "p_holm": 0.2794,
+    "per_seed_delta": {
+     "20261015": -0.0087,
+     "20261016": -0.0289,
+     "20261017": 0.0518
+    },
+    "mdd": 0.0188,
+    "criteria": {
+     "holm_p_lt_0.05": false,
+     "ci95_excludes_0_benefit": false,
+     "all_3_seeds_benefit": false
+    },
+    "harness_status": "not detectable at this sample size",
+    "verdict": "FAIL",
+    "note": "CI includes 0 and |delta| < MDD: not detectable at this sample size"
+   },
+   {
+    "component": "LoRA (report endpoint)",
+    "family": "report",
+    "contrast": "G1 - G4",
+    "delta": 0.0298,
+    "ci95": [
+     0.0201,
+     0.0391
+    ],
+    "p_holm": 0.0025,
+    "per_seed_delta": {
+     "20261015": 0.0189,
+     "20261016": -0.0124,
+     "20261017": 0.0828
+    },
+    "mdd": 0.0266,
+    "criteria": {
+     "holm_p_lt_0.05": true,
+     "ci95_excludes_0_benefit": true,
+     "all_3_seeds_benefit": false
+    },
+    "harness_status": "not credited",
+    "verdict": "FAIL",
+    "note": "seed 20261016 delta negative"
+   },
+   {
+    "component": "RAG (adding retrieval)",
+    "family": "report",
+    "contrast": "G5 - G1",
+    "delta": -0.0658,
+    "ci95": [
+     -0.0769,
+     -0.0549
+    ],
+    "p_holm": 0.0025,
+    "per_seed_delta": {
+     "20261015": -0.0432,
+     "20261016": -0.0037,
+     "20261017": -0.1507
+    },
+    "mdd": 0.0359,
+    "criteria": {
+     "holm_p_lt_0.05": true,
+     "ci95_excludes_0_benefit": false,
+     "all_3_seeds_benefit": false
+    },
+    "harness_status": "not credited: significant decrease",
+    "verdict": "FAIL",
+    "note": "significant decrease: RAG harmful on this endpoint"
+   },
+   {
+    "component": "LoRA, indirect effect on the classifier (via LM-shaped projection)",
+    "family": "classification",
+    "contrast": "G1-cls - G4-cls",
+    "delta": 0.006,
+    "ci95": [
+     0.0045,
+     0.0074
+    ],
+    "p_holm": 0.003,
+    "per_seed_delta": {
+     "20261015": 0.0054,
+     "20261016": 0.0067,
+     "20261017": 0.0057
+    },
+    "mdd": 0.0026,
+    "criteria": {
+     "holm_p_lt_0.05": true,
+     "ci95_excludes_0_benefit": true,
+     "all_3_seeds_benefit": true
+    },
+    "harness_status": "credited",
+    "verdict": "PASS",
+    "note": "small effect (+0.006 AUROC)"
+   },
+   {
+    "component": "Q-Former trainability (classification only)",
+    "family": "classification",
+    "contrast": "C5 - C4",
+    "delta": 0.0496,
+    "ci95": [
+     0.0419,
+     0.0569
+    ],
+    "p_holm": 0.003,
+    "per_seed_delta": {
+     "20261015": 0.048,
+     "20261016": 0.0508,
+     "20261017": 0.05
+    },
+    "mdd": 0.0133,
+    "criteria": {
+     "holm_p_lt_0.05": true,
+     "ci95_excludes_0_benefit": true,
+     "all_3_seeds_benefit": true
+    },
+    "harness_status": "credited",
+    "verdict": "PASS",
+    "note": ""
+   },
+   {
+    "component": "Projection training (BCE)",
+    "family": "classification",
+    "contrast": "C4 - C3",
+    "delta": 0.0226,
+    "ci95": [
+     0.0169,
+     0.0282
+    ],
+    "p_holm": 0.003,
+    "per_seed_delta": {
+     "20261015": 0.0222,
+     "20261016": 0.0226,
+     "20261017": 0.0228
+    },
+    "mdd": 0.0079,
+    "criteria": {
+     "holm_p_lt_0.05": true,
+     "ci95_excludes_0_benefit": true,
+     "all_3_seeds_benefit": true
+    },
+    "harness_status": "credited",
+    "verdict": "PASS",
+    "note": ""
+   },
+   {
+    "component": "Multitask LM supervision of the projection",
+    "family": "classification",
+    "contrast": "G4-cls - C4",
+    "delta": -0.0444,
+    "ci95": [
+     -0.0534,
+     -0.0352
+    ],
+    "p_holm": 0.003,
+    "per_seed_delta": {
+     "20261015": -0.0444,
+     "20261016": -0.0445,
+     "20261017": -0.0442
+    },
+    "mdd": 0.0123,
+    "criteria": {
+     "holm_p_lt_0.05": true,
+     "ci95_excludes_0_benefit": false,
+     "all_3_seeds_benefit": false
+    },
+    "harness_status": "not credited: significant decrease",
+    "verdict": "FAIL",
+    "note": "significant decrease: LM loss lowers classifier AUROC"
+   },
+   {
+    "component": "Frozen foundation features + projection vs CNN (matched data)",
+    "family": "classification",
+    "contrast": "C4 - C1-40",
+    "delta": -0.0663,
+    "ci95": [
+     -0.0758,
+     -0.0567
+    ],
+    "p_holm": 0.003,
+    "per_seed_delta": {
+     "20261015": -0.0666,
+     "20261016": -0.0675,
+     "20261017": -0.0649
+    },
+    "mdd": 0.0163,
+    "criteria": {
+     "holm_p_lt_0.05": true,
+     "ci95_excludes_0_benefit": false,
+     "all_3_seeds_benefit": false
+    },
+    "harness_status": "not credited: significant decrease",
+    "verdict": "FAIL",
+    "note": "significant decrease vs DenseNet-121"
+   },
+   {
+    "component": "Training-data size (C1 full locked train vs C1-40 40% prefix)",
+    "family": null,
+    "contrast": "C1 - C1-40 (descriptive; not a prespecified Holm contrast)",
+    "delta": 0.0099,
+    "ci95": null,
+    "p_holm": null,
+    "per_seed_delta": {
+     "20261015": 0.0091,
+     "20261016": 0.0092,
+     "20261017": 0.0113
+    },
+    "mdd": null,
+    "criteria": {
+     "holm_p_lt_0.05": null,
+     "ci95_excludes_0_benefit": null,
+     "all_3_seeds_benefit": true
+    },
+    "harness_status": "not tested",
+    "verdict": "NOT CREDITED (criteria 1-2 not evaluable; criterion 3 met)",
+    "note": "delta = difference of the two seed-averaged test AUROCs; no paired test CI exists and none was computed (no new test analysis). Val A6 check (seed 20261015, 50% vs 100%): +0.0072, 95% CI [+0.0051, +0.0093]."
+   }
+  ]
+ }
+}
