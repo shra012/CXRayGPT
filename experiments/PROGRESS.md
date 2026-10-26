@@ -157,3 +157,8 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - Phase 7 test queue finished; G-ACCESS passed (53/53 logged = planned; `experiments/experiment2/G_ACCESS.json`).
 - Final report, summary JSON and figures written from the two frozen test evaluations only (no new test access). Headline numbers in the Experiment 2 section above.
 - Next: Experiment 3 test phase (gated on G-ACCESS).
+
+## Experiment 2b (follow-up: close gap to LLaVA-Rad) — PAUSED 2026-10-26 by user
+- Plan (user): step 1 = stronger injected labels (ConvNeXt C2 cross-fitted OOF labels -> retrain G1, 1 seed, val-subset probe; go if dCheXbert >= +0.02 with CI excl. 0 and RadGraph not worse); step 2 = chest-X-ray image encoder (RAD-DINO / BiomedCLIP-CXR / CNN-feature fusion), designed after step 1. Validation only; test used once for a final system later.
+- Status: agents stopped before any training or file output; GPU idle. Nothing to clean up.
+- Next on resume: relaunch step 1 (pre-register experiments/experiment2b/DESIGN.md first) and step-2 encoder research.
