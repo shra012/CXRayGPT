@@ -158,7 +158,10 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - Final report, summary JSON and figures written from the two frozen test evaluations only (no new test access). Headline numbers in the Experiment 2 section above.
 - Next: Experiment 3 test phase (gated on G-ACCESS).
 
-## Experiment 2b (follow-up: close gap to LLaVA-Rad) — PAUSED 2026-10-26 by user
+## Experiment 2b (follow-up: close gap to LLaVA-Rad) — step 1 RUNNING (resumed 2026-11-10)
 - Plan (user): step 1 = stronger injected labels (ConvNeXt C2 cross-fitted OOF labels -> retrain G1, 1 seed, val-subset probe; go if dCheXbert >= +0.02 with CI excl. 0 and RadGraph not worse); step 2 = chest-X-ray image encoder (RAD-DINO / BiomedCLIP-CXR / CNN-feature fusion), designed after step 1. Validation only; test used once for a final system later.
 - Status: agents stopped before any training or file output; GPU idle. Nothing to clean up.
 - Next on resume: relaunch step 1 (pre-register experiments/experiment2b/DESIGN.md first) and step-2 encoder research.
+- 2026-11-10 resumed (user). Step 1 pre-registered: `experiments/experiment2b/DESIGN.md` (048fa9d). G1-C2lab = G1 recipe with C2 ConvNeXt-T injected labels: 5 cross-fitted fold models (fixed 4 epochs), val labels from the existing full C2 seed 20261015. Comparator G1 seed 20261015 ckpt50 on the 2,500-study val subset. GO to 3 seeds iff dCheXbert micro-F1-14 >= +0.02 with 95% CI > 0 and dRadGraph >= 0. VAL ONLY.
+- Code + tests (87000cd): `scripts/exp2b_cnn_crossfit.py`, `scripts/exp2b_step1.py`, `tests/test_exp2b_step1.py` (14 pass).
+- Queue launched 2026-11-10T21:00Z (pid 3842; ~8 GPU-h). Monitor: `experiments/experiment2b/logs/step1_queue.status`. Restart (skip-if-done): `setsid nohup /home/shravan/anaconda3/bin/python3 scripts/exp2b_step1.py run > experiments/experiment2b/logs/step1_queue.out 2>&1 &`.
