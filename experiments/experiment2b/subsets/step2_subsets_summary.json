@@ -1,0 +1,36 @@
+{
+ "created_utc": "20261110T212850Z",
+ "manifest_sha256": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+ "inputs": {
+  "generator_train_40pct.csv": "bfe3101c696a9eda0d25eefdf77b0e7ea9a5ce92d682386a275c61f48869066b",
+  "val_selection_subset.csv": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03"
+ },
+ "lists": {
+  "c2comp_train_complement.csv": {
+   "rule": "locked train minus every study of a generator-train patient",
+   "n_studies": 52659,
+   "n_patients": 16145,
+   "sha256": "993c513b51b6088015991bf40b4f586222300ba594aa5e302ff5892f0b909d55"
+  },
+  "val_official_validate.csv": {
+   "rule": "val rows with split_source == 'official' (official-validate stratum)",
+   "n_studies": 1583,
+   "n_patients": 483,
+   "sha256": "edbfd5a0c22656ca7747eb4bb5b32c2ccf265691c6a1afff9d3c0b20a4f165d6"
+  },
+  "val_official_validate_remaining.csv": {
+   "rule": "official-validate stratum minus the A13 val selection subset",
+   "n_studies": 1230,
+   "n_patients": 380,
+   "sha256": "c6aeb3421f1fbdbe4b5a2eb467be328ee75e8e2ecac2679ff4795d26c24a4276"
+  }
+ },
+ "checks": {
+  "n_locked_train": 87765,
+  "n_generator_patients": 11235,
+  "generator_patient_studies_outside_generator_set": 0,
+  "n_val": 11218,
+  "official_validate_studies_in_selection_subset": 353
+ },
+ "test_split_read": false
+}

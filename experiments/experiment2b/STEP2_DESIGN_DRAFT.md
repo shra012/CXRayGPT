@@ -312,3 +312,46 @@ within 0.01, G-FUSE goes forward (Exp-4-clean, cheaper).
 8. **Step-1 dependency.** Freeze this design only after step 1's GO/NO-GO (default). Or
    freeze now with both branches (§1 table) and start the caches and probes in parallel
    with step-1 CPU work.
+
+## 12. User decisions 2026-11-10 (recorded; this file is still a DRAFT, not pre-registered)
+
+Answers to §11, given on 2026-11-10 before any step-2 cache, probe, training or generation, and
+before any step-1 result. No val output of any step-2 model existed.
+
+| §11 item | Decision |
+|---|---|
+| 1. Download RAD-DINO | **Approved.** Done 2026-11-10 at the pinned revision `110cbc18…`, hashes verified against the HF LFS records (`EXTERNAL_MODELS_2B.md`) |
+| 2. Arms | **Both:** G-ENC (frozen RAD-DINO 518 px → 12×12 pooled patches + CLS = 145 tokens → 2-layer `mlp2x_gelu` projector) **and** G-FUSE (the existing 32 EVA/Q-Former tokens + 49 ConvNeXt-T 7×7 tokens through their own projector; ConvNeXt = C2-comp, retrained on locked train minus the generator-set patients). No optional second-encoder arm |
+| 3. Exp 4 consequence | Not decided separately. Running G-ENC implies that a G-ENC system is Exp-4-contaminated (§9); G-FUSE stays the Exp-4-clean path. To be confirmed at the freeze |
+| 4. Stage-1 projector alignment | **Yes** (default): ¼ epoch, label-free prompt, new projector only; a declared confound |
+| 5. Token budget | **145** tokens for G-ENC (default) |
+| 6. Generator data | **The same 40% generator subset as Exp 2** (`generator_train_40pct.csv`, 35,106 studies) |
+| 7. Budget | Not stated separately; the arms above imply the §7 screen estimate |
+| 8. Freeze timing | **Freeze after step 1's GO/NO-GO** (default). This file is not pre-registered or frozen now; it is copied to `STEP2_DESIGN.md` and committed before the first step-2 GPU job |
+| P-gate (§3) | **Linear-probe encoder screen first** (default), on the official-validate stratum |
+
+**Implementation choices made while writing the code (CPU only; to be confirmed or changed at
+the freeze, none val-informed):**
+- **Stage-1 studies.** The first ⌈0.25 × 35,106⌉ = 8,777 positions of the main run's seeded epoch
+  order (`generator_data.epoch_order(n, seed)`), in that order. LM loss on the `label_free`
+  template, lr 1e-3, 3% warm-up then cosine, effective batch 16, one checkpoint at the end. G-FUSE
+  stage 1 trains only the CNN projector; `llama_proj` stays frozen at the MiniGPT-4 init and the
+  EVA tokens are present. The main run loads the new projector from that checkpoint
+  (`--init-from-align`, hash-checked).
+- **Projector init.** Default PyTorch init under its own RNG seeded with `seed + 1009`, so the
+  init does not depend on LLM or LoRA construction order.
+- **Token layout.** RAD-DINO: `last_hidden_state` (after the final LayerNorm); CLS first, then
+  the 12×12 `adaptive_avg_pool2d` of the 37×37 grid in row-major order. BiomedCLIP-CXR (probe):
+  hidden state −2 (block 11 of 12, no final norm), same pooling. C2-comp: raw stage-4 map
+  `features(x)` (768×7×7, before the head's LayerNorm2d), row-major. G-FUSE: EVA tokens first.
+- **Cache precision.** Stored fp16. Computed under fp16 autocast for the ViTs and in fp32 for
+  C2-comp. RAD-DINO uses its own `BitImageProcessor`.
+- **C2-comp.** The P2 C2 settings, fixed 4 epochs under the 10-epoch cosine horizon, no val
+  selection (as the step-1 fold models). It runs through `scripts/exp2b_step2_prep.py
+  train-c2comp`, which reuses the `train_image_classifier.py` helpers; that script itself has no
+  fixed-epoch mode. Training list `experiments/experiment2b/subsets/c2comp_train_complement.csv`
+  (hash in that folder's `checksums.sha256`).
+- **Swapped-image control.** A seeded derangement over the generated population (`--swap-images-seed`).
+- **Generation.** P3/P7/P8 as G1, with the step-1 allocator cap of 12,288 MiB.
+- **No test access** anywhere in the step-2 code: no `test` choice in any CLI, and the step-2
+  cache classes refuse the test split.
