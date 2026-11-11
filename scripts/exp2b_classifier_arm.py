@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Experiment 2b classifier arm (CLASSIFIER_DESIGN_DRAFT.md; VAL ONLY, NOT PRE-REGISTERED). CPU by default.
+"""Experiment 2b classifier arm (STEP2_DESIGN.md section C, pre-registered 2026-11-11; drafted in
+CLASSIFIER_DESIGN_DRAFT.md; VAL ONLY). CPU by default; K-RAD runs on the GPU in the step-2 queue.
 
 Arms (design section 2):
 
@@ -64,7 +65,7 @@ E2_PRED = REPO_ROOT / "experiments" / "experiment2" / "predictions"
 GENERATOR_CSV = E2_SUBSETS / "generator_train_40pct.csv"
 CHECKSUMS = E2_SUBSETS / "checksums.sha256"
 OUT_DIR = REPO_ROOT / "experiments" / "experiment2b" / "runs" / "classifier"
-DESIGN_DOC = "experiments/experiment2b/CLASSIFIER_DESIGN_DRAFT.md"
+DESIGN_DOC = "experiments/experiment2b/STEP2_DESIGN.md (section C)"
 
 SEEDS = (20261015, 20261016, 20261017)
 HIDDEN = 4096
@@ -286,7 +287,7 @@ def cmd_train(args) -> int:
     model = TokenMeanClassifier(blocks, seed=args.seed, hidden=args.hidden, dropout=recipe["dropout"], proj_init=proj_init)
     device = torch.device(args.device)
     record = {
-        "created_utc": rr.utc_stamp(), "experiment": "experiment2b", "analysis": "classifier arm (val only, not pre-registered)",
+        "created_utc": rr.utc_stamp(), "experiment": "experiment2b", "analysis": "classifier arm (val only, pre-registered in STEP2_DESIGN.md)",
         "design": DESIGN_DOC, "arm": args.arm, "seed": args.seed, "smoke": bool(args.smoke),
         "blocks": [b.__dict__ for b in blocks], "recipe": recipe | {"hidden": args.hidden},
         "parameters": int(sum(p.numel() for p in model.parameters())),
@@ -513,7 +514,7 @@ def cmd_select(args) -> int:
     out = Path(args.out) if args.out else Path(args.runs_dir) / "classifier_results.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     summary = {"created_utc": rr.utc_stamp(), "experiment": "experiment2b", "analysis": "classifier arm selection",
-               "status": "VAL ONLY, NOT PRE-REGISTERED", "design": DESIGN_DOC, "endpoint": "macro_auroc_9 (uncalibrated, U-Zero)",
+               "status": "VAL ONLY, PRE-REGISTERED (STEP2_DESIGN.md section C)", "design": DESIGN_DOC, "endpoint": "macro_auroc_9 (uncalibrated, U-Zero)",
                "primary_population": "official_validate", "ci_level": CI_LEVEL, "n_boot": args.n_boot,
                "boot_seed": args.boot_seed, "manifest": info,
                "files": {m: {"path": rr.repo_rel(p), "sha256": rr.sha256_file(p)} for m, p in models.items()},

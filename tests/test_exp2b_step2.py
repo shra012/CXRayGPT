@@ -589,6 +589,41 @@ class TestStep2Scripts(SyntheticCohort):
             self.train("G-FUSE", ["--labels-dir", str(self.labels_dir), "--init-from-align", str(align), "--c2comp-run",
                                   str(self.c2_run), "--smoke"], tag="wrongalign")
 
+    def test_resume_after_crash_matches_uninterrupted(self):
+        """A run killed after step 2 and resumed from resume_state.pt ends with the same tensors as an
+        uninterrupted run (CPU, fp32): optimizer, scheduler and RNG state are restored."""
+        common = ["--labels-dir", str(self.labels_dir), "--smoke", "--no-align-init", "--micro-batch", "2",
+                  "--effective-batch", "4", "--checkpoint-fracs", "0.5", "1.0", "--resume-every", "1"]
+        ref = self.train("G-ENC", common, tag="resume_ref")
+        self.assertFalse((ref / "resume_state.pt").exists())         # deleted when finished
+        runs = self.root / "runs2"
+        args = ["--variant", "G-ENC", "--seed", str(SEED), *self.common(), "--generator-csv", str(self.c["generator_csv"]),
+                "--proj-init", "random", "--precision", "fp32", "--log-every", "1", "--runs-dir", str(runs),
+                "--run-id", "G-ENC_resume_b", *common]
+        self.assertEqual(self.T.main(args + ["--debug-abort-after-step", "2"]), 3)
+        b = runs / "G-ENC_resume_b"
+        self.assertTrue((b / "resume_state.pt").exists())
+        self.assertIsNone(json.loads((b / "run_record.json").read_text()).get("finished_utc"))
+        with self.assertRaises(SystemExit):                     # an existing run dir needs --resume
+            self.T.main(args)
+        with self.assertRaises(SystemExit):                     # other arguments -> other fingerprint
+            self.T.main([a if a != "1.0" else "0.9" for a in args] + ["--resume"])
+        self.assertEqual(self.T.main(args + ["--resume"]), 0)
+        rec = json.loads((b / "run_record.json").read_text())
+        self.assertEqual(rec["resumes"][0]["from_step"], 2)
+        self.assertEqual([c["tag"] for c in rec["checkpoints"]], ["ckpt50", "ckpt100"])
+        steps = [json.loads(x)["step"] for x in (b / "train_log.jsonl").read_text().splitlines()]
+        self.assertEqual(steps, list(range(1, len(steps) + 1)))
+        self.assertFalse((b / "resume_state.pt").exists())
+        pa = torch.load(ref / "ckpt100.pt", weights_only=True)["trainable_state"]
+        pb = torch.load(b / "ckpt100.pt", weights_only=True)["trainable_state"]
+        self.assertEqual(set(pa), set(pb))
+        for g in pa:
+            for k in pa[g]:
+                self.assertTrue(torch.equal(pa[g][k], pb[g][k]), f"{g}.{k} differs after resume")
+        with self.assertRaises(SystemExit):                     # the crash hook is for --smoke only
+            self.train("G-ENC-align", ["--debug-abort-after-step", "1"], tag="abort_nonsmoke")
+
     def test_g_fuse(self):
         _, main = self.run_arm("G-FUSE", ["--c2comp-run", str(self.c2_run)])
         payload = torch.load(main / "ckpt100.pt", weights_only=True)

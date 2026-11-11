@@ -247,9 +247,9 @@ def _smi_line() -> Optional[str]:
 class Step1Runner(P2.Runner):
     """Exp 2 runner + step-1 rules (idle threshold, nvidia-smi log, unfinished run dirs)."""
 
-    def __init__(self, *a, idle_max_mib: int = IDLE_MAX_MIB, smi_line=_smi_line, **kw):
+    def __init__(self, *a, idle_max_mib: int = IDLE_MAX_MIB, smi_line=_smi_line, monitor_prefix: str = "step1", **kw):
         super().__init__(*a, **kw)
-        self.idle_max_mib, self.smi_line = idle_max_mib, smi_line
+        self.idle_max_mib, self.smi_line, self.monitor_prefix = idle_max_mib, smi_line, monitor_prefix
 
     def wait_gpu_idle(self):
         waited, warned = 0, False
@@ -279,7 +279,7 @@ class Step1Runner(P2.Runner):
         if job.resource != "gpu":
             return super().run_job(job)
         stop = threading.Event()
-        path = self.logs / f"gpu_monitor_step1_{job.id}.log"
+        path = self.logs / f"gpu_monitor_{self.monitor_prefix}_{job.id}.log"
 
         def log_smi():
             with open(path, "a") as fh:

@@ -36,6 +36,7 @@ Example (env xrb-llm; GPU; after the caches)::
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -72,6 +73,71 @@ MODULE_FILES = [Path(__file__)] + [REPO_ROOT / "xraybench" / f for f in (
     "generator_2b.py", "feature_cache_2b.py", "generator.py", "generator_prompts.py", "generator_data.py",
     "visual_features.py", "cached_classifiers.py", "run_records.py", "visual_backbone.py")]
 PRECISIONS = tg.PRECISIONS
+RESUME_EVERY = 100          # optimizer steps (~20-30 min of a main run); a restart loses at most this much
+RESUME_FILE = "resume_state.pt"
+
+
+def resume_fingerprint(args, variant, total_steps: int, used_digest: str, label_info, align_info, c2) -> str:
+    """Hash of everything a resumed run must share with the interrupted one."""
+    key = {"variant": variant.name, "enc_source": args.enc_source, "seed": args.seed, "lr": args.lr,
+           "weight_decay": args.weight_decay, "warmup_frac": args.warmup_frac, "grad_clip": args.grad_clip,
+           "epoch_fraction": args.epoch_fraction, "checkpoint_fracs": sorted(args.checkpoint_fracs),
+           "micro_batch": args.micro_batch, "effective_batch": args.effective_batch, "precision": args.precision,
+           "total_steps": total_steps, "used_ids": used_digest, "smoke": bool(args.smoke),
+           "labels": (label_info or {}).get("crossfit_sha256") or (label_info or {}).get("source"),
+           "align": (align_info or {}).get("sha256"), "c2comp": (c2 or {}).get("sha256")}
+    return hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()
+
+
+def save_resume_state(path: Path, *, step: int, model, opt, sched, scaler, fingerprint: str, accum: Dict) -> None:
+    """Atomic (tmp + replace) resume state: trainable tensors, optimizer / scheduler / scaler state, RNG."""
+    np_state = np.random.get_state()
+    state = {"step": int(step), "fingerprint": fingerprint, "trainable_state": model.trainable_state_dict(),
+             "optimizer": opt.state_dict(), "scheduler": sched.state_dict(), "scaler": scaler.state_dict(),
+             "rng": {"torch": torch.get_rng_state(),
+                     "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else [],
+                     "numpy": {"name": np_state[0], "keys": torch.from_numpy(np_state[1].astype(np.int64)),
+                               "pos": int(np_state[2]), "has_gauss": int(np_state[3]),
+                               "cached_gaussian": float(np_state[4])}},
+             "accum": accum, "saved_utc": rr.utc_stamp()}
+    tmp = path.with_name(path.name + ".tmp")
+    torch.save(state, tmp)
+    tmp.replace(path)
+
+
+def load_resume_state(path: Path, *, model, opt, sched, scaler, fingerprint: str) -> Dict:
+    state = torch.load(path, map_location="cpu", weights_only=False)    # our own file (written above)
+    if state.get("fingerprint") != fingerprint:
+        raise SystemExit(f"{path}: resume fingerprint differs (other arguments, labels, stage-1 run or data)")
+    model.load_trainable_state_dict(state["trainable_state"])
+    opt.load_state_dict(state["optimizer"])
+    sched.load_state_dict(state["scheduler"])
+    scaler.load_state_dict(state["scaler"])
+    torch.set_rng_state(state["rng"]["torch"])
+    if torch.cuda.is_available() and state["rng"]["cuda"]:
+        torch.cuda.set_rng_state_all(state["rng"]["cuda"])
+    n = state["rng"]["numpy"]
+    np.random.set_state((n["name"], n["keys"].numpy().astype(np.uint32), n["pos"], n["has_gauss"], n["cached_gaussian"]))
+    return state
+
+
+def truncate_train_log(path: Path, last_step: int) -> int:
+    """Drop log lines of steps after ``last_step`` (they are re-run); returns the number dropped."""
+    if not path.exists():
+        return 0
+    keep, dropped = [], 0
+    for line in path.read_text().splitlines():
+        try:
+            s = int(json.loads(line)["step"])
+        except (ValueError, KeyError, TypeError):
+            dropped += 1
+            continue
+        if s <= last_step:
+            keep.append(line)
+        else:
+            dropped += 1
+    path.write_text("".join(x + "\n" for x in keep))
+    return dropped
 
 
 def parse_args(argv=None):
@@ -119,6 +185,15 @@ def parse_args(argv=None):
     p.add_argument("--runs-dir", type=Path, default=STEP2_RUNS)
     p.add_argument("--run-id", default=None)
     p.add_argument("--purpose", default="Exp 2b step 2")
+    p.add_argument("--vram-cap-mib", type=int, default=None,
+                   help="torch allocator cap (memory setting only): an oversize micro-batch fails with OOM instead "
+                        "of spilling into WSL shared memory")
+    p.add_argument("--resume", action="store_true",
+                   help="if --run-id exists unfinished with resume_state.pt, continue from its last saved step")
+    p.add_argument("--resume-every", type=int, default=RESUME_EVERY,
+                   help="optimizer steps between resume-state saves (0 = never); state only, no new checkpoint tag")
+    p.add_argument("--debug-abort-after-step", type=int, default=None,
+                   help="--smoke tests only: exit(3) right after this optimizer step (simulated crash)")
     return p.parse_args(argv)
 
 
@@ -136,14 +211,18 @@ def recipe_defaults(args, variant: g2.GeneratorVariant2b) -> Dict[str, object]:
 def validate_args(args, variant: g2.GeneratorVariant2b) -> None:
     base = recipe_defaults(args, variant)
     if not args.smoke:
-        if args.max_optimizer_steps or args.max_minutes or args.smoke_label_source or args.no_align_init:
-            raise SystemExit("--max-optimizer-steps / --max-minutes / --smoke-label-source / --no-align-init need --smoke")
+        if (args.max_optimizer_steps or args.max_minutes or args.smoke_label_source or args.no_align_init
+                or args.debug_abort_after_step is not None):
+            raise SystemExit("--max-optimizer-steps / --max-minutes / --smoke-label-source / --no-align-init / "
+                             "--debug-abort-after-step need --smoke")
         if args.effective_batch != 16:
             raise SystemExit("the prespecified effective batch is 16 (P3)")
         if (args.lr, args.epoch_fraction, sorted(args.checkpoint_fracs), args.warmup_frac) != (
                 base["lr"], base["epoch_fraction"], sorted(base["checkpoint_fracs"]), base["warmup_frac"]):
             raise SystemExit(f"{variant.name}: lr / epoch fraction / checkpoints / warm-up are fixed by design 5 "
                              f"({base}); use --smoke for anything else")
+    if args.resume_every < 0:
+        raise SystemExit("--resume-every must be >= 0")
     if args.effective_batch % args.micro_batch:
         raise SystemExit("--effective-batch must be a multiple of --micro-batch")
     if not 0 < args.epoch_fraction <= 1:
@@ -260,6 +339,11 @@ def main(argv=None) -> int:
     validate_args(args, variant)
     if rr.sha256_file(PROTOCOL_PATH) != PROTOCOL_SHA256:
         raise SystemExit("EVALUATION_PROTOCOL.md does not match its frozen SHA-256")
+    if args.vram_cap_mib and args.device.startswith("cuda"):
+        dev = torch.device(args.device)
+        dev = dev if dev.index is not None else torch.device("cuda", torch.cuda.current_device())
+        total_mib = torch.cuda.get_device_properties(dev).total_memory / 2**20
+        torch.cuda.set_per_process_memory_fraction(min(1.0, args.vram_cap_mib / total_mib), dev)
     torch.manual_seed(args.seed)
     np.random.seed(args.seed % 2**32)
     frame, manifest_sha = load_manifest(args.manifest, expected_sha256=args.manifest_sha256)
@@ -325,9 +409,19 @@ def main(argv=None) -> int:
 
     run_id = args.run_id or f"{variant.name}_seed{args.seed}_{rr.utc_stamp()}{'_smoke' if args.smoke else ''}"
     run_dir = Path(args.runs_dir) / run_id
+    resume_path = run_dir / RESUME_FILE
+    fingerprint = resume_fingerprint(args, variant, total_steps, vf.study_ids_digest(used_ids), label_info, align_info, c2)
+    resuming = False
     if run_dir.exists():
-        raise SystemExit(f"run directory already exists: {run_dir}")
-    run_dir.mkdir(parents=True)
+        if not (args.resume and resume_path.exists()):
+            raise SystemExit(f"run directory already exists: {run_dir}"
+                             + ("" if args.resume else " (pass --resume to continue from its resume_state.pt)"))
+        old = json.loads((run_dir / "run_record.json").read_text())
+        if old.get("finished_utc"):
+            raise SystemExit(f"{run_dir} is already finished")
+        resuming = True
+    else:
+        run_dir.mkdir(parents=True)
     counts = model.parameter_counts()
     vrec = {k: v for k, v in vars(variant).items() if k != "blocks"} | {
         "trainable": sorted(variant.trainable), "blocks": [vars(b) for b in variant.blocks],
@@ -362,13 +456,31 @@ def main(argv=None) -> int:
                   "trainable_parameters": int(sum(p.numel() for p in params)),
                   "losses": list(variant.losses), "cls_loss_weight": model.cls_loss_weight},
         "hardware": rr.hardware_info(), "precision": args.precision, "device": args.device,
+        "vram_cap_mib": args.vram_cap_mib,
         "micro_batch": args.micro_batch, "grad_accumulation": accum, "effective_batch": args.effective_batch,
         "optimizer": {"name": "AdamW", "lr": args.lr, "weight_decay": args.weight_decay, "betas": [0.9, 0.999],
                       "grad_clip": args.grad_clip},
         "schedule": {"type": "linear_warmup_cosine_to_0", "warmup_steps": warmup, "total_steps": total_steps,
                      "epochs": args.epoch_fraction, "checkpoint_steps": {str(k): v for k, v in ckpt_steps.items()}},
         "test_inference": False, "checkpoints": [],
+        "resume_policy": {"every_optimizer_steps": args.resume_every, "file": RESUME_FILE,
+                          "content": "trainable tensors + AdamW/scheduler/scaler state + RNG (deleted when finished)"},
     }
+    start_step = 0
+    accum_state = {"train_seconds": 0.0, "tot_seq": 0, "tot_tgt": 0, "tot_samples": 0, "losses_all": []}
+    if resuming:
+        st = load_resume_state(resume_path, model=model, opt=opt, sched=sched, scaler=scaler, fingerprint=fingerprint)
+        start_step = int(st["step"])
+        accum_state = st["accum"]
+        old_ck = [c for c in old.get("checkpoints", []) if int(c["step"]) <= start_step]
+        dropped = truncate_train_log(run_dir / "train_log.jsonl", start_step)
+        record = old | {"checkpoints": old_ck}
+        record.setdefault("resumes", []).append({
+            "from_step": start_step, "resume_state_saved_utc": st.get("saved_utc"), "resumed_utc": rr.utc_stamp(),
+            "log_lines_dropped": dropped, "code": rr.git_info(MODULE_FILES), "hardware": rr.hardware_info(),
+            "note": "trainable tensors, AdamW / scheduler / scaler state and RNG restored; data order is a function "
+                    "of the step index, so steps after from_step are re-run on the same studies"})
+        print(f"[resume] {run_id}: from optimizer step {start_step}/{total_steps}", flush=True)
     rr.write_record(run_dir / "run_record.json", record)
     print(f"[run] {run_id}: {n} studies ({args.epoch_fraction:g} epoch), {total_steps} optimizer steps (micro "
           f"{args.micro_batch} x accum {accum}), {variant.n_image_tokens} image tokens, trainable "
@@ -379,11 +491,12 @@ def main(argv=None) -> int:
         torch.cuda.reset_peak_memory_stats()
     model.train()
     t_start = time.time()
-    train_seconds, tot_seq, tot_tgt, tot_samples = 0.0, 0, 0, 0
+    train_seconds, tot_seq, tot_tgt, tot_samples = (accum_state["train_seconds"], accum_state["tot_seq"],
+                                                    accum_state["tot_tgt"], accum_state["tot_samples"])
     window = {"seq": 0, "tgt": 0, "samples": 0, "seconds": 0.0, "loss": []}
-    losses_all: List[float] = []
-    step, stop_reason = 0, "epoch_complete"
-    for step in range(1, total_steps + 1):
+    losses_all: List[float] = list(accum_state["losses_all"])
+    step, stop_reason = start_step, "epoch_complete"
+    for step in range(start_step + 1, total_steps + 1):
         t0 = time.time()
         group = order[(step - 1) * args.effective_batch: step * args.effective_batch]
         opt.zero_grad(set_to_none=True)
@@ -456,6 +569,15 @@ def main(argv=None) -> int:
         if smoke_stop:
             stop_reason = "smoke_limit"
             break
+        if args.resume_every and step % args.resume_every == 0 and step < total_steps:
+            save_resume_state(resume_path, step=step, model=model, opt=opt, sched=sched, scaler=scaler,
+                              fingerprint=fingerprint,
+                              accum={"train_seconds": train_seconds, "tot_seq": tot_seq, "tot_tgt": tot_tgt,
+                                     "tot_samples": tot_samples, "losses_all": list(losses_all)})
+        if args.debug_abort_after_step is not None and step >= args.debug_abort_after_step:
+            log_f.close()
+            print(f"[debug] simulated crash after step {step}", flush=True)
+            return 3
     log_f.close()
     k = max(1, len(losses_all) // 10)
     record["throughput"] = {
@@ -474,6 +596,8 @@ def main(argv=None) -> int:
     record["stop_reason"] = stop_reason
     record["finished_utc"] = rr.utc_stamp()
     rr.write_record(run_dir / "run_record.json", record)
+    if resume_path.exists():
+        resume_path.unlink()          # ~0.5-0.8 GB; not needed once the run is finished
     rr.append_runs_jsonl(args.runs_dir, record)
     print(f"[done] {run_id}: {stop_reason}; r = {record['throughput']['trained_tokens_per_s_r']:.0f} tok/s; "
           f"loss {record['loss_trend']['first_decile_mean']} -> {record['loss_trend']['last_decile_mean']}", flush=True)

@@ -1,0 +1,4617 @@
+{
+ "experiment": "experiment2b",
+ "step": "step1",
+ "variant": "G1-C2lab",
+ "seed": 20261015,
+ "split": "val",
+ "population": "val selection subset (2,500 studies)",
+ "test_access": "none",
+ "design": "experiments/experiment2b/DESIGN.md",
+ "selection": {
+  "chexbert_micro_f1_14": {
+   "ckpt50": 0.40548885077186964,
+   "ckpt100": 0.408394068861523
+  },
+  "chosen": "ckpt100",
+  "rule": "higher val-selection-subset CheXbert micro-F1-14 (U-Zero, target_original); ties -> ckpt100 (A13)"
+ },
+ "comparator": {
+  "model": "G1",
+  "seed": 20261015,
+  "checkpoint": "ckpt50"
+ },
+ "paired_u_zero": {
+  "chexbert_micro_f1_14": {
+   "a": {
+    "point": 0.3556949266435211,
+    "ci_low": 0.3361379151137874,
+    "ci_high": 0.3739613723269647,
+    "se_boot": 0.009773061225160765,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "b": {
+    "point": 0.408394068861523,
+    "ci_low": 0.39174385320562105,
+    "ci_high": 0.424417232610222,
+    "se_boot": 0.008498995621803203,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "delta": {
+    "point": 0.052699142218001926,
+    "ci_low": 0.037642458454239684,
+    "ci_high": 0.06912230003442237,
+    "se_boot": 0.007868612719263804,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false,
+    "p_value": 0.0004997501249375312
+   }
+  },
+  "radgraph_f1": {
+   "a": {
+    "point": 0.20306567969577496,
+    "ci_low": 0.19267874934952334,
+    "ci_high": 0.21455789814489043,
+    "se_boot": 0.005626324840389484,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "b": {
+    "point": 0.23255171951153633,
+    "ci_low": 0.22061834197908756,
+    "ci_high": 0.24460170931107472,
+    "se_boot": 0.006214583491622944,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "delta": {
+    "point": 0.029486039815761367,
+    "ci_low": 0.02300047799859511,
+    "ci_high": 0.03609352590871908,
+    "se_boot": 0.0032651574977203696,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false,
+    "p_value": 0.0004997501249375312
+   }
+  },
+  "chexbert_micro_f1_5": {
+   "a": {
+    "point": 0.3084903084903085,
+    "ci_low": 0.2773300518134715,
+    "ci_high": 0.33712266336973157,
+    "se_boot": 0.015545424397434835,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "b": {
+    "point": 0.3374083129584352,
+    "ci_low": 0.3056315873200725,
+    "ci_high": 0.3706658688759333,
+    "se_boot": 0.016597656103090337,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "delta": {
+    "point": 0.0289180044681267,
+    "ci_low": -0.00482057795465542,
+    "ci_high": 0.06481109375787458,
+    "se_boot": 0.01746238504852614,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false,
+    "p_value": 0.08945527236381809
+   }
+  },
+  "chexbert_macro_f1_14": {
+   "a": {
+    "point": 0.1756069552722715,
+    "ci_low": 0.16300093164922086,
+    "ci_high": 0.1862809404138724,
+    "se_boot": 0.0060171600634519335,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "b": {
+    "point": 0.18288838814013858,
+    "ci_low": 0.17314246614003265,
+    "ci_high": 0.19258959065562734,
+    "se_boot": 0.005045574202406926,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "delta": {
+    "point": 0.007281432867867088,
+    "ci_low": -0.006252994866985273,
+    "ci_high": 0.02071357141195996,
+    "se_boot": 0.006680589863143701,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false,
+    "p_value": 0.24437781109445278
+   }
+  },
+  "chexbert_macro_f1_5": {
+   "a": {
+    "point": 0.26151317772607474,
+    "ci_low": 0.23288199752349467,
+    "ci_high": 0.2873964330808828,
+    "se_boot": 0.01388268376746248,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "b": {
+    "point": 0.24822460007962882,
+    "ci_low": 0.2220139034158528,
+    "ci_high": 0.2755465779963596,
+    "se_boot": 0.013554342192636987,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "delta": {
+    "point": -0.01328857764644592,
+    "ci_low": -0.04377917251547584,
+    "ci_high": 0.018338530028915456,
+    "se_boot": 0.015782179838075085,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false,
+    "p_value": 0.40729635182408797
+   }
+  },
+  "radgraph_f1_simple": {
+   "a": {
+    "point": 0.23155048154002938,
+    "ci_low": 0.219184650317352,
+    "ci_high": 0.2450693273863598,
+    "se_boot": 0.006470650420985788,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "b": {
+    "point": 0.25262938071757407,
+    "ci_low": 0.24061241481476395,
+    "ci_high": 0.264892630241072,
+    "se_boot": 0.006298448081122695,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "delta": {
+    "point": 0.021078899177544685,
+    "ci_low": 0.01460029403627679,
+    "ci_high": 0.028066650522760295,
+    "se_boot": 0.0032629551845015366,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false,
+    "p_value": 0.0004997501249375312
+   }
+  },
+  "radgraph_f1_complete": {
+   "a": {
+    "point": 0.15370135410520266,
+    "ci_low": 0.1436487959642736,
+    "ci_high": 0.16428158652269212,
+    "se_boot": 0.005273154090277302,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "b": {
+    "point": 0.1876668317976666,
+    "ci_low": 0.17751160658175807,
+    "ci_high": 0.19818770409684758,
+    "se_boot": 0.005363842961992407,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "delta": {
+    "point": 0.03396547769246394,
+    "ci_low": 0.027962129643386544,
+    "ci_high": 0.04023792565633589,
+    "se_boot": 0.0030781510258216876,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false,
+    "p_value": 0.0004997501249375312
+   }
+  },
+  "chexbert_micro_precision_14": {
+   "a": {
+    "point": 0.3887392900856793,
+    "ci_low": 0.36633152200059654,
+    "ci_high": 0.40970401596091405,
+    "se_boot": 0.011069908274414827,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "b": {
+    "point": 0.5218368657675017,
+    "ci_low": 0.49583108937289766,
+    "ci_high": 0.5467461070580332,
+    "se_boot": 0.013004094114891243,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "delta": {
+    "point": 0.13309757568182234,
+    "ci_low": 0.11496921902088875,
+    "ci_high": 0.15127213802228384,
+    "se_boot": 0.009346278521403417,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false,
+    "p_value": 0.0004997501249375312
+   }
+  },
+  "chexbert_micro_recall_14": {
+   "a": {
+    "point": 0.3278282411230388,
+    "ci_low": 0.30860160419627963,
+    "ci_high": 0.3459745099148225,
+    "se_boot": 0.00945551395163712,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "b": {
+    "point": 0.33546655656482244,
+    "ci_low": 0.32094602006621287,
+    "ci_high": 0.3508711501069177,
+    "se_boot": 0.007577990361707999,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "delta": {
+    "point": 0.007638315441783616,
+    "ci_low": -0.008274615620370247,
+    "ci_high": 0.024463976933867822,
+    "se_boot": 0.008290563596823425,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false,
+    "p_value": 0.3543228385807096
+   }
+  }
+ },
+ "paired_u_ones_micro_f1_14": {
+  "a": {
+   "point": 0.3371655104063429,
+   "ci_low": 0.3176138299033352,
+   "ci_high": 0.3555125531610344,
+   "se_boot": 0.009736601908164565,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false
+  },
+  "b": {
+   "point": 0.38346431262783937,
+   "ci_low": 0.3677284126953825,
+   "ci_high": 0.39926059360235905,
+   "se_boot": 0.008002295046783346,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false
+  },
+  "delta": {
+   "point": 0.04629880222149646,
+   "ci_low": 0.03016312098931392,
+   "ci_high": 0.0635613966098002,
+   "se_boot": 0.008550719175752048,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0004997501249375312
+  }
+ },
+ "decision": {
+  "criteria": {
+   "delta_chexbert_ge_threshold": true,
+   "ci_excludes_zero": true,
+   "delta_radgraph_ge_0": true
+  },
+  "verdict": "GO",
+  "threshold": 0.02,
+  "ci_high": 0.06912230003442237
+ },
+ "arms": {
+  "G1-C2lab_ckpt50": {
+   "u_zero": {
+    "chexbert_micro_f1_14": {
+     "point": 0.40548885077186964,
+     "ci_low": 0.3862260501830723,
+     "ci_high": 0.42322786986588634,
+     "se_boot": 0.009650143229851704,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "radgraph_f1": {
+     "point": 0.2121701014233414,
+     "ci_low": 0.20180089132233148,
+     "ci_high": 0.22477085586854106,
+     "se_boot": 0.005864301619780256,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.36628259551243175,
+     "ci_low": 0.3297100551518321,
+     "ci_high": 0.40364832763408726,
+     "se_boot": 0.018973514313237853,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.20976379744509838,
+     "ci_low": 0.19486759722441477,
+     "ci_high": 0.22273685119876446,
+     "se_boot": 0.006996337571040363,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.2935790220781055,
+     "ci_low": 0.26145088598592525,
+     "ci_high": 0.3292730675650506,
+     "se_boot": 0.017618573818907683,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "radgraph_f1_simple": {
+     "point": 0.24312206090611238,
+     "ci_low": 0.23082136071088266,
+     "ci_high": 0.25738898115992964,
+     "se_boot": 0.0066860347091117316,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "radgraph_f1_complete": {
+     "point": 0.16546884256478533,
+     "ci_low": 0.15646198933783725,
+     "ci_high": 0.17620410120601598,
+     "se_boot": 0.005052708226548481,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_micro_precision_14": {
+     "point": 0.4544988464496283,
+     "ci_low": 0.43315413674787595,
+     "ci_high": 0.47425481726472274,
+     "se_boot": 0.010631159946724623,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_micro_recall_14": {
+     "point": 0.36601981833195707,
+     "ci_low": 0.3463970734550003,
+     "ci_high": 0.3844454205621417,
+     "se_boot": 0.00969892187607098,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    }
+   },
+   "u_ones_micro_f1_14": {
+    "point": 0.3756570966437525,
+    "ci_low": 0.3565608068831163,
+    "ci_high": 0.39377445044064774,
+    "se_boot": 0.009590654455017777,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "report_target_reference": {
+    "report_target": {
+     "u_zero": {
+      "metrics": {
+       "chexbert_micro_f1_14": {
+        "point": 0.4149358756100329,
+        "ci_low": 0.39580245338422054,
+        "ci_high": 0.4334569714361654,
+        "se_boot": 0.009698315671584475,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_precision_14": {
+        "point": 0.4685977954370674,
+        "ci_low": 0.44725931546679054,
+        "ci_high": 0.4877893637319247,
+        "se_boot": 0.01047531211389855,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_recall_14": {
+        "point": 0.3723014256619145,
+        "ci_low": 0.3528888394614909,
+        "ci_high": 0.39129771689171267,
+        "se_boot": 0.009847329720757768,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_14": {
+        "point": 0.2135225460424454,
+        "ci_low": 0.19888728136171574,
+        "ci_high": 0.22661988808550676,
+        "se_boot": 0.007132906203412127,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_f1_5": {
+        "point": 0.3674698795180723,
+        "ci_low": 0.3308756521118505,
+        "ci_high": 0.40483535683885125,
+        "se_boot": 0.019223285730710374,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_5": {
+        "point": 0.29624311120172864,
+        "ci_low": 0.26269279558015096,
+        "ci_high": 0.3328083186251813,
+        "se_boot": 0.01775063426537993,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Atelectasis": {
+        "point": 0.2857142857142857,
+        "ci_low": 0.23193973810412663,
+        "ci_high": 0.3379229956949069,
+        "se_boot": 0.026940354817659096,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Atelectasis": {
+        "point": 0.5495495495495496,
+        "ci_low": 0.4761852776044916,
+        "ci_high": 0.6213002364066192,
+        "se_boot": 0.036587197355776216,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Atelectasis": {
+        "point": 0.1930379746835443,
+        "ci_low": 0.1516170655245868,
+        "ci_high": 0.23630369956201658,
+        "se_boot": 0.021400663811429313,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Cardiomegaly": {
+        "point": 0.3952225841476656,
+        "ci_low": 0.34499180460617435,
+        "ci_high": 0.4482412537521415,
+        "se_boot": 0.026543772579010076,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Cardiomegaly": {
+        "point": 0.5229885057471264,
+        "ci_low": 0.4568871814092954,
+        "ci_high": 0.5919561674386687,
+        "se_boot": 0.03462944714488074,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Cardiomegaly": {
+        "point": 0.31762652705061084,
+        "ci_low": 0.268760907504363,
+        "ci_high": 0.3710405433076239,
+        "se_boot": 0.025736071905596104,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Consolidation": {
+        "point": 0.04411764705882353,
+        "ci_low": 0.0,
+        "ci_high": 0.11570247933884298,
+        "se_boot": 0.03216931925136416,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Consolidation": {
+        "point": 0.15,
+        "ci_low": 0.0,
+        "ci_high": 0.4074494949494947,
+        "se_boot": 0.1114309003259357,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Consolidation": {
+        "point": 0.02586206896551724,
+        "ci_low": 0.0,
+        "ci_high": 0.07079820221587345,
+        "se_boot": 0.019473136235603764,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Edema": {
+        "point": 0.25365853658536586,
+        "ci_low": 0.18231878585529368,
+        "ci_high": 0.3333333333333333,
+        "se_boot": 0.03856322255912697,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Edema": {
+        "point": 0.5714285714285714,
+        "ci_low": 0.468438999747411,
+        "ci_high": 0.675929186228482,
+        "se_boot": 0.05357222559286567,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Edema": {
+        "point": 0.16300940438871472,
+        "ci_low": 0.1111111111111111,
+        "ci_high": 0.22692434210526316,
+        "se_boot": 0.029430179387784878,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 1,
+        "drop_fraction": 0.0005,
+        "drop_flag": false
+       },
+       "chexbert_recall/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Fracture": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Lesion": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Opacity": {
+        "point": 0.034161490683229816,
+        "ci_low": 0.011885753976278609,
+        "ci_high": 0.06060606060606061,
+        "se_boot": 0.012506986364357353,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Opacity": {
+        "point": 0.4782608695652174,
+        "ci_low": 0.29411764705882354,
+        "ci_high": 0.6666666666666666,
+        "se_boot": 0.0904535821167806,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Lung Opacity": {
+        "point": 0.017713365539452495,
+        "ci_low": 0.006051056718525983,
+        "ci_high": 0.03209479794802828,
+        "se_boot": 0.006705583147562408,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/No Finding": {
+        "point": 0.4474437627811861,
+        "ci_low": 0.41178516758560957,
+        "ci_high": 0.48326415250041255,
+        "se_boot": 0.018768382350074338,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/No Finding": {
+        "point": 0.2922008547008547,
+        "ci_low": 0.26307792364082677,
+        "ci_high": 0.3234876482452002,
+        "se_boot": 0.01570472797376381,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/No Finding": {
+        "point": 0.9546247818499127,
+        "ci_low": 0.9344568501557926,
+        "ci_high": 0.9720440423976607,
+        "se_boot": 0.009715553678482062,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Effusion": {
+        "point": 0.5025025025025025,
+        "ci_low": 0.4526288023693466,
+        "ci_high": 0.5510955124059163,
+        "se_boot": 0.025608178684668578,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Effusion": {
+        "point": 0.6783783783783783,
+        "ci_low": 0.6180115500034894,
+        "ci_high": 0.7354852039456145,
+        "se_boot": 0.029868390682601855,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pleural Effusion": {
+        "point": 0.3990461049284579,
+        "ci_low": 0.3485657393947802,
+        "ci_high": 0.4537394110528439,
+        "se_boot": 0.02750389419818752,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Other": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumonia": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumonia": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pneumonia": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumothorax": {
+        "point": 0.2708333333333333,
+        "ci_low": 0.15714098728496634,
+        "ci_high": 0.36207764406387405,
+        "se_boot": 0.051968427325823664,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumothorax": {
+        "point": 0.23423423423423423,
+        "ci_low": 0.1268549493909762,
+        "ci_high": 0.35001068376068367,
+        "se_boot": 0.05773773993714987,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pneumothorax": {
+        "point": 0.32098765432098764,
+        "ci_low": 0.20893967661691545,
+        "ci_high": 0.4352988614800759,
+        "se_boot": 0.057510345487941726,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Support Devices": {
+        "point": 0.7556615017878426,
+        "ci_low": 0.7176960058743006,
+        "ci_high": 0.7874815922377805,
+        "se_boot": 0.018092816320136873,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Support Devices": {
+        "point": 0.7574671445639187,
+        "ci_low": 0.7147271904007245,
+        "ci_high": 0.7927470187650419,
+        "se_boot": 0.019480922128494296,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Support Devices": {
+        "point": 0.7538644470868014,
+        "ci_low": 0.7027027027027027,
+        "ci_high": 0.7986379822272002,
+        "se_boot": 0.024932740223723833,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       }
+      },
+      "seed_spread": null,
+      "flagged_drops": [
+       "chexbert_precision/Fracture",
+       "chexbert_precision/Lung Lesion",
+       "chexbert_precision/Pleural Other",
+       "chexbert_precision/Pneumonia"
+      ]
+     },
+     "u_ones": {
+      "metrics": {
+       "chexbert_micro_f1_14": {
+        "point": 0.39395833333333335,
+        "ci_low": 0.3747658105605366,
+        "ci_high": 0.4125709626171048,
+        "se_boot": 0.009561251376775196,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_precision_14": {
+        "point": 0.484375,
+        "ci_low": 0.46297504096491227,
+        "ci_high": 0.5046158761010899,
+        "se_boot": 0.010797370142973512,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_recall_14": {
+        "point": 0.3319873595505618,
+        "ci_low": 0.31416294219249363,
+        "ci_high": 0.3495553937330642,
+        "se_boot": 0.009079468480321078,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_14": {
+        "point": 0.21184054994577886,
+        "ci_low": 0.19791260984025572,
+        "ci_high": 0.22408352353504243,
+        "se_boot": 0.006818584474989422,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_f1_5": {
+        "point": 0.35318924617817604,
+        "ci_low": 0.31850060590518264,
+        "ci_high": 0.39041883121698456,
+        "se_boot": 0.018824669587724458,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_5": {
+        "point": 0.2883270833431685,
+        "ci_low": 0.2574398251244907,
+        "ci_high": 0.32067343131130177,
+        "se_boot": 0.016647305126715115,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Atelectasis": {
+        "point": 0.2868937048503612,
+        "ci_low": 0.23434761227454304,
+        "ci_high": 0.33643491051274776,
+        "se_boot": 0.025326723601013165,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Atelectasis": {
+        "point": 0.6261261261261262,
+        "ci_low": 0.551208555640244,
+        "ci_high": 0.6958571022554254,
+        "se_boot": 0.0365380243982584,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Atelectasis": {
+        "point": 0.18607764390896922,
+        "ci_low": 0.14814535078885532,
+        "ci_high": 0.22449866903283047,
+        "se_boot": 0.01930837510423592,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Cardiomegaly": {
+        "point": 0.38779527559055116,
+        "ci_low": 0.33942953831278705,
+        "ci_high": 0.44008411170415546,
+        "se_boot": 0.026026764018706013,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Cardiomegaly": {
+        "point": 0.5660919540229885,
+        "ci_low": 0.4984752817556064,
+        "ci_high": 0.6337702922077921,
+        "se_boot": 0.03437420385085934,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Cardiomegaly": {
+        "point": 0.2949101796407186,
+        "ci_low": 0.2496160390570804,
+        "ci_high": 0.3453480753480753,
+        "se_boot": 0.024130390621532164,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Consolidation": {
+        "point": 0.042105263157894736,
+        "ci_low": 0.0,
+        "ci_high": 0.09575281055467802,
+        "se_boot": 0.0247452312504887,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Consolidation": {
+        "point": 0.2,
+        "ci_low": 0.0,
+        "ci_high": 0.42105263157894735,
+        "se_boot": 0.10568940124205271,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Consolidation": {
+        "point": 0.023529411764705882,
+        "ci_low": 0.0,
+        "ci_high": 0.05555555555555555,
+        "se_boot": 0.01440415537395551,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Edema": {
+        "point": 0.22344322344322345,
+        "ci_low": 0.16215341555147383,
+        "ci_high": 0.29503442740030394,
+        "se_boot": 0.03422826081895611,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Edema": {
+        "point": 0.6630434782608695,
+        "ci_low": 0.5492620104186765,
+        "ci_high": 0.7671262399622106,
+        "se_boot": 0.05515465711364619,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Edema": {
+        "point": 0.1343612334801762,
+        "ci_low": 0.09374817037470726,
+        "ci_high": 0.18510367026168378,
+        "se_boot": 0.023534952503255956,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Fracture": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Lesion": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Opacity": {
+        "point": 0.03389830508474576,
+        "ci_low": 0.011850106365570285,
+        "ci_high": 0.06002836978581655,
+        "se_boot": 0.012414491010870932,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Opacity": {
+        "point": 0.4782608695652174,
+        "ci_low": 0.29411764705882354,
+        "ci_high": 0.6666666666666666,
+        "se_boot": 0.0904535821167806,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Lung Opacity": {
+        "point": 0.01757188498402556,
+        "ci_low": 0.006023194574706012,
+        "ci_high": 0.03180271202893146,
+        "se_boot": 0.006652347451243179,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/No Finding": {
+        "point": 0.4474437627811861,
+        "ci_low": 0.41178516758560957,
+        "ci_high": 0.48326415250041255,
+        "se_boot": 0.018768382350074338,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/No Finding": {
+        "point": 0.2922008547008547,
+        "ci_low": 0.26307792364082677,
+        "ci_high": 0.3234876482452002,
+        "se_boot": 0.01570472797376381,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/No Finding": {
+        "point": 0.9546247818499127,
+        "ci_low": 0.9344568501557926,
+        "ci_high": 0.9720440423976607,
+        "se_boot": 0.009715553678482062,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Effusion": {
+        "point": 0.5013979496738118,
+        "ci_low": 0.45258708566206196,
+        "ci_high": 0.5485420402701213,
+        "se_boot": 0.024710527627952335,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Effusion": {
+        "point": 0.727027027027027,
+        "ci_low": 0.6726118238557559,
+        "ci_high": 0.7791541021108453,
+        "se_boot": 0.027186493794510058,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pleural Effusion": {
+        "point": 0.38264580369843526,
+        "ci_low": 0.3333333333333333,
+        "ci_high": 0.4347136876153731,
+        "se_boot": 0.0260557432809018,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Other": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumonia": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumonia": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pneumonia": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumothorax": {
+        "point": 0.2871287128712871,
+        "ci_low": 0.1726136164239341,
+        "ci_high": 0.38572489391796316,
+        "se_boot": 0.054521772544916414,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumothorax": {
+        "point": 0.26126126126126126,
+        "ci_low": 0.1450381679389313,
+        "ci_high": 0.38597488038277505,
+        "se_boot": 0.06200111991762993,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pneumothorax": {
+        "point": 0.31868131868131866,
+        "ci_low": 0.2,
+        "ci_high": 0.4329896907216495,
+        "se_boot": 0.058128383655562166,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Support Devices": {
+        "point": 0.7556615017878426,
+        "ci_low": 0.7176960058743006,
+        "ci_high": 0.7874815922377805,
+        "se_boot": 0.018092816320136873,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Support Devices": {
+        "point": 0.7574671445639187,
+        "ci_low": 0.7147271904007245,
+        "ci_high": 0.7927470187650419,
+        "se_boot": 0.019480922128494296,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Support Devices": {
+        "point": 0.7538644470868014,
+        "ci_low": 0.7027027027027027,
+        "ci_high": 0.7986379822272002,
+        "se_boot": 0.024932740223723833,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       }
+      },
+      "seed_spread": null,
+      "flagged_drops": [
+       "chexbert_precision/Fracture",
+       "chexbert_precision/Lung Lesion",
+       "chexbert_precision/Pleural Other",
+       "chexbert_precision/Pneumonia"
+      ]
+     }
+    }
+   }
+  },
+  "G1-C2lab_ckpt100": {
+   "u_zero": {
+    "chexbert_micro_f1_14": {
+     "point": 0.408394068861523,
+     "ci_low": 0.39174385320562105,
+     "ci_high": 0.424417232610222,
+     "se_boot": 0.008498995621803203,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "radgraph_f1": {
+     "point": 0.23255171951153633,
+     "ci_low": 0.22061834197908756,
+     "ci_high": 0.24460170931107472,
+     "se_boot": 0.006214583491622944,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.3374083129584352,
+     "ci_low": 0.3056315873200725,
+     "ci_high": 0.3706658688759333,
+     "se_boot": 0.016597656103090337,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.18288838814013858,
+     "ci_low": 0.17314246614003265,
+     "ci_high": 0.19258959065562734,
+     "se_boot": 0.005045574202406926,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.24822460007962882,
+     "ci_low": 0.2220139034158528,
+     "ci_high": 0.2755465779963596,
+     "se_boot": 0.013554342192636987,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "radgraph_f1_simple": {
+     "point": 0.25262938071757407,
+     "ci_low": 0.24061241481476395,
+     "ci_high": 0.264892630241072,
+     "se_boot": 0.006298448081122695,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "radgraph_f1_complete": {
+     "point": 0.1876668317976666,
+     "ci_low": 0.17751160658175807,
+     "ci_high": 0.19818770409684758,
+     "se_boot": 0.005363842961992407,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_micro_precision_14": {
+     "point": 0.5218368657675017,
+     "ci_low": 0.49583108937289766,
+     "ci_high": 0.5467461070580332,
+     "se_boot": 0.013004094114891243,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_micro_recall_14": {
+     "point": 0.33546655656482244,
+     "ci_low": 0.32094602006621287,
+     "ci_high": 0.3508711501069177,
+     "se_boot": 0.007577990361707999,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    }
+   },
+   "u_ones_micro_f1_14": {
+    "point": 0.38346431262783937,
+    "ci_low": 0.3677284126953825,
+    "ci_high": 0.39926059360235905,
+    "se_boot": 0.008002295046783346,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "report_target_reference": {
+    "report_target": {
+     "u_zero": {
+      "metrics": {
+       "chexbert_micro_f1_14": {
+        "point": 0.4150049850448654,
+        "ci_low": 0.3987896997110283,
+        "ci_high": 0.4314522619737929,
+        "se_boot": 0.008395067998699152,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_precision_14": {
+        "point": 0.5346820809248555,
+        "ci_low": 0.5101026443515804,
+        "ci_high": 0.558545843312447,
+        "se_boot": 0.01256641561962892,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_recall_14": {
+        "point": 0.3391038696537678,
+        "ci_low": 0.3242804063723445,
+        "ci_high": 0.35449746082784667,
+        "se_boot": 0.00765620274601979,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_14": {
+        "point": 0.18488394215692386,
+        "ci_low": 0.17520754498781768,
+        "ci_high": 0.1946015249293226,
+        "se_boot": 0.004874038955594447,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_f1_5": {
+        "point": 0.339404978749241,
+        "ci_low": 0.3079219234546664,
+        "ci_high": 0.3722861929550885,
+        "se_boot": 0.016356395469066032,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_5": {
+        "point": 0.24918262960388765,
+        "ci_low": 0.22275284415152427,
+        "ci_high": 0.27522156410093757,
+        "se_boot": 0.013252649292558516,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Atelectasis": {
+        "point": 0.13672922252010725,
+        "ci_low": 0.09456809262687918,
+        "ci_high": 0.18053739179361233,
+        "se_boot": 0.02185163836882943,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Atelectasis": {
+        "point": 0.4473684210526316,
+        "ci_low": 0.34453548085901026,
+        "ci_high": 0.5492008196721311,
+        "se_boot": 0.053456559160959746,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Atelectasis": {
+        "point": 0.08069620253164557,
+        "ci_low": 0.05405405405405406,
+        "ci_high": 0.11006930887500144,
+        "se_boot": 0.014135478907908335,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Cardiomegaly": {
+        "point": 0.48395967002749773,
+        "ci_low": 0.4392603474706183,
+        "ci_high": 0.5292443360940208,
+        "se_boot": 0.02383450561143104,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Cardiomegaly": {
+        "point": 0.5096525096525096,
+        "ci_low": 0.454702890360084,
+        "ci_high": 0.5669546588348888,
+        "se_boot": 0.028666479115859938,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Cardiomegaly": {
+        "point": 0.4607329842931937,
+        "ci_low": 0.4104850039264281,
+        "ci_high": 0.5145802293698589,
+        "se_boot": 0.02672077464988599,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Consolidation": {
+        "point": 0.015151515151515152,
+        "ci_low": 0.0,
+        "ci_high": 0.04624949589998652,
+        "se_boot": 0.013989211148982154,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Consolidation": {
+        "point": 0.0625,
+        "ci_low": 0.0,
+        "ci_high": 0.2222222222222222,
+        "se_boot": 0.06476812819054284,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Consolidation": {
+        "point": 0.008620689655172414,
+        "ci_low": 0.0,
+        "ci_high": 0.02608695652173913,
+        "se_boot": 0.007976094649749332,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Edema": {
+        "point": 0.15151515151515152,
+        "ci_low": 0.09771277040006683,
+        "ci_high": 0.20655780422131498,
+        "se_boot": 0.02803883950976814,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Edema": {
+        "point": 0.38961038961038963,
+        "ci_low": 0.26864761558063344,
+        "ci_high": 0.51786252151463,
+        "se_boot": 0.06225056971045446,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Edema": {
+        "point": 0.09404388714733543,
+        "ci_low": 0.05902723861283644,
+        "ci_high": 0.13314961677666576,
+        "se_boot": 0.01901117118716961,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 5,
+        "drop_fraction": 0.0025,
+        "drop_flag": false
+       },
+       "chexbert_recall/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Fracture": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Lesion": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Opacity": {
+        "point": 0.03125,
+        "ci_low": 0.014568921949524628,
+        "ci_high": 0.04976736382233178,
+        "se_boot": 0.009248251810693938,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Opacity": {
+        "point": 0.5263157894736842,
+        "ci_low": 0.29411764705882354,
+        "ci_high": 0.7502499999999986,
+        "se_boot": 0.11914893603457065,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Lung Opacity": {
+        "point": 0.01610305958132045,
+        "ci_low": 0.0074749048113534125,
+        "ci_high": 0.025890584300260477,
+        "se_boot": 0.004841785767872417,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/No Finding": {
+        "point": 0.5201101928374655,
+        "ci_low": 0.4829863396971692,
+        "ci_high": 0.5569670810240335,
+        "se_boot": 0.01919344498130102,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/No Finding": {
+        "point": 0.38003220611916266,
+        "ci_low": 0.3435773692487985,
+        "ci_high": 0.4177153562394807,
+        "se_boot": 0.018830309778623475,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/No Finding": {
+        "point": 0.8237347294938918,
+        "ci_low": 0.7808737499868834,
+        "ci_high": 0.8658329055948197,
+        "se_boot": 0.02177682916723557,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Effusion": {
+        "point": 0.45855758880516684,
+        "ci_low": 0.39473611675274184,
+        "ci_high": 0.5200948451862943,
+        "se_boot": 0.03181042643448472,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Effusion": {
+        "point": 0.71,
+        "ci_low": 0.6404946524064171,
+        "ci_high": 0.7758022456743158,
+        "se_boot": 0.03421650088269636,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pleural Effusion": {
+        "point": 0.3386327503974563,
+        "ci_low": 0.2759156904801188,
+        "ci_high": 0.40429829989577903,
+        "se_boot": 0.032356851044435156,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Other": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumonia": {
+        "point": 0.015503875968992248,
+        "ci_low": 0.0,
+        "ci_high": 0.04726059691640332,
+        "se_boot": 0.01454824212710734,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumonia": {
+        "point": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 721,
+        "drop_fraction": 0.3605,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pneumonia": {
+        "point": 0.0078125,
+        "ci_low": 0.0,
+        "ci_high": 0.024202206609934645,
+        "se_boot": 0.007428872109356284,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumothorax": {
+        "point": 0.024390243902439025,
+        "ci_low": 0.0,
+        "ci_high": 0.07407407407407407,
+        "se_boot": 0.022489167116586453,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumothorax": {
+        "point": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 739,
+        "drop_fraction": 0.3695,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pneumothorax": {
+        "point": 0.012345679012345678,
+        "ci_low": 0.0,
+        "ci_high": 0.038461538461538464,
+        "se_boot": 0.01161690436648429,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Support Devices": {
+        "point": 0.751207729468599,
+        "ci_low": 0.7084823851525286,
+        "ci_high": 0.786684655996088,
+        "se_boot": 0.020116492447775244,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Support Devices": {
+        "point": 0.7631901840490798,
+        "ci_low": 0.7245786365755406,
+        "ci_high": 0.7968758054123711,
+        "se_boot": 0.01819558223866771,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Support Devices": {
+        "point": 0.7395957193816884,
+        "ci_low": 0.676467674255964,
+        "ci_high": 0.7918616413496438,
+        "se_boot": 0.029217732879446522,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       }
+      },
+      "seed_spread": null,
+      "flagged_drops": [
+       "chexbert_precision/Fracture",
+       "chexbert_precision/Lung Lesion",
+       "chexbert_precision/Pleural Other",
+       "chexbert_precision/Pneumonia",
+       "chexbert_precision/Pneumothorax"
+      ]
+     },
+     "u_ones": {
+      "metrics": {
+       "chexbert_micro_f1_14": {
+        "point": 0.399244192508614,
+        "ci_low": 0.38405068031332756,
+        "ci_high": 0.4146930293842101,
+        "se_boot": 0.007955323165354139,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_precision_14": {
+        "point": 0.5440775522568918,
+        "ci_low": 0.5207389478327877,
+        "ci_high": 0.5672512297333554,
+        "se_boot": 0.012068721744368066,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_recall_14": {
+        "point": 0.31530898876404495,
+        "ci_low": 0.3016900289848057,
+        "ci_high": 0.32959742756203236,
+        "se_boot": 0.007177601992097533,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_14": {
+        "point": 0.19698712345832886,
+        "ci_low": 0.18698969210435992,
+        "ci_high": 0.20677744951850616,
+        "se_boot": 0.005075998943512013,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_f1_5": {
+        "point": 0.34826626170589725,
+        "ci_low": 0.3165356202064322,
+        "ci_high": 0.3817971841405162,
+        "se_boot": 0.016842351961203393,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_5": {
+        "point": 0.28247257654207747,
+        "ci_low": 0.25380422394318514,
+        "ci_high": 0.3110794837957351,
+        "se_boot": 0.014254469813516631,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Atelectasis": {
+        "point": 0.14925373134328357,
+        "ci_low": 0.1081017711732835,
+        "ci_high": 0.1919323835169088,
+        "se_boot": 0.021748570182502862,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Atelectasis": {
+        "point": 0.5241935483870968,
+        "ci_low": 0.42306910569105693,
+        "ci_high": 0.6250271739130433,
+        "se_boot": 0.053337769533797444,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Atelectasis": {
+        "point": 0.08701472556894244,
+        "ci_low": 0.06124721713019162,
+        "ci_high": 0.11528746512554801,
+        "se_boot": 0.013930229408552309,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Cardiomegaly": {
+        "point": 0.47892074198988194,
+        "ci_low": 0.43608600547205245,
+        "ci_high": 0.5238467773810401,
+        "se_boot": 0.02352969129714929,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Cardiomegaly": {
+        "point": 0.5482625482625483,
+        "ci_low": 0.4960653594771242,
+        "ci_high": 0.6050005083884087,
+        "se_boot": 0.027988576583640852,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Cardiomegaly": {
+        "point": 0.4251497005988024,
+        "ci_low": 0.376219284174892,
+        "ci_high": 0.4764615689207619,
+        "se_boot": 0.025975128992199812,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Consolidation": {
+        "point": 0.010752688172043012,
+        "ci_low": 0.0,
+        "ci_high": 0.033707865168539325,
+        "se_boot": 0.010061800350803602,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Consolidation": {
+        "point": 0.0625,
+        "ci_low": 0.0,
+        "ci_high": 0.2222222222222222,
+        "se_boot": 0.06476812819054284,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Consolidation": {
+        "point": 0.0058823529411764705,
+        "ci_low": 0.0,
+        "ci_high": 0.018404907975460124,
+        "se_boot": 0.005519107259048423,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Edema": {
+        "point": 0.3347517730496454,
+        "ci_low": 0.27033945364979844,
+        "ci_high": 0.4005769073372878,
+        "se_boot": 0.033601708216388144,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Edema": {
+        "point": 0.4701195219123506,
+        "ci_low": 0.3875554980818139,
+        "ci_high": 0.5478277527902715,
+        "se_boot": 0.04026591173152519,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Edema": {
+        "point": 0.2599118942731278,
+        "ci_low": 0.20166320166320167,
+        "ci_high": 0.32547566196289834,
+        "se_boot": 0.03192380480548814,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Enlarged Cardiomediastinum": {
+        "point": 0.00966183574879227,
+        "ci_low": 0.0,
+        "ci_high": 0.031746031746031744,
+        "se_boot": 0.009622592741782416,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Enlarged Cardiomediastinum": {
+        "point": 0.07692307692307693,
+        "ci_low": 0.0,
+        "ci_high": 0.3333333333333333,
+        "se_boot": 0.09357535208985018,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Enlarged Cardiomediastinum": {
+        "point": 0.005154639175257732,
+        "ci_low": 0.0,
+        "ci_high": 0.017047889610389597,
+        "se_boot": 0.005185074231122676,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Fracture": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Lesion": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Opacity": {
+        "point": 0.031007751937984496,
+        "ci_low": 0.01449118514335906,
+        "ci_high": 0.04934481636784267,
+        "se_boot": 0.009167034896434145,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Opacity": {
+        "point": 0.5263157894736842,
+        "ci_low": 0.29411764705882354,
+        "ci_high": 0.7502499999999986,
+        "se_boot": 0.11914893603457065,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Lung Opacity": {
+        "point": 0.01597444089456869,
+        "ci_low": 0.0074205327639393585,
+        "ci_high": 0.025678750154808694,
+        "se_boot": 0.004797353066196553,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/No Finding": {
+        "point": 0.5201101928374655,
+        "ci_low": 0.4829863396971692,
+        "ci_high": 0.5569670810240335,
+        "se_boot": 0.01919344498130102,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/No Finding": {
+        "point": 0.38003220611916266,
+        "ci_low": 0.3435773692487985,
+        "ci_high": 0.4177153562394807,
+        "se_boot": 0.018830309778623475,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/No Finding": {
+        "point": 0.8237347294938918,
+        "ci_low": 0.7808737499868834,
+        "ci_high": 0.8658329055948197,
+        "se_boot": 0.02177682916723557,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Effusion": {
+        "point": 0.4386839481555334,
+        "ci_low": 0.37359575102093334,
+        "ci_high": 0.5,
+        "se_boot": 0.0316396561135175,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Effusion": {
+        "point": 0.7333333333333333,
+        "ci_low": 0.6643047427120141,
+        "ci_high": 0.7955830808530862,
+        "se_boot": 0.0330590276393609,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pleural Effusion": {
+        "point": 0.3129445234708393,
+        "ci_low": 0.2531773043375766,
+        "ci_high": 0.3761436697507552,
+        "se_boot": 0.030667610293558977,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Other": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumonia": {
+        "point": 0.011730205278592375,
+        "ci_low": 0.0,
+        "ci_high": 0.030213769111050066,
+        "se_boot": 0.008036049349302007,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumonia": {
+        "point": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 248,
+        "drop_fraction": 0.124,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pneumonia": {
+        "point": 0.0058997050147492625,
+        "ci_low": 0.0,
+        "ci_high": 0.015338603114676727,
+        "se_boot": 0.0040758440274833935,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumothorax": {
+        "point": 0.021739130434782608,
+        "ci_low": 0.0,
+        "ci_high": 0.06666666666666667,
+        "se_boot": 0.0201392950872702,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumothorax": {
+        "point": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 739,
+        "drop_fraction": 0.3695,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pneumothorax": {
+        "point": 0.01098901098901099,
+        "ci_low": 0.0,
+        "ci_high": 0.034482758620689655,
+        "se_boot": 0.010369589598769649,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Support Devices": {
+        "point": 0.751207729468599,
+        "ci_low": 0.7084823851525286,
+        "ci_high": 0.786684655996088,
+        "se_boot": 0.020116492447775244,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Support Devices": {
+        "point": 0.7631901840490798,
+        "ci_low": 0.7245786365755406,
+        "ci_high": 0.7968758054123711,
+        "se_boot": 0.01819558223866771,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Support Devices": {
+        "point": 0.7395957193816884,
+        "ci_low": 0.676467674255964,
+        "ci_high": 0.7918616413496438,
+        "se_boot": 0.029217732879446522,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       }
+      },
+      "seed_spread": null,
+      "flagged_drops": [
+       "chexbert_precision/Fracture",
+       "chexbert_precision/Lung Lesion",
+       "chexbert_precision/Pleural Other",
+       "chexbert_precision/Pneumonia",
+       "chexbert_precision/Pneumothorax"
+      ]
+     }
+    }
+   }
+  },
+  "G1_ckpt50": {
+   "u_zero": {
+    "chexbert_micro_f1_14": {
+     "point": 0.3556949266435211,
+     "ci_low": 0.3361379151137874,
+     "ci_high": 0.3739613723269647,
+     "se_boot": 0.009773061225160765,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "radgraph_f1": {
+     "point": 0.20306567969577496,
+     "ci_low": 0.19267874934952334,
+     "ci_high": 0.21455789814489043,
+     "se_boot": 0.005626324840389484,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_micro_f1_5": {
+     "point": 0.3084903084903085,
+     "ci_low": 0.2773300518134715,
+     "ci_high": 0.33712266336973157,
+     "se_boot": 0.015545424397434835,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_macro_f1_14": {
+     "point": 0.1756069552722715,
+     "ci_low": 0.16300093164922086,
+     "ci_high": 0.1862809404138724,
+     "se_boot": 0.0060171600634519335,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_macro_f1_5": {
+     "point": 0.26151317772607474,
+     "ci_low": 0.23288199752349467,
+     "ci_high": 0.2873964330808828,
+     "se_boot": 0.01388268376746248,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "radgraph_f1_simple": {
+     "point": 0.23155048154002938,
+     "ci_low": 0.219184650317352,
+     "ci_high": 0.2450693273863598,
+     "se_boot": 0.006470650420985788,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "radgraph_f1_complete": {
+     "point": 0.15370135410520266,
+     "ci_low": 0.1436487959642736,
+     "ci_high": 0.16428158652269212,
+     "se_boot": 0.005273154090277302,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_micro_precision_14": {
+     "point": 0.3887392900856793,
+     "ci_low": 0.36633152200059654,
+     "ci_high": 0.40970401596091405,
+     "se_boot": 0.011069908274414827,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    },
+    "chexbert_micro_recall_14": {
+     "point": 0.3278282411230388,
+     "ci_low": 0.30860160419627963,
+     "ci_high": 0.3459745099148225,
+     "se_boot": 0.00945551395163712,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false
+    }
+   },
+   "u_ones_micro_f1_14": {
+    "point": 0.3371655104063429,
+    "ci_low": 0.3176138299033352,
+    "ci_high": 0.3555125531610344,
+    "se_boot": 0.009736601908164565,
+    "n_boot": 2000,
+    "n_dropped": 0,
+    "drop_fraction": 0.0,
+    "drop_flag": false
+   },
+   "report_target_reference": {
+    "report_target": {
+     "u_zero": {
+      "metrics": {
+       "chexbert_micro_f1_14": {
+        "point": 0.3648693718732629,
+        "ci_low": 0.34639061504118984,
+        "ci_high": 0.3831000279364347,
+        "se_boot": 0.009368803595704252,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_precision_14": {
+        "point": 0.40171358629130965,
+        "ci_low": 0.3805697397140605,
+        "ci_high": 0.421801090302414,
+        "se_boot": 0.010507018127388777,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_recall_14": {
+        "point": 0.3342158859470468,
+        "ci_low": 0.315901501212411,
+        "ci_high": 0.35193147452138596,
+        "se_boot": 0.009224792993710564,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_14": {
+        "point": 0.18003457234366657,
+        "ci_low": 0.16791224846858052,
+        "ci_high": 0.19055131868384984,
+        "se_boot": 0.005867385918814256,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_f1_5": {
+        "point": 0.31044776119402984,
+        "ci_low": 0.27887144394636937,
+        "ci_high": 0.33905777466905707,
+        "se_boot": 0.01544394095889492,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_5": {
+        "point": 0.2636796136647049,
+        "ci_low": 0.23537728434108915,
+        "ci_high": 0.28888287974289023,
+        "se_boot": 0.013793030133820784,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Atelectasis": {
+        "point": 0.2318181818181818,
+        "ci_low": 0.19136418917428025,
+        "ci_high": 0.26889285714285716,
+        "se_boot": 0.0198597641301522,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Atelectasis": {
+        "point": 0.4112903225806452,
+        "ci_low": 0.3437469835907336,
+        "ci_high": 0.48199229158736195,
+        "se_boot": 0.03599917976546949,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Atelectasis": {
+        "point": 0.16139240506329114,
+        "ci_low": 0.13111405453453115,
+        "ci_high": 0.19171936717371207,
+        "se_boot": 0.015510166601201502,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Cardiomegaly": {
+        "point": 0.34593572778827975,
+        "ci_low": 0.2909494069344304,
+        "ci_high": 0.4016175909798303,
+        "se_boot": 0.02742878742360259,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Cardiomegaly": {
+        "point": 0.37731958762886597,
+        "ci_low": 0.3125,
+        "ci_high": 0.44568183902248915,
+        "se_boot": 0.03278562053291252,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Cardiomegaly": {
+        "point": 0.3193717277486911,
+        "ci_low": 0.2638888888888889,
+        "ci_high": 0.3724430491590137,
+        "se_boot": 0.028374594636861893,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Consolidation": {
+        "point": 0.1350210970464135,
+        "ci_low": 0.06778708817368122,
+        "ci_high": 0.20150408381545037,
+        "se_boot": 0.034159954761424874,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Consolidation": {
+        "point": 0.1322314049586777,
+        "ci_low": 0.06578025086079686,
+        "ci_high": 0.2018394958761931,
+        "se_boot": 0.03520952216137659,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Consolidation": {
+        "point": 0.13793103448275862,
+        "ci_low": 0.0661137533135818,
+        "ci_high": 0.20968758471130383,
+        "se_boot": 0.03637418393072131,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Edema": {
+        "point": 0.167420814479638,
+        "ci_low": 0.11662970101405341,
+        "ci_high": 0.22136540892343273,
+        "se_boot": 0.02674859354764667,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Edema": {
+        "point": 0.3008130081300813,
+        "ci_low": 0.2142720828789531,
+        "ci_high": 0.39394492368944917,
+        "se_boot": 0.04664781751691648,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Edema": {
+        "point": 0.11598746081504702,
+        "ci_low": 0.07884392973243312,
+        "ci_high": 0.15909535960123425,
+        "se_boot": 0.020595346128393973,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Enlarged Cardiomediastinum": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Fracture": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 99,
+        "drop_fraction": 0.0495,
+        "drop_flag": true
+       },
+       "chexbert_recall/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Opacity": {
+        "point": 0.0064,
+        "ci_low": 0.0,
+        "ci_high": 0.01639479076790336,
+        "se_boot": 0.004489086498373477,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Opacity": {
+        "point": 0.5,
+        "ci_low": 0.0,
+        "ci_high": 1.0,
+        "se_boot": 0.28073430595893023,
+        "n_boot": 2000,
+        "n_dropped": 39,
+        "drop_fraction": 0.0195,
+        "drop_flag": true
+       },
+       "chexbert_recall/Lung Opacity": {
+        "point": 0.00322061191626409,
+        "ci_low": 0.0,
+        "ci_high": 0.0082798731882055,
+        "se_boot": 0.002270197025158832,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/No Finding": {
+        "point": 0.4401160381268131,
+        "ci_low": 0.4034504923501891,
+        "ci_high": 0.4772253216164898,
+        "se_boot": 0.018986279560764853,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/No Finding": {
+        "point": 0.28858695652173916,
+        "ci_low": 0.2586716340643704,
+        "ci_high": 0.32046063933220487,
+        "se_boot": 0.01594786053846927,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/No Finding": {
+        "point": 0.9267015706806283,
+        "ci_low": 0.9013148874242278,
+        "ci_high": 0.9493196131354026,
+        "se_boot": 0.012053942967945297,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Effusion": {
+        "point": 0.43820224719101125,
+        "ci_low": 0.3834030637118846,
+        "ci_high": 0.4892565530450821,
+        "se_boot": 0.02719351722966428,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Effusion": {
+        "point": 0.5330296127562643,
+        "ci_low": 0.46119337979094077,
+        "ci_high": 0.6026425438596491,
+        "se_boot": 0.03644120358821002,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pleural Effusion": {
+        "point": 0.37201907790143085,
+        "ci_low": 0.32017105263157897,
+        "ci_high": 0.422131753894284,
+        "se_boot": 0.026486107309256563,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Other": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumonia": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumonia": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pneumonia": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumothorax": {
+        "point": 0.10526315789473684,
+        "ci_low": 0.04299931365820181,
+        "ci_high": 0.1643835616438356,
+        "se_boot": 0.031298721615665465,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumothorax": {
+        "point": 0.18181818181818182,
+        "ci_low": 0.07142857142857142,
+        "ci_high": 0.3111111111111111,
+        "se_boot": 0.0609773746912682,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pneumothorax": {
+        "point": 0.07407407407407407,
+        "ci_low": 0.028985507246376812,
+        "ci_high": 0.1267605633802817,
+        "se_boot": 0.02523067293808008,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Support Devices": {
+        "point": 0.6503067484662577,
+        "ci_low": 0.5987880180501709,
+        "ci_high": 0.6919618143370988,
+        "se_boot": 0.023207963378373584,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Support Devices": {
+        "point": 0.6717363751584284,
+        "ci_low": 0.61626169728056,
+        "ci_high": 0.7183467805726942,
+        "se_boot": 0.025959783033987233,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Support Devices": {
+        "point": 0.6302021403091558,
+        "ci_low": 0.5716217523132417,
+        "ci_high": 0.6839837161965687,
+        "se_boot": 0.028529272275987186,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       }
+      },
+      "seed_spread": null,
+      "flagged_drops": [
+       "chexbert_precision/Enlarged Cardiomediastinum",
+       "chexbert_precision/Fracture",
+       "chexbert_precision/Lung Lesion",
+       "chexbert_precision/Lung Opacity",
+       "chexbert_precision/Pleural Other",
+       "chexbert_precision/Pneumonia"
+      ]
+     },
+     "u_ones": {
+      "metrics": {
+       "chexbert_micro_f1_14": {
+        "point": 0.3525209226372729,
+        "ci_low": 0.3336918824050526,
+        "ci_high": 0.3705600918891226,
+        "se_boot": 0.009342558132188076,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_precision_14": {
+        "point": 0.4210141394441736,
+        "ci_low": 0.3991173033543165,
+        "ci_high": 0.44184323228504285,
+        "se_boot": 0.011023463103957153,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_recall_14": {
+        "point": 0.3031952247191011,
+        "ci_low": 0.28608432912296367,
+        "ci_high": 0.3196694382211176,
+        "se_boot": 0.008684068891919526,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_14": {
+        "point": 0.18302105478686626,
+        "ci_low": 0.17119411150714137,
+        "ci_high": 0.1937459402211509,
+        "se_boot": 0.005826478727992793,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_micro_f1_5": {
+        "point": 0.3158147348212143,
+        "ci_low": 0.28485114931865313,
+        "ci_high": 0.34396665566061746,
+        "se_boot": 0.015389657015795678,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_macro_f1_5": {
+        "point": 0.2737497161050927,
+        "ci_low": 0.2446052839516587,
+        "ci_high": 0.298545059299312,
+        "se_boot": 0.013747403070728295,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Atelectasis": {
+        "point": 0.25326633165829143,
+        "ci_low": 0.2099203277638392,
+        "ci_high": 0.29333573357335735,
+        "se_boot": 0.02131399981228104,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Atelectasis": {
+        "point": 0.5080645161290323,
+        "ci_low": 0.4279959262709852,
+        "ci_high": 0.5888059865984834,
+        "se_boot": 0.04206621159784665,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Atelectasis": {
+        "point": 0.1686746987951807,
+        "ci_low": 0.13717876165113183,
+        "ci_high": 0.19924417913993822,
+        "se_boot": 0.015936430158806532,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Cardiomegaly": {
+        "point": 0.3521248915871639,
+        "ci_low": 0.30056029021372743,
+        "ci_high": 0.40425472872635626,
+        "se_boot": 0.026514391476679028,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Cardiomegaly": {
+        "point": 0.41855670103092785,
+        "ci_low": 0.3520356805190525,
+        "ci_high": 0.48486210418794684,
+        "se_boot": 0.0331984723680891,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Cardiomegaly": {
+        "point": 0.30389221556886226,
+        "ci_low": 0.25253670448340715,
+        "ci_high": 0.35419966174213996,
+        "se_boot": 0.02633545470552286,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Consolidation": {
+        "point": 0.13745704467353953,
+        "ci_low": 0.07665438477044868,
+        "ci_high": 0.19879518072289157,
+        "se_boot": 0.030494940932494028,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Consolidation": {
+        "point": 0.1652892561983471,
+        "ci_low": 0.09277873234058802,
+        "ci_high": 0.24288807649043853,
+        "se_boot": 0.038066851782200435,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Consolidation": {
+        "point": 0.11764705882352941,
+        "ci_low": 0.06395039584364177,
+        "ci_high": 0.17442707157371862,
+        "se_boot": 0.027846375852615644,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Edema": {
+        "point": 0.17406143344709898,
+        "ci_low": 0.1264849517319705,
+        "ci_high": 0.22516900616341662,
+        "se_boot": 0.025169762633214403,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Edema": {
+        "point": 0.38636363636363635,
+        "ci_low": 0.28945333695062403,
+        "ci_high": 0.4902007918552036,
+        "se_boot": 0.05138027255515444,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Edema": {
+        "point": 0.11233480176211454,
+        "ci_low": 0.07990953617497415,
+        "ci_high": 0.14943217014247365,
+        "se_boot": 0.018047052986950047,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 2,
+        "drop_fraction": 0.001,
+        "drop_flag": false
+       },
+       "chexbert_recall/Enlarged Cardiomediastinum": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Fracture": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Fracture": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 99,
+        "drop_fraction": 0.0495,
+        "drop_flag": true
+       },
+       "chexbert_recall/Lung Lesion": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Lung Opacity": {
+        "point": 0.006349206349206349,
+        "ci_low": 0.0,
+        "ci_high": 0.01628730916993905,
+        "se_boot": 0.004454748006286225,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Lung Opacity": {
+        "point": 0.5,
+        "ci_low": 0.0,
+        "ci_high": 1.0,
+        "se_boot": 0.28073430595893023,
+        "n_boot": 2000,
+        "n_dropped": 39,
+        "drop_fraction": 0.0195,
+        "drop_flag": true
+       },
+       "chexbert_recall/Lung Opacity": {
+        "point": 0.003194888178913738,
+        "ci_low": 0.0,
+        "ci_high": 0.008237913052949741,
+        "se_boot": 0.0022526382932640827,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/No Finding": {
+        "point": 0.4401160381268131,
+        "ci_low": 0.4034504923501891,
+        "ci_high": 0.4772253216164898,
+        "se_boot": 0.018986279560764853,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/No Finding": {
+        "point": 0.28858695652173916,
+        "ci_low": 0.2586716340643704,
+        "ci_high": 0.32046063933220487,
+        "se_boot": 0.01594786053846927,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/No Finding": {
+        "point": 0.9267015706806283,
+        "ci_low": 0.9013148874242278,
+        "ci_high": 0.9493196131354026,
+        "se_boot": 0.012053942967945297,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Effusion": {
+        "point": 0.45183887915936954,
+        "ci_low": 0.39747237433927146,
+        "ci_high": 0.5028231430591964,
+        "se_boot": 0.02648574798839165,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Effusion": {
+        "point": 0.5876993166287016,
+        "ci_low": 0.5171481450702566,
+        "ci_high": 0.6565668283765732,
+        "se_boot": 0.03558608381507987,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pleural Effusion": {
+        "point": 0.3669985775248933,
+        "ci_low": 0.3159918188222424,
+        "ci_high": 0.415460275402465,
+        "se_boot": 0.025523219450933075,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pleural Other": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pleural Other": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumonia": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumonia": {
+        "point": null,
+        "ci_low": null,
+        "ci_high": null,
+        "se_boot": null,
+        "n_boot": 2000,
+        "n_dropped": 2000,
+        "drop_fraction": 1.0,
+        "drop_flag": true
+       },
+       "chexbert_recall/Pneumonia": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "se_boot": 0.0,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Pneumothorax": {
+        "point": 0.0967741935483871,
+        "ci_low": 0.03808625336927226,
+        "ci_high": 0.15384615384615385,
+        "se_boot": 0.02948010626139716,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Pneumothorax": {
+        "point": 0.18181818181818182,
+        "ci_low": 0.07142857142857142,
+        "ci_high": 0.3111111111111111,
+        "se_boot": 0.0609773746912682,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Pneumothorax": {
+        "point": 0.06593406593406594,
+        "ci_low": 0.025,
+        "ci_high": 0.11290322580645161,
+        "se_boot": 0.022680245288214114,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_f1/Support Devices": {
+        "point": 0.6503067484662577,
+        "ci_low": 0.5987880180501709,
+        "ci_high": 0.6919618143370988,
+        "se_boot": 0.023207963378373584,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_precision/Support Devices": {
+        "point": 0.6717363751584284,
+        "ci_low": 0.61626169728056,
+        "ci_high": 0.7183467805726942,
+        "se_boot": 0.025959783033987233,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       },
+       "chexbert_recall/Support Devices": {
+        "point": 0.6302021403091558,
+        "ci_low": 0.5716217523132417,
+        "ci_high": 0.6839837161965687,
+        "se_boot": 0.028529272275987186,
+        "n_boot": 2000,
+        "n_dropped": 0,
+        "drop_fraction": 0.0,
+        "drop_flag": false
+       }
+      },
+      "seed_spread": null,
+      "flagged_drops": [
+       "chexbert_precision/Fracture",
+       "chexbert_precision/Lung Lesion",
+       "chexbert_precision/Lung Opacity",
+       "chexbert_precision/Pleural Other",
+       "chexbert_precision/Pneumonia"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "generation": {
+  "ckpt50": {
+   "seconds_per_study": 0.7815714269638061,
+   "peak_vram": {
+    "allocated_mib": 10041.6,
+    "reserved_mib": 11060.0
+   },
+   "vram_cap_mib": 12288,
+   "aggregates": {
+    "n": 2500,
+    "empty_output_rate": 0.0,
+    "mean_new_tokens": 72.738,
+    "median_new_tokens": 60.0,
+    "stop_reason_counts": {
+     "stop_sequence": 2326,
+     "max_new_tokens": 174
+    }
+   },
+   "stop_reasons": {
+    "stop_sequence": 2326,
+    "max_new_tokens": 174
+   },
+   "batch_size": 40
+  },
+  "ckpt100": {
+   "seconds_per_study": 0.737927053642273,
+   "peak_vram": {
+    "allocated_mib": 9519.1,
+    "reserved_mib": 11022.0
+   },
+   "vram_cap_mib": 12288,
+   "aggregates": {
+    "n": 2500,
+    "empty_output_rate": 0.0,
+    "mean_new_tokens": 62.1928,
+    "median_new_tokens": 54.0,
+    "stop_reason_counts": {
+     "stop_sequence": 2463,
+     "max_new_tokens": 37
+    }
+   },
+   "stop_reasons": {
+    "stop_sequence": 2463,
+    "max_new_tokens": 37
+   },
+   "batch_size": 40
+  }
+ },
+ "training": {
+  "throughput": {
+   "optimizer_steps_run": 2195,
+   "samples": 35106,
+   "train_seconds": 20816.079638957977,
+   "wall_seconds": 20827.25204062462,
+   "trained_tokens_per_s_r": 276.4684849316846,
+   "target_tokens_per_s": 140.26651754999534,
+   "samples_per_s": 1.6864847084029198,
+   "mean_seq_tokens_per_sample": 163.9318065287985,
+   "definition_r": "non-padding LLM input tokens (BOS + prompt + 32 image + target) per second of optimizer-step time"
+  },
+  "peak_vram": {
+   "allocated_mib": 7151.1,
+   "reserved_mib": 7724.0
+  },
+  "injected_labels": {
+   "labels_dir": "experiments/experiment2b/runs/c2lab_labels_seed20261015",
+   "crossfit_sha256": "ebe1c3982208f6a4cbbfacc4fcff444fcec27818211b1e4d3efba25a10bb0ddb",
+   "manifest_sha256": "340f16d5050373deca3d41541c05754b897668a62837f1c8101fee667c17a964",
+   "seed": 20261015
+  },
+  "created_utc": "20261111T014629Z",
+  "finished_utc": "20261111T073336Z"
+ },
+ "label_quality": {
+  "created_utc": "20261110T224856Z",
+  "manifest_sha256": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+  "reference": "manifest U-Zero labels (label_* columns)",
+  "sources": {
+   "C2-lab": {
+    "labels_dir": "experiments/experiment2b/runs/c2lab_labels_seed20261015",
+    "label_manifest_sha256": "340f16d5050373deca3d41541c05754b897668a62837f1c8101fee667c17a964",
+    "seed": 20261015,
+    "oof_train_binary": {
+     "n": 35106,
+     "micro_f1_14": 0.5689890883313502,
+     "micro_f1_9": 0.5942327707597804,
+     "macro_f1_14": 0.4136552366585247,
+     "macro_f1_9": 0.5325046287126194,
+     "micro_precision_14": 0.47862892921032457,
+     "micro_recall_14": 0.7014075276199988,
+     "mean_positives_pred": 2.6750982737993505,
+     "mean_positives_ref": 1.8254429442260582,
+     "exact_match_rate": 0.26761807098501683,
+     "cell_agreement": 0.8614441161868952,
+     "per_label": {
+      "Atelectasis": {
+       "f1": 0.539751778574025,
+       "precision": 0.42497342382860415,
+       "recall": 0.7394706886738759,
+       "prevalence_ref": 0.20019369908277787,
+       "rate_pred": 0.34834501224861847
+      },
+      "Cardiomegaly": {
+       "f1": 0.521836757606377,
+       "precision": 0.41907853214317914,
+       "recall": 0.691358024691358,
+       "prevalence_ref": 0.19150572551700565,
+       "rate_pred": 0.31592890104255683
+      },
+      "Consolidation": {
+       "f1": 0.24828397725044127,
+       "precision": 0.17906647807637907,
+       "recall": 0.4047314578005115,
+       "prevalence_ref": 0.04455078903891073,
+       "rate_pred": 0.10069503788526178
+      },
+      "Edema": {
+       "f1": 0.5304302747537585,
+       "precision": 0.4556465977912362,
+       "recall": 0.6345819895807492,
+       "prevalence_ref": 0.11482367686435367,
+       "rate_pred": 0.15991568392867317
+      },
+      "Enlarged Cardiomediastinum": {
+       "f1": 0.16109313196691838,
+       "precision": 0.13341274568195355,
+       "recall": 0.20326678765880218,
+       "prevalence_ref": 0.0313906454737082,
+       "rate_pred": 0.04782658235059534
+      },
+      "Fracture": {
+       "f1": 0.10526315789473684,
+       "precision": 0.09547123623011015,
+       "recall": 0.11729323308270677,
+       "prevalence_ref": 0.018942630889306672,
+       "rate_pred": 0.023272375092576767
+      },
+      "Lung Lesion": {
+       "f1": 0.21188428459734168,
+       "precision": 0.1686372121966397,
+       "recall": 0.28496319663512093,
+       "prevalence_ref": 0.027089386429670143,
+       "rate_pred": 0.045775650885888454
+      },
+      "Lung Opacity": {
+       "f1": 0.5028817125606074,
+       "precision": 0.38947144679042084,
+       "recall": 0.7094734124935467,
+       "prevalence_ref": 0.22070301372984674,
+       "rate_pred": 0.40203953740101406
+      },
+      "No Finding": {
+       "f1": 0.7291081593927894,
+       "precision": 0.6727361860074235,
+       "recall": 0.7957915665644935,
+       "prevalence_ref": 0.34384435708995614,
+       "rate_pred": 0.4067395886743007
+      },
+      "Pleural Effusion": {
+       "f1": 0.7027027027027027,
+       "precision": 0.65,
+       "recall": 0.7647058823529411,
+       "prevalence_ref": 0.22759642226400045,
+       "rate_pred": 0.267760496781177
+      },
+      "Pleural Other": {
+       "f1": 0.13317757009345793,
+       "precision": 0.10142348754448399,
+       "recall": 0.19387755102040816,
+       "prevalence_ref": 0.008374636814219792,
+       "rate_pred": 0.01600865948840654
+      },
+      "Pneumonia": {
+       "f1": 0.2581182348043297,
+       "precision": 0.19484600879949718,
+       "recall": 0.38224414303329224,
+       "prevalence_ref": 0.06930439241155358,
+       "rate_pred": 0.13595966501452744
+      },
+      "Pneumothorax": {
+       "f1": 0.38721351025331724,
+       "precision": 0.35081967213114756,
+       "recall": 0.43203230148048455,
+       "prevalence_ref": 0.0423289466188116,
+       "rate_pred": 0.0521278413946334
+      },
+      "Support Devices": {
+       "f1": 0.7594280607685433,
+       "precision": 0.6863188499434664,
+       "recall": 0.8499699939987998,
+       "prevalence_ref": 0.284794622001937,
+       "rate_pred": 0.3527032416111206
+      }
+     }
+    },
+    "val_binary": {
+     "n": 11218,
+     "micro_f1_14": 0.571122102377689,
+     "micro_f1_9": 0.6030651839327134,
+     "macro_f1_14": 0.4219069040035047,
+     "macro_f1_9": 0.5395800475137386,
+     "micro_precision_14": 0.47894456289978676,
+     "micro_recall_14": 0.7072366802774634,
+     "mean_positives_pred": 2.675699768229631,
+     "mean_positives_ref": 1.8119985737208057,
+     "exact_match_rate": 0.2782135853093243,
+     "cell_agreement": 0.8625232407100832,
+     "per_label": {
+      "Atelectasis": {
+       "f1": 0.5288822205551388,
+       "precision": 0.4398003742981909,
+       "recall": 0.6632173095014111,
+       "prevalence_ref": 0.18951684792298093,
+       "rate_pred": 0.28579069352825814
+      },
+      "Cardiomegaly": {
+       "f1": 0.5267188859878155,
+       "precision": 0.41899750761561894,
+       "recall": 0.7089971883786317,
+       "prevalence_ref": 0.19022998752005704,
+       "rate_pred": 0.3218933856302371
+      },
+      "Consolidation": {
+       "f1": 0.27706792199058505,
+       "precision": 0.20850202429149797,
+       "recall": 0.41282565130260523,
+       "prevalence_ref": 0.044482082367623466,
+       "rate_pred": 0.08807274023890177
+      },
+      "Edema": {
+       "f1": 0.5429467084639499,
+       "precision": 0.46088344864289515,
+       "recall": 0.6605644546147978,
+       "prevalence_ref": 0.11686575147085042,
+       "rate_pred": 0.1674986628632555
+      },
+      "Enlarged Cardiomediastinum": {
+       "f1": 0.17137809187279152,
+       "precision": 0.11975308641975309,
+       "recall": 0.30124223602484473,
+       "prevalence_ref": 0.028703868782314138,
+       "rate_pred": 0.07220538420395793
+      },
+      "Fracture": {
+       "f1": 0.11764705882352941,
+       "precision": 0.0831918505942275,
+       "recall": 0.20081967213114754,
+       "prevalence_ref": 0.021750757710821893,
+       "rate_pred": 0.052504902834729895
+      },
+      "Lung Lesion": {
+       "f1": 0.188470066518847,
+       "precision": 0.1480836236933798,
+       "recall": 0.25914634146341464,
+       "prevalence_ref": 0.029238723480121232,
+       "rate_pred": 0.05116776609021216
+      },
+      "Lung Opacity": {
+       "f1": 0.49613275207425117,
+       "precision": 0.37341236240474174,
+       "recall": 0.7390029325513197,
+       "prevalence_ref": 0.21278302727758958,
+       "rate_pred": 0.4211089320734534
+      },
+      "No Finding": {
+       "f1": 0.7420740912785971,
+       "precision": 0.6923076923076923,
+       "recall": 0.7995495495495496,
+       "prevalence_ref": 0.35621322873952577,
+       "rate_pred": 0.41139240506329117
+      },
+      "Pleural Effusion": {
+       "f1": 0.7174701918092276,
+       "precision": 0.639753466872111,
+       "recall": 0.8166797797010228,
+       "prevalence_ref": 0.22660010697093957,
+       "rate_pred": 0.2892672490640043
+      },
+      "Pleural Other": {
+       "f1": 0.1935483870967742,
+       "precision": 0.1875,
+       "recall": 0.2,
+       "prevalence_ref": 0.009359957211624175,
+       "rate_pred": 0.009983954359065787
+      },
+      "Pneumonia": {
+       "f1": 0.26531645569620255,
+       "precision": 0.21760797342192692,
+       "recall": 0.3398184176394293,
+       "prevalence_ref": 0.0687288286682118,
+       "rate_pred": 0.10732750935995722
+      },
+      "Pneumothorax": {
+       "f1": 0.37943262411347517,
+       "precision": 0.3213213213213213,
+       "recall": 0.46320346320346323,
+       "prevalence_ref": 0.04118381173114637,
+       "rate_pred": 0.059368871456587625
+      },
+      "Support Devices": {
+       "f1": 0.7596111997678805,
+       "precision": 0.6902188241497496,
+       "recall": 0.844516129032258,
+       "prevalence_ref": 0.27634159386699947,
+       "rate_pred": 0.33811731146371904
+      }
+     }
+    },
+    "oof_train_auroc": {
+     "macro_auroc_9": 0.8370661446492499,
+     "macro_auroc_14": 0.8170991768515619,
+     "per_label_auroc": {
+      "Atelectasis": 0.815314376189137,
+      "Cardiomegaly": 0.8165030882762253,
+      "Consolidation": 0.8206955119519582,
+      "Edema": 0.8904546921455262,
+      "Enlarged Cardiomediastinum": 0.7296554040508952,
+      "Fracture": 0.7030231715871078,
+      "Lung Lesion": 0.7638605226590414,
+      "Lung Opacity": 0.7644050790748553,
+      "No Finding": 0.8657458564430045,
+      "Pleural Effusion": 0.9139898998803823,
+      "Pleural Other": 0.8409959209468,
+      "Pneumonia": 0.7319145792326003,
+      "Pneumothorax": 0.8682581548347735,
+      "Support Devices": 0.9145722186495607
+     }
+    }
+   },
+   "C4-lab": {
+    "labels_dir": "experiments/experiment2/runs/c4lab_labels_seed20261015",
+    "label_manifest_sha256": "9b78f845c51cf7df6594e5c3274c871ad6aea58f36d253bc4c7902d88f427e44",
+    "seed": 20261015,
+    "oof_train_binary": {
+     "n": 35106,
+     "micro_f1_14": 0.48879184368952305,
+     "micro_f1_9": 0.5238953845009945,
+     "macro_f1_14": 0.3347271966380801,
+     "macro_f1_9": 0.4597632836971315,
+     "micro_precision_14": 0.38280911685947344,
+     "micro_recall_14": 0.6759253479807752,
+     "mean_positives_pred": 3.223181222583034,
+     "mean_positives_ref": 1.8254429442260582,
+     "exact_match_rate": 0.21511992252036688,
+     "cell_agreement": 0.815650153412929,
+     "per_label": {
+      "Atelectasis": {
+       "f1": 0.4746871444823663,
+       "precision": 0.3559141313619562,
+       "recall": 0.7124359704040979,
+       "prevalence_ref": 0.20019369908277787,
+       "rate_pred": 0.4007292200763402
+      },
+      "Cardiomegaly": {
+       "f1": 0.45054193926374375,
+       "precision": 0.3353441383821499,
+       "recall": 0.6863007585899152,
+       "prevalence_ref": 0.19150572551700565,
+       "rate_pred": 0.39192730587363983
+      },
+      "Consolidation": {
+       "f1": 0.1643835616438356,
+       "precision": 0.13169041201386214,
+       "recall": 0.2186700767263427,
+       "prevalence_ref": 0.04455078903891073,
+       "rate_pred": 0.07397595852560816
+      },
+      "Edema": {
+       "f1": 0.4482203541405831,
+       "precision": 0.350440497832471,
+       "recall": 0.6216819647730092,
+       "prevalence_ref": 0.11482367686435367,
+       "rate_pred": 0.2036973736683188
+      },
+      "Enlarged Cardiomediastinum": {
+       "f1": 0.1128653006382264,
+       "precision": 0.0896,
+       "recall": 0.15245009074410162,
+       "prevalence_ref": 0.0313906454737082,
+       "rate_pred": 0.0534096735600752
+      },
+      "Fracture": {
+       "f1": 0.06206896551724138,
+       "precision": 0.03836589698046181,
+       "recall": 0.162406015037594,
+       "prevalence_ref": 0.018942630889306672,
+       "rate_pred": 0.0801857232381929
+      },
+      "Lung Lesion": {
+       "f1": 0.10927347903130538,
+       "precision": 0.07597535934291581,
+       "recall": 0.19453207150368035,
+       "prevalence_ref": 0.027089386429670143,
+       "rate_pred": 0.06936136273001767
+      },
+      "Lung Opacity": {
+       "f1": 0.45427102879986947,
+       "precision": 0.3321006799475128,
+       "recall": 0.7186370676303562,
+       "prevalence_ref": 0.22070301372984674,
+       "rate_pred": 0.47758217968438443
+      },
+      "No Finding": {
+       "f1": 0.6806200442888778,
+       "precision": 0.5982294217366736,
+       "recall": 0.7893297986910778,
+       "prevalence_ref": 0.34384435708995614,
+       "rate_pred": 0.4536831310887028
+      },
+      "Pleural Effusion": {
+       "f1": 0.6000607348921956,
+       "precision": 0.5037389530931339,
+       "recall": 0.741927409261577,
+       "prevalence_ref": 0.22759642226400045,
+       "rate_pred": 0.335213353842648
+      },
+      "Pleural Other": {
+       "f1": 0.05564648117839607,
+       "precision": 0.05362776025236593,
+       "recall": 0.05782312925170068,
+       "prevalence_ref": 0.008374636814219792,
+       "rate_pred": 0.009029795476556714
+      },
+      "Pneumonia": {
+       "f1": 0.19,
+       "precision": 0.132479325441868,
+       "recall": 0.3357994245787094,
+       "prevalence_ref": 0.06930439241155358,
+       "rate_pred": 0.17566797698399134
+      },
+      "Pneumothorax": {
+       "f1": 0.20845697329376855,
+       "precision": 0.14388120839733742,
+       "recall": 0.3781965006729475,
+       "prevalence_ref": 0.0423289466188116,
+       "rate_pred": 0.11126303196034866
+      },
+      "Support Devices": {
+       "f1": 0.6750847457627118,
+       "precision": 0.5856491692398177,
+       "recall": 0.796759351870374,
+       "prevalence_ref": 0.284794622001937,
+       "rate_pred": 0.38745513587420954
+      }
+     }
+    },
+    "val_binary": {
+     "n": 11218,
+     "micro_f1_14": 0.49038220439158936,
+     "micro_f1_9": 0.5272827629711402,
+     "macro_f1_14": 0.34210268117603704,
+     "macro_f1_9": 0.4666215345059634,
+     "micro_precision_14": 0.3855577773396795,
+     "micro_recall_14": 0.673488463619816,
+     "mean_positives_pred": 3.165180959172758,
+     "mean_positives_ref": 1.8119985737208057,
+     "exact_match_rate": 0.21643786771260473,
+     "cell_agreement": 0.8188243384356774,
+     "per_label": {
+      "Atelectasis": {
+       "f1": 0.4646931853222325,
+       "precision": 0.3456422018348624,
+       "recall": 0.7088428974600188,
+       "prevalence_ref": 0.18951684792298093,
+       "rate_pred": 0.38866108040648956
+      },
+      "Cardiomegaly": {
+       "f1": 0.45018205892088714,
+       "precision": 0.34800409416581374,
+       "recall": 0.6373008434864105,
+       "prevalence_ref": 0.19022998752005704,
+       "rate_pred": 0.34836869317168834
+      },
+      "Consolidation": {
+       "f1": 0.20323741007194246,
+       "precision": 0.18433931484502447,
+       "recall": 0.22645290581162325,
+       "prevalence_ref": 0.044482082367623466,
+       "rate_pred": 0.05464432162595828
+      },
+      "Edema": {
+       "f1": 0.44682560942941335,
+       "precision": 0.34434351775392236,
+       "recall": 0.6361556064073226,
+       "prevalence_ref": 0.11686575147085042,
+       "rate_pred": 0.21590301301479764
+      },
+      "Enlarged Cardiomediastinum": {
+       "f1": 0.11435523114355231,
+       "precision": 0.094,
+       "recall": 0.14596273291925466,
+       "prevalence_ref": 0.028703868782314138,
+       "rate_pred": 0.044571224817257976
+      },
+      "Fracture": {
+       "f1": 0.06403940886699508,
+       "precision": 0.03768115942028986,
+       "recall": 0.21311475409836064,
+       "prevalence_ref": 0.021750757710821893,
+       "rate_pred": 0.12301658049563202
+      },
+      "Lung Lesion": {
+       "f1": 0.11338289962825279,
+       "precision": 0.08155080213903744,
+       "recall": 0.18597560975609756,
+       "prevalence_ref": 0.029238723480121232,
+       "rate_pred": 0.06667855232661793
+      },
+      "Lung Opacity": {
+       "f1": 0.4480146290491118,
+       "precision": 0.32548870753463655,
+       "recall": 0.718475073313783,
+       "prevalence_ref": 0.21278302727758958,
+       "rate_pred": 0.4696915671242646
+      },
+      "No Finding": {
+       "f1": 0.6898473197369888,
+       "precision": 0.6218605585694194,
+       "recall": 0.7745245245245245,
+       "prevalence_ref": 0.35621322873952577,
+       "rate_pred": 0.44366197183098594
+      },
+      "Pleural Effusion": {
+       "f1": 0.6129690689276182,
+       "precision": 0.5100600992944866,
+       "recall": 0.7678992918961448,
+       "prevalence_ref": 0.22660010697093957,
+       "rate_pred": 0.34114815475129256
+      },
+      "Pleural Other": {
+       "f1": 0.08648648648648649,
+       "precision": 0.1,
+       "recall": 0.0761904761904762,
+       "prevalence_ref": 0.009359957211624175,
+       "rate_pred": 0.0071313959707612765
+      },
+      "Pneumonia": {
+       "f1": 0.20992622401073105,
+       "precision": 0.1415649027589326,
+       "recall": 0.4059662775616083,
+       "prevalence_ref": 0.0687288286682118,
+       "rate_pred": 0.19709395614191477
+      },
+      "Pneumothorax": {
+       "f1": 0.21157969978556113,
+       "precision": 0.15795090715048027,
+       "recall": 0.3203463203463203,
+       "prevalence_ref": 0.04118381173114637,
+       "rate_pred": 0.08352647530754145
+      },
+      "Support Devices": {
+       "f1": 0.6738983050847458,
+       "precision": 0.5812865497076023,
+       "recall": 0.8016129032258065,
+       "prevalence_ref": 0.27634159386699947,
+       "rate_pred": 0.38108397218755574
+      }
+     }
+    },
+    "oof_train_auroc": {
+     "macro_auroc_9": 0.7785381155821809,
+     "macro_auroc_14": 0.7501593367439091,
+     "per_label_auroc": {
+      "Atelectasis": 0.7585758641378033,
+      "Cardiomegaly": 0.7491586722152362,
+      "Consolidation": 0.7526103281437739,
+      "Edema": 0.8439462508280057,
+      "Enlarged Cardiomediastinum": 0.703941991131181,
+      "Fracture": 0.6225449952222969,
+      "Lung Lesion": 0.6791211617847196,
+      "Lung Opacity": 0.7123700376087565,
+      "No Finding": 0.8254858306427583,
+      "Pleural Effusion": 0.8446670088975727,
+      "Pleural Other": 0.7249591782019024,
+      "Pneumonia": 0.6568638665376648,
+      "Pneumothorax": 0.7648203478349985,
+      "Support Devices": 0.863165181228057
+     }
+    }
+   }
+  },
+  "agreement": {
+   "pair": [
+    "C2-lab",
+    "C4-lab"
+   ],
+   "oof_train": {
+    "n": 35106,
+    "cell_agreement": 0.861897844080377,
+    "exact_match_rate": 0.2745114795191705,
+    "kappa_per_label": {
+     "Atelectasis": 0.5982653875472046,
+     "Cardiomegaly": 0.47945901001696534,
+     "Consolidation": 0.28044086024989345,
+     "Edema": 0.5387428292832865,
+     "Enlarged Cardiomediastinum": 0.2751841610762861,
+     "Fracture": 0.12424434289162452,
+     "Lung Lesion": 0.27521670722859326,
+     "Lung Opacity": 0.5185877719007602,
+     "No Finding": 0.6965747347158391,
+     "Pleural Effusion": 0.5856313346089954,
+     "Pleural Other": 0.20009254515772912,
+     "Pneumonia": 0.35248273638686023,
+     "Pneumothorax": 0.2669988295846819,
+     "Support Devices": 0.6753932397309167
+    },
+    "mean_kappa": 0.419093892169974
+   },
+   "val": {
+    "n": 11218,
+    "cell_agreement": 0.8631472378575249,
+    "exact_match_rate": 0.27865929755749685,
+    "kappa_per_label": {
+     "Atelectasis": 0.5565545802682502,
+     "Cardiomegaly": 0.47892111985329194,
+     "Consolidation": 0.34026460513722495,
+     "Edema": 0.5245923147320918,
+     "Enlarged Cardiomediastinum": 0.3181421301810942,
+     "Fracture": 0.2220763517757905,
+     "Lung Lesion": 0.29985315813085606,
+     "Lung Opacity": 0.5714044562479034,
+     "No Finding": 0.7125704929961797,
+     "Pleural Effusion": 0.6204158999961574,
+     "Pleural Other": 0.24370767663450485,
+     "Pneumonia": 0.292952799515858,
+     "Pneumothorax": 0.22707852162943715,
+     "Support Devices": 0.6762664473519955
+    },
+    "mean_kappa": 0.43462861103218814
+   }
+  },
+  "finished_utc": "20261110T224857Z"
+ },
+ "label_copy": {
+  "G1": {
+   "gen_labels": "experiments/experiment2/runs/scoring/chexbert/G1_seed20261015_valsel_ckpt50.csv",
+   "gen_labels_sha256": "169708b84cc964d4c7e45091ac959b13acf27de721b307cca7be954ec9900e59",
+   "model_ids": [
+    "G1"
+   ],
+   "labels_dir": "experiments/experiment2/runs/c4lab_labels_seed20261015",
+   "label_manifest_sha256": "9b78f845c51cf7df6594e5c3274c871ad6aea58f36d253bc4c7902d88f427e44",
+   "label_seed": 20261015,
+   "study_list": "experiments/experiment2/subsets/val_selection_subset.csv",
+   "study_list_sha256": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03",
+   "n": 2500,
+   "policy": "U-Zero (CheXbert positive -> 1)",
+   "pooled": {
+    "copy_recall": 0.3868226600985222,
+    "copy_precision": 0.7689106487148103,
+    "cell_agreement": 0.8307714285714286,
+    "exact_set_match_rate": 0.314,
+    "mean_positives_injected": 3.248,
+    "mean_positives_generated": 1.634
+   },
+   "per_label": {
+    "Atelectasis": {
+     "injected_rate": 0.3916,
+     "generated_rate": 0.0992,
+     "copy_recall": 0.24412665985699694,
+     "copy_precision": 0.9637096774193549,
+     "agreement": 0.7004
+    },
+    "Cardiomegaly": {
+     "injected_rate": 0.344,
+     "generated_rate": 0.194,
+     "copy_recall": 0.4511627906976744,
+     "copy_precision": 0.8,
+     "agreement": 0.7724
+    },
+    "Consolidation": {
+     "injected_rate": 0.06,
+     "generated_rate": 0.0484,
+     "copy_recall": 0.4,
+     "copy_precision": 0.49586776859504134,
+     "agreement": 0.9396
+    },
+    "Edema": {
+     "injected_rate": 0.2312,
+     "generated_rate": 0.0492,
+     "copy_recall": 0.16608996539792387,
+     "copy_precision": 0.7804878048780488,
+     "agreement": 0.7964
+    },
+    "Enlarged Cardiomediastinum": {
+     "injected_rate": 0.0448,
+     "generated_rate": 0.0,
+     "copy_recall": 0.0,
+     "copy_precision": NaN,
+     "agreement": 0.9552
+    },
+    "Fracture": {
+     "injected_rate": 0.1148,
+     "generated_rate": 0.0,
+     "copy_recall": 0.0,
+     "copy_precision": NaN,
+     "agreement": 0.8852
+    },
+    "Lung Lesion": {
+     "injected_rate": 0.0672,
+     "generated_rate": 0.0012,
+     "copy_recall": 0.017857142857142856,
+     "copy_precision": 1.0,
+     "agreement": 0.934
+    },
+    "Lung Opacity": {
+     "injected_rate": 0.4816,
+     "generated_rate": 0.0016,
+     "copy_recall": 0.0024916943521594683,
+     "copy_precision": 0.75,
+     "agreement": 0.5192
+    },
+    "No Finding": {
+     "injected_rate": 0.4464,
+     "generated_rate": 0.736,
+     "copy_recall": 0.9847670250896058,
+     "copy_precision": 0.5972826086956522,
+     "agreement": 0.6968
+    },
+    "Pleural Effusion": {
+     "injected_rate": 0.3556,
+     "generated_rate": 0.1756,
+     "copy_recall": 0.4870641169853768,
+     "copy_precision": 0.9863325740318907,
+     "agreement": 0.8152
+    },
+    "Pleural Other": {
+     "injected_rate": 0.0116,
+     "generated_rate": 0.0,
+     "copy_recall": 0.0,
+     "copy_precision": NaN,
+     "agreement": 0.9884
+    },
+    "Pneumonia": {
+     "injected_rate": 0.2052,
+     "generated_rate": 0.0,
+     "copy_recall": 0.0,
+     "copy_precision": NaN,
+     "agreement": 0.7948
+    },
+    "Pneumothorax": {
+     "injected_rate": 0.0952,
+     "generated_rate": 0.0132,
+     "copy_recall": 0.13445378151260504,
+     "copy_precision": 0.9696969696969697,
+     "agreement": 0.9172
+    },
+    "Support Devices": {
+     "injected_rate": 0.3988,
+     "generated_rate": 0.3156,
+     "copy_recall": 0.7903711133400201,
+     "copy_precision": 0.9987325728770595,
+     "agreement": 0.916
+    }
+   },
+   "finished_utc": "20261111T084124Z"
+  },
+  "G1-C2lab": {
+   "gen_labels": "experiments/experiment2b/runs/scoring/chexbert/G1-C2lab_seed20261015_valsel_ckpt100.csv",
+   "gen_labels_sha256": "856ff776ad765e82cde3d115c518202f0374a33557d60fd4e9f1a57839e6f29a",
+   "model_ids": [
+    "G1"
+   ],
+   "labels_dir": "experiments/experiment2b/runs/c2lab_labels_seed20261015",
+   "label_manifest_sha256": "340f16d5050373deca3d41541c05754b897668a62837f1c8101fee667c17a964",
+   "label_seed": 20261015,
+   "study_list": "experiments/experiment2/subsets/val_selection_subset.csv",
+   "study_list_sha256": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03",
+   "n": 2500,
+   "policy": "U-Zero (CheXbert positive -> 1)",
+   "pooled": {
+    "copy_recall": 0.3827446438911407,
+    "copy_precision": 0.8490687219010918,
+    "cell_agreement": 0.8647428571428571,
+    "exact_set_match_rate": 0.3388,
+    "mean_positives_injected": 2.7632,
+    "mean_positives_generated": 1.2456
+   },
+   "per_label": {
+    "Atelectasis": {
+     "injected_rate": 0.2844,
+     "generated_rate": 0.0456,
+     "copy_recall": 0.12939521800281295,
+     "copy_precision": 0.8070175438596491,
+     "agreement": 0.7436
+    },
+    "Cardiomegaly": {
+     "injected_rate": 0.3124,
+     "generated_rate": 0.2072,
+     "copy_recall": 0.5646606914212549,
+     "copy_precision": 0.8513513513513513,
+     "agreement": 0.8332
+    },
+    "Consolidation": {
+     "injected_rate": 0.0956,
+     "generated_rate": 0.0064,
+     "copy_recall": 0.06694560669456066,
+     "copy_precision": 1.0,
+     "agreement": 0.9108
+    },
+    "Edema": {
+     "injected_rate": 0.1708,
+     "generated_rate": 0.0308,
+     "copy_recall": 0.16393442622950818,
+     "copy_precision": 0.9090909090909091,
+     "agreement": 0.8544
+    },
+    "Enlarged Cardiomediastinum": {
+     "injected_rate": 0.0792,
+     "generated_rate": 0.0044,
+     "copy_recall": 0.005050505050505051,
+     "copy_precision": 0.09090909090909091,
+     "agreement": 0.9172
+    },
+    "Fracture": {
+     "injected_rate": 0.0488,
+     "generated_rate": 0.0,
+     "copy_recall": 0.0,
+     "copy_precision": NaN,
+     "agreement": 0.9512
+    },
+    "Lung Lesion": {
+     "injected_rate": 0.0592,
+     "generated_rate": 0.0,
+     "copy_recall": 0.0,
+     "copy_precision": NaN,
+     "agreement": 0.9408
+    },
+    "Lung Opacity": {
+     "injected_rate": 0.4376,
+     "generated_rate": 0.0076,
+     "copy_recall": 0.016453382084095063,
+     "copy_precision": 0.9473684210526315,
+     "agreement": 0.5692
+    },
+    "No Finding": {
+     "injected_rate": 0.4252,
+     "generated_rate": 0.4968,
+     "copy_recall": 0.8739416745061148,
+     "copy_precision": 0.7479871175523349,
+     "agreement": 0.8212
+    },
+    "Pleural Effusion": {
+     "injected_rate": 0.2916,
+     "generated_rate": 0.12,
+     "copy_recall": 0.3895747599451303,
+     "copy_precision": 0.9466666666666667,
+     "agreement": 0.8156
+    },
+    "Pleural Other": {
+     "injected_rate": 0.0108,
+     "generated_rate": 0.0,
+     "copy_recall": 0.0,
+     "copy_precision": NaN,
+     "agreement": 0.9892
+    },
+    "Pneumonia": {
+     "injected_rate": 0.1228,
+     "generated_rate": 0.0004,
+     "copy_recall": 0.003257328990228013,
+     "copy_precision": 1.0,
+     "agreement": 0.8776
+    },
+    "Pneumothorax": {
+     "injected_rate": 0.0644,
+     "generated_rate": 0.0004,
+     "copy_recall": 0.006211180124223602,
+     "copy_precision": 1.0,
+     "agreement": 0.936
+    },
+    "Support Devices": {
+     "injected_rate": 0.3604,
+     "generated_rate": 0.326,
+     "copy_recall": 0.8779134295227525,
+     "copy_precision": 0.9705521472392638,
+     "agreement": 0.9464
+    }
+   },
+   "finished_utc": "20261111T084126Z"
+  }
+ },
+ "compute": {
+  "per_job": {
+   "fold1": {
+    "wall_s": 1181,
+    "peak_smi_mib": 7012,
+    "peak_torch_mib": 4320
+   },
+   "fold2": {
+    "wall_s": 1590,
+    "peak_smi_mib": 6997,
+    "peak_torch_mib": 4320
+   },
+   "fold3": {
+    "wall_s": 1272,
+    "peak_smi_mib": 6981,
+    "peak_torch_mib": 4320
+   },
+   "fold4": {
+    "wall_s": 1226,
+    "peak_smi_mib": 6993,
+    "peak_torch_mib": 4320
+   },
+   "fold5": {
+    "wall_s": 1198,
+    "peak_smi_mib": 7001,
+    "peak_torch_mib": 4320
+   },
+   "train_G1-C2lab": {
+    "wall_s": 20866,
+    "peak_smi_mib": 8245,
+    "peak_torch_mib": 7724
+   },
+   "gen_G1-C2lab_seed20261015_valsel_ckpt50": {
+    "wall_s": 2004,
+    "peak_smi_mib": 11553,
+    "peak_torch_mib": 11060
+   },
+   "chexbert_G1-C2lab_seed20261015_valsel_ckpt50": {
+    "wall_s": 21,
+    "peak_smi_mib": 1599,
+    "peak_torch_mib": 0
+   },
+   "gen_G1-C2lab_seed20261015_valsel_ckpt100": {
+    "wall_s": 1880,
+    "peak_smi_mib": 11456,
+    "peak_torch_mib": 11022
+   },
+   "chexbert_G1-C2lab_seed20261015_valsel_ckpt100": {
+    "wall_s": 20,
+    "peak_smi_mib": 1620,
+    "peak_torch_mib": 0
+   },
+   "radgraph_cache_copy": {
+    "wall_s": 0,
+    "peak_smi_mib": 0,
+    "peak_torch_mib": 0
+   },
+   "radgraph_G1-C2lab_seed20261015_valsel_ckpt50": {
+    "wall_s": 66,
+    "peak_smi_mib": 1416,
+    "peak_torch_mib": 0
+   },
+   "radgraph_G1-C2lab_seed20261015_valsel_ckpt100": {
+    "wall_s": 53,
+    "peak_smi_mib": 1266,
+    "peak_torch_mib": 0
+   }
+  },
+  "gpu_hours_by_block": {
+   "folds": 1.8,
+   "train": 5.8,
+   "generate": 1.08,
+   "scoring": 0.04
+  },
+  "gpu_hours_total": 8.72,
+  "max_peak_smi_mib": 11553,
+  "max_peak_torch_mib": 11060
+ },
+ "compare_population": {
+  "split": "val",
+  "where": [],
+  "exclude_all_blank": false,
+  "study_list_applied": true,
+  "n_studies": 2500,
+  "n_patients": 798,
+  "study_list": {
+   "path": "experiments/experiment2/subsets/val_selection_subset.csv",
+   "sha256": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03",
+   "checksums_path": "/home/shravan/Workspace/XRayGpt/experiments/experiment2/subsets/checksums.sha256",
+   "n_listed": 2500
+  },
+  "reference_policy": "u_zero"
+ },
+ "finished_utc": "2026-11-11T08:41:27Z"
+}
