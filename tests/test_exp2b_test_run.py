@@ -99,7 +99,11 @@ class TestBranches(unittest.TestCase):
 
     def test_comparisons(self):
         c = T.comparisons(T.branch_from_spec("R=G-ENC,K=K-ENS3"))
-        self.assertEqual(c["families"]["F1-primary-chexbert"]["pairs"], [["G1", "G-ENC"], ["EXT", "G-ENC"]])
+        self.assertEqual(c["families"]["F1-primary-chexbert"]["pairs"], [["G1-s20261015", "G-ENC"], ["EXT", "G-ENC"]])
+        self.assertEqual(c["families"]["F2-secondary-radgraph"]["pairs"], [["G1-s20261015", "G-ENC"], ["EXT", "G-ENC"]])
+        fam_models = {m for f in c["families"].values() for pr in f["pairs"] for m in pr}
+        self.assertNotIn("G1", fam_models)                          # U1: 3-seed G1 mean only descriptive
+        self.assertIn(["G1", "G-ENC"], c["descriptive_pairs"])
         self.assertEqual(c["families"]["F3-image-path"]["pairs"], [["G1-C2lab", "G-ENC"], ["G3-C2lab", "G-ENC"]])
         self.assertIn("not an independent", c["classification"]["caveat"])
         c = T.comparisons(T.branch_from_spec("R=G1-C2lab,K=G1-cls"))
@@ -487,15 +491,15 @@ class TestAnalyses(SyntheticTest):
         res = json.loads(out.read_text())
         self.assertEqual(res["population"]["n_studies"], len(self.test))
         fam = res["families"]["F1-primary-chexbert"]
-        self.assertEqual(sorted(fam["deltas"]), ["G-ENC - EXT", "G-ENC - G1"])
+        self.assertEqual(sorted(fam["deltas"]), ["G-ENC - EXT", "G-ENC - G1-s20261015"])
         self.assertEqual(set(fam["holm"]), set(fam["deltas"]))
-        self.assertIn("radgraph_f1", res["families"]["F2-secondary-radgraph"]["deltas"]["G-ENC - G1"])
+        self.assertIn("radgraph_f1", res["families"]["F2-secondary-radgraph"]["deltas"]["G-ENC - G1-s20261015"])
         self.assertEqual(sorted(res["families"]["F3-image-path"]["deltas"]), ["G-ENC - G1-C2lab", "G-ENC - G3-C2lab"])
         self.assertEqual(res["models"]["G1"]["seeds"], list(SEEDS3))
         self.assertEqual(res["models"]["G1-s20261015"]["seeds"], [SEED])
         self.assertIn("u_ones_chexbert_micro_f1_14", res["models"]["G-ENC"])
-        self.assertIn("G-ENC - G1-s20261015", res["descriptive"])
-        self.assertEqual(sorted(res["sensitivity_report_target"]), ["G-ENC - EXT", "G-ENC - G1"])
+        self.assertIn("G-ENC - G1", res["descriptive"])
+        self.assertEqual(sorted(res["sensitivity_report_target"]), ["G-ENC - EXT", "G-ENC - G1-s20261015"])
         text = out.read_text()
         self.assertNotIn("study_id", text)                         # aggregates only
         # classification family

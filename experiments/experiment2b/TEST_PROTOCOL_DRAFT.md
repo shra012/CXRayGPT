@@ -1,6 +1,7 @@
 # Experiment 2b: final test-run protocol (DRAFT)
 
-Status: **DRAFT, 2026-11-11. Not frozen. Not pre-registered.**
+Status: **DRAFT, 2026-11-11. Not frozen. Not pre-registered.** The user's decisions U1–U6 (§11) are
+recorded here as of 2026-11-11; the draft is still not frozen.
 - Written blind to step 2. No step-2 val result (probe, smoke, generation, scoring, selection,
   classifier or summary file) was read to write it. Only the frozen designs, the step-1 results
   and Exp 2 file names, sizes and timing metadata were used.
@@ -36,7 +37,7 @@ Status: **DRAFT, 2026-11-11. Not frozen. Not pre-registered.**
 
 | # | Question | Contrast (Δ = B − A) | Family |
 |---|---|---|---|
-| Q1 | Does the Exp 2b report system beat the Exp 2 system? | R\* − G1 | F1 (primary), F2 |
+| Q1 | Does the Exp 2b report system beat the Exp 2 system? | R\* − G1 seed 20261015 (seed-matched) | F1 (primary), F2 |
 | Q2 | How far is it from LLaVA-Rad? | R\* − EXT | F1 (primary), F2 |
 | Q3 | If R\* is an image arm: do the step-2 claims hold on test? | R\* − G\*, R\* − L\* | F3 |
 | Q4 | If a new classifier K\* was chosen: is it better than G1-cls, and how does it compare with C2 and C1? | K\* − G1-cls, K\* − C2, K\* − C1 | F4 |
@@ -112,13 +113,13 @@ The test-access count is the same for every K\* column except as shown:
   - generation lengths and stop reasons.
 - **Classification (F4).** Macro-AUROC-9, uncalibrated, U-Zero manifest labels, averaged over 3 seeds
   (K-RAD, C2, C1 and G1-cls each have 3 seeds; ensembles are seed-matched).
-- **GREEN (optional, default OFF).**
+- **GREEN: not run (user decision U4, 2026-11-11).** The option is kept in the code but is off.
   - Scope: R\* only, on the pre-registered Exp 2 B2 patient-level subset (1,011 studies), paired
     with the existing G1 and G0b GREEN subset scores. Descriptive.
   - Cost: about **3.4 GPU-h**. Exp 2 measured about 3.3 h per 1,011-study set in 4-bit, which is
     more than the rest of the test run.
   - No EXT comparison is possible: LLaVA-Rad has no GREEN scores.
-  - Decision U4.
+  - Decision U4: no.
 
 ### 3.1 Re-using the Exp 2 test results (no regeneration)
 
@@ -149,12 +150,13 @@ re-used as is:
 - The Exp 2 texts are not re-scored. CheXbert labelling and RadGraph scoring are deterministic
   with identical code, so re-scoring would reproduce the same files.
 
-### 3.2 Comparator for "the Exp 2 system" (decision U1)
+### 3.2 Comparator for "the Exp 2 system" (decision U1, user 2026-11-11)
 
-- **Default: G1 = mean over its 3 seeds**, the number Exp 2 reported.
-- **Seed-matched G1 seed 20261015** (the step-1/step-2 reference seed) is reported as a
-  descriptive sensitivity.
-- R\* has one seed in both cases, and the bootstrap covers study sampling only (§9).
+- **Primary (F1, F2): G1 seed 20261015 only**, seed-matched to R\* and to the step-1/step-2
+  reference seed. Both sides of the contrast are then single runs of the same seed.
+- **G1 3-seed mean** (the number Exp 2 reported) appears only as a **descriptive** row, never in
+  a Holm family.
+- The bootstrap covers study sampling only (§9).
 
 ## 4. Statistics, families and multiplicity
 
@@ -169,23 +171,23 @@ re-used as is:
 
 | Family | Metric | Contrasts | When |
 |---|---|---|---|
-| F1 primary | CheXbert micro-F1-14 | R\* − G1, R\* − EXT | always |
-| F2 secondary | RadGraph F1 | R\* − G1, R\* − EXT | always |
+| F1 primary | CheXbert micro-F1-14 | R\* − G1 seed 20261015, R\* − EXT | always |
+| F2 secondary | RadGraph F1 | R\* − G1 seed 20261015, R\* − EXT | always |
 | F3 image path | CheXbert micro-F1-14 | R\* − G\*, R\* − L\* (R\* − G\* only if L\* is off) | R\* ∈ {G-ENC, G-FUSE} |
 | F4 classification | macro-AUROC-9 | K\* − G1-cls, K\* − C2, K\* − C1 | K\* ≠ G1-cls |
 
 **Descriptive, unadjusted.**
-- R\* − G1 seed 20261015, R\* − G0b, R\* − G0a;
-- G\* − G1 (label-source effect, when G\* is generated) and G\* − L\*;
+- R\* − G1 3-seed mean (U1: descriptive only), R\* − G0b, R\* − G0a;
+- G\* − G1 seed 20261015 (label-source effect, when G\* is generated) and G\* − L\*;
 - the F1 contrasts against the `report_target` reference;
 - U-Ones;
-- GREEN (if on).
+- (GREEN is not run, U4.)
 
 **Claims allowed.**
 
 | Claim | Condition |
 |---|---|
-| "R\* improves on the Exp 2 system" | F1 Holm-rejected with Δ > 0 |
+| "R\* improves on the Exp 2 system" | F1 R\* − G1 seed 20261015 Holm-rejected with Δ > 0 |
 | "R\* outperforms LLaVA-Rad" | F1 Holm-rejected with Δ(R\* − EXT) > 0 |
 | Gap to LLaVA-Rad | Otherwise reported as Δ with its 95% CI. No equivalence or non-inferiority claim: no margin was pre-registered |
 | "Image path matters on test" | F3 R\* − L\* Holm-rejected with Δ > 0 |
@@ -405,16 +407,19 @@ logged separately.
   Under `xrb-llm`, it also runs the G-ENC test generation through the worker on a tiny model (one
   access) and checks that val-mode output equals the unwrapped step-2 script byte for byte.
 
-## 11. Decisions for the user before the freeze
+## 11. User decisions (recorded 2026-11-11; the draft is still not frozen)
 
-| # | Decision | Default in this draft |
-|---|---|---|
-| U1 | Comparator "Exp 2 system" for F1/F2: G1 3-seed mean, or seed-matched G1 seed 20261015 | 3-seed mean (the reported Exp 2 number); seed-matched as sensitivity |
-| U2 | Accept D-2b-2: one seed, the screen GO arm goes straight to test, no confirmation seeds | yes (user decision 2026-11-11) |
-| U3 | L\* (G3-C2lab) on test when R\* is an image arm (+0.8 GPU-h, +1 access) | on |
-| U4 | GREEN for R\* on the B2 subset (+3.4 GPU-h) | off |
-| U5 | No non-inferiority or equivalence claim against LLaVA-Rad (no margin pre-registered); superiority or "gap with CI" only | as stated |
-| U6 | If `forward_arm` is null: test G1-C2lab (step-1 GO system) alone, or skip the Exp 2b report test entirely | test G1-C2lab |
+| # | Decision | User decision 2026-11-11 | Effect on the code |
+|---|---|---|---|
+| U1 | Comparator "Exp 2 system" in F1/F2 | **G1 seed 20261015 only (seed-matched) is primary.** The G1 3-seed mean is a descriptive row only, in no Holm family | `comparisons()`: F1/F2 pairs use `G1-s20261015`; `G1` is in `descriptive_pairs` |
+| U2 | D-2b-2: one seed, the screen GO arm goes straight to test, no confirmation seeds | **Accepted.** Log D-2b-2 at freeze time as drafted in §12 | none (a `DEVIATIONS.md` entry at freeze) |
+| U3 | L\* (G3-C2lab) on test when R\* is an image arm (+0.8 GPU-h, +1 access) | **Yes** | `freeze --include-lstar auto` (default) = on for image arms |
+| U4 | GREEN for R\* on the B2 subset (+3.4 GPU-h) | **No** | `freeze` without `--green` (default) |
+| U5 | No non-inferiority or equivalence claim against LLaVA-Rad; superiority or "gap with CI" only | **Acknowledged** | none (§4 claims table) |
+| U6 | If `forward_arm` is null | **Test G1-C2lab alone** | `resolve_branch()`: R\* = G1-C2lab |
+
+The open item left before the freeze: the step-2 summary (`step2_results.json`), then
+`TEST_PROTOCOL.md` committed from this draft.
 
 ## 12. Draft text of D-2b-2 (to append to DEVIATIONS.md at freeze time)
 

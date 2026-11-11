@@ -249,19 +249,20 @@ def access_plan(b: Mapping) -> List[Dict[str, str]]:
 def comparisons(b: Mapping) -> Dict[str, object]:
     """Protocol section 4: contrasts (B - A) and Holm families, fixed by the branch."""
     r = b["R*"]
-    fam = {"F1-primary-chexbert": {"metric": "chexbert_micro_f1_14", "pairs": [["G1", r], ["EXT", r]],
-                                   "what": "R* vs the Exp 2 system and vs LLaVA-Rad; CheXbert micro-F1-14, U-Zero, "
-                                           "reference target_original"},
-           "F2-secondary-radgraph": {"metric": "radgraph_f1", "pairs": [["G1", r], ["EXT", r]],
+    g1 = "G1-s20261015"            # U1 (user 2026-11-11): seed-matched G1 is the primary comparator
+    fam = {"F1-primary-chexbert": {"metric": "chexbert_micro_f1_14", "pairs": [[g1, r], ["EXT", r]],
+                                   "what": "R* vs the Exp 2 system (G1 seed 20261015, seed-matched) and vs LLaVA-Rad; "
+                                           "CheXbert micro-F1-14, U-Zero, reference target_original"},
+           "F2-secondary-radgraph": {"metric": "radgraph_f1", "pairs": [[g1, r], ["EXT", r]],
                                      "what": "same contrasts, RadGraph F1 (partial) vs report_target"}}
     if r in IMAGE_ARMS:
         pairs = [[GSTAR, r]] + ([[LSTAR, r]] if b["include_Lstar"] else [])
         fam["F3-image-path"] = {"metric": "chexbert_micro_f1_14", "pairs": pairs,
                                 "what": "the step-2 claims on test: R* vs G* (beats the current system) and "
                                         "R* vs L* (the image matters)"}
-    desc = [["G1-s20261015", r], ["G0b", r], ["G0a", r]]
+    desc = [["G1", r], ["G0b", r], ["G0a", r]]        # G1 3-seed mean: descriptive only (U1)
     if b["include_Gstar"]:
-        desc.append(["G1", GSTAR])
+        desc.append([g1, GSTAR])
     if b["include_Lstar"]:
         desc.append([LSTAR, GSTAR])
     out = {"families": fam, "descriptive_pairs": desc, "n_boot": N_BOOT, "boot_seed": BOOT_SEED, "ci_level": CI_LEVEL,
