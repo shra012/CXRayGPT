@@ -167,3 +167,26 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - Queue launched 2026-11-10T21:00Z (pid 3842; ~8 GPU-h). Monitor: `experiments/experiment2b/logs/step1_queue.status`. Restart (skip-if-done): `setsid nohup /home/shravan/anaconda3/bin/python3 scripts/exp2b_step1.py run > experiments/experiment2b/logs/step1_queue.out 2>&1 &`.
 - Step 2 prep 2026-11-10 (CPU only, no GPU, no val metric produced): user decisions recorded in `STEP2_DESIGN_DRAFT.md` §12 (both arms G-ENC + G-FUSE, stage-1 alignment, 145 tokens, 40% generator set, probe screen first, freeze AFTER step-1 go/no-go). RAD-DINO @110cbc18 downloaded + hash-verified (`EXTERNAL_MODELS_2B.md`). Code: `xraybench/{feature_cache_2b,encoders_2b,generator_2b}.py`, `scripts/exp2b_{step2_prep,cache_features,linear_probe,train_generator,generate_reports}.py`, `tests/test_exp2b_step2.py`; Exp 2 modules untouched. Lists in `experiments/experiment2b/subsets/` (C2-comp 52,659; official-validate 1,583; remaining 1,230). Next: freeze `STEP2_DESIGN.md` after step 1, then the step-2 GPU queue.
 - Classifier arm draft 2026-11-11 (CPU only, no GPU, no val metric produced; VAL ONLY, NOT PRE-REGISTERED): `experiments/experiment2b/CLASSIFIER_DESIGN_DRAFT.md`. Bar = C2 val macro-AUROC-9 0.8409 (C1 0.8361, G1-cls 0.7493). Shortlist: K-RAD (cls-only G-ENC head on RAD-DINO tokens, 40% set, fixed 10 epochs), K-ENS2 (C2+C1 logit mean, nothing fitted), K-ENS3 (C2+C1+K-RAD). Selection on the official-validate stratum, 98.33% paired patient bootstrap vs C2 / C1 / G1-cls, NI margin 0.010. Code `scripts/exp2b_classifier_arm.py`, tests `tests/test_exp2b_classifier_arm.py`. Awaiting user decisions (§8).
+- 2026-11-11 **Step 1 DONE: GO** (`experiments/experiment2b/STEP1_RESULTS.md`, `step1_results.json`). On the val selection subset (2,500 studies / 798 patients), G1-C2lab ckpt100 vs G1 seed 20261015 ckpt50:
+  - CheXbert micro-F1-14 0.408 vs 0.356, Δ +0.053 [0.038, 0.069];
+  - RadGraph F1 0.233 vs 0.203, Δ +0.030 [0.023, 0.036];
+  - U-Ones Δ +0.046.
+
+  The gain comes from precision (0.389 → 0.522), not recall. Single seed, val only. Compute: 8.7 GPU-h of completed jobs, plus about 2.4 GPU-h lost. D-2b-1 (`experiments/experiment2b/DEVIATIONS.md`): a Windows Update NVIDIA driver 596.08 install killed the training at step about 920; it was rerun from scratch, not OOM. The 3-seed extension that GO permits is not scheduled (it needs its own pre-registration and a user go-ahead).
+- 2026-11-11 **Step 2 + classifier arm PRE-REGISTERED** (`experiments/experiment2b/STEP2_DESIGN.md`, sha256 `aa94573eba4ad410f2559f85dd184fffbc6237db45af8a8bcbad7ec55d80d991`, commit e0b4ce5, committed before any step-2 GPU job).
+  - Arms: G-ENC (RAD-DINO, 145 tokens) and G-FUSE (EVA 32 + C2-comp ConvNeXt 49 tokens). Labels C2-lab; G* = G1-C2lab ckpt100; L* = G3-C2lab (new).
+  - Rule: S1-S5 (S1 Δ(X−L*) ≥ +0.02 with CI > 0; S2 Δ(X−G*) ≥ +0.02 with CI > 0; S3 official-validate direction; S4 RadGraph; S5 pre-gate) at 97.5% CI.
+  - Classifier arm: K-RAD / K-ENS2 / K-ENS3 on official-validate, 98.33% CI, NI margin 0.010.
+  - Exp 4: G-ENC, K-RAD and K-ENS3 are Exp-4-contaminated (RAD-DINO saw 752/851 MS-CXR holdout subjects); G-FUSE and K-ENS2 are clean.
+- 2026-11-11T10:19Z **Step-2 queue RUNNING** (`scripts/exp2b_step2.py`; queue pid 29377; status `experiments/experiment2b/logs/step2_queue.status`; nvidia-smi logs `logs/gpu_monitor_step2_<job>.log`; 54 jobs).
+  - Planned 32 GPU-h (range 30–34), ceiling 45 GPU-h (the queue stops for a user decision).
+  - ETA (UTC) by stage:
+    - c2comp ~10:40;
+    - caches ~11:15;
+    - probe/gate ~11:30;
+    - smoke ~12:00;
+    - train (G-ENC align + main, G-FUSE align + main, ~19 GPU-h) ~11-12 07:00;
+    - generate/select/extend/score ~11-12 12:30;
+    - L* G3-C2lab ~11-12 18:30;
+    - classifier + summary ~11-12 19:30.
+  - Restart-safe: skip-if-done, and step-2 generator runs resume from `resume_state.pt` (every 100 steps). Restart: `setsid nohup /home/shravan/anaconda3/bin/python3 scripts/exp2b_step2.py run > experiments/experiment2b/logs/step2_queue.out 2>&1 < /dev/null &`.
