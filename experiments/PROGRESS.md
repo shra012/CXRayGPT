@@ -190,3 +190,10 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
     - L* G3-C2lab ~11-12 18:30;
     - classifier + summary ~11-12 19:30.
   - Restart-safe: skip-if-done, and step-2 generator runs resume from `resume_state.pt` (every 100 steps). Restart: `setsid nohup /home/shravan/anaconda3/bin/python3 scripts/exp2b_step2.py run > experiments/experiment2b/logs/step2_queue.out 2>&1 < /dev/null &`.
+- 2026-11-11 **Test-run protocol DRAFT + machinery** (CPU only, written blind to step-2 val results, no test access): `experiments/experiment2b/TEST_PROTOCOL_DRAFT.md` (not frozen).
+  - Branches: R* = step-2 `forward_arm` (None -> G1-C2lab); K* = classifier `k_star` (None -> G1-cls stays). G* and L* are generated on test only if R* is an image arm.
+  - Exp 2 per-study test files for G1 / G0b / G0a / EXT are re-used, not regenerated. The scorer code equals the Exp 2 test commit (checked at freeze).
+  - Families: F1 CheXbert R*−G1, R*−EXT; F2 RadGraph; F3 R*−G*, R*−L*; F4 K* vs G1-cls / C2 / C1. Holm within each family; B = 2000 patient-cluster bootstrap.
+  - 3–12 planned test accesses depending on the branch. About 0.7–3.2 GPU-h (+3.4 if GREEN, off by default).
+  - Code: `scripts/exp2b_test_run.py` (plan / freeze / run / analyze / g-access; no-retry executor) and `scripts/exp2b_test_workers.py` (guarded workers). Tests: `tests/test_exp2b_test_run.py`.
+  - Before the freeze, the user decides U1–U6 (draft §11), D-2b-2 (one seed) is logged, and `TEST_PROTOCOL.md` is committed.
