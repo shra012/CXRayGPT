@@ -39,3 +39,8 @@ edited. Changes and incidents are recorded here.
 - **Effect.** Memory setting only. Decoding (greedy, P3/P8, max tokens) is unchanged; batch
   composition can change bf16 padding numerics slightly. G-ENC generation is slower
   (about 1.5x wall time).
+
+## D-2b-4 (2026-11-12): G-FUSE generation batch 40 -> 32 before the extend stage
+- What happened. gen_G-FUSE_seed20261015_valsel_ckpt100 finished but peaked at 12,262 MiB (torch) under the 12,288 MiB generation cap, a 26 MiB margin. The extend stage generates on larger sets, where the same batch would likely hit the D-2b-3 OOM.
+- Action taken. Before any G-FUSE extend job started, runs/step2/smoke/G-FUSE_settings.json set to gen_batch 32, the next option of the frozen GEN_BATCHES = (40, 32, 24); smoke value and reason kept (gen_batch_smoke, gen_batch_override; original copy *.orig-bs40). Queue not restarted; settings are read per job. Val-selection generations (batch 40) and the checkpoint selection are unchanged.
+- Effect. Memory setting only. Decoding unchanged; batch composition can change bf16 padding numerics slightly.
