@@ -1,0 +1,609 @@
+{
+ "gate": "G-FREEZE-2B",
+ "experiment": "experiment2b",
+ "created_utc": "2026-11-12T17:29:45Z",
+ "commit": "93c7cafbbe87980fde6a4ab63aca33eebfa3c73f",
+ "branch": {
+  "R*": "G-ENC",
+  "K*": "K-ENS3",
+  "include_Gstar": true,
+  "include_Lstar": true,
+  "green": false,
+  "forward_arm": "G-ENC",
+  "k_star": "K-ENS3",
+  "k_status_vs_C2_val": "EXCEEDS"
+ },
+ "systems": {
+  "G-ENC": {
+   "run_dir": "experiments/experiment2b/runs/step2/G-ENC_seed20261015",
+   "checkpoint": "ckpt100",
+   "path": "experiments/experiment2b/runs/step2/G-ENC_seed20261015/ckpt100.pt",
+   "sha256": "f2d8dc05ff3b4c629ed08742fd8f76597abb6476bbb400d38dbf63082f6086ce",
+   "engine": "exp2b",
+   "gen_batch": 24
+  },
+  "G1-C2lab": {
+   "run_dir": "experiments/experiment2b/runs/G1-C2lab_seed20261015",
+   "checkpoint": "ckpt100",
+   "path": "experiments/experiment2b/runs/G1-C2lab_seed20261015/ckpt100.pt",
+   "sha256": "7f2d0f0226abcdf9d06cbd7a1636985b30b3d5c142eaad4bd15f91eed3d119e5",
+   "engine": "exp2",
+   "gen_batch": 40
+  },
+  "G3-C2lab": {
+   "run_dir": "experiments/experiment2b/runs/step2/G3-C2lab_seed20261015",
+   "checkpoint": "ckpt50",
+   "path": "experiments/experiment2b/runs/step2/G3-C2lab_seed20261015/ckpt50.pt",
+   "sha256": "6673a6a2f0c54c9b03af0634bcfe82d16e242372262f1f9e8c41ea1260f3a5fb",
+   "engine": "exp2",
+   "gen_batch": 40
+  }
+ },
+ "labels": {
+  "c2_run": "experiments/experiment2/runs/c2_convnext_tiny_224_seed20261015",
+  "predictions": {
+   "path": "experiments/experiment2/runs/test_predictions/C2_seed20261015_test.csv",
+   "sha256": "f93c3d48a4246e9a4805072199ad456603be98a9e95be67a7d4f1b7dc3d3d0ef",
+   "what": "Exp 2 C2 seed-20261015 test probabilities"
+  },
+  "params": {
+   "path": "experiments/experiment2/runs/c2_convnext_tiny_224_seed20261015/params_val.json",
+   "sha256": "f32da3b368d98cd8149583dcbb4c4c03690c130b2ff6953ffdd21bb9cf94c657",
+   "what": "C2 frozen P1 parameters (temperature + F1-max)"
+  },
+  "step1_labels_dir": "experiments/experiment2b/runs/c2lab_labels_seed20261015",
+  "step1_manifest": {
+   "path": "experiments/experiment2b/runs/c2lab_labels_seed20261015/label_manifest.json",
+   "sha256": "340f16d5050373deca3d41541c05754b897668a62837f1c8101fee667c17a964",
+   "what": "step-1 C2-lab label manifest"
+  }
+ },
+ "c2comp": null,
+ "krad_heads": {
+  "20261015": {
+   "run_dir": "experiments/experiment2b/runs/classifier/K-RAD_seed20261015",
+   "sha256": "79fd3970a926ebb54d122085ee185bf238227920c0a7eaeec819a743c35ebc5b"
+  },
+  "20261016": {
+   "run_dir": "experiments/experiment2b/runs/classifier/K-RAD_seed20261016",
+   "sha256": "530d4a4d0f0b71d162f2cf6c0276c96c183df482d49700a80b5353619019f7e6"
+  },
+  "20261017": {
+   "run_dir": "experiments/experiment2b/runs/classifier/K-RAD_seed20261017",
+   "sha256": "861d19b91da121f61611b733cd70955b520e727be86a63569f79cd21df78e7e7"
+  }
+ },
+ "reuse_report": {
+  "G1": {
+   "chexbert": {
+    "path": "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_chexbert.csv",
+    "sha256": "b79ab14864390a59ee8fed4220da4a6cc7cebc88a86acfb46e1802ba856a45c0",
+    "what": "G1 CheXbert labels (Exp 2 Phase 7)"
+   },
+   "radgraph": {
+    "path": "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_radgraph.csv",
+    "sha256": "682d495f83edb1781461c569e5cd8a456d0c8595f606ab35afc0831eb471ee78",
+    "what": "G1 RadGraph scores (Exp 2 Phase 7)"
+   },
+   "seeds": [
+    20261015,
+    20261016,
+    20261017
+   ],
+   "what": "Exp 2 system (G1, C4-lab injection), 3 seeds, ckpt50"
+  },
+  "G1-s20261015": {
+   "chexbert": {
+    "path": "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_chexbert.csv",
+    "sha256": "b79ab14864390a59ee8fed4220da4a6cc7cebc88a86acfb46e1802ba856a45c0",
+    "what": "G1-s20261015 CheXbert labels (Exp 2 Phase 7)"
+   },
+   "radgraph": {
+    "path": "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_radgraph.csv",
+    "sha256": "682d495f83edb1781461c569e5cd8a456d0c8595f606ab35afc0831eb471ee78",
+    "what": "G1-s20261015 RadGraph scores (Exp 2 Phase 7)"
+   },
+   "seeds": [
+    20261015
+   ],
+   "what": "G1 seed 20261015 (the step-1/step-2 seed), seed-matched sensitivity"
+  },
+  "G0b": {
+   "chexbert": {
+    "path": "experiments/experiment2/runs/scoring/test/merged/G0b_test_seeds3_chexbert.csv",
+    "sha256": "06ee7117b6843eeea4f5c52855299c564c79d44eab8c887ac292b2a08c4360e2",
+    "what": "G0b CheXbert labels (Exp 2 Phase 7)"
+   },
+   "radgraph": {
+    "path": "experiments/experiment2/runs/scoring/test/merged/G0b_test_seeds3_radgraph.csv",
+    "sha256": "3a29eeac0c54ac8c3a22592599ecd578a5e9875f33e227498d76c9d5641308e3",
+    "what": "G0b RadGraph scores (Exp 2 Phase 7)"
+   },
+   "seeds": [
+    20261015,
+    20261016,
+    20261017
+   ],
+   "what": "XRayGPT recipe retrained (Exp 2 G0b), 3 seeds"
+  },
+  "G0a": {
+   "chexbert": {
+    "path": "experiments/experiment2/runs/scoring/test/chexbert/G0a_test.csv",
+    "sha256": "f2c6e07e845f975d75a534e767d783751458caf7d2c3e61d95feb2bacc6a23c3",
+    "what": "G0a CheXbert labels (Exp 2 Phase 7)"
+   },
+   "radgraph": {
+    "path": "experiments/experiment2/runs/scoring/test/radgraph/G0a_test.csv",
+    "sha256": "26ba65d0dd839376c6b3815a740477a1955befa708cac59c4881f8f5cd188c8a",
+    "what": "G0a RadGraph scores (Exp 2 Phase 7)"
+   },
+   "seeds": null,
+   "what": "released XRayGPT (Exp 2 G0a)"
+  },
+  "EXT": {
+   "chexbert": {
+    "path": "experiments/experiment2/runs/scoring/test/chexbert/EXT_test.csv",
+    "sha256": "a5fb313df25e0e8e1d93ab35dc3264a02ab6f8dcc9a8c7bde348ddae7573f32c",
+    "what": "EXT CheXbert labels (Exp 2 Phase 7)"
+   },
+   "radgraph": {
+    "path": "experiments/experiment2/runs/scoring/test/radgraph/EXT_test.csv",
+    "sha256": "48f079f23c759875935c3d50f161b40667b403b92e749db2d1a66ba1896ee6fd",
+    "what": "EXT RadGraph scores (Exp 2 Phase 7)"
+   },
+   "seeds": null,
+   "what": "LLaVA-Rad (Exp 2 EXT, P5 settings)"
+  }
+ },
+ "references": {
+  "primary": {
+   "path": "experiments/experiment2/runs/scoring/test/chexbert/ref_target_original_test.csv",
+   "sha256": "a3e8e7a7ff954f915a894afdc3c66967bbf2e1716f6c1050abcf61ba07101c1f",
+   "what": "CheXbert labels of test target_original (primary reference)"
+  },
+  "sensitivity": {
+   "path": "experiments/experiment2/runs/scoring/test/chexbert/ref_report_target_test.csv",
+   "sha256": "d0048a2a11f20669d82650cf70d42364ba810e3856a660fbfa833e875a376d1a",
+   "what": "CheXbert labels of test report_target (sensitivity)"
+  }
+ },
+ "reuse_classification": {
+  "C2": {
+   "path": "experiments/experiment2/runs/scoring/test/merged/C2_test_seeds3.csv",
+   "sha256": "dd5bae66bf7c1ee31ecc5f7bfa752222e145cd8c85f62838eed590a7b8efa849",
+   "what": "C2 test probabilities, 3 seeds (Exp 2 Phase 7)"
+  },
+  "C1": {
+   "path": "experiments/experiment2/runs/scoring/test/merged/C1_test_seeds3.csv",
+   "sha256": "78d69a3c4a69fa25cbcae81eb6b4beebbcb22508ae653d6820804173959c54f7",
+   "what": "C1 test probabilities, 3 seeds (Exp 2 Phase 7)"
+  },
+  "G1-cls": {
+   "path": "experiments/experiment2/runs/scoring/test/merged/G1-cls_test_seeds3.csv",
+   "sha256": "c04892f9e0d532194fd4d3a9ec9eb5a4eca03957c3b1141ca0931c9698a19ceb",
+   "what": "G1-cls test probabilities, 3 seeds (Exp 2 Phase 7)"
+  }
+ },
+ "green": null,
+ "exp2_spec_contains_reused_sha256": {
+  "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_chexbert.csv": false,
+  "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_radgraph.csv": false,
+  "experiments/experiment2/runs/scoring/test/merged/G0b_test_seeds3_chexbert.csv": false,
+  "experiments/experiment2/runs/scoring/test/merged/G0b_test_seeds3_radgraph.csv": false,
+  "experiments/experiment2/runs/scoring/test/chexbert/G0a_test.csv": false,
+  "experiments/experiment2/runs/scoring/test/radgraph/G0a_test.csv": false,
+  "experiments/experiment2/runs/scoring/test/chexbert/EXT_test.csv": false,
+  "experiments/experiment2/runs/scoring/test/radgraph/EXT_test.csv": false,
+  "experiments/experiment2/runs/scoring/test/chexbert/ref_target_original_test.csv": false,
+  "experiments/experiment2/runs/scoring/test/chexbert/ref_report_target_test.csv": false,
+  "experiments/experiment2/runs/scoring/test/merged/C2_test_seeds3.csv": false,
+  "experiments/experiment2/runs/scoring/test/merged/C1_test_seeds3.csv": false,
+  "experiments/experiment2/runs/scoring/test/merged/G1-cls_test_seeds3.csv": false
+ },
+ "scorer_code_changed_since_exp2_test": [],
+ "comparisons": {
+  "families": {
+   "F1-primary-chexbert": {
+    "metric": "chexbert_micro_f1_14",
+    "pairs": [
+     [
+      "G1-s20261015",
+      "G-ENC"
+     ],
+     [
+      "EXT",
+      "G-ENC"
+     ]
+    ],
+    "what": "R* vs the Exp 2 system (G1 seed 20261015, seed-matched) and vs LLaVA-Rad; CheXbert micro-F1-14, U-Zero, reference target_original"
+   },
+   "F2-secondary-radgraph": {
+    "metric": "radgraph_f1",
+    "pairs": [
+     [
+      "G1-s20261015",
+      "G-ENC"
+     ],
+     [
+      "EXT",
+      "G-ENC"
+     ]
+    ],
+    "what": "same contrasts, RadGraph F1 (partial) vs report_target"
+   },
+   "F3-image-path": {
+    "metric": "chexbert_micro_f1_14",
+    "pairs": [
+     [
+      "G1-C2lab",
+      "G-ENC"
+     ],
+     [
+      "G3-C2lab",
+      "G-ENC"
+     ]
+    ],
+    "what": "the step-2 claims on test: R* vs G* (beats the current system) and R* vs L* (the image matters)"
+   }
+  },
+  "descriptive_pairs": [
+   [
+    "G1",
+    "G-ENC"
+   ],
+   [
+    "G0b",
+    "G-ENC"
+   ],
+   [
+    "G0a",
+    "G-ENC"
+   ],
+   [
+    "G1-s20261015",
+    "G1-C2lab"
+   ],
+   [
+    "G3-C2lab",
+    "G1-C2lab"
+   ]
+  ],
+  "n_boot": 2000,
+  "boot_seed": 20261015,
+  "ci_level": 0.95,
+  "alpha": 0.05,
+  "multiplicity": "Holm within each family; descriptive pairs unadjusted",
+  "classification": {
+   "metric": "macro_auroc_9",
+   "pairs": [
+    [
+     "G1-cls",
+     "K-ENS3"
+    ],
+    [
+     "C2",
+     "K-ENS3"
+    ],
+    [
+     "C1",
+     "K-ENS3"
+    ]
+   ],
+   "family": "F4-classification",
+   "ni_margin_vs_C2": 0.01,
+   "status_rule": "EXCEEDS if CI95_low(K* - C2) > 0; MATCHES if > -0.010; else BELOW",
+   "caveat": "an ensemble containing C2 / C1 is not an independent comparison with them"
+  }
+ },
+ "planned_test_accesses": [
+  {
+   "n": "1",
+   "kind": "labels",
+   "model": "C2-lab",
+   "seed": "20261015",
+   "what": "C2-lab test labels: Exp 2 C2 seed-20261015 test probabilities binarised with its frozen P1 val parameters (no image read)"
+  },
+  {
+   "n": "2",
+   "kind": "cache",
+   "model": "RAD-DINO",
+   "seed": "-",
+   "what": "RAD-DINO test token cache (2986 studies, separate test root)"
+  },
+  {
+   "n": "3",
+   "kind": "generation",
+   "model": "G-ENC",
+   "seed": "20261015",
+   "what": "full test split, frozen checkpoint, P3/P7/P8 decoding, C2-lab test labels"
+  },
+  {
+   "n": "4",
+   "kind": "generation",
+   "model": "G1-C2lab",
+   "seed": "20261015",
+   "what": "full test split, frozen checkpoint, P3/P7/P8 decoding, C2-lab test labels"
+  },
+  {
+   "n": "5",
+   "kind": "generation",
+   "model": "G3-C2lab",
+   "seed": "20261015",
+   "what": "full test split, frozen checkpoint, P3/P7/P8 decoding, C2-lab test labels"
+  },
+  {
+   "n": "6",
+   "kind": "cls_inference",
+   "model": "K-RAD",
+   "seed": "20261015",
+   "what": "K-RAD test probabilities from the frozen head.pt"
+  },
+  {
+   "n": "7",
+   "kind": "cls_inference",
+   "model": "K-RAD",
+   "seed": "20261016",
+   "what": "K-RAD test probabilities from the frozen head.pt"
+  },
+  {
+   "n": "8",
+   "kind": "cls_inference",
+   "model": "K-RAD",
+   "seed": "20261017",
+   "what": "K-RAD test probabilities from the frozen head.pt"
+  },
+  {
+   "n": "9",
+   "kind": "cls_inference",
+   "model": "K-ENS3",
+   "seed": "all",
+   "what": "fixed equal-weight seed-matched logit mean of the member test predictions"
+  },
+  {
+   "n": "10",
+   "kind": "evaluation",
+   "model": "report families",
+   "seed": "all",
+   "what": "one guarded analysis: every report contrast, Holm families, sensitivity analyses"
+  },
+  {
+   "n": "11",
+   "kind": "evaluation",
+   "model": "classification family",
+   "seed": "all",
+   "what": "one guarded analysis: K* vs G1-cls / C2 / C1 macro-AUROC-9"
+  }
+ ],
+ "planned_test_access_count": 11,
+ "gpu_estimate_h": {
+  "caches": 0.05,
+  "generation": 2.55,
+  "scoring": 0.09,
+  "green": 0.0,
+  "preflight_val": 0.47,
+  "total": 3.16
+ },
+ "files": [
+  {
+   "path": "experiments/experiment2b/TEST_PROTOCOL.md",
+   "sha256": "3b78d89a4c5c063eb2eefefc187d64c01a5ff8cbfbc010dd4b6e51c20e1a1b03",
+   "what": "frozen test protocol"
+  },
+  {
+   "path": "experiments/experiment2b/STEP2_DESIGN.md",
+   "sha256": "aa94573eba4ad410f2559f85dd184fffbc6237db45af8a8bcbad7ec55d80d991",
+   "what": "step-2 pre-registration"
+  },
+  {
+   "path": "experiments/experiment2b/step2_results.json",
+   "sha256": "fece6a4258f94eedfad380f95f14b1f80a7e6fb5899f96ffbc51596e7e4a9bd0",
+   "what": "step-2 summary (branch source)"
+  },
+  {
+   "path": "experiments/experiment2b/runs/step2/G-ENC_seed20261015/ckpt100.pt",
+   "sha256": "f2d8dc05ff3b4c629ed08742fd8f76597abb6476bbb400d38dbf63082f6086ce",
+   "what": "G-ENC checkpoint"
+  },
+  {
+   "path": "experiments/experiment2b/runs/G1-C2lab_seed20261015/ckpt100.pt",
+   "sha256": "7f2d0f0226abcdf9d06cbd7a1636985b30b3d5c142eaad4bd15f91eed3d119e5",
+   "what": "G1-C2lab checkpoint"
+  },
+  {
+   "path": "experiments/experiment2b/runs/step2/G3-C2lab_seed20261015/ckpt50.pt",
+   "sha256": "6673a6a2f0c54c9b03af0634bcfe82d16e242372262f1f9e8c41ea1260f3a5fb",
+   "what": "G3-C2lab checkpoint"
+  },
+  {
+   "path": "experiments/experiment2/runs/test_predictions/C2_seed20261015_test.csv",
+   "sha256": "f93c3d48a4246e9a4805072199ad456603be98a9e95be67a7d4f1b7dc3d3d0ef",
+   "what": "Exp 2 C2 seed-20261015 test probabilities"
+  },
+  {
+   "path": "experiments/experiment2/runs/c2_convnext_tiny_224_seed20261015/params_val.json",
+   "sha256": "f32da3b368d98cd8149583dcbb4c4c03690c130b2ff6953ffdd21bb9cf94c657",
+   "what": "C2 frozen P1 parameters (temperature + F1-max)"
+  },
+  {
+   "path": "experiments/experiment2b/runs/c2lab_labels_seed20261015/label_manifest.json",
+   "sha256": "340f16d5050373deca3d41541c05754b897668a62837f1c8101fee667c17a964",
+   "what": "step-1 C2-lab label manifest"
+  },
+  {
+   "path": "experiments/experiment2b/runs/classifier/K-RAD_seed20261015/head.pt",
+   "sha256": "79fd3970a926ebb54d122085ee185bf238227920c0a7eaeec819a743c35ebc5b",
+   "what": "K-RAD seed 20261015 head"
+  },
+  {
+   "path": "experiments/experiment2b/runs/classifier/K-RAD_seed20261016/head.pt",
+   "sha256": "530d4a4d0f0b71d162f2cf6c0276c96c183df482d49700a80b5353619019f7e6",
+   "what": "K-RAD seed 20261016 head"
+  },
+  {
+   "path": "experiments/experiment2b/runs/classifier/K-RAD_seed20261017/head.pt",
+   "sha256": "861d19b91da121f61611b733cd70955b520e727be86a63569f79cd21df78e7e7",
+   "what": "K-RAD seed 20261017 head"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_chexbert.csv",
+   "sha256": "b79ab14864390a59ee8fed4220da4a6cc7cebc88a86acfb46e1802ba856a45c0",
+   "what": "G1 CheXbert labels (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_radgraph.csv",
+   "sha256": "682d495f83edb1781461c569e5cd8a456d0c8595f606ab35afc0831eb471ee78",
+   "what": "G1 RadGraph scores (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_chexbert.csv",
+   "sha256": "b79ab14864390a59ee8fed4220da4a6cc7cebc88a86acfb46e1802ba856a45c0",
+   "what": "G1-s20261015 CheXbert labels (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/merged/G1_test_seeds3_radgraph.csv",
+   "sha256": "682d495f83edb1781461c569e5cd8a456d0c8595f606ab35afc0831eb471ee78",
+   "what": "G1-s20261015 RadGraph scores (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/merged/G0b_test_seeds3_chexbert.csv",
+   "sha256": "06ee7117b6843eeea4f5c52855299c564c79d44eab8c887ac292b2a08c4360e2",
+   "what": "G0b CheXbert labels (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/merged/G0b_test_seeds3_radgraph.csv",
+   "sha256": "3a29eeac0c54ac8c3a22592599ecd578a5e9875f33e227498d76c9d5641308e3",
+   "what": "G0b RadGraph scores (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/chexbert/G0a_test.csv",
+   "sha256": "f2c6e07e845f975d75a534e767d783751458caf7d2c3e61d95feb2bacc6a23c3",
+   "what": "G0a CheXbert labels (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/radgraph/G0a_test.csv",
+   "sha256": "26ba65d0dd839376c6b3815a740477a1955befa708cac59c4881f8f5cd188c8a",
+   "what": "G0a RadGraph scores (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/chexbert/EXT_test.csv",
+   "sha256": "a5fb313df25e0e8e1d93ab35dc3264a02ab6f8dcc9a8c7bde348ddae7573f32c",
+   "what": "EXT CheXbert labels (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/radgraph/EXT_test.csv",
+   "sha256": "48f079f23c759875935c3d50f161b40667b403b92e749db2d1a66ba1896ee6fd",
+   "what": "EXT RadGraph scores (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/chexbert/ref_target_original_test.csv",
+   "sha256": "a3e8e7a7ff954f915a894afdc3c66967bbf2e1716f6c1050abcf61ba07101c1f",
+   "what": "CheXbert labels of test target_original (primary reference)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/chexbert/ref_report_target_test.csv",
+   "sha256": "d0048a2a11f20669d82650cf70d42364ba810e3856a660fbfa833e875a376d1a",
+   "what": "CheXbert labels of test report_target (sensitivity)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/merged/C2_test_seeds3.csv",
+   "sha256": "dd5bae66bf7c1ee31ecc5f7bfa752222e145cd8c85f62838eed590a7b8efa849",
+   "what": "C2 test probabilities, 3 seeds (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/merged/C1_test_seeds3.csv",
+   "sha256": "78d69a3c4a69fa25cbcae81eb6b4beebbcb22508ae653d6820804173959c54f7",
+   "what": "C1 test probabilities, 3 seeds (Exp 2 Phase 7)"
+  },
+  {
+   "path": "experiments/experiment2/runs/scoring/test/merged/G1-cls_test_seeds3.csv",
+   "sha256": "c04892f9e0d532194fd4d3a9ec9eb5a4eca03957c3b1141ca0931c9698a19ceb",
+   "what": "G1-cls test probabilities, 3 seeds (Exp 2 Phase 7)"
+  }
+ ],
+ "code_fingerprint": {
+  "scripts/audit_experiment1_labels.py": "24d81ef422b0c32c0423cb835813e74109e9538cab2c38aca37b9615803efedb",
+  "scripts/benchmark_gpu_experiment2.py": "da66ab8ffe9b63f515ccd5ecc485e031cc925a160e560e3bd76e640eb23c6b96",
+  "scripts/build_experiment1_cohort.py": "8bd1822375d48443f35786181a56c12fb1d382c83b4eb0664b0436f0cfe29050",
+  "scripts/build_targets_v2.py": "9ab45fe37532821bf6301960a4ace0916798f8030656657bd5bbf0c185cee810",
+  "scripts/cache_visual_features.py": "cd7fbb09bffd1411c7db4405e9f0ba3554438726e8872ca2bd8e580639d4211d",
+  "scripts/characterise_all_blank.py": "7e6457874723c3c60c09c6647baf7603a445a627fc742c15bd2090f83d90ec50",
+  "scripts/check_pruned_decoding.py": "f9515d68e8b520b72519f2d140c643df97f3f354e4e15c552ea40087e8d8a5ac",
+  "scripts/chexbert_label.py": "119c23adf1746db5229e621c64b87f50065d6d50702cccba0364265543c254a5",
+  "scripts/classifier_inference.py": "8abae3894a668b8a9e61a9d1c90092d6420ba12bd8ecaf85456bfe579f028df9",
+  "scripts/download_mimic_jpg.py": "5a9edcee584dd0056869c60a22245a81f28b95fa64ca1e515533246512f29604",
+  "scripts/evaluate_predictions.py": "95714183af516045225637c300a7b73bf7dea94b3c7e51218a8bfdd479f40191",
+  "scripts/exp2_pipeline.py": "dbde4602ef628dcb9063f8b21179b73286239ead82f2f1f59bde0c2cd54ed9f3",
+  "scripts/exp2_report_figures.py": "8de21583109d33a2c18757337d973fc524b8bf68283a5a86e93262e66f50f816",
+  "scripts/exp2_report_summary.py": "b9cb221b43a63ddadee8599b4837d9219e016f1d4a5d2206b1839578ffcf5259",
+  "scripts/exp2b_cache_features.py": "f14e8b74874d39ca0cc7f70e8de563cc1719929da7b427515a07eab076141649",
+  "scripts/exp2b_classifier_arm.py": "1dc4a8f53796df1464dd78c9c3d48ad34340b0728dfb396df872f15a6beb0c65",
+  "scripts/exp2b_cnn_crossfit.py": "09cf88f1facc4cab85d40e3a151e486e0987c687085d3fc4041c1bd9ae286f87",
+  "scripts/exp2b_generate_reports.py": "3852002087e513174028ab2543d4a9c4ff61ff5da8588c187676727ef748736d",
+  "scripts/exp2b_linear_probe.py": "43a14d5bfc9433cd2ba0d1e003e137f1078af83f9fc241ea2f76432bf104a54c",
+  "scripts/exp2b_step1.py": "a4da6e12f84a16b05d3e1783083e21b57720aa1d41cd67ca20fee18296c38d70",
+  "scripts/exp2b_step2.py": "62497397ebf01f0b03b62912a4e54735199179d1e5950624813ca8ad1cd736fe",
+  "scripts/exp2b_step2_prep.py": "c529e25fda16dbc74d6733e520b5ac40f1bf5bf0d679e8b6c651e26860ca9808",
+  "scripts/exp2b_test_run.py": "90369d7623c42cbd71afb8098114a19481ffe7ae5ca483cbb3b4957a4e4a304c",
+  "scripts/exp2b_test_workers.py": "b0a6d5743a582d499ad384fb227c9fd63518d6d8857b157e2b0e62274806ff1a",
+  "scripts/exp2b_train_generator.py": "f589186e5efb959459b7214a8adbb3cd5ef58876d5b08e14f498048220f7948a",
+  "scripts/exp3_worker.py": "2c3da244149134fbdc5fb16fe53cceab0e8361bf2a1e76af5620d0d8d70af930",
+  "scripts/export_exp3_review.py": "f5cd9a123cc2b775f409a897797d6f15eee80c630dc4e0c0cbbf4cc3e851e3d8",
+  "scripts/generate_reports.py": "da5c6e9f14181170b9732158e97b06639c0a71848119132eb0d8fd199b56da80",
+  "scripts/label_preservation_check.py": "2a61d93017b4e5eeab13c59e1947d722159b51212af9dcc6c020480123425465",
+  "scripts/make_experiment2_subsets.py": "420d519f41840e7ec2666ef020144d8182502aa24a743643be95240768845663",
+  "scripts/make_experiment3_audit_sets.py": "7b93ca13458235ccd672e1fdb9f9eb553079741a0d769bd3a2fbcf945f0da932",
+  "scripts/make_train_subset.py": "e9a1874f5ce4f4465e2aa441048a2da234c186fc631c3426de4aec802fbd9c82",
+  "scripts/phase7_b2_stop_resume.sh": "060a0aede834f2a0f605318ddc220294b540f09be392481ac7f9dc9f449a93af",
+  "scripts/power_analysis_experiment1.py": "34b1128b5c7a089e76a2e5d99934a1ced750d59a377d30869bcd31a6544c3758",
+  "scripts/remove_priors_gilbert.py": "727bd5951bcf21aa520e0f1ba68c65b9a1fd8dff59da0bdc9b6840df13d07cfe",
+  "scripts/run_experiment3.py": "e7ac3918bb013fb9d82450578ec7622a9398bc9fd7a387303a1d1c4625b71603",
+  "scripts/run_phase4_queue.sh": "f82fa90f53d373abe81faedec351e521d3421f23f8b29b4bebec6d93c0f7a5c1",
+  "scripts/run_phase5_fullval.sh": "be595e455084b54706f6839fde478b1bedebc01dc05c353e0aabadcce3aa1ac0",
+  "scripts/run_phase5_selection.sh": "179d7c82370d53d1012f732d46998a2e58a5fc6d99f13262724be6e1f72b4990",
+  "scripts/run_phase6_scoring.sh": "a0d91e10c2dd1042e6f79cf3f62344dd20d10df445edf3f217f46d3dad0c23c7",
+  "scripts/run_phase7_g_access.sh": "02db25856646dc41a00b75847ec612542aa922f651355c242ff3fa48e407ee1f",
+  "scripts/run_phase7_preflight.sh": "c738dc1871c3a70ff17db395ae74d8897243b8c7f4e195cc2ec027ba572cbb55",
+  "scripts/run_phase7_test.sh": "4bad9235ff9573c783958bd54e16b0330c48ca8845f62edbc7bb55635de10540",
+  "scripts/run_phase7_test_plan.sh": "db04b08b76603333e77cdae151fc0d89c4bc72126b77448ad2cbfd278d678166",
+  "scripts/score_exp3_review.py": "a26a9dfd7002424a581cddfa1fca89ee274b8193ae832a558e0971842890d0ac",
+  "scripts/screen_near_duplicates_experiment1.py": "7dfb04c7a1904b96eac9529c278faa1eb2c9b283bfe390dc9940bd645ccdf6dc",
+  "scripts/smoke_qlora.py": "af206072596f61b9ce497c62ae6a56f300a982bdec5b0e576c05f58de58d9817",
+  "scripts/summarize_experiment2_phase1.py": "4e570ced66cd60ae0bb640851b9fd3c13536cb9cf1d90e11d81710021e2ec6f7",
+  "scripts/summarize_experiment2_phase3.py": "162433e8bc411f383083fec8ad004a326f239aa2b8702470ff52481ebbb8bd3b",
+  "scripts/target_v2_rules.py": "d5621d8745a568525b629165cc6e2861cbe468cba7ea3cfb53e9b36e7c2cb414",
+  "scripts/train_cached_classifier.py": "34f77c1afc7c31f61d98764af60e07ecc538684918218063bcb3c4599dc55122",
+  "scripts/train_generator.py": "e43dd5aef1e7efb3b3bd2c9a3e3ff89723a56cb1a4699933dd4535955b60c819",
+  "scripts/train_image_classifier.py": "61d31ad1f8951d745efb4f95bf9dd1cd36eecc276da946debb8f97f119d901ae",
+  "scripts/v2_val_replay.sh": "bc651b1858ab78ed3b2d3399daf6cd4ae10ce5338e74ada0a0820ff299fc152b",
+  "scripts/v2_val_replay_decisions.py": "7886ef7a779f98533306f0d2e5f4d8fe79cf2048791dc9cf4f3e9d2992daa4bb",
+  "scripts/validate_gilbert_vs_cxrpro.py": "adcf87d5c9bc2690466cf6a3c06d8d0561ba071ee1ff3901ed23449eca714f43",
+  "scripts/validate_near_duplicate_method.py": "5d9f29fb79ebb660bc65242d680f8277c3da8218af695408f5daffaf60e1e37d",
+  "xraybench/__init__.py": "ba059ad7c56348a48ea9079770e54f0df6a1cde9e637ea657ad1868897a6d920",
+  "xraybench/cached_classifiers.py": "e458bca9eeb2748fcd529bfc36aab210cffae916186177f09c273d7dfaa61d42",
+  "xraybench/data.py": "eeeaa605232d837de0e9139d0bdb8e75fe09352bd8cb29fc054df866b3fe8969",
+  "xraybench/encoders_2b.py": "38941e025f30ff23a7b84d53eb6aca6b5a21d076cb0ad96f552c5450ddd44856",
+  "xraybench/evaluate.py": "a9cbbcc498ea0e451885eb7b4a86d72c93e3d50274dc6dc4874d16bf188f9179",
+  "xraybench/exp2_analysis.py": "438f07b8426cead9f4a548e6ab574de77886f913b4c698ef50714ac370ca63c4",
+  "xraybench/exp3_design.py": "7cfdc5217d51bcb3ac94bede66476d6221b676ebbbc64d7edd87351e497087d3",
+  "xraybench/exp3_metrics.py": "97f72c4aabdb7350a23ee8802edcd0a16070ea520314fea47ba7521705bb9087",
+  "xraybench/exp3_review.py": "6ece0ab1cd52f4d5d92044ae81d113e8e745e31b1d534606d5ade9c5a7be9777",
+  "xraybench/external_models.py": "5bb1cfbee134d4f3faefd8c6f8add0a8581276e6f088aada86924193e6028348",
+  "xraybench/fast_greedy.py": "618a0792b101db2dd41b960811b18177bafb04d906c28b05a2faa7c509fd03df",
+  "xraybench/feature_cache_2b.py": "10b0e307d3057634ff700bb8185712e2e5a766673a9f304296bd960708dafe7b",
+  "xraybench/generator.py": "883015fd153a77bf9f119be7d95e268cd34e9c4978e61c92de0b0d7fb1ec92ad",
+  "xraybench/generator_2b.py": "6ca0c2a7087306bd089bd25bfe2b7219ee13acf40c5d9dbc123c18174f8a6c6a",
+  "xraybench/generator_data.py": "ab5a1c530ceb2cf33170c139692859c49879d914f759f08c4bf34a0888e0eb9a",
+  "xraybench/generator_prompts.py": "a455f7a0c48cf50e9133d20655cdb287789462d65efcf4b83c2c74fbe2d4401b",
+  "xraybench/green_scorer.py": "7b0098c6b0689104d41a8da4a7b223c6e2deb95c4c8a3ed8d23cd2950fda01b1",
+  "xraybench/metrics.py": "80892a1c078a4bc8a412455e06df90bf254e17a14258d902132b7288f3c7615b",
+  "xraybench/models_cnn.py": "45ea94fc4df2d0829973c61f005ef185fc747b0a0d359654f6cb519eb23bd00a",
+  "xraybench/perturbations.py": "b23bcf08c1615afa7c9a36fd3ba1fa219aa6b9410105e9203c388cc78b9ab240",
+  "xraybench/radgraph_scorer.py": "0242a43e4137c5c45cf1659af8d74ed6ab35f3a352aeb3c7181c7726ad45a429",
+  "xraybench/rag_hook.py": "dbc52ae0d0d903327717965664b3d17a8a3f1f68b5cd7ca46c2804fadce99181",
+  "xraybench/report_metrics.py": "5d5d1eee6230fd9562b67ddd0fa0ceffc90751a59ffd25c1ae6e3533c2e80c1c",
+  "xraybench/run_records.py": "e6e695a22ebb1e5ebeb1269c93b8f677686f5aecf5da9d0d0a22ad2145d44ca3",
+  "xraybench/stats.py": "8bcfa1560696d65c22f1d5c54bc012b784cb42f63ef08061de5f64f7c0953a17",
+  "xraybench/visual_backbone.py": "4e61fa44ee340b9e4426c8831f8c6777693219feba501a92d8e7fcaefb9fd5bb",
+  "xraybench/visual_features.py": "c6aaccb4e9728a81cf1bc337a913c60e5ef3d7765a340b9c0107d8e5e0ebbc98"
+ }
+}
