@@ -1,0 +1,15 @@
+{
+ "gate": "G-ACCESS-2B",
+ "passed": false,
+ "planned": 11,
+ "logged": 12,
+ "problems": [
+  "logged 12 experiment2b accesses, planned 11",
+  "planned accesses logged more than once: [2]"
+ ],
+ "created_utc": "2026-11-12T21:17:31Z",
+ "log": "experiments/test_access_log.csv",
+ "log_sha256": "34729d05b6ecef63fbd095045615cca5cb895a3b84e0f7ca6fa4845800b2db87",
+ "explained_by": "D-2b-6",
+ "note": "Access 2 (RAD-DINO test cache) logged twice: the original run (879a2983..., produced the cache) and the approved --rerun-access 2 resume (f3c90284...), which read no test image because the cache was already complete. Every other planned access 1, 3-11 logged exactly once. Written by hand from verify_access_log() output; gate not overridden."
+}

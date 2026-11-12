@@ -158,7 +158,7 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
 - Final report, summary JSON and figures written from the two frozen test evaluations only (no new test access). Headline numbers in the Experiment 2 section above.
 - Next: Experiment 3 test phase (gated on G-ACCESS).
 
-## Experiment 2b (follow-up: close gap to LLaVA-Rad) — step 1 RUNNING (resumed 2026-11-10)
+## Experiment 2b (follow-up: close gap to LLaVA-Rad) — COMPLETE 2026-11-12
 - Plan (user): step 1 = stronger injected labels (ConvNeXt C2 cross-fitted OOF labels -> retrain G1, 1 seed, val-subset probe; go if dCheXbert >= +0.02 with CI excl. 0 and RadGraph not worse); step 2 = chest-X-ray image encoder (RAD-DINO / BiomedCLIP-CXR / CNN-feature fusion), designed after step 1. Validation only; test used once for a final system later.
 - Status: agents stopped before any training or file output; GPU idle. Nothing to clean up.
 - Next on resume: relaunch step 1 (pre-register experiments/experiment2b/DESIGN.md first) and step-2 encoder research.
@@ -197,3 +197,7 @@ Running: design freeze + subsets [CPU]; xrb-llm env + external weights [network]
   - 3–12 planned test accesses depending on the branch. About 0.7–3.2 GPU-h (+3.4 if GREEN, off by default).
   - Code: `scripts/exp2b_test_run.py` (plan / freeze / run / analyze / g-access; no-retry executor) and `scripts/exp2b_test_workers.py` (guarded workers). Tests: `tests/test_exp2b_test_run.py`.
   - Before the freeze, the user decides U1–U6 (draft §11), D-2b-2 (one seed) is logged, and `TEST_PROTOCOL.md` is committed.
+- 2026-11-12 **Step 2 DONE** (`experiments/experiment2b/STEP2_RESULTS.md`, `step2_results.json`, a745c5b). Val subset CheXbert micro-F1-14: G-ENC 0.486, G-FUSE 0.468, G\* 0.408, L\* 0.402. Both arms GO (S1–S5); forward arm G-ENC. Classifier K\* = K-ENS3 (official-validate 0.847 vs C2 0.840, EXCEEDS). 29.7 GPU-h. Deviations D-2b-3/4 (generation batch sizes).
+- 2026-11-12 **Test protocol FROZEN** (`TEST_PROTOCOL.md` verbatim from draft, 93c7caf; `TEST_FREEZE.json`, 6ed6211). D-2b-2 (one seed) logged. Preflight passed after D-2b-5 (loader fix).
+- 2026-11-12 **TEST RUN DONE** (`experiments/experiment2b/TEST_RESULTS.md`, `test_results.json`; 2,986 studies / 289 patients). CheXbert micro-F1-14: G-ENC 0.481 vs Exp 2 G1 (s20261015) 0.307 (Δ +0.174 [0.156, 0.192]) vs LLaVA-Rad 0.562 (Δ −0.081 [−0.097, −0.067]; gap was −0.240). RadGraph F1: G-ENC 0.219 vs LLaVA-Rad 0.197 (+0.022, findings-only caveat). Image path: G-ENC − L\* +0.133. Classification macro-AUROC-9: K-ENS3 0.799 vs C2 0.788 (+0.011 [0.008, 0.014]). G-ACCESS-2B: access 2 logged twice (D-2b-6), otherwise exact.
+- Next: Experiment 3 on the chosen system (R\* = G-ENC, K\* = K-ENS3). Exp 4 cannot use RAD-DINO systems (MS-CXR overlap).
