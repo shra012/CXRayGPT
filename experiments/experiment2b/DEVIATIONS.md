@@ -24,3 +24,18 @@ edited. Changes and incidents are recorded here.
   and continues from it after a kill (`STEP2_DESIGN.md` §5.6).
 - **Recommendation to the user.** Pause or defer Windows Update driver installs while GPU
   queues run.
+
+## D-2b-3 (2026-11-12): G-ENC generation batch 40 -> 24 after CUDA OOM
+
+- **What happened.** `gen_G-ENC_seed20261015_valsel_ckpt50` stopped at 2026-11-12T05:38:55Z
+  with `torch.OutOfMemoryError` under the 12,288 MiB generation cap. The smoke run had chosen
+  batch 40 with a peak of 12,122 MiB (166 MiB margin) on 100 studies; the full val-selection
+  subset needed more. No val metric existed or was read.
+- **Action taken.** `runs/step2/smoke/G-ENC_settings.json` set to `gen_batch` 24, the last
+  option of the frozen `GEN_BATCHES = (40, 32, 24)`; the smoke value and the reason are kept
+  in the file (`gen_batch_smoke`, `gen_batch_override`; original copy `*.orig-bs40`). The
+  queue was restarted; finished jobs are skipped. G-FUSE keeps batch 40 (smoke peak
+  9,902 MiB).
+- **Effect.** Memory setting only. Decoding (greedy, P3/P8, max tokens) is unchanged; batch
+  composition can change bf16 padding numerics slightly. G-ENC generation is slower
+  (about 1.5x wall time).
