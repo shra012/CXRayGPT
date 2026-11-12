@@ -98,6 +98,7 @@ def _abs(p) -> Path:
 def load_script(name: str):
     spec = importlib.util.spec_from_file_location(f"_exp2b_test_{name}", REPO_ROOT / "scripts" / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod  # dataclasses (and pickling) look the module up in sys.modules
     spec.loader.exec_module(mod)
     return mod
 
