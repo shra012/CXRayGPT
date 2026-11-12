@@ -44,3 +44,9 @@ edited. Changes and incidents are recorded here.
 - What happened. gen_G-FUSE_seed20261015_valsel_ckpt100 finished but peaked at 12,262 MiB (torch) under the 12,288 MiB generation cap, a 26 MiB margin. The extend stage generates on larger sets, where the same batch would likely hit the D-2b-3 OOM.
 - Action taken. Before any G-FUSE extend job started, runs/step2/smoke/G-FUSE_settings.json set to gen_batch 32, the next option of the frozen GEN_BATCHES = (40, 32, 24); smoke value and reason kept (gen_batch_smoke, gen_batch_override; original copy *.orig-bs40). Queue not restarted; settings are read per job. Val-selection generations (batch 40) and the checkpoint selection are unchanged.
 - Effect. Memory setting only. Decoding unchanged; batch composition can change bf16 padding numerics slightly.
+
+## D-2b-2 (decided 2026-11-11, logged 2026-11-12): one seed only; no confirmation seeds before the test
+- **Type.** Protocol change (user decision).
+- **What changes.** `STEP2_DESIGN.md` §6 prespecified a 3-seed confirmation (seeds 20261016, 20261017 of the forward arm and of L\*) before an arm could become the test candidate. The user decided on 2026-11-11 that Exp 2b uses a single seed (20261015), with the 45 GPU-h ceiling kept. The screen's forward arm (or G1-C2lab if none) goes to the single test run under `TEST_PROTOCOL.md`.
+- **Effect.** Test claims concern one trained model per arm. Seed variance (SD ≈ 0.04 on the val subset) is not covered by the bootstrap and is stated as a limitation.
+- **Decided before** any step-2 val result was read (recorded as U2 in `TEST_PROTOCOL_DRAFT.md`, commit 24f10bb). Logged here at freeze time, as the draft prescribes.
