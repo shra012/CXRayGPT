@@ -1,0 +1,22 @@
+{
+ "endpoint": "OVR-FP G1 - G3 (primary)",
+ "alpha": 0.05,
+ "power": 0.8,
+ "val_pairs": 483,
+ "sd_per_pair_delta": 0.19794173348197863,
+ "test_pairs_projected": 966,
+ "test_m_star": 4.432,
+ "mdd_by_icc": {
+  "0.0": 0.017842374199743907,
+  "0.1": 0.020678688205657735,
+  "0.3": 0.02541896543042323,
+  "0.5": 0.029404752357387636
+ },
+ "mdd_conservative": 0.029404752357387636,
+ "icc_note": "not estimable on audit_val (one study per patient)",
+ "code": {
+  "git_commit": "8686de44de18e65cc6b821642400d965e8bbbca7",
+  "git_dirty": false
+ },
+ "finished_utc": "2026-11-13T10:39:54Z"
+}

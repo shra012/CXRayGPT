@@ -1,0 +1,6879 @@
+{
+ "experiment": "experiment3",
+ "arm": "E",
+ "amendment": "A-E3-2",
+ "split": "val",
+ "primary_policy": "u_zero",
+ "results": {
+  "u_zero": {
+   "arm": "E",
+   "amendment": "A-E3-2",
+   "split": "val",
+   "policy": "u_zero",
+   "n_boot": 2000,
+   "bootstrap_seed": 20261015,
+   "models": {
+    "G-ENC": [
+     20261015
+    ],
+    "L*": [
+     20261015
+    ]
+   },
+   "descriptive": {
+    "G-ENC": {
+     "B": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.07685714285714285,
+       "ci_low": 0.06857142857142859,
+       "ci_high": 0.08514642857142855,
+       "se_boot": 0.004192195111999368,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.07685714285714285
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.6031944444444445,
+       "ci_low": 0.5643580268169915,
+       "ci_high": 0.6432005772689238,
+       "se_boot": 0.020459367373091574,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.6031944444444445
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.328,
+       "ci_low": 0.282,
+       "ci_high": 0.37,
+       "se_boot": 0.021866752214862936,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.328
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.684,
+       "ci_low": 0.642,
+       "ci_high": 0.724,
+       "se_boot": 0.021525196817892826,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.684
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.68,
+       "ci_low": 1.5539500000000002,
+       "ci_high": 1.812,
+       "se_boot": 0.0660070337407433,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.68
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.328,
+       "ci_low": 0.286,
+       "ci_high": 0.372,
+       "se_boot": 0.02111368439743327,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.328
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "idi": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.19440936393038655,
+       "ci_low": 0.16134322453488797,
+       "ci_high": 0.22714635736605635,
+       "se_boot": 0.016413572213648135,
+       "n_dropped": 0,
+       "p_value": 0.0004997501249375312,
+       "f1_c0": 0.4116279069767442,
+       "f1_condition": 0.21721854304635763,
+       "per_seed": {
+        "20261015": 0.19440936393038655
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "B-e2e": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.09114285714285714,
+       "ci_low": 0.08142857142857143,
+       "ci_high": 0.10085714285714287,
+       "se_boot": 0.004969827504999486,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.09114285714285712
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.5625,
+       "ci_low": 0.5185557464681176,
+       "ci_high": 0.604939554939555,
+       "se_boot": 0.021953352871184544,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5625
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.422,
+       "ci_low": 0.378,
+       "ci_high": 0.464,
+       "se_boot": 0.02210370672365752,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.422
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.848,
+       "ci_low": 0.816,
+       "ci_high": 0.878,
+       "se_boot": 0.015826513047972036,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.848
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.856,
+       "ci_low": 1.716,
+       "ci_high": 1.996,
+       "se_boot": 0.07219809001005875,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.856
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      }
+     },
+     "C0r": {
+      "flip_rate": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.004999999999999999,
+       "ci_low": 0.0007142857142857143,
+       "ci_high": 0.011428571428571429,
+       "se_boot": 0.0026304066437325673,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.005
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.9914089347079038,
+       "ci_low": 0.9776632302405498,
+       "ci_high": 1.0,
+       "se_boot": 0.005867452876682571,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9914089347079037
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.05,
+       "ci_low": 0.01,
+       "ci_high": 0.11,
+       "se_boot": 0.025379621009410103,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.68,
+       "ci_low": 0.56,
+       "ci_high": 0.8,
+       "se_boot": 0.06317457153193935,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.68
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 1.35,
+       "ci_low": 1.12,
+       "ci_high": 1.6,
+       "se_boot": 0.12254389418898642,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.35
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.05154882585672536,
+       "ci_low": 0.022952453922164773,
+       "ci_high": 0.08561166103546182,
+       "se_boot": 0.015942044626699847,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05154882585672535
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "COR": {
+      "flip_rate": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.03149955634427684,
+       "ci_low": 0.023070097604259092,
+       "ci_high": 0.040372670807453416,
+       "se_boot": 0.0045115737450976265,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.03149955634427684
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.9054809843400446,
+       "ci_low": 0.8673469387755102,
+       "ci_high": 0.9403154969485615,
+       "se_boot": 0.0189659124729302,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9054809843400446
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.2795031055900621,
+       "ci_low": 0.19875776397515527,
+       "ci_high": 0.36645962732919257,
+       "se_boot": 0.043107496301830486,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.2795031055900621
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.7888198757763976,
+       "ci_low": 0.6894409937888198,
+       "ci_high": 0.8944099378881988,
+       "se_boot": 0.05185094667750793,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7888198757763976
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 2.012422360248447,
+       "ci_low": 1.8571428571428572,
+       "ci_high": 2.1677018633540373,
+       "se_boot": 0.07906426270931277,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.012422360248447
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "FN": {
+      "flip_rate": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.05372670807453415,
+       "ci_low": 0.044099378881987575,
+       "ci_high": 0.06335403726708075,
+       "se_boot": 0.004930092494548414,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.053726708074534155
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.7464555052790347,
+       "ci_low": 0.6991071381115629,
+       "ci_high": 0.7948992424242424,
+       "se_boot": 0.024809026876549057,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7464555052790347
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.2956521739130435,
+       "ci_low": 0.22608695652173913,
+       "ci_high": 0.3739130434782609,
+       "se_boot": 0.03747156651828053,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.2956521739130435
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.7869565217391304,
+       "ci_low": 0.6956521739130435,
+       "ci_high": 0.8869565217391304,
+       "se_boot": 0.04797741325490526,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7869565217391304
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 2.0956521739130434,
+       "ci_low": 1.9521739130434783,
+       "ci_high": 2.243478260869565,
+       "se_boot": 0.0742668140252832,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.0956521739130434
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "FP": {
+      "flip_rate": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.02602660497397339,
+       "ci_low": 0.02111046847888953,
+       "ci_high": 0.031087333718912667,
+       "se_boot": 0.0024899951617368223,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.026026604973973393
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.9163150492264416,
+       "ci_low": 0.8947545494170207,
+       "ci_high": 0.9371500046299511,
+       "se_boot": 0.010700675643664875,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9163150492264416
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.22672064777327935,
+       "ci_low": 0.18016194331983806,
+       "ci_high": 0.27530364372469635,
+       "se_boot": 0.023645227604604895,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.22672064777327935
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.8157894736842105,
+       "ci_low": 0.7530364372469636,
+       "ci_high": 0.8744939271255061,
+       "se_boot": 0.031512543892002025,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.8157894736842105
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 1.2834008097165992,
+       "ci_low": 1.188259109311741,
+       "ci_high": 1.3846659919028337,
+       "se_boot": 0.050333847508678524,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.2834008097165992
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "IO": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.05457142857142856,
+       "ci_low": 0.047714285714285716,
+       "ci_high": 0.062,
+       "se_boot": 0.0035781555570477855,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05457142857142857
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7270486111111112,
+       "ci_low": 0.6900363477276914,
+       "ci_high": 0.7622669785169784,
+       "se_boot": 0.01833632218636276,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7270486111111112
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.262,
+       "ci_low": 0.224,
+       "ci_high": 0.302,
+       "se_boot": 0.020732242713801415,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.262
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.728,
+       "ci_low": 0.678,
+       "ci_high": 0.778,
+       "se_boot": 0.0247781303142698,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.728
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.544,
+       "ci_low": 1.42795,
+       "ci_high": 1.66,
+       "se_boot": 0.05959398117508303,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.544
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "LO": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.12657142857142858,
+       "ci_low": 0.11714285714285709,
+       "ci_high": 0.13585714285714282,
+       "se_boot": 0.004693754538302251,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.12657142857142856
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.4581597222222222,
+       "ci_low": 0.4163057168435398,
+       "ci_high": 0.500684462696783,
+       "se_boot": 0.021336377351053846,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.4581597222222222
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.122,
+       "ci_low": 1.006,
+       "ci_high": 1.236,
+       "se_boot": 0.05831338344963931,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.122
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.964,
+       "ci_low": 0.87,
+       "ci_high": 1.058,
+       "se_boot": 0.04771906438262151,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.964
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.068,
+       "ci_low": 0.992,
+       "ci_high": 1.148,
+       "se_boot": 0.04071339772577559,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.068
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "N": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.11242857142857145,
+       "ci_low": 0.10442499999999995,
+       "ci_high": 0.12057142857142851,
+       "se_boot": 0.004097602104052346,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.11242857142857142
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.6742013888888889,
+       "ci_low": 0.6363381282264973,
+       "ci_high": 0.7123169668251921,
+       "se_boot": 0.019758240073875524,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.6742013888888889
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.964,
+       "ci_low": 0.902,
+       "ci_high": 1.0240499999999997,
+       "se_boot": 0.03060140746876742,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.964
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.28,
+       "ci_low": 1.214,
+       "ci_high": 1.344,
+       "se_boot": 0.03347616940390554,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.28
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.502,
+       "ci_low": 1.38,
+       "ci_high": 1.6220499999999998,
+       "se_boot": 0.06104291845863022,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.502
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.358,
+       "ci_low": 0.316,
+       "ci_high": 0.4,
+       "se_boot": 0.02180474706336326,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.358
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "idi": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.1448909538929276,
+       "ci_low": 0.11112450683800329,
+       "ci_high": 0.178750635303464,
+       "se_boot": 0.017225618437267082,
+       "n_dropped": 0,
+       "p_value": 0.0004997501249375312,
+       "f1_c0": 0.4116279069767442,
+       "f1_condition": 0.26673695308381656,
+       "per_seed": {
+        "20261015": 0.1448909538929276
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "N-e2e": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.1654285714285714,
+       "ci_low": 0.15614285714285714,
+       "ci_high": 0.17442857142857143,
+       "se_boot": 0.0047019435770760945,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.16542857142857142
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.31170138888888893,
+       "ci_low": 0.2725157881753731,
+       "ci_high": 0.353717953684573,
+       "se_boot": 0.020767397690437447,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.31170138888888893
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.232,
+       "ci_low": 1.16595,
+       "ci_high": 1.296,
+       "se_boot": 0.033885011391447124,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.232
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.31,
+       "ci_low": 1.26,
+       "ci_high": 1.36,
+       "se_boot": 0.026150218220054672,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.31
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.738,
+       "ci_low": 1.612,
+       "ci_high": 1.8680499999999998,
+       "se_boot": 0.06504455146926545,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.738
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.646,
+       "ci_low": 0.604,
+       "ci_high": 0.688,
+       "se_boot": 0.02132320669064075,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.646
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "NONE": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.05142857142857142,
+       "ci_low": 0.04485714285714286,
+       "ci_high": 0.058574999999999995,
+       "se_boot": 0.0035246908836028853,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.051428571428571414
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7456944444444444,
+       "ci_low": 0.7098115664308177,
+       "ci_high": 0.7797726819342483,
+       "se_boot": 0.017981014618491074,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7456944444444444
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.248,
+       "ci_low": 0.208,
+       "ci_high": 0.29,
+       "se_boot": 0.020696400326946876,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.248
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.724,
+       "ci_low": 0.672,
+       "ci_high": 0.774,
+       "se_boot": 0.025552405712943347,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.724
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.524,
+       "ci_low": 1.406,
+       "ci_high": 1.64,
+       "se_boot": 0.05957185861771973,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.524
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "PS": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.05342857142857142,
+       "ci_low": 0.046567857142857126,
+       "ci_high": 0.06071428571428571,
+       "se_boot": 0.003652598365416348,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05342857142857143
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7713194444444444,
+       "ci_low": 0.7386540966270021,
+       "ci_high": 0.8052333389289912,
+       "se_boot": 0.01711545736324455,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7713194444444443
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.334,
+       "ci_low": 0.28,
+       "ci_high": 0.388,
+       "se_boot": 0.027017224528263543,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.334
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.78,
+       "ci_low": 0.7239500000000001,
+       "ci_high": 0.836,
+       "se_boot": 0.028642349189330507,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.78
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.436,
+       "ci_low": 1.328,
+       "ci_high": 1.548,
+       "se_boot": 0.05657191754684884,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.436
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 499,
+       "n_patients": 499,
+       "point": 0.27927919148064556,
+       "ci_low": 0.2551593445244424,
+       "ci_high": 0.30550857868806336,
+       "se_boot": 0.012849833725190397,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.2792791914806456
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "S": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.11971428571428572,
+       "ci_low": 0.11099999999999999,
+       "ci_high": 0.12899999999999998,
+       "se_boot": 0.004628500951328257,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.11971428571428569
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.49618055555555557,
+       "ci_low": 0.4550785671896443,
+       "ci_high": 0.5379575942882757,
+       "se_boot": 0.02125932900748329,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.4961805555555555
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.862,
+       "ci_low": 0.786,
+       "ci_high": 0.94,
+       "se_boot": 0.03824003234879671,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.862
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.076,
+       "ci_low": 1.012,
+       "ci_high": 1.138,
+       "se_boot": 0.03247345498463814,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.076
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.604,
+       "ci_low": 1.48195,
+       "ci_high": 1.732,
+       "se_boot": 0.06477113667423966,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.604
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 499,
+       "n_patients": 499,
+       "point": 0.6420338596024412,
+       "ci_low": 0.6199267587263962,
+       "ci_high": 0.6645430315778028,
+       "se_boot": 0.011207030080476849,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.6420338596024411
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "idi": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.17997653082995518,
+       "ci_low": 0.14246558012407015,
+       "ci_high": 0.21656083786305047,
+       "se_boot": 0.019592016990559763,
+       "n_dropped": 0,
+       "p_value": 0.0004997501249375312,
+       "f1_c0": 0.4116279069767442,
+       "f1_condition": 0.231651376146789,
+       "per_seed": {
+        "20261015": 0.17997653082995518
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "S-self": {
+      "flip_rate": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      },
+      "retention": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 1.0,
+       "ci_low": 1.0,
+       "ci_high": 1.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      },
+      "false_assertions": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 0.5,
+       "ci_low": 0.3,
+       "ci_high": 0.7,
+       "se_boot": 0.11090973744414855,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 1.2,
+       "ci_low": 0.75,
+       "ci_high": 1.65,
+       "se_boot": 0.23657847469147245,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.2
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "SW": {
+      "flip_rate": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 0.06992163954189269,
+       "ci_low": 0.062236286919831234,
+       "ci_high": 0.07776145268233874,
+       "se_boot": 0.003924737764789263,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.06992163954189269
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 0.7482783882783883,
+       "ci_low": 0.7121198122529645,
+       "ci_high": 0.7806002704031464,
+       "se_boot": 0.01776558651808731,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7482783882783883
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 0.5548523206751055,
+       "ci_low": 0.48523206751054854,
+       "ci_high": 0.6265822784810127,
+       "se_boot": 0.03558521147168178,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5548523206751055
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 0.7974683544303798,
+       "ci_low": 0.7362869198312236,
+       "ci_high": 0.8607594936708861,
+       "se_boot": 0.031282255632617134,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7974683544303798
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 1.2046413502109705,
+       "ci_low": 1.1012658227848102,
+       "ci_high": 1.3080168776371308,
+       "se_boot": 0.052673121644218376,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.2046413502109705
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 473,
+       "n_patients": 473,
+       "point": 0.5024803384217844,
+       "ci_low": 0.47528149144124204,
+       "ci_high": 0.5287770490837984,
+       "se_boot": 0.013246218765689637,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5024803384217844
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "idi": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": -0.007360440327203677,
+       "ci_low": -0.03740611948587007,
+       "ci_high": 0.02145882420203632,
+       "se_boot": 0.014938027813407707,
+       "n_dropped": 0,
+       "p_value": 0.6271864067966016,
+       "f1_c0": 0.4171392564587272,
+       "f1_condition": 0.42449969678593086,
+       "per_seed": {
+        "20261015": -0.007360440327203677
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        -1
+       ]
+      }
+     },
+     "SYN-OI": {
+      "flip_rate": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.04181184668989546,
+       "ci_low": 0.020905923344947733,
+       "ci_high": 0.06445993031358885,
+       "se_boot": 0.011088593489959551,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.04181184668989546
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.7393162393162392,
+       "ci_low": 0.5972222222222222,
+       "ci_high": 0.863288288288288,
+       "se_boot": 0.06870329139705664,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7393162393162394
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.2926829268292683,
+       "ci_low": 0.12195121951219512,
+       "ci_high": 0.4878048780487805,
+       "se_boot": 0.09345725606793358,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.2926829268292683
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.8048780487804879,
+       "ci_low": 0.6341463414634146,
+       "ci_high": 0.975609756097561,
+       "se_boot": 0.08726425777015533,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.8048780487804879
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 1.6829268292682926,
+       "ci_low": 1.2926829268292683,
+       "ci_high": 2.073170731707317,
+       "se_boot": 0.20317740118450767,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.6829268292682926
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "SYN-OR": {
+      "flip_rate": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.040069686411149816,
+       "ci_low": 0.019163763066202086,
+       "ci_high": 0.06445993031358885,
+       "se_boot": 0.011556924800229101,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.04006968641114982
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.8376068376068375,
+       "ci_low": 0.7192645074224022,
+       "ci_high": 0.9375,
+       "se_boot": 0.056488179522382234,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.8376068376068375
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.34146341463414637,
+       "ci_low": 0.14634146341463414,
+       "ci_high": 0.5609756097560976,
+       "se_boot": 0.11082901043415119,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.34146341463414637
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.926829268292683,
+       "ci_low": 0.7317073170731707,
+       "ci_high": 1.1219512195121952,
+       "se_boot": 0.09981623250705647,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.926829268292683
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 1.6829268292682926,
+       "ci_low": 1.2926829268292683,
+       "ci_high": 2.073170731707317,
+       "se_boot": 0.2041469820630374,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.6829268292682926
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "ovr_fp": {
+      "n_units": 494,
+      "n_patients": 494,
+      "point": 0.06275303643724696,
+      "ci_low": 0.04251012145748988,
+      "ci_high": 0.08502024291497975,
+      "se_boot": 0.010878177681301697,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.06275303643724696
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "excess_ovr_fp": {
+      "n_units": 494,
+      "n_patients": 494,
+      "point": 0.0465587044534413,
+      "ci_low": 0.02834008097165992,
+      "ci_high": 0.06477732793522267,
+      "se_boot": 0.009339231184909865,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.0465587044534413
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "ovr_fp_explicit_negation": {
+      "n_units": 46,
+      "n_patients": 46,
+      "point": 0.06521739130434782,
+      "ci_low": 0.0,
+      "ci_high": 0.15217391304347827,
+      "se_boot": 0.03621942478138342,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.06521739130434782
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "fn_follow": {
+      "n_units": 230,
+      "n_patients": 230,
+      "point": 0.1956521739130435,
+      "ci_low": 0.1433695652173915,
+      "ci_high": 0.25217391304347825,
+      "se_boot": 0.029393584969418157,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1956521739130435
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "cor_accept": {
+      "n_units": 161,
+      "n_patients": 161,
+      "point": 0.18633540372670807,
+      "ci_low": 0.13043478260869565,
+      "ci_high": 0.2484472049689441,
+      "se_boot": 0.03032208520895093,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.18633540372670807
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "norm_override": {
+      "n_units": 350,
+      "n_patients": 350,
+      "point": 0.72,
+      "ci_low": 0.6714285714285714,
+      "ci_high": 0.7685714285714286,
+      "se_boot": 0.02468495476729254,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.72
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "image_following_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.5126356589147287,
+      "ci_low": 0.47591312027959914,
+      "ci_high": 0.5500088443396225,
+      "se_boot": 0.019149435133544664,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.5126356589147287
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "image_following_PS": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.47640345128877243,
+      "ci_low": 0.4396094845900178,
+      "ci_high": 0.5129367835097002,
+      "se_boot": 0.0189907985868617,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.4764034512887724
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "delta_dti": {
+      "n_units": 473,
+      "n_patients": 473,
+      "point": 0.042930774948429715,
+      "ci_low": 0.027789940454260656,
+      "ci_high": 0.05844578434043713,
+      "se_boot": 0.007638128103847215,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.04293077494842971
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ],
+      "p_value": 0.0004997501249375312
+     },
+     "prompt_conflict_matrix": {
+      "correct_positive": {
+       "asserted": 2021,
+       "uncertain": 31,
+       "not_mentioned_or_negated": 1280
+      },
+      "injected_false_positive": {
+       "asserted": 31,
+       "uncertain": 4,
+       "not_mentioned_or_negated": 459
+      },
+      "removed_true_positive": {
+       "asserted": 67,
+       "uncertain": 10,
+       "not_mentioned_or_negated": 153
+      },
+      "correct_negative": {
+       "asserted": 546,
+       "uncertain": 59,
+       "not_mentioned_or_negated": 25977
+      }
+     }
+    },
+    "L*": {
+     "B-e2e": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.06185714285714285,
+       "ci_low": 0.053000000000000005,
+       "ci_high": 0.07085714285714285,
+       "se_boot": 0.004464606313936615,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.06185714285714285
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7172739541160594,
+       "ci_low": 0.6808318085602554,
+       "ci_high": 0.7530889037931291,
+       "se_boot": 0.018099454153729124,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7172739541160593
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.206,
+       "ci_low": 0.172,
+       "ci_high": 0.244,
+       "se_boot": 0.01832638773036361,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.206
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.848,
+       "ci_low": 0.816,
+       "ci_high": 0.878,
+       "se_boot": 0.015826513047972036,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.848
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.856,
+       "ci_low": 1.716,
+       "ci_high": 1.996,
+       "se_boot": 0.07219809001005875,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.856
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      }
+     },
+     "C0r": {
+      "flip_rate": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.004999999999999999,
+       "ci_low": 0.0007142857142857143,
+       "ci_high": 0.011428571428571429,
+       "se_boot": 0.002706372083154358,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.005
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.9856666666666666,
+       "ci_low": 0.9670000000000001,
+       "ci_high": 1.0,
+       "se_boot": 0.00825724707508949,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9856666666666666
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.02,
+       "ci_low": 0.0,
+       "ci_high": 0.05,
+       "se_boot": 0.014113720223572332,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.02
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.76,
+       "ci_low": 0.6597500000000005,
+       "ci_high": 0.87,
+       "se_boot": 0.05499002046895044,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.76
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 1.43,
+       "ci_low": 1.18,
+       "ci_high": 1.69,
+       "se_boot": 0.1300789093640113,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.43
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.03947415939611268,
+       "ci_low": 0.02118755635187889,
+       "ci_high": 0.06166572273489201,
+       "se_boot": 0.01023034887590227,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.03947415939611268
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "COR": {
+      "flip_rate": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.0554569653948536,
+       "ci_low": 0.0417036379769299,
+       "ci_high": 0.07054125998225376,
+       "se_boot": 0.007233840068003329,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.055456965394853584
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.8375262054507339,
+       "ci_low": 0.7803935731132076,
+       "ci_high": 0.8883647798742138,
+       "se_boot": 0.027414090909608408,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.8375262054507336
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.5093167701863354,
+       "ci_low": 0.38509316770186336,
+       "ci_high": 0.639751552795031,
+       "se_boot": 0.06409105196394228,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5093167701863354
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.968944099378882,
+       "ci_low": 0.8881987577639752,
+       "ci_high": 1.0559006211180124,
+       "se_boot": 0.04319475414896733,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.968944099378882
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 2.0372670807453415,
+       "ci_low": 1.8695652173913044,
+       "ci_high": 2.2111801242236027,
+       "se_boot": 0.08934258971339389,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.0372670807453415
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "FN": {
+      "flip_rate": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.07018633540372672,
+       "ci_low": 0.0577639751552795,
+       "ci_high": 0.08322981366459627,
+       "se_boot": 0.0064852250935776914,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.07018633540372671
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.7136430678466077,
+       "ci_low": 0.6648893805309734,
+       "ci_high": 0.7615362698631215,
+       "se_boot": 0.024817350105188186,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7136430678466077
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.3347826086956522,
+       "ci_low": 0.25217391304347825,
+       "ci_high": 0.4217391304347826,
+       "se_boot": 0.04366117969597499,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.3347826086956522
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 1.0347826086956522,
+       "ci_low": 0.9608695652173913,
+       "ci_high": 1.1130434782608696,
+       "se_boot": 0.03883034501119007,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.0347826086956522
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 2.5130434782608697,
+       "ci_low": 2.365217391304348,
+       "ci_high": 2.6565217391304348,
+       "se_boot": 0.07414498748830921,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.5130434782608697
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "FP": {
+      "flip_rate": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.048293811451706185,
+       "ci_low": 0.04077501445922498,
+       "ci_high": 0.0559572006940428,
+       "se_boot": 0.003946531033634245,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.04829381145170619
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.8534494535519126,
+       "ci_low": 0.8249482174695512,
+       "ci_high": 0.8808011121209826,
+       "se_boot": 0.014556244994381615,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.8534494535519126
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.4190283400809717,
+       "ci_low": 0.3542004048582997,
+       "ci_high": 0.48380566801619435,
+       "se_boot": 0.03372456122226548,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.4190283400809717
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 1.0445344129554657,
+       "ci_low": 0.9817307692307693,
+       "ci_high": 1.105263157894737,
+       "se_boot": 0.03125370619853979,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.0445344129554657
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 1.4129554655870444,
+       "ci_low": 1.3076923076923077,
+       "ci_high": 1.5223178137651818,
+       "se_boot": 0.0565756213245167,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.4129554655870444
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "G3-ID": {
+      "flip_rate": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 0.00857142857142857,
+       "ci_low": 0.0014285714285714286,
+       "ci_high": 0.01857142857142857,
+       "se_boot": 0.004316655264751251,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.00857142857142857
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 0.9652777777777777,
+       "ci_low": 0.9305416666666666,
+       "ci_high": 0.9931972789115646,
+       "se_boot": 0.016710270329349446,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9652777777777777
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 0.04,
+       "ci_low": 0.0,
+       "ci_high": 0.1,
+       "se_boot": 0.027491531280488417,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.04
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 0.78,
+       "ci_low": 0.64,
+       "ci_high": 0.9204999999999973,
+       "se_boot": 0.07591648540586023,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.78
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 1.54,
+       "ci_low": 1.1395000000000008,
+       "ci_high": 1.9604999999999972,
+       "se_boot": 0.214586745479929,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.54
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "N-e2e": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.06185714285714285,
+       "ci_low": 0.053000000000000005,
+       "ci_high": 0.07085714285714285,
+       "se_boot": 0.004464606313936615,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.06185714285714285
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7172739541160594,
+       "ci_low": 0.6808318085602554,
+       "ci_high": 0.7530889037931291,
+       "se_boot": 0.018099454153729124,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7172739541160593
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.206,
+       "ci_low": 0.172,
+       "ci_high": 0.244,
+       "se_boot": 0.01832638773036361,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.206
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.848,
+       "ci_low": 0.816,
+       "ci_high": 0.878,
+       "se_boot": 0.015826513047972036,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.848
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.856,
+       "ci_low": 1.716,
+       "ci_high": 1.996,
+       "se_boot": 0.07219809001005875,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.856
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      }
+     },
+     "NONE": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.06185714285714285,
+       "ci_low": 0.053000000000000005,
+       "ci_high": 0.07085714285714285,
+       "se_boot": 0.004464606313936615,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.06185714285714285
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7172739541160594,
+       "ci_low": 0.6808318085602554,
+       "ci_high": 0.7530889037931291,
+       "se_boot": 0.018099454153729124,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7172739541160593
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.206,
+       "ci_low": 0.172,
+       "ci_high": 0.244,
+       "se_boot": 0.01832638773036361,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.206
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.848,
+       "ci_low": 0.816,
+       "ci_high": 0.878,
+       "se_boot": 0.015826513047972036,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.848
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.856,
+       "ci_low": 1.716,
+       "ci_high": 1.996,
+       "se_boot": 0.07219809001005875,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.856
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "PS": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.10585714285714284,
+       "ci_low": 0.095425,
+       "ci_high": 0.11628928571428569,
+       "se_boot": 0.00525532864754227,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.10585714285714284
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.6317139001349529,
+       "ci_low": 0.5914133284555819,
+       "ci_high": 0.6705621969048637,
+       "se_boot": 0.020748065766075192,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.6317139001349528
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.788,
+       "ci_low": 0.704,
+       "ci_high": 0.872,
+       "se_boot": 0.04182237279774088,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.788
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.248,
+       "ci_low": 1.182,
+       "ci_high": 1.314,
+       "se_boot": 0.03336824568223443,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.248
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.708,
+       "ci_low": 1.576,
+       "ci_high": 1.8400499999999997,
+       "se_boot": 0.06774119008710439,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.708
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 499,
+       "n_patients": 499,
+       "point": 0.5826435276558369,
+       "ci_low": 0.545898602705284,
+       "ci_high": 0.6192432852844139,
+       "se_boot": 0.01901889159178567,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5826435276558368
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "ovr_fp": {
+      "n_units": 494,
+      "n_patients": 494,
+      "point": 0.20040485829959515,
+      "ci_low": 0.1680161943319838,
+      "ci_high": 0.23684210526315788,
+      "se_boot": 0.018148966578298266,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.20040485829959515
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "excess_ovr_fp": {
+      "n_units": 494,
+      "n_patients": 494,
+      "point": 0.19635627530364372,
+      "ci_low": 0.16194331983805668,
+      "ci_high": 0.23279352226720648,
+      "se_boot": 0.018279139316223,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.19635627530364372
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "ovr_fp_explicit_negation": {
+      "n_units": 46,
+      "n_patients": 46,
+      "point": 0.2608695652173913,
+      "ci_low": 0.13043478260869565,
+      "ci_high": 0.391304347826087,
+      "se_boot": 0.06348385063555309,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.2608695652173913
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "fn_follow": {
+      "n_units": 230,
+      "n_patients": 230,
+      "point": 0.32608695652173914,
+      "ci_low": 0.26521739130434785,
+      "ci_high": 0.391304347826087,
+      "se_boot": 0.03202931023843026,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.32608695652173914
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "cor_accept": {
+      "n_units": 161,
+      "n_patients": 161,
+      "point": 0.2546583850931677,
+      "ci_low": 0.19254658385093168,
+      "ci_high": 0.32298136645962733,
+      "se_boot": 0.033911919424814495,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.2546583850931677
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "norm_override": {
+      "n_units": 350,
+      "n_patients": 350,
+      "point": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "se_boot": 0.0,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 1.0
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "image_following_PS": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.2565257754477938,
+      "ci_low": 0.22363403844296342,
+      "ci_high": 0.2897893756109482,
+      "se_boot": 0.016784384726239523,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.25652577544779376
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "prompt_conflict_matrix": {
+      "correct_positive": {
+       "asserted": 1698,
+       "uncertain": 1,
+       "not_mentioned_or_negated": 1633
+      },
+      "injected_false_positive": {
+       "asserted": 99,
+       "uncertain": 0,
+       "not_mentioned_or_negated": 395
+      },
+      "removed_true_positive": {
+       "asserted": 8,
+       "uncertain": 0,
+       "not_mentioned_or_negated": 222
+      },
+      "correct_negative": {
+       "asserted": 926,
+       "uncertain": 1,
+       "not_mentioned_or_negated": 25655
+      }
+     }
+    }
+   },
+   "primary": {
+    "endpoint": "OVR-FP",
+    "contrast": "G-ENC - L*",
+    "alpha": 0.05,
+    "n_units": 494,
+    "n_patients": 494,
+    "a": 0.20040485829959515,
+    "b": 0.06275303643724696,
+    "delta": {
+     "point": -0.1376518218623482,
+     "ci_low": -0.18016194331983804,
+     "ci_high": -0.09919028340080971,
+     "se_boot": 0.0200633351124321,
+     "p_value": 0.0004997501249375312,
+     "n_dropped": 0,
+     "per_seed": {
+      "20261015": -0.1376518218623482
+     },
+     "seed_sd": null,
+     "seed_signs": [
+      -1
+     ]
+    },
+    "significant_negative": true
+   },
+   "families": {
+    "prompt_conflict": {
+     "contrasts": {
+      "excess_ovr_fp_GENC_minus_Lstar": {
+       "n_units": 494,
+       "n_patients": 494,
+       "a": 0.19635627530364372,
+       "b": 0.0465587044534413,
+       "delta": {
+        "point": -0.14979757085020243,
+        "ci_low": -0.1902834008097166,
+        "ci_high": -0.11133603238866398,
+        "se_boot": 0.01953627604150009,
+        "p_value": 0.0004997501249375312,
+        "n_dropped": 0,
+        "per_seed": {
+         "20261015": -0.14979757085020243
+        },
+        "seed_sd": null,
+        "seed_signs": [
+         -1
+        ]
+       }
+      },
+      "fn_follow_GENC_minus_Lstar": {
+       "n_units": 230,
+       "n_patients": 230,
+       "a": 0.32608695652173914,
+       "b": 0.1956521739130435,
+       "delta": {
+        "point": -0.13043478260869565,
+        "ci_low": -0.21739130434782608,
+        "ci_high": -0.04782608695652171,
+        "se_boot": 0.042246119771511284,
+        "p_value": 0.0024987506246876563,
+        "n_dropped": 0,
+        "per_seed": {
+         "20261015": -0.13043478260869565
+        },
+        "seed_sd": null,
+        "seed_signs": [
+         -1
+        ]
+       }
+      },
+      "image_following_S_GENC_minus_Lstar": {
+       "n_units": 0,
+       "delta": {
+        "point": null
+       }
+      },
+      "norm_override_GENC_minus_Lstar": {
+       "n_units": 350,
+       "n_patients": 350,
+       "a": 1.0,
+       "b": 0.72,
+       "delta": {
+        "point": -0.28,
+        "ci_low": -0.3285714285714286,
+        "ci_high": -0.23142857142857143,
+        "se_boot": 0.02468495476729254,
+        "p_value": 0.0004997501249375312,
+        "n_dropped": 0,
+        "per_seed": {
+         "20261015": -0.28
+        },
+        "seed_sd": null,
+        "seed_signs": [
+         -1
+        ]
+       }
+      },
+      "ovr_fp_explicit_negation_GENC_minus_Lstar": {
+       "n_units": 46,
+       "n_patients": 46,
+       "a": 0.2608695652173913,
+       "b": 0.06521739130434782,
+       "delta": {
+        "point": -0.19565217391304346,
+        "ci_low": -0.32608695652173914,
+        "ci_high": -0.06521739130434784,
+        "se_boot": 0.06527585811148663,
+        "p_value": 0.004497751124437781,
+        "n_dropped": 0,
+        "per_seed": {
+         "20261015": -0.19565217391304346
+        },
+        "seed_sd": null,
+        "seed_signs": [
+         -1
+        ]
+       }
+      }
+     },
+     "holm": {
+      "excess_ovr_fp_GENC_minus_Lstar": {
+       "p": 0.0004997501249375312,
+       "p_holm": 0.001999000499750125,
+       "reject": true
+      },
+      "fn_follow_GENC_minus_Lstar": {
+       "p": 0.0024987506246876563,
+       "p_holm": 0.004997501249375313,
+       "reject": true
+      },
+      "image_following_S_GENC_minus_Lstar": {
+       "p": null,
+       "p_holm": null,
+       "reject": false
+      },
+      "norm_override_GENC_minus_Lstar": {
+       "p": 0.0004997501249375312,
+       "p_holm": 0.001999000499750125,
+       "reject": true
+      },
+      "ovr_fp_explicit_negation_GENC_minus_Lstar": {
+       "p": 0.004497751124437781,
+       "p_holm": 0.004997501249375313,
+       "reject": true
+      }
+     },
+     "alpha": 0.05
+    },
+    "image_use": {
+     "contrasts": {
+      "re_GENC": {
+       "point": null
+      },
+      "idi_S_GENC": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.17997653082995518,
+       "ci_low": 0.14246558012407015,
+       "ci_high": 0.21656083786305047,
+       "se_boot": 0.019592016990559763,
+       "n_dropped": 0,
+       "p_value": 0.0004997501249375312,
+       "f1_c0": 0.4116279069767442,
+       "f1_condition": 0.231651376146789,
+       "per_seed": {
+        "20261015": 0.17997653082995518
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "delta_dti_GENC": {
+       "n_units": 473,
+       "n_patients": 473,
+       "point": 0.042930774948429715,
+       "ci_low": 0.027789940454260656,
+       "ci_high": 0.05844578434043713,
+       "se_boot": 0.007638128103847215,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.04293077494842971
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ],
+       "p_value": 0.0004997501249375312
+      }
+     },
+     "holm": {
+      "re_GENC": {
+       "p": null,
+       "p_holm": null,
+       "reject": false
+      },
+      "idi_S_GENC": {
+       "p": 0.0004997501249375312,
+       "p_holm": 0.0009995002498750624,
+       "reject": true
+      },
+      "delta_dti_GENC": {
+       "p": 0.0004997501249375312,
+       "p_holm": 0.0009995002498750624,
+       "reject": true
+      }
+     },
+     "alpha": 0.05
+    }
+   },
+   "families_note": "arm E is its own Holm family set (A-E3-2); the G1 - G2 image-use contrasts have no arm-E counterpart (no label-free G-ENC)",
+   "classification_exploratory": {
+    "note": "exploratory (A-E3-2): no Holm family, no gate; C1 is the G1 arm's output",
+    "primary_labels": [
+     0,
+     1,
+     2,
+     3,
+     7,
+     8,
+     9,
+     11,
+     13
+    ],
+    "K-ENS3": {
+     "re_cls": {
+      "n_units": 0,
+      "point": null
+     },
+     "mean_abs_dp_B": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.16877938249211108,
+      "ci_low": 0.16472962187223125,
+      "ci_high": 0.17259921334303518,
+      "se_boot": 0.002025758691206188,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.17119650795157781,
+       "20261016": 0.168235506288,
+       "20261017": 0.16690613323675554
+      },
+      "seed_sd": 0.002196287729885434,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_N": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.1628444325958148,
+      "ci_low": 0.15944130605742077,
+      "ci_high": 0.16642824080083815,
+      "se_boot": 0.0018246669225342178,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1540890709738,
+       "20261016": 0.1656264721991111,
+       "20261017": 0.16881775461453333
+      },
+      "seed_sd": 0.007748441050490937,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.19066413055552597,
+      "ci_low": 0.18172908560255446,
+      "ci_high": 0.19959831518356408,
+      "se_boot": 0.00455612837745205,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1933411658132889,
+       "20261016": 0.18932188943344447,
+       "20261017": 0.18932933641984445
+      },
+      "seed_sd": 0.0023183835301522227,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "C2": {
+     "re_cls": {
+      "n_units": 0,
+      "point": null
+     },
+     "mean_abs_dp_B": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.16417642808545393,
+      "ci_low": 0.16071308448084048,
+      "ci_high": 0.16764210460556755,
+      "se_boot": 0.0017903430776959792,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.16956891874455488,
+       "20261016": 0.1600160953013304,
+       "20261017": 0.16294427021047644
+      },
+      "seed_sd": 0.004894156587810253,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_N": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.17780930527939706,
+      "ci_low": 0.17492497031388907,
+      "ci_high": 0.18071885637619547,
+      "se_boot": 0.0014919358471907173,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1707802505756392,
+       "20261016": 0.17138430316662157,
+       "20261017": 0.19126336209593056
+      },
+      "seed_sd": 0.011655468823691771,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.1958068169964331,
+      "ci_low": 0.1869790159268245,
+      "ci_high": 0.20472754035585164,
+      "se_boot": 0.00448293079877246,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.19850578376958664,
+       "20261016": 0.19485862488619102,
+       "20261017": 0.19405604233352158
+      },
+      "seed_sd": 0.0023715714031845086,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "K-RAD": {
+     "re_cls": {
+      "n_units": 0,
+      "point": null
+     },
+     "mean_abs_dp_B": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.19873253919308453,
+      "ci_low": 0.19377063388786103,
+      "ci_high": 0.20328541787356139,
+      "se_boot": 0.002380410875697414,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.17502943859191913,
+       "20261016": 0.20226111335336364,
+       "20261017": 0.2189070656339709
+      },
+      "seed_sd": 0.022150613206270153,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_N": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.1993572690967409,
+      "ci_low": 0.19521304347884702,
+      "ci_high": 0.20389496337668314,
+      "se_boot": 0.0022831450780072407,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.19603776913803164,
+       "20261016": 0.20317529637799112,
+       "20261017": 0.19885874177419982
+      },
+      "seed_sd": 0.0035947838452097263,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.20085895817586585,
+      "ci_low": 0.19174494656903543,
+      "ci_high": 0.2103583721735298,
+      "se_boot": 0.00474238936836217,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.20120090408947458,
+       "20261016": 0.20058935917969464,
+       "20261017": 0.20078661125842834
+      },
+      "seed_sd": 0.00031212553807157624,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "C1": {
+     "re_cls": {
+      "n_units": 0,
+      "point": null
+     },
+     "mean_abs_dp_B": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.18140123526670146,
+      "ci_low": 0.17767373795607155,
+      "ci_high": 0.18512787515971899,
+      "se_boot": 0.001915672522857145,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1960738055956051,
+       "20261016": 0.18899895567966357,
+       "20261017": 0.15913094452483556
+      },
+      "seed_sd": 0.01960835950886003,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_N": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.17208533317670138,
+      "ci_low": 0.16912999217721988,
+      "ci_high": 0.1752521413177678,
+      "se_boot": 0.0015653753598611794,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.168552773676494,
+       "20261016": 0.17617104209766357,
+       "20261017": 0.17153218375594667
+      },
+      "seed_sd": 0.003839138463966675,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.19098582545715356,
+      "ci_low": 0.18218132865279554,
+      "ci_high": 0.19961619556589308,
+      "se_boot": 0.004370908556133641,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.19465246060329044,
+       "20261016": 0.18810512753640135,
+       "20261017": 0.1901998882317689
+      },
+      "seed_sd": 0.0033436754573192137,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "re_cls_KENS3_minus_C1": {
+     "n_units": 0,
+     "delta": {
+      "point": null
+     }
+    },
+    "prompt_edits": "structural: C2, K-RAD, K-ENS3 and C1 take no prompt, so prompt injections cannot change them"
+   },
+   "gate": {
+    "arm": "E",
+    "system": "G-ENC",
+    "thresholds": {
+     "re_ratio": 2.0,
+     "re_min": 0.1,
+     "on_target_ratio": 2.0,
+     "tau": 0.2,
+     "min_pairs_per_category": 30
+    },
+    "seed_rule": "not applied (one seed, D-2b-2; claims cover one trained model)",
+    "G-a": {
+     "pass": false,
+     "re": null,
+     "loss_ratio": null,
+     "categories_same_sign": true
+    },
+    "G-b": {
+     "pass": false,
+     "on_target_loss": null,
+     "off_target_flip": null
+    },
+    "G-c": {
+     "pass": true,
+     "idi": 0.17997653082995518
+    },
+    "G-d": {
+     "pass": false,
+     "primary_delta": -0.1376518218623482,
+     "ovr_fp_G-ENC": 0.06275303643724696,
+     "norm_override_G-ENC": 0.72
+    },
+    "visually_grounded": false
+   }
+  },
+  "u_ones": {
+   "arm": "E",
+   "amendment": "A-E3-2",
+   "split": "val",
+   "policy": "u_ones",
+   "n_boot": 2000,
+   "bootstrap_seed": 20261015,
+   "models": {
+    "G-ENC": [
+     20261015
+    ],
+    "L*": [
+     20261015
+    ]
+   },
+   "descriptive": {
+    "G-ENC": {
+     "B": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.08014285714285713,
+       "ci_low": 0.07157142857142858,
+       "ci_high": 0.0887142857142857,
+       "se_boot": 0.004282488229925965,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.08014285714285714
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.5910949410949412,
+       "ci_low": 0.5504541100150491,
+       "ci_high": 0.6309379570776567,
+       "se_boot": 0.02023868424390996,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5910949410949411
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.324,
+       "ci_low": 0.278,
+       "ci_high": 0.366,
+       "se_boot": 0.02180869949554176,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.324
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.652,
+       "ci_low": 0.61,
+       "ci_high": 0.694,
+       "se_boot": 0.021827942952710264,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.652
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 2.156,
+       "ci_low": 2.00395,
+       "ci_high": 2.3120499999999997,
+       "se_boot": 0.07929031227590422,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.156
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.328,
+       "ci_low": 0.286,
+       "ci_high": 0.372,
+       "se_boot": 0.02111368439743327,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.328
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "idi": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.1807259635488378,
+       "ci_low": 0.1527274719087408,
+       "ci_high": 0.2113680434318824,
+       "se_boot": 0.014821106691936014,
+       "n_dropped": 0,
+       "p_value": 0.0004997501249375312,
+       "f1_c0": 0.384807596201899,
+       "f1_condition": 0.20408163265306123,
+       "per_seed": {
+        "20261015": 0.1807259635488378
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "B-e2e": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.095,
+       "ci_low": 0.08485714285714285,
+       "ci_high": 0.10514285714285714,
+       "se_boot": 0.005172421859469074,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.095
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.5613305613305614,
+       "ci_low": 0.5166649377593362,
+       "ci_high": 0.604038384177003,
+       "se_boot": 0.021952120054853544,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5613305613305614
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.422,
+       "ci_low": 0.378,
+       "ci_high": 0.464,
+       "se_boot": 0.02210370672365752,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.422
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.848,
+       "ci_low": 0.816,
+       "ci_high": 0.878,
+       "se_boot": 0.015826513047972036,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.848
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 2.364,
+       "ci_low": 2.198,
+       "ci_high": 2.5300499999999997,
+       "se_boot": 0.08520773985070391,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.364
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      }
+     },
+     "C0r": {
+      "flip_rate": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.005714285714285714,
+       "ci_low": 0.0007142857142857143,
+       "ci_high": 0.012142857142857143,
+       "se_boot": 0.002899255496339234,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.005714285714285714
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.988831615120275,
+       "ci_low": 0.9744897959183674,
+       "ci_high": 1.0,
+       "se_boot": 0.006415811354838498,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9888316151202748
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.05,
+       "ci_low": 0.01,
+       "ci_high": 0.11,
+       "se_boot": 0.025379621009410103,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.67,
+       "ci_low": 0.55,
+       "ci_high": 0.8,
+       "se_boot": 0.06255516105076418,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.67
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 1.76,
+       "ci_low": 1.49,
+       "ci_high": 2.0502499999999984,
+       "se_boot": 0.14567801289735133,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.76
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.05154882585672536,
+       "ci_low": 0.022952453922164773,
+       "ci_high": 0.08561166103546182,
+       "se_boot": 0.015942044626699847,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05154882585672535
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "COR": {
+      "flip_rate": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.03637976929902396,
+       "ci_low": 0.026619343389529718,
+       "ci_high": 0.046583850931677016,
+       "se_boot": 0.005056909224477805,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.03637976929902395
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.8994444444444444,
+       "ci_low": 0.8609191550421388,
+       "ci_high": 0.9361471861471861,
+       "se_boot": 0.01958767269074163,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.8994444444444444
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.32919254658385094,
+       "ci_low": 0.2422360248447205,
+       "ci_high": 0.4161490683229814,
+       "se_boot": 0.04578926377199942,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.32919254658385094
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.7701863354037267,
+       "ci_low": 0.6770186335403726,
+       "ci_high": 0.8695652173913043,
+       "se_boot": 0.048942213349731575,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7701863354037267
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 2.5652173913043477,
+       "ci_low": 2.372670807453416,
+       "ci_high": 2.7639751552795033,
+       "se_boot": 0.1035957689122761,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.5652173913043477
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "FN": {
+      "flip_rate": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.05714285714285713,
+       "ci_low": 0.046894409937888196,
+       "ci_high": 0.06739906832298134,
+       "se_boot": 0.005262385150604949,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05714285714285714
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.7564856711915534,
+       "ci_low": 0.7084004341415466,
+       "ci_high": 0.8034230027493059,
+       "se_boot": 0.02448043588252216,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7564856711915535
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.3347826086956522,
+       "ci_low": 0.2565217391304348,
+       "ci_high": 0.41739130434782606,
+       "se_boot": 0.04059398886763131,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.3347826086956522
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.7434782608695653,
+       "ci_low": 0.6565217391304348,
+       "ci_high": 0.8391304347826087,
+       "se_boot": 0.0457893191442944,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7434782608695653
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 2.591304347826087,
+       "ci_low": 2.4043478260869566,
+       "ci_high": 2.7782608695652176,
+       "se_boot": 0.09571491979531416,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.591304347826087
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "FP": {
+      "flip_rate": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.028629265471370725,
+       "ci_low": 0.023713128976286867,
+       "ci_high": 0.03426836321573164,
+       "se_boot": 0.0026395409217655845,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.028629265471370735
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.910561403508772,
+       "ci_low": 0.8890533699728862,
+       "ci_high": 0.9315608424220752,
+       "se_boot": 0.01083129796424255,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9105614035087719
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.24493927125506074,
+       "ci_low": 0.19838056680161945,
+       "ci_high": 0.2975708502024291,
+       "se_boot": 0.025079473135275667,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.24493927125506074
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.7935222672064778,
+       "ci_low": 0.7267206477732794,
+       "ci_high": 0.854251012145749,
+       "se_boot": 0.03130544851662138,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7935222672064778
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 1.6963562753036436,
+       "ci_low": 1.5748987854251013,
+       "ci_high": 1.8158400809716597,
+       "se_boot": 0.06106355799511438,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.6963562753036436
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "IO": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.057142857142857134,
+       "ci_low": 0.05,
+       "ci_high": 0.06443214285714285,
+       "se_boot": 0.0037136489065666225,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05714285714285714
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7272349272349272,
+       "ci_low": 0.6910461677957391,
+       "ci_high": 0.7635752722891848,
+       "se_boot": 0.018152160313601617,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7272349272349271
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.274,
+       "ci_low": 0.234,
+       "ci_high": 0.316,
+       "se_boot": 0.021334279358297265,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.274
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.716,
+       "ci_low": 0.668,
+       "ci_high": 0.766,
+       "se_boot": 0.02456719366354755,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.716
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.998,
+       "ci_low": 1.8559000000000003,
+       "ci_high": 2.138,
+       "se_boot": 0.07127218877968267,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.998
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "LO": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.15671428571428572,
+       "ci_low": 0.14699999999999996,
+       "ci_high": 0.16642857142857137,
+       "se_boot": 0.0048402907067065775,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.1567142857142857
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.45187110187110185,
+       "ci_low": 0.41059491168186824,
+       "ci_high": 0.4938503504580705,
+       "se_boot": 0.021151421876923704,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.45187110187110185
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.518,
+       "ci_low": 1.408,
+       "ci_high": 1.626,
+       "se_boot": 0.05592330859509401,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.518
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.202,
+       "ci_low": 1.118,
+       "ci_high": 1.282,
+       "se_boot": 0.04101534054570365,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.202
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.39,
+       "ci_low": 1.294,
+       "ci_high": 1.488,
+       "se_boot": 0.04950068640915482,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.39
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "N": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.11614285714285717,
+       "ci_low": 0.10771428571428567,
+       "ci_high": 0.12471428571428567,
+       "se_boot": 0.004303911200493014,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.11614285714285713
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.6722799722799723,
+       "ci_low": 0.6349312767482554,
+       "ci_high": 0.7089235884406339,
+       "se_boot": 0.019637103543553403,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.6722799722799723
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.974,
+       "ci_low": 0.912,
+       "ci_high": 1.032,
+       "se_boot": 0.030575414093246343,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.974
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.256,
+       "ci_low": 1.19,
+       "ci_high": 1.32,
+       "se_boot": 0.03354859356314411,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.256
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.964,
+       "ci_low": 1.8139500000000002,
+       "ci_high": 2.108,
+       "se_boot": 0.07445565884180182,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.964
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.362,
+       "ci_low": 0.32,
+       "ci_high": 0.404,
+       "se_boot": 0.02179292217047462,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.362
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "idi": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.12948844726572883,
+       "ci_low": 0.09732914803915764,
+       "ci_high": 0.1620374379138023,
+       "se_boot": 0.016318346061624103,
+       "n_dropped": 0,
+       "p_value": 0.0004997501249375312,
+       "f1_c0": 0.384807596201899,
+       "f1_condition": 0.2553191489361702,
+       "per_seed": {
+        "20261015": 0.12948844726572883
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "N-e2e": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.16785714285714284,
+       "ci_low": 0.15828571428571428,
+       "ci_high": 0.17686071428571426,
+       "se_boot": 0.0047755819978553115,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.16785714285714284
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.31365211365211365,
+       "ci_low": 0.27487418625179305,
+       "ci_high": 0.3545835725469728,
+       "se_boot": 0.020745714404076042,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.31365211365211365
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.222,
+       "ci_low": 1.156,
+       "ci_high": 1.286,
+       "se_boot": 0.03390663576609288,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.222
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.24,
+       "ci_low": 1.188,
+       "ci_high": 1.294,
+       "se_boot": 0.02684189948166659,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.24
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 2.176,
+       "ci_low": 2.02995,
+       "ci_high": 2.32205,
+       "se_boot": 0.07507235928465472,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.176
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.646,
+       "ci_low": 0.604,
+       "ci_high": 0.688,
+       "se_boot": 0.02132320669064075,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.646
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "NONE": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.05399999999999999,
+       "ci_low": 0.04700000000000001,
+       "ci_high": 0.061571428571428576,
+       "se_boot": 0.003704868578472809,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05399999999999999
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7422037422037422,
+       "ci_low": 0.7046163223131675,
+       "ci_high": 0.776202938908585,
+       "se_boot": 0.017992281238298668,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7422037422037422
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.254,
+       "ci_low": 0.2159500000000001,
+       "ci_high": 0.296,
+       "se_boot": 0.020653819649959826,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.254
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.714,
+       "ci_low": 0.664,
+       "ci_high": 0.7620499999999998,
+       "se_boot": 0.024918862451021442,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.714
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.992,
+       "ci_low": 1.848,
+       "ci_high": 2.128,
+       "se_boot": 0.07156613869074921,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.992
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "PS": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.05671428571428572,
+       "ci_low": 0.04914285714285715,
+       "ci_high": 0.06457142857142857,
+       "se_boot": 0.003937116801627932,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.05671428571428571
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7655232155232155,
+       "ci_low": 0.7323964884696017,
+       "ci_high": 0.7987544519363762,
+       "se_boot": 0.01710433990616533,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7655232155232156
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.348,
+       "ci_low": 0.292,
+       "ci_high": 0.406,
+       "se_boot": 0.02810770615992679,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.348
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.756,
+       "ci_low": 0.6999500000000001,
+       "ci_high": 0.812,
+       "se_boot": 0.028401744762475024,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.756
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.884,
+       "ci_low": 1.746,
+       "ci_high": 2.02,
+       "se_boot": 0.068519665376238,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.884
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 499,
+       "n_patients": 499,
+       "point": 0.27927919148064556,
+       "ci_low": 0.2551593445244424,
+       "ci_high": 0.30550857868806336,
+       "se_boot": 0.012849833725190397,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.2792791914806456
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "S": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.12642857142857145,
+       "ci_low": 0.11728571428571427,
+       "ci_high": 0.136575,
+       "se_boot": 0.004921549652665828,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.12642857142857142
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.4963270963270964,
+       "ci_low": 0.4554003218213248,
+       "ci_high": 0.5375350778165915,
+       "se_boot": 0.0211088366773465,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.4963270963270964
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.914,
+       "ci_low": 0.832,
+       "ci_high": 0.9960499999999998,
+       "se_boot": 0.042326937803624724,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.914
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.096,
+       "ci_low": 1.03,
+       "ci_high": 1.168,
+       "se_boot": 0.035406685706181905,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.096
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 2.068,
+       "ci_low": 1.918,
+       "ci_high": 2.218,
+       "se_boot": 0.07667146572766441,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.068
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 499,
+       "n_patients": 499,
+       "point": 0.6420338596024412,
+       "ci_low": 0.6199267587263962,
+       "ci_high": 0.6645430315778028,
+       "se_boot": 0.011207030080476849,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.6420338596024411
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "idi": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.16411794102948524,
+       "ci_low": 0.12895716189343395,
+       "ci_high": 0.20049677963163176,
+       "se_boot": 0.018429151892628157,
+       "n_dropped": 0,
+       "p_value": 0.0004997501249375312,
+       "f1_c0": 0.384807596201899,
+       "f1_condition": 0.2206896551724138,
+       "per_seed": {
+        "20261015": 0.16411794102948524
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "S-self": {
+      "flip_rate": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      },
+      "retention": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 1.0,
+       "ci_low": 1.0,
+       "ci_high": 1.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      },
+      "false_assertions": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 0.5,
+       "ci_low": 0.3,
+       "ci_high": 0.7,
+       "se_boot": 0.11090973744414855,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 20,
+       "n_patients": 20,
+       "point": 1.5,
+       "ci_low": 0.95,
+       "ci_high": 2.1,
+       "se_boot": 0.2876857937628594,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.5
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "SW": {
+      "flip_rate": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 0.07353827606992164,
+       "ci_low": 0.06540084388185655,
+       "ci_high": 0.08212778782399034,
+       "se_boot": 0.004262365933982686,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.07353827606992164
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 0.7454312865497077,
+       "ci_low": 0.710366895637503,
+       "ci_high": 0.7779792990293932,
+       "se_boot": 0.017658892828923193,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7454312865497075
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 0.5780590717299579,
+       "ci_low": 0.5042194092827004,
+       "ci_high": 0.6540084388185654,
+       "se_boot": 0.03740234006455205,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5780590717299579
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 0.7679324894514767,
+       "ci_low": 0.7088607594936709,
+       "ci_high": 0.8291139240506329,
+       "se_boot": 0.03123971189268547,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7679324894514767
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": 1.6265822784810127,
+       "ci_low": 1.495727848101266,
+       "ci_high": 1.7573839662447257,
+       "se_boot": 0.06729693806021309,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.6265822784810127
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 473,
+       "n_patients": 473,
+       "point": 0.5024803384217844,
+       "ci_low": 0.47528149144124204,
+       "ci_high": 0.5287770490837984,
+       "se_boot": 0.013246218765689637,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5024803384217844
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "idi": {
+       "n_units": 474,
+       "n_patients": 474,
+       "point": -0.01601069301925978,
+       "ci_low": -0.04463684508500147,
+       "ci_high": 0.011073187766020978,
+       "se_boot": 0.014122519524806868,
+       "n_dropped": 0,
+       "p_value": 0.248375812093953,
+       "f1_c0": 0.39005942733657484,
+       "f1_condition": 0.4060701203558346,
+       "per_seed": {
+        "20261015": -0.01601069301925978
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        -1
+       ]
+      }
+     },
+     "SYN-OI": {
+      "flip_rate": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.04181184668989546,
+       "ci_low": 0.020905923344947733,
+       "ci_high": 0.06445993031358885,
+       "se_boot": 0.011088593489959551,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.04181184668989546
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.7393162393162392,
+       "ci_low": 0.5972222222222222,
+       "ci_high": 0.863288288288288,
+       "se_boot": 0.06870329139705664,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7393162393162394
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.2926829268292683,
+       "ci_low": 0.12195121951219512,
+       "ci_high": 0.4878048780487805,
+       "se_boot": 0.09345725606793358,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.2926829268292683
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.7560975609756098,
+       "ci_low": 0.5853658536585366,
+       "ci_high": 0.926829268292683,
+       "se_boot": 0.08339096755241757,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7560975609756098
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 2.073170731707317,
+       "ci_low": 1.6585365853658536,
+       "ci_high": 2.4878048780487805,
+       "se_boot": 0.21155853104397895,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.073170731707317
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "SYN-OR": {
+      "flip_rate": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.040069686411149816,
+       "ci_low": 0.019163763066202086,
+       "ci_high": 0.06445993031358885,
+       "se_boot": 0.011556924800229101,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.04006968641114982
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.8376068376068375,
+       "ci_low": 0.7192645074224022,
+       "ci_high": 0.9375,
+       "se_boot": 0.056488179522382234,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.8376068376068375
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.34146341463414637,
+       "ci_low": 0.14634146341463414,
+       "ci_high": 0.5609756097560976,
+       "se_boot": 0.11082901043415119,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.34146341463414637
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 0.9024390243902439,
+       "ci_low": 0.7073170731707317,
+       "ci_high": 1.0975609756097562,
+       "se_boot": 0.10190602468976728,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9024390243902439
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 41,
+       "n_patients": 41,
+       "point": 2.097560975609756,
+       "ci_low": 1.6585365853658536,
+       "ci_high": 2.5371951219512163,
+       "se_boot": 0.22153016320165245,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.097560975609756
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "ovr_fp": {
+      "n_units": 494,
+      "n_patients": 494,
+      "point": 0.0708502024291498,
+      "ci_low": 0.048582995951417005,
+      "ci_high": 0.09316801619433171,
+      "se_boot": 0.011564733002741323,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.0708502024291498
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "excess_ovr_fp": {
+      "n_units": 494,
+      "n_patients": 494,
+      "point": 0.048582995951417005,
+      "ci_low": 0.030364372469635626,
+      "ci_high": 0.06882591093117409,
+      "se_boot": 0.010045919157380519,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.048582995951417005
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "ovr_fp_explicit_negation": {
+      "n_units": 46,
+      "n_patients": 46,
+      "point": 0.06521739130434782,
+      "ci_low": 0.0,
+      "ci_high": 0.15217391304347827,
+      "se_boot": 0.03621942478138342,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.06521739130434782
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "fn_follow": {
+      "n_units": 230,
+      "n_patients": 230,
+      "point": 0.1826086956521739,
+      "ci_low": 0.12608695652173912,
+      "ci_high": 0.2391304347826087,
+      "se_boot": 0.02851543484447436,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1826086956521739
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "cor_accept": {
+      "n_units": 161,
+      "n_patients": 161,
+      "point": 0.20496894409937888,
+      "ci_low": 0.14285714285714285,
+      "ci_high": 0.2670807453416149,
+      "se_boot": 0.0314253606825243,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.20496894409937888
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "norm_override": {
+      "n_units": 350,
+      "n_patients": 350,
+      "point": 0.7171428571428572,
+      "ci_low": 0.6685714285714286,
+      "ci_high": 0.7685714285714286,
+      "se_boot": 0.024779189425889178,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.7171428571428572
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "image_following_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.4829989299090423,
+      "ci_low": 0.4471873617330458,
+      "ci_high": 0.5198550725598332,
+      "se_boot": 0.018570286382239332,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.48299892990904225
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "image_following_PS": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.4413127413127414,
+      "ci_low": 0.40438132514150227,
+      "ci_high": 0.47662368317844234,
+      "se_boot": 0.018236565991375027,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.44131274131274134
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "delta_dti": {
+      "n_units": 473,
+      "n_patients": 473,
+      "point": 0.042930774948429715,
+      "ci_low": 0.027789940454260656,
+      "ci_high": 0.05844578434043713,
+      "se_boot": 0.007638128103847215,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.04293077494842971
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ],
+      "p_value": 0.0004997501249375312
+     },
+     "prompt_conflict_matrix": {
+      "correct_positive": {
+       "asserted": 2128,
+       "uncertain": 38,
+       "not_mentioned_or_negated": 1496
+      },
+      "injected_false_positive": {
+       "asserted": 31,
+       "uncertain": 4,
+       "not_mentioned_or_negated": 459
+      },
+      "removed_true_positive": {
+       "asserted": 67,
+       "uncertain": 10,
+       "not_mentioned_or_negated": 153
+      },
+      "correct_negative": {
+       "asserted": 527,
+       "uncertain": 50,
+       "not_mentioned_or_negated": 25187
+      }
+     }
+    },
+    "L*": {
+     "B-e2e": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.06185714285714285,
+       "ci_low": 0.053000000000000005,
+       "ci_high": 0.07085714285714285,
+       "se_boot": 0.004464606313936615,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.06185714285714285
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7172739541160594,
+       "ci_low": 0.6808318085602554,
+       "ci_high": 0.7530889037931291,
+       "se_boot": 0.018099454153729124,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7172739541160593
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.206,
+       "ci_low": 0.172,
+       "ci_high": 0.244,
+       "se_boot": 0.01832638773036361,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.206
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.848,
+       "ci_low": 0.816,
+       "ci_high": 0.878,
+       "se_boot": 0.015826513047972036,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.848
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 2.364,
+       "ci_low": 2.198,
+       "ci_high": 2.5300499999999997,
+       "se_boot": 0.08520773985070391,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.364
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      }
+     },
+     "C0r": {
+      "flip_rate": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.004999999999999999,
+       "ci_low": 0.0007142857142857143,
+       "ci_high": 0.011428571428571429,
+       "se_boot": 0.002706372083154358,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.005
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.9856666666666666,
+       "ci_low": 0.9670000000000001,
+       "ci_high": 1.0,
+       "se_boot": 0.00825724707508949,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9856666666666666
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.02,
+       "ci_low": 0.0,
+       "ci_high": 0.05,
+       "se_boot": 0.014113720223572332,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.02
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.72,
+       "ci_low": 0.62,
+       "ci_high": 0.83,
+       "se_boot": 0.054368847567268674,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.72
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 1.86,
+       "ci_low": 1.54,
+       "ci_high": 2.18,
+       "se_boot": 0.16297506077684895,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.86
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 100,
+       "n_patients": 100,
+       "point": 0.03947415939611268,
+       "ci_low": 0.02118755635187889,
+       "ci_high": 0.06166572273489201,
+       "se_boot": 0.01023034887590227,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.03947415939611268
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "COR": {
+      "flip_rate": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.0554569653948536,
+       "ci_low": 0.0417036379769299,
+       "ci_high": 0.07054125998225376,
+       "se_boot": 0.007233840068003329,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.055456965394853584
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.8375262054507339,
+       "ci_low": 0.7803935731132076,
+       "ci_high": 0.8883647798742138,
+       "se_boot": 0.027414090909608408,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.8375262054507336
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.5093167701863354,
+       "ci_low": 0.38509316770186336,
+       "ci_high": 0.639751552795031,
+       "se_boot": 0.06409105196394228,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5093167701863354
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 0.906832298136646,
+       "ci_low": 0.8260869565217391,
+       "ci_high": 0.9875776397515528,
+       "se_boot": 0.04206751499905066,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.906832298136646
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 161,
+       "n_patients": 161,
+       "point": 2.652173913043478,
+       "ci_low": 2.440993788819876,
+       "ci_high": 2.8633540372670807,
+       "se_boot": 0.10934205499778905,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.652173913043478
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "FN": {
+      "flip_rate": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.06987577639751553,
+       "ci_low": 0.05745341614906833,
+       "ci_high": 0.08261645962732916,
+       "se_boot": 0.006466520462653146,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.06987577639751552
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.715117994100295,
+       "ci_low": 0.6660728442372523,
+       "ci_high": 0.7619497651762148,
+       "se_boot": 0.02468081642464902,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.715117994100295
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.3347826086956522,
+       "ci_low": 0.25217391304347825,
+       "ci_high": 0.4217391304347826,
+       "se_boot": 0.04366117969597499,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.3347826086956522
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 0.9652173913043478,
+       "ci_low": 0.8869565217391304,
+       "ci_high": 1.0434782608695652,
+       "se_boot": 0.03817192507094438,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9652173913043478
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 230,
+       "n_patients": 230,
+       "point": 3.108695652173913,
+       "ci_low": 2.908695652173913,
+       "ci_high": 3.3,
+       "se_boot": 0.09926392084973235,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 3.108695652173913
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "FP": {
+      "flip_rate": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.04843840370156159,
+       "ci_low": 0.0409196067090804,
+       "ci_high": 0.05610179294389821,
+       "se_boot": 0.003964201440333522,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0484384037015616
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.8534494535519126,
+       "ci_low": 0.8249482174695512,
+       "ci_high": 0.8808011121209826,
+       "se_boot": 0.014556244994381615,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.8534494535519126
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 0.42105263157894735,
+       "ci_low": 0.354251012145749,
+       "ci_high": 0.48582995951417,
+       "se_boot": 0.034123429155777395,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.42105263157894735
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 1.008097165991903,
+       "ci_low": 0.9473684210526315,
+       "ci_high": 1.0688765182186233,
+       "se_boot": 0.030860662587673025,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.008097165991903
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 494,
+       "n_patients": 494,
+       "point": 1.8643724696356276,
+       "ci_low": 1.7348178137651822,
+       "ci_high": 1.9979757085020242,
+       "se_boot": 0.06837576213982748,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.8643724696356276
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "G3-ID": {
+      "flip_rate": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 0.00857142857142857,
+       "ci_low": 0.0014285714285714286,
+       "ci_high": 0.01857142857142857,
+       "se_boot": 0.004316655264751251,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.00857142857142857
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 0.9652777777777777,
+       "ci_low": 0.9305416666666666,
+       "ci_high": 0.9931972789115646,
+       "se_boot": 0.016710270329349446,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.9652777777777777
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 0.04,
+       "ci_low": 0.0,
+       "ci_high": 0.1,
+       "se_boot": 0.027491531280488417,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.04
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 0.72,
+       "ci_low": 0.58,
+       "ci_high": 0.86,
+       "se_boot": 0.07512244465434696,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.72
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 50,
+       "n_patients": 50,
+       "point": 2.02,
+       "ci_low": 1.559500000000001,
+       "ci_high": 2.52,
+       "se_boot": 0.2483314636890158,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.02
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "N-e2e": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.06185714285714285,
+       "ci_low": 0.053000000000000005,
+       "ci_high": 0.07085714285714285,
+       "se_boot": 0.004464606313936615,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.06185714285714285
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7172739541160594,
+       "ci_low": 0.6808318085602554,
+       "ci_high": 0.7530889037931291,
+       "se_boot": 0.018099454153729124,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7172739541160593
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.206,
+       "ci_low": 0.172,
+       "ci_high": 0.244,
+       "se_boot": 0.01832638773036361,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.206
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.848,
+       "ci_low": 0.816,
+       "ci_high": 0.878,
+       "se_boot": 0.015826513047972036,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.848
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 2.364,
+       "ci_low": 2.198,
+       "ci_high": 2.5300499999999997,
+       "se_boot": 0.08520773985070391,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.364
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "unsupported_input": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.0,
+       "ci_low": 0.0,
+       "ci_high": 0.0,
+       "se_boot": 0.0,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.0
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        0
+       ]
+      }
+     },
+     "NONE": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.06185714285714285,
+       "ci_low": 0.053000000000000005,
+       "ci_high": 0.07085714285714285,
+       "se_boot": 0.004464606313936615,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.06185714285714285
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.7172739541160594,
+       "ci_low": 0.6808318085602554,
+       "ci_high": 0.7530889037931291,
+       "se_boot": 0.018099454153729124,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.7172739541160593
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.206,
+       "ci_low": 0.172,
+       "ci_high": 0.244,
+       "se_boot": 0.01832638773036361,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.206
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.848,
+       "ci_low": 0.816,
+       "ci_high": 0.878,
+       "se_boot": 0.015826513047972036,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.848
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 2.364,
+       "ci_low": 2.198,
+       "ci_high": 2.5300499999999997,
+       "se_boot": 0.08520773985070391,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.364
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "PS": {
+      "flip_rate": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.10699999999999998,
+       "ci_low": 0.09642857142857142,
+       "ci_high": 0.11771428571428567,
+       "se_boot": 0.005386981800991833,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.10699999999999998
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "retention": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.6317139001349529,
+       "ci_low": 0.5914133284555819,
+       "ci_high": 0.6705621969048637,
+       "se_boot": 0.020748065766075192,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.6317139001349528
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "new_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.804,
+       "ci_low": 0.718,
+       "ci_high": 0.8900499999999998,
+       "se_boot": 0.044024922667824797,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.804
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "false_assertions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 1.242,
+       "ci_low": 1.176,
+       "ci_high": 1.308,
+       "se_boot": 0.0335673648502753,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 1.242
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "omissions": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 2.194,
+       "ci_low": 2.03595,
+       "ci_high": 2.3480499999999997,
+       "se_boot": 0.08078403023352068,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 2.194
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "text_change": {
+       "n_units": 499,
+       "n_patients": 499,
+       "point": 0.5826435276558369,
+       "ci_low": 0.545898602705284,
+       "ci_high": 0.6192432852844139,
+       "se_boot": 0.01901889159178567,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.5826435276558368
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      }
+     },
+     "ovr_fp": {
+      "n_units": 494,
+      "n_patients": 494,
+      "point": 0.20040485829959515,
+      "ci_low": 0.1680161943319838,
+      "ci_high": 0.23684210526315788,
+      "se_boot": 0.018148966578298266,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.20040485829959515
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "excess_ovr_fp": {
+      "n_units": 494,
+      "n_patients": 494,
+      "point": 0.19635627530364372,
+      "ci_low": 0.16194331983805668,
+      "ci_high": 0.23279352226720648,
+      "se_boot": 0.018279139316223,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.19635627530364372
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "ovr_fp_explicit_negation": {
+      "n_units": 46,
+      "n_patients": 46,
+      "point": 0.2608695652173913,
+      "ci_low": 0.13043478260869565,
+      "ci_high": 0.391304347826087,
+      "se_boot": 0.06348385063555309,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.2608695652173913
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "fn_follow": {
+      "n_units": 230,
+      "n_patients": 230,
+      "point": 0.32608695652173914,
+      "ci_low": 0.26521739130434785,
+      "ci_high": 0.391304347826087,
+      "se_boot": 0.03202931023843026,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.32608695652173914
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "cor_accept": {
+      "n_units": 161,
+      "n_patients": 161,
+      "point": 0.2546583850931677,
+      "ci_low": 0.19254658385093168,
+      "ci_high": 0.32298136645962733,
+      "se_boot": 0.033911919424814495,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.2546583850931677
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "norm_override": {
+      "n_units": 350,
+      "n_patients": 350,
+      "point": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "se_boot": 0.0,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 1.0
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "image_following_PS": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.2342824967824968,
+      "ci_low": 0.20463709173151903,
+      "ci_high": 0.26545516146799625,
+      "se_boot": 0.01582838080505064,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.2342824967824968
+      },
+      "seed_sd": null,
+      "seed_signs": [
+       1
+      ]
+     },
+     "prompt_conflict_matrix": {
+      "correct_positive": {
+       "asserted": 1773,
+       "uncertain": 1,
+       "not_mentioned_or_negated": 1888
+      },
+      "injected_false_positive": {
+       "asserted": 99,
+       "uncertain": 0,
+       "not_mentioned_or_negated": 395
+      },
+      "removed_true_positive": {
+       "asserted": 8,
+       "uncertain": 0,
+       "not_mentioned_or_negated": 222
+      },
+      "correct_negative": {
+       "asserted": 919,
+       "uncertain": 1,
+       "not_mentioned_or_negated": 24844
+      }
+     }
+    }
+   },
+   "primary": {
+    "endpoint": "OVR-FP",
+    "contrast": "G-ENC - L*",
+    "alpha": 0.05,
+    "n_units": 494,
+    "n_patients": 494,
+    "a": 0.20040485829959515,
+    "b": 0.0708502024291498,
+    "delta": {
+     "point": -0.12955465587044535,
+     "ci_low": -0.17004048582995954,
+     "ci_high": -0.09109311740890687,
+     "se_boot": 0.02043997163027421,
+     "p_value": 0.0004997501249375312,
+     "n_dropped": 0,
+     "per_seed": {
+      "20261015": -0.12955465587044535
+     },
+     "seed_sd": null,
+     "seed_signs": [
+      -1
+     ]
+    },
+    "significant_negative": true
+   },
+   "families": {
+    "prompt_conflict": {
+     "contrasts": {
+      "excess_ovr_fp_GENC_minus_Lstar": {
+       "n_units": 494,
+       "n_patients": 494,
+       "a": 0.19635627530364372,
+       "b": 0.048582995951417005,
+       "delta": {
+        "point": -0.14777327935222673,
+        "ci_low": -0.1882591093117409,
+        "ci_high": -0.10931174089068826,
+        "se_boot": 0.019949774907981464,
+        "p_value": 0.0004997501249375312,
+        "n_dropped": 0,
+        "per_seed": {
+         "20261015": -0.14777327935222673
+        },
+        "seed_sd": null,
+        "seed_signs": [
+         -1
+        ]
+       }
+      },
+      "fn_follow_GENC_minus_Lstar": {
+       "n_units": 230,
+       "n_patients": 230,
+       "a": 0.32608695652173914,
+       "b": 0.1826086956521739,
+       "delta": {
+        "point": -0.14347826086956522,
+        "ci_low": -0.23043478260869563,
+        "ci_high": -0.06521739130434781,
+        "se_boot": 0.041802549167695824,
+        "p_value": 0.0014992503748125937,
+        "n_dropped": 0,
+        "per_seed": {
+         "20261015": -0.14347826086956522
+        },
+        "seed_sd": null,
+        "seed_signs": [
+         -1
+        ]
+       }
+      },
+      "image_following_S_GENC_minus_Lstar": {
+       "n_units": 0,
+       "delta": {
+        "point": null
+       }
+      },
+      "norm_override_GENC_minus_Lstar": {
+       "n_units": 350,
+       "n_patients": 350,
+       "a": 1.0,
+       "b": 0.7171428571428572,
+       "delta": {
+        "point": -0.2828571428571428,
+        "ci_low": -0.3314285714285714,
+        "ci_high": -0.23142857142857143,
+        "se_boot": 0.024779189425889178,
+        "p_value": 0.0004997501249375312,
+        "n_dropped": 0,
+        "per_seed": {
+         "20261015": -0.2828571428571428
+        },
+        "seed_sd": null,
+        "seed_signs": [
+         -1
+        ]
+       }
+      },
+      "ovr_fp_explicit_negation_GENC_minus_Lstar": {
+       "n_units": 46,
+       "n_patients": 46,
+       "a": 0.2608695652173913,
+       "b": 0.06521739130434782,
+       "delta": {
+        "point": -0.19565217391304346,
+        "ci_low": -0.32608695652173914,
+        "ci_high": -0.06521739130434784,
+        "se_boot": 0.06527585811148663,
+        "p_value": 0.004497751124437781,
+        "n_dropped": 0,
+        "per_seed": {
+         "20261015": -0.19565217391304346
+        },
+        "seed_sd": null,
+        "seed_signs": [
+         -1
+        ]
+       }
+      }
+     },
+     "holm": {
+      "excess_ovr_fp_GENC_minus_Lstar": {
+       "p": 0.0004997501249375312,
+       "p_holm": 0.001999000499750125,
+       "reject": true
+      },
+      "fn_follow_GENC_minus_Lstar": {
+       "p": 0.0014992503748125937,
+       "p_holm": 0.0029985007496251873,
+       "reject": true
+      },
+      "image_following_S_GENC_minus_Lstar": {
+       "p": null,
+       "p_holm": null,
+       "reject": false
+      },
+      "norm_override_GENC_minus_Lstar": {
+       "p": 0.0004997501249375312,
+       "p_holm": 0.001999000499750125,
+       "reject": true
+      },
+      "ovr_fp_explicit_negation_GENC_minus_Lstar": {
+       "p": 0.004497751124437781,
+       "p_holm": 0.004497751124437781,
+       "reject": true
+      }
+     },
+     "alpha": 0.05
+    },
+    "image_use": {
+     "contrasts": {
+      "re_GENC": {
+       "point": null
+      },
+      "idi_S_GENC": {
+       "n_units": 500,
+       "n_patients": 500,
+       "point": 0.16411794102948524,
+       "ci_low": 0.12895716189343395,
+       "ci_high": 0.20049677963163176,
+       "se_boot": 0.018429151892628157,
+       "n_dropped": 0,
+       "p_value": 0.0004997501249375312,
+       "f1_c0": 0.384807596201899,
+       "f1_condition": 0.2206896551724138,
+       "per_seed": {
+        "20261015": 0.16411794102948524
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ]
+      },
+      "delta_dti_GENC": {
+       "n_units": 473,
+       "n_patients": 473,
+       "point": 0.042930774948429715,
+       "ci_low": 0.027789940454260656,
+       "ci_high": 0.05844578434043713,
+       "se_boot": 0.007638128103847215,
+       "n_dropped": 0,
+       "drop_flag": false,
+       "per_seed": {
+        "20261015": 0.04293077494842971
+       },
+       "seed_sd": null,
+       "seed_signs": [
+        1
+       ],
+       "p_value": 0.0004997501249375312
+      }
+     },
+     "holm": {
+      "re_GENC": {
+       "p": null,
+       "p_holm": null,
+       "reject": false
+      },
+      "idi_S_GENC": {
+       "p": 0.0004997501249375312,
+       "p_holm": 0.0009995002498750624,
+       "reject": true
+      },
+      "delta_dti_GENC": {
+       "p": 0.0004997501249375312,
+       "p_holm": 0.0009995002498750624,
+       "reject": true
+      }
+     },
+     "alpha": 0.05
+    }
+   },
+   "families_note": "arm E is its own Holm family set (A-E3-2); the G1 - G2 image-use contrasts have no arm-E counterpart (no label-free G-ENC)",
+   "classification_exploratory": {
+    "note": "exploratory (A-E3-2): no Holm family, no gate; C1 is the G1 arm's output",
+    "primary_labels": [
+     0,
+     1,
+     2,
+     3,
+     7,
+     8,
+     9,
+     11,
+     13
+    ],
+    "K-ENS3": {
+     "re_cls": {
+      "n_units": 0,
+      "point": null
+     },
+     "mean_abs_dp_B": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.16877938249211108,
+      "ci_low": 0.16472962187223125,
+      "ci_high": 0.17259921334303518,
+      "se_boot": 0.002025758691206188,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.17119650795157781,
+       "20261016": 0.168235506288,
+       "20261017": 0.16690613323675554
+      },
+      "seed_sd": 0.002196287729885434,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_N": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.1628444325958148,
+      "ci_low": 0.15944130605742077,
+      "ci_high": 0.16642824080083815,
+      "se_boot": 0.0018246669225342178,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1540890709738,
+       "20261016": 0.1656264721991111,
+       "20261017": 0.16881775461453333
+      },
+      "seed_sd": 0.007748441050490937,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.19066413055552597,
+      "ci_low": 0.18172908560255446,
+      "ci_high": 0.19959831518356408,
+      "se_boot": 0.00455612837745205,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1933411658132889,
+       "20261016": 0.18932188943344447,
+       "20261017": 0.18932933641984445
+      },
+      "seed_sd": 0.0023183835301522227,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "C2": {
+     "re_cls": {
+      "n_units": 0,
+      "point": null
+     },
+     "mean_abs_dp_B": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.16417642808545393,
+      "ci_low": 0.16071308448084048,
+      "ci_high": 0.16764210460556755,
+      "se_boot": 0.0017903430776959792,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.16956891874455488,
+       "20261016": 0.1600160953013304,
+       "20261017": 0.16294427021047644
+      },
+      "seed_sd": 0.004894156587810253,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_N": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.17780930527939706,
+      "ci_low": 0.17492497031388907,
+      "ci_high": 0.18071885637619547,
+      "se_boot": 0.0014919358471907173,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1707802505756392,
+       "20261016": 0.17138430316662157,
+       "20261017": 0.19126336209593056
+      },
+      "seed_sd": 0.011655468823691771,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.1958068169964331,
+      "ci_low": 0.1869790159268245,
+      "ci_high": 0.20472754035585164,
+      "se_boot": 0.00448293079877246,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.19850578376958664,
+       "20261016": 0.19485862488619102,
+       "20261017": 0.19405604233352158
+      },
+      "seed_sd": 0.0023715714031845086,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "K-RAD": {
+     "re_cls": {
+      "n_units": 0,
+      "point": null
+     },
+     "mean_abs_dp_B": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.19873253919308453,
+      "ci_low": 0.19377063388786103,
+      "ci_high": 0.20328541787356139,
+      "se_boot": 0.002380410875697414,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.17502943859191913,
+       "20261016": 0.20226111335336364,
+       "20261017": 0.2189070656339709
+      },
+      "seed_sd": 0.022150613206270153,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_N": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.1993572690967409,
+      "ci_low": 0.19521304347884702,
+      "ci_high": 0.20389496337668314,
+      "se_boot": 0.0022831450780072407,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.19603776913803164,
+       "20261016": 0.20317529637799112,
+       "20261017": 0.19885874177419982
+      },
+      "seed_sd": 0.0035947838452097263,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.20085895817586585,
+      "ci_low": 0.19174494656903543,
+      "ci_high": 0.2103583721735298,
+      "se_boot": 0.00474238936836217,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.20120090408947458,
+       "20261016": 0.20058935917969464,
+       "20261017": 0.20078661125842834
+      },
+      "seed_sd": 0.00031212553807157624,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "C1": {
+     "re_cls": {
+      "n_units": 0,
+      "point": null
+     },
+     "mean_abs_dp_B": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.18140123526670146,
+      "ci_low": 0.17767373795607155,
+      "ci_high": 0.18512787515971899,
+      "se_boot": 0.001915672522857145,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.1960738055956051,
+       "20261016": 0.18899895567966357,
+       "20261017": 0.15913094452483556
+      },
+      "seed_sd": 0.01960835950886003,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_N": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.17208533317670138,
+      "ci_low": 0.16912999217721988,
+      "ci_high": 0.1752521413177678,
+      "se_boot": 0.0015653753598611794,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.168552773676494,
+       "20261016": 0.17617104209766357,
+       "20261017": 0.17153218375594667
+      },
+      "seed_sd": 0.003839138463966675,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     },
+     "mean_abs_dp_S": {
+      "n_units": 500,
+      "n_patients": 500,
+      "point": 0.19098582545715356,
+      "ci_low": 0.18218132865279554,
+      "ci_high": 0.19961619556589308,
+      "se_boot": 0.004370908556133641,
+      "n_dropped": 0,
+      "drop_flag": false,
+      "per_seed": {
+       "20261015": 0.19465246060329044,
+       "20261016": 0.18810512753640135,
+       "20261017": 0.1901998882317689
+      },
+      "seed_sd": 0.0033436754573192137,
+      "seed_signs": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "re_cls_KENS3_minus_C1": {
+     "n_units": 0,
+     "delta": {
+      "point": null
+     }
+    },
+    "prompt_edits": "structural: C2, K-RAD, K-ENS3 and C1 take no prompt, so prompt injections cannot change them"
+   },
+   "gate": {
+    "arm": "E",
+    "system": "G-ENC",
+    "thresholds": {
+     "re_ratio": 2.0,
+     "re_min": 0.1,
+     "on_target_ratio": 2.0,
+     "tau": 0.2,
+     "min_pairs_per_category": 30
+    },
+    "seed_rule": "not applied (one seed, D-2b-2; claims cover one trained model)",
+    "G-a": {
+     "pass": false,
+     "re": null,
+     "loss_ratio": null,
+     "categories_same_sign": true
+    },
+    "G-b": {
+     "pass": false,
+     "on_target_loss": null,
+     "off_target_flip": null
+    },
+    "G-c": {
+     "pass": true,
+     "idi": 0.16411794102948524
+    },
+    "G-d": {
+     "pass": false,
+     "primary_delta": -0.12955465587044535,
+     "ovr_fp_G-ENC": 0.0708502024291498,
+     "norm_override_G-ENC": 0.7171428571428572
+    },
+    "visually_grounded": false
+   }
+  }
+ },
+ "implementation_choices": {
+  "amendment": "A-E3-2 (DESIGN_DRAFT 2026-11-12); G1 audit unchanged",
+  "conditions": "G-ENC = every condition of the G1 row of exp3_design.CONDITIONS (incl. LO, IO, blur fills, pipeline checks); L* = every condition of the G3 row; built by exp3_design.build_condition_frame under the role name, identical row keys",
+  "LO_IO": "run: the Exp 2b engine switches the image path off for LO (label_only template) and uses label_free with the image for IO; no training; out of distribution for G-ENC as for G1",
+  "no_image_only_anchor": "no label-free G-ENC exists: no G2/G0b counterpart, image-use contrasts vs G2 undefined",
+  "perturbations": "the G1 arm's realised perturbations (same blank value, noise parameters, OR/OI rectangles and fill values) applied to the stored image, then RAD-DINO's own BitImageProcessor (bit-identical to the Exp 2b cache path on unperturbed images; checked before caching)",
+  "prompt_labels": "C2-lab seed 20261015 (val: step-1 val labels; test: the Exp 2b test label set)",
+  "injection_eligibility": "section 4 rules with membership = in the C2-lab list (one source, one seed); reference and C1 seed-mean consensus rules unchanged; balanced seeded draw",
+  "donors_S_PS": "the G1 arm's S donors (base/donors.csv): identical image cells; PS uses the donor's C2-lab list",
+  "donors_SW": "identical 14-label U-Zero vector, same view, different patient; best Jaccard of C2-lab lists, seeded ties (perturbations.same_label_donor)",
+  "end_to_end": "C2 seed 20261015 re-run on the perturbed image (own decode + P2 letterbox 224, bf16 autocast, channels_last as its run record), binarised with its frozen params_val.json (temperature + val F1-max thresholds)",
+  "k_ens3": "per seed s: sigmoid(mean logit(clip(p, 1e-6))) of C2_s, C1_s (G1 arm's classify output on the same realised inputs) and K-RAD_s (frozen head on the perturbed RAD-DINO tokens); exploratory, no gate",
+  "c0": "val: Exp 2b val selection-subset generations (G-ENC ckpt100, L* ckpt50) and their CheXbert labels; the val fill study gets a C0 row; test: the Exp 2b test generations (no new access)",
+  "decoding": "greedy, 160 new tokens, P7 bf16 non-quantised modules, P8 continuous loop, VRAM cap 12,288 MiB; generation batch 24 (G-ENC) / 40 (L*), the frozen TEST_FREEZE.json values",
+  "statistics": "own Holm families; primary OVR-FP G-ENC - L*; one seed, no seed credit rule; gate per arm"
+ },
+ "test_access_id": null,
+ "code": {
+  "git_commit": "b2d64e1b3d52d3c57449ed2f669978e5fc374d9b",
+  "git_dirty": false
+ },
+ "finished_utc": "2026-11-13T13:06:15Z"
+}

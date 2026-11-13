@@ -1,0 +1,25 @@
+{
+ "arm": "E",
+ "amendment": "A-E3-2",
+ "endpoint": "OVR-FP G-ENC - L* (arm-E primary)",
+ "alpha": 0.05,
+ "power": 0.8,
+ "val_pairs": 494,
+ "sd_per_pair_delta": 0.4381402614096012,
+ "test_pairs_projected": 988,
+ "test_m_star": 4.432,
+ "mdd_by_icc": {
+  "0.0": 0.03905157264497086,
+  "0.1": 0.045259408060029135,
+  "0.3": 0.055634444382431085,
+  "0.5": 0.0643581291333069
+ },
+ "mdd_conservative": 0.0643581291333069,
+ "icc_note": "not estimable on audit_val (one study per patient)",
+ "seeds": "one (D-2b-2)",
+ "code": {
+  "git_commit": "b2d64e1b3d52d3c57449ed2f669978e5fc374d9b",
+  "git_dirty": true
+ },
+ "finished_utc": "2026-11-13T13:07:38Z"
+}

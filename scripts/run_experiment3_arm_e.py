@@ -686,6 +686,48 @@ def cmd_metrics(args) -> int:
     return 0
 
 
+MDD_JSON_E = RESULTS_E / "mdd_armE.json"
+
+
+def cmd_mdd(args) -> int:
+    """Arm-E MDD (A-E3-2): SD of the per-pair primary difference OVR-FP G-ENC - L* on audit_val,
+    projected to audit_test with the same ICC grid and cluster structure as the G1 arm's MDD
+    (run_experiment3.cmd_mdd). One seed, so the per-pair difference is that seed's."""
+    import math
+
+    import numpy as np
+
+    from xraybench import exp3_metrics as M
+    from xraybench import stats
+    from xraybench.evaluate import git_state, utc_now
+
+    E = _E()
+    data = load_audit_data_e("val")
+    a = M.collect(data, E.LSTAR, M.injection_units(data, "FP", "ovr_fp"))
+    b = M.collect(data, E.GENC, M.injection_units(data, "FP", "ovr_fp"))
+    common = [u for u in a.units if u in set(b.units)]
+    ra, rb = M.restrict(a, common), M.restrict(b, common)
+    d = np.mean([rb.num[s] for s in sorted(rb.num)], axis=0) - np.mean([ra.num[s] for s in sorted(ra.num)], axis=0)
+    at = X.load_audit("test")
+    m = at.groupby("subject_id").size().to_numpy(float)
+    m_star = float((m ** 2).sum() / m.sum())
+    n_test = int(round(len(common) / max(len(data.audit), 1) * len(at)))
+    sd = float(np.std(d, ddof=1)) if len(d) > 1 else float("nan")
+    grid = {}
+    for icc in (0.0, 0.1, 0.3, 0.5):
+        deff = 1 + (m_star - 1) * icc
+        grid[str(icc)] = stats.mdd_from_sd(sd / math.sqrt(max(n_test / deff, 1)))
+    rec = {"arm": "E", "amendment": E.AMENDMENT, "endpoint": "OVR-FP G-ENC - L* (arm-E primary)", "alpha": 0.05,
+           "power": 0.80, "val_pairs": len(common), "sd_per_pair_delta": sd, "test_pairs_projected": n_test,
+           "test_m_star": m_star, "mdd_by_icc": grid, "mdd_conservative": max(grid.values()),
+           "icc_note": "not estimable on audit_val (one study per patient)", "seeds": "one (D-2b-2)",
+           "code": git_state(), "finished_utc": utc_now()}
+    MDD_JSON_E.parent.mkdir(parents=True, exist_ok=True)
+    MDD_JSON_E.write_text(json.dumps(rec, indent=1))
+    print(json.dumps({"mdd_conservative": rec["mdd_conservative"], "val_pairs": len(common)}))
+    return 0
+
+
 # ------------------------------------------------------------------ CLI
 def print_summary(split: str, jobs_by_stage: Dict[str, List[P2.Job]], est: Dict[str, object]) -> None:
     n = sum(len(v) for v in jobs_by_stage.values())
@@ -764,10 +806,11 @@ def main(argv=None) -> int:
     e.add_argument("--json", default=None)
     e.add_argument("--verbose", action="store_true")
     sub.add_parser("test-plan")
+    sub.add_parser("mdd", help="arm-E MDD from audit_val (CPU)")
     args = ap.parse_args(argv)
     if args.cmd in ("build-base", "build-final", "metrics") and args.split == "val" and args.test_run:
         raise SystemExit("--test-run is only for --split test")
-    return {"run": cmd_run, "build-base": cmd_build_base, "build-final": cmd_build_final, "metrics": cmd_metrics,
+    return {"run": cmd_run, "build-base": cmd_build_base, "build-final": cmd_build_final, "metrics": cmd_metrics, "mdd": cmd_mdd,
             "estimate": cmd_estimate, "test-plan": lambda a: print_test_plan()}[args.cmd](args)
 
 
