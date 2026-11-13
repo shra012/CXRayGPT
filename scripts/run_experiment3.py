@@ -37,6 +37,11 @@ Phases (``run --phase val|test``):
 
 Other subcommands: ``estimate`` (GPU-hour estimate against the 40 GPU-h ceiling), ``test-plan``
 (printed planned access list), ``build-base``, ``build-final``, ``metrics``, ``mdd``.
+
+Arm E (amendment A-E3-2, the Exp 2b system G-ENC): ``--arm E`` anywhere on the command line hands the
+remaining arguments to ``scripts/run_experiment3_arm_e.py`` (its own queue, run/log/status/lock files,
+test-access list and Holm families), e.g. ``run_experiment3.py --arm E run --phase val --dry-run``.
+Without ``--arm`` (or with ``--arm G1``) nothing changes.
 """
 from __future__ import annotations
 
@@ -1044,6 +1049,16 @@ def cmd_estimate(args) -> int:
 
 
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--arm" in argv:              # A-E3-2: arm E has its own planner; G1 (default) is unchanged
+        i = argv.index("--arm")
+        arm, argv = (argv[i + 1] if i + 1 < len(argv) else ""), argv[:i] + argv[i + 2:]
+        if arm == "E":
+            import run_experiment3_arm_e as arm_e
+
+            return arm_e.main(argv)
+        if arm != "G1":
+            raise SystemExit("--arm must be G1 or E")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="plan and run (or --dry-run print) one phase")

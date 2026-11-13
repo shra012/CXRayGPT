@@ -49,6 +49,11 @@ boxes 50 (val). Each is proportional over the strata.
 | `scripts/exp3_worker.py` | Torch-side jobs: `pixel-stats`, `cache-perturbed`, `classify`, `radgraph-exp3`, `render-check` |
 | `scripts/generate_reports.py --conditions` | One invocation per (model, seed) generates every condition row with P8 continuous decoding. Without `--conditions`, Experiment 2 behaviour is unchanged |
 | `scripts/export_exp3_review.py`, `scripts/score_exp3_review.py` | Local blinded review packet, and agreement scoring |
+| `xraybench/exp3_arm_e.py` | Arm E (A-E3-2): G-ENC / L* condition manifests (the G1 / G3 rows of the condition table, same row keys), arm-E injections (C2-lab membership) and SW donors, test-access plan (11), cost model, RAD-DINO array path with its bit-identity check |
+| `xraybench/exp3_arm_e_metrics.py` | Arm-E endpoints on the unchanged `exp3_metrics` estimators: primary OVR-FP G-ENC - L*, own Holm families, exploratory K-ENS3 / C2 / K-RAD / C1 sensitivity, gate without the seed rule |
+| `scripts/exp3_arm_e_worker.py` | `cache-raddino` (G1 realised perturbations -> RAD-DINO 145 x 768 tokens), `classify` (C2 x 3 incl. end-to-end labels, K-RAD x 3), `ensemble` (K-ENS3) |
+| `scripts/exp3_arm_e_generate.py` | G-ENC condition generation with the Exp 2b engine (frozen decoding, batch 24, 12,288 MiB) |
+| `scripts/run_experiment3_arm_e.py` (or `run_experiment3.py --arm E ...`) | Arm-E planner and queue: own run dir `runs_armE/`, logs `logs_armE/`, status / lock files; refuses while any G1 or Exp 2 queue lock is held |
 
 Safety rules enforced by the code:
 - `run` refuses to start while any Experiment 2 queue lock is held (`experiments/experiment2/logs/*_queue.lock`, e.g. the Phase 4 training queue).
@@ -137,3 +142,28 @@ regions are still excluded.
 Not built yet: the laterality and severity extractor (section 6.4) and its annotation tool, and
 the exploratory flip and laterality injection. The localization category is therefore limited
 to its occlusion rule.
+
+## Arm E: the Experiment 2b final system (amendment A-E3-2, code 2026-11-12)
+
+Code and CPU tests only; nothing has run on the GPU. G-ENC (RAD-DINO + mlp2x_gelu + Vicuna QLoRA, C2-lab
+labels, ckpt100) is audited against L* = G3-C2lab (ckpt50, labels only). G-ENC gets every condition of the
+G1 row of the condition table, including LO and IO (the Exp 2b engine supports both without training;
+nothing is dropped); L* gets the G3 row. Arm E re-uses the G1 arm's realised perturbations, so both arms see
+the identical edit. The edited image goes through RAD-DINO's own preprocessing; that path is bit-identical
+to the Exp 2b cache path on unperturbed images, which is checked before caching. End-to-end labels come from
+C2 seed 20261015 re-run on the perturbed image with its frozen `params_val.json`. K-ENS3 is exploratory.
+
+- Injections use the arm's own prompt (membership = in the C2-lab list); S / PS donors are the G1 arm's; SW
+  donors break ties by C2-lab Jaccard. On audit_val (aggregates): FP 494, FN 230, COR 161, SW 474 of 500.
+- Statistics: its own Holm families, primary OVR-FP G-ENC - L*, one seed, no seed credit rule.
+- Test: 11 planned accesses (`run_experiment3_arm_e.py test-plan`), logged under experiment3 with model
+  ids `armE:*` and the reason prefix `Exp3 arm E planned access <n>/11`. Together with the G1 arm, the
+  Experiment 3 total is 37. Preconditions are the same as for the G1 arm (G-ACCESS, `ANALYSIS_FREEZE.json`,
+  `mdd.json`), and the test queue never restarts automatically.
+- Dry run: 17 jobs per split (13 GPU, 4 CPU). Estimate (`dry_run_estimate_armE.json`, planning x1.15):
+  val 3.3-3.7, test 6.7-7.4, total 10.0-11.1 GPU-h. This is within the accepted +15-20 GPU-h.
+
+```bash
+python3 scripts/run_experiment3.py --arm E run --phase val --dry-run
+setsid nohup python3 scripts/run_experiment3_arm_e.py run --phase val > experiments/experiment3/logs_armE/val_queue.out 2>&1 &
+```

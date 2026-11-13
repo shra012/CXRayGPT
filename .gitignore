@@ -51,4 +51,7 @@ experiments/**/scorer_cache/
 
 # Experiment 3: queue logs/status and the blinded failure-review packets (MIMIC text; DUA, never pushed)
 experiments/experiment3/logs/
+# Experiment 3 arm E (A-E3-2): own run dir and queue logs (MIMIC-derived rows; never pushed)
+experiments/experiment3/runs_armE/
+experiments/experiment3/logs_armE/
 experiments/experiment3/review/

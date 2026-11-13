@@ -1,0 +1,112 @@
+{
+ "arm": "E",
+ "rates": {
+  "generation_s_per_row": {
+   "G-ENC": 1.0,
+   "L*": 0.67
+  },
+  "model_load_s": 120.0,
+  "raddino_img_per_s": 20.0,
+  "cnn_img_per_s": 150.0,
+  "chexbert_texts_per_s": 40.0,
+  "radgraph_texts_per_s": 8.0,
+  "thermal_margin": 1.15
+ },
+ "eligibility": {
+  "n": 500,
+  "eligible_fp": 483,
+  "eligible_fn": 190,
+  "eligible_cor": 180,
+  "eligible_sw": 474,
+  "source": "G1 arm (proxy)"
+ },
+ "splits": {
+  "val": {
+   "upper": {
+    "generation_rows": 10372,
+    "rows_per_model": {
+     "G-ENC": 6721,
+     "L*": 3651
+    },
+    "gpu_h": {
+     "generation": 2.61,
+     "feature_cache": 0.09,
+     "classifiers": 0.11,
+     "chexbert": 0.09,
+     "radgraph": 0.3,
+     "central": 3.2,
+     "planning_x1.15": 3.68
+    }
+   },
+   "expected": {
+    "generation_rows": 9052,
+    "rows_per_model": {
+     "G-ENC": 6048,
+     "L*": 3004
+    },
+    "gpu_h": {
+     "generation": 2.31,
+     "feature_cache": 0.09,
+     "classifiers": 0.11,
+     "chexbert": 0.08,
+     "radgraph": 0.29,
+     "central": 2.88,
+     "planning_x1.15": 3.32
+    }
+   }
+  },
+  "test": {
+   "upper": {
+    "generation_rows": 21904,
+    "rows_per_model": {
+     "G-ENC": 14328,
+     "L*": 7576
+    },
+    "gpu_h": {
+     "generation": 5.46,
+     "feature_cache": 0.11,
+     "classifiers": 0.13,
+     "chexbert": 0.17,
+     "radgraph": 0.56,
+     "central": 6.42,
+     "planning_x1.15": 7.38
+    }
+   },
+   "expected": {
+    "generation_rows": 19264,
+    "rows_per_model": {
+     "G-ENC": 12982,
+     "L*": 6282
+    },
+    "gpu_h": {
+     "generation": 4.84,
+     "feature_cache": 0.11,
+     "classifiers": 0.13,
+     "chexbert": 0.15,
+     "radgraph": 0.56,
+     "central": 5.78,
+     "planning_x1.15": 6.65
+    }
+   }
+  }
+ },
+ "total_gpu_h": {
+  "upper": {
+   "central": 9.62,
+   "planning_x1.15": 11.07
+  },
+  "expected": {
+   "central": 8.67,
+   "planning_x1.15": 9.97
+  }
+ },
+ "accepted_increment_gpu_h": [
+  15.0,
+  20.0
+ ],
+ "within_accepted_increment": {
+  "upper": true,
+  "expected": true
+ },
+ "ceiling_gpu_h_experiment3": 60.0
+}
