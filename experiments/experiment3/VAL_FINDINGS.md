@@ -47,9 +47,10 @@
    nothing (IDI 0.001), and it follows injected labels as often as the no-image model.
 2. **G-ENC uses the image.** Its output depends on the image (IDI 0.18), and it rejects injected
    false labels about three times more often than its labels-only twin L\*.
-3. **G-ENC still obeys a "normal" instruction 72% of the time**, so "visually grounded" will fail
-   gate G-d on test unless NORM-override drops sharply. Expected test claim: "image-dependent,
-   partly prompt-resistant", not "visually grounded".
+3. **G-ENC obeys a "normal" instruction 72% of the time on val** (G-d threshold 0.20). This is
+   a val observation only. The "visually grounded" claim is decided on test, by all four gates,
+   and two of them (G-a, G-b: occlusion) cannot be measured on val. No grounding conclusion is
+   drawn from val.
 4. One training seed for G-ENC (D-2b-2): claims cover this trained model, not the recipe.
 
 ## Consequences for Experiments 4–6 (firewall §13.4: val only, written before the test audit)
