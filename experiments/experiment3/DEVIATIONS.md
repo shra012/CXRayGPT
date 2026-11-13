@@ -1,0 +1,43 @@
+# Experiment 3: deviations log
+
+Deviations from `DESIGN.md` (promoted from `DESIGN_DRAFT.md` at the analysis freeze, 2026-11-13).
+Append-only. None changes a model, checkpoint, threshold, endpoint or condition.
+
+## D-E3-1 (2026-11-13, val): allocator option rejected in the xraygpt env
+
+CheXbert jobs run in the `xraygpt` env (torch 1.12.1), which rejects
+`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` ("Unrecognized CachingAllocator option").
+The runners no longer set it for that env (commit 8686de4). Val only; no output was produced
+by the failed attempt. No effect on results.
+
+## D-E3-2 (2026-11-13, val): arm-E cache record folder missing
+
+`armE_cache_raddino_val` finished its cache (complete, hashes matching) but failed writing its
+run record because the record folder did not exist. Fix (commit b2d64e1): `write_record` creates
+parent folders; the cache worker writes the record from a complete cache's metadata without
+re-encoding. Val only. No effect on results.
+
+## D-E3-3 (2026-11-13): DESIGN.md promoted at the analysis freeze
+
+The draft says it becomes binding when promoted to `DESIGN.md` before any Experiment 3
+generation. The val audit (both arms) ran under `DESIGN_DRAFT.md` with amendments A-E3-1 and
+A-E3-2 committed beforehand (last design commit e7fe690), and the text was not changed after
+that. `DESIGN.md` is a verbatim copy of that file, frozen with the analysis freeze, before any
+test access. No test data was read before the freeze.
+
+## D-E3-4 (2026-11-13, before test): test inputs at Experiment 2 Phase 7 paths
+
+The Experiment 3 runner looked for Experiment 2 test artefacts at the val-phase paths. Phase 7
+wrote them to separate test folders (C1 merged predictions, CheXbert reference labels, C4-lab
+test label sets, C0 test generations and labels). Commit bbcee90 points the test split at those
+folders; val paths are unchanged. Found by the test dry run; no test access happened.
+
+## D-E3-5 (2026-11-13, before test): test condition manifests built inside the test queue
+
+§13.1 asks for the condition manifests' SHA-256 in the freeze. The test manifests (base
+perturbations, donors, injections; final per-model condition tables) are built by the frozen
+code from `audit_test.csv` (hashed in the freeze) as the first CPU stages of the test queue,
+and their SHA-256 values are written to `base_summary.json` / `conditions_summary.json`.
+The freeze pins the code commit, the audit sets, the seeds and the inputs instead. Manifest
+construction reads label tables and audit metadata only; perturbations are applied later,
+inside the guarded cache access.

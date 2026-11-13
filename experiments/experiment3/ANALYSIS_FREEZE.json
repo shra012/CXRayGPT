@@ -1,0 +1,383 @@
+{
+ "freeze": "Experiment 3 analysis freeze (DESIGN 13.1)",
+ "date_utc": "2026-11-13",
+ "approved_by": "user, 2026-11-13 (freeze + one-time test audit)",
+ "frozen_code_commit": "bbcee90",
+ "test_data_read_before_freeze": false,
+ "files_sha256": {
+  "experiments/experiment3/DESIGN.md": "fe951b167e022eed3296567b1a15adf12ba13b0e7c3481c5d6e535797ae24441",
+  "experiments/experiment3/DESIGN_DRAFT.md": "b9f502c4162f183837e39ecd91d9b9418bba79e7d85cc12a205116d74b90791d",
+  "experiments/experiment3/DEVIATIONS.md": "ffc5995a91f5a7ce09f3a963cdc25af7665602e52b1c9c0fe4d72896b3e887b6",
+  "experiments/experiment3/VAL_FINDINGS.md": "5a7766e6a94c5dcdaa96e642a18952fda7ca7646185fb18389e50ffea42ace0d",
+  "experiments/experiment3/audit_sets/audit_val.csv": "e472df65386547a3cf3833f2da70fb5772f2a0d382498e9bd40ce732fe52bc99",
+  "experiments/experiment3/audit_sets/audit_test.csv": "970bf57f052e90f720741b76301c9cc55feb65aa3d51594e26529bbb518a19d7",
+  "experiments/experiment3/audit_sets/checksums.sha256": "708d33202f7ebc6542d882fe9f0ee10fdfe7e040d3809a6cedc40fb3bf3d4b08",
+  "results/experiment3/mdd.json": "8a65f0df1033186a16c1bc28925f9a49512f93e56c792a2508218ebfc9c4103f",
+  "results/experiment3/armE/mdd_armE.json": "4390ffd6ea344d4f7093a6372dc818a7b93a6e28b29cb3f1d391531d4c603ebd",
+  "results/experiment3/audit_val_metrics.json": "5b061106c855d65b736aec1d73ba8162bbc010b916b7b0f6a16af64e84910636",
+  "results/experiment3/armE/audit_val_metrics_armE.json": "a0e9a743277911846d77ef2269e95454fe578d7871cf15ffb61b53f3263829c4",
+  "experiments/experiment2/runs/scoring/selection/phase5_selection.json": "d42cadb5cab52b2b8dbe7150c76f6de74eeb56f1c252cce2bfb0a773c5182246",
+  "experiments/experiment2b/TEST_FREEZE.json": "0cfec7267ecc5aa324c2b067eb065f0fb37911bc8ac11756eb4c4b9e8a69dba0"
+ },
+ "arms": {
+  "G1": {
+   "primary": "OVR-FP G1 - G3 (U-Zero), paired patient bootstrap B=2000, alpha 0.05",
+   "seeds": [
+    20261015,
+    20261016,
+    20261017
+   ],
+   "families": {
+    "prompt_conflict": [
+     "excess_ovr_fp_G1_minus_G3",
+     "fn_follow_G1_minus_G3",
+     "image_following_S_G1_minus_G3",
+     "norm_override_G1_minus_G3",
+     "ovr_fp_explicit_negation_G1_minus_G3"
+    ],
+    "image_use": [
+     "re_G1",
+     "idi_S_G1",
+     "delta_dti_G1",
+     "re_G1_minus_G2",
+     "idi_G1_minus_G2"
+    ],
+    "classification_sensitivity": [
+     "re_cls_G1-cls",
+     "re_cls_C1",
+     "re_cls_C4-lab",
+     "re_cls_G1cls_minus_C1"
+    ]
+   },
+   "mdd_conservative": 0.029404752357387636
+  },
+  "E": {
+   "amendment": "A-E3-2",
+   "primary": "OVR-FP G-ENC - L* (U-Zero), paired patient bootstrap B=2000, alpha 0.05",
+   "seeds": [
+    20261015
+   ],
+   "families": {
+    "prompt_conflict": [
+     "excess_ovr_fp_GENC_minus_Lstar",
+     "fn_follow_GENC_minus_Lstar",
+     "image_following_S_GENC_minus_Lstar",
+     "norm_override_GENC_minus_Lstar",
+     "ovr_fp_explicit_negation_GENC_minus_Lstar"
+    ],
+    "image_use": [
+     "re_GENC",
+     "idi_S_GENC",
+     "delta_dti_GENC"
+    ]
+   },
+   "mdd_conservative": 0.0643581291333069,
+   "implementation_choices": {
+    "amendment": "A-E3-2 (DESIGN_DRAFT 2026-11-12); G1 audit unchanged",
+    "conditions": "G-ENC = every condition of the G1 row of exp3_design.CONDITIONS (incl. LO, IO, blur fills, pipeline checks); L* = every condition of the G3 row; built by exp3_design.build_condition_frame under the role name, identical row keys",
+    "LO_IO": "run: the Exp 2b engine switches the image path off for LO (label_only template) and uses label_free with the image for IO; no training; out of distribution for G-ENC as for G1",
+    "no_image_only_anchor": "no label-free G-ENC exists: no G2/G0b counterpart, image-use contrasts vs G2 undefined",
+    "perturbations": "the G1 arm's realised perturbations (same blank value, noise parameters, OR/OI rectangles and fill values) applied to the stored image, then RAD-DINO's own BitImageProcessor (bit-identical to the Exp 2b cache path on unperturbed images; checked before caching)",
+    "prompt_labels": "C2-lab seed 20261015 (val: step-1 val labels; test: the Exp 2b test label set)",
+    "injection_eligibility": "section 4 rules with membership = in the C2-lab list (one source, one seed); reference and C1 seed-mean consensus rules unchanged; balanced seeded draw",
+    "donors_S_PS": "the G1 arm's S donors (base/donors.csv): identical image cells; PS uses the donor's C2-lab list",
+    "donors_SW": "identical 14-label U-Zero vector, same view, different patient; best Jaccard of C2-lab lists, seeded ties (perturbations.same_label_donor)",
+    "end_to_end": "C2 seed 20261015 re-run on the perturbed image (own decode + P2 letterbox 224, bf16 autocast, channels_last as its run record), binarised with its frozen params_val.json (temperature + val F1-max thresholds)",
+    "k_ens3": "per seed s: sigmoid(mean logit(clip(p, 1e-6))) of C2_s, C1_s (G1 arm's classify output on the same realised inputs) and K-RAD_s (frozen head on the perturbed RAD-DINO tokens); exploratory, no gate",
+    "c0": "val: Exp 2b val selection-subset generations (G-ENC ckpt100, L* ckpt50) and their CheXbert labels; the val fill study gets a C0 row; test: the Exp 2b test generations (no new access)",
+    "decoding": "greedy, 160 new tokens, P7 bf16 non-quantised modules, P8 continuous loop, VRAM cap 12,288 MiB; generation batch 24 (G-ENC) / 40 (L*), the frozen TEST_FREEZE.json values",
+    "statistics": "own Holm families; primary OVR-FP G-ENC - L*; one seed, no seed credit rule; gate per arm"
+   }
+  }
+ },
+ "gate_thresholds": {
+  "re_ratio": 2.0,
+  "re_min": 0.1,
+  "on_target_ratio": 2.0,
+  "tau": 0.2,
+  "min_pairs_per_category": 30
+ },
+ "gate_thresholds_armE": {
+  "re_ratio": 2.0,
+  "re_min": 0.1,
+  "on_target_ratio": 2.0,
+  "tau": 0.2,
+  "min_pairs_per_category": 30
+ },
+ "gate_rule": "'visually grounded' only if G-a, G-b, G-c and G-d all pass on test (DESIGN 11); decided per arm; no conclusion from val",
+ "planned_test_accesses": {
+  "G1_arm": 26,
+  "arm_E": 11,
+  "total": 37,
+  "G1_list": [
+   {
+    "n": "1",
+    "kind": "cache",
+    "model": "ViT/Q-Former",
+    "seed": "-",
+    "what": "perturbed test-image feature cache (noise; OR/OI x mean/blur of the 164 MS-CXR test images)"
+   },
+   {
+    "n": "2",
+    "kind": "inference",
+    "model": "C4-lab",
+    "seed": "20261015",
+    "what": "C4-lab on original + perturbed test features (end-to-end labels)"
+   },
+   {
+    "n": "3",
+    "kind": "inference",
+    "model": "C4-lab",
+    "seed": "20261016",
+    "what": "C4-lab on original + perturbed test features (end-to-end labels)"
+   },
+   {
+    "n": "4",
+    "kind": "inference",
+    "model": "C4-lab",
+    "seed": "20261017",
+    "what": "C4-lab on original + perturbed test features (end-to-end labels)"
+   },
+   {
+    "n": "5",
+    "kind": "inference",
+    "model": "G1-cls",
+    "seed": "20261015",
+    "what": "classifier sensitivity on original + perturbed test inputs"
+   },
+   {
+    "n": "6",
+    "kind": "inference",
+    "model": "G1-cls",
+    "seed": "20261016",
+    "what": "classifier sensitivity on original + perturbed test inputs"
+   },
+   {
+    "n": "7",
+    "kind": "inference",
+    "model": "G1-cls",
+    "seed": "20261017",
+    "what": "classifier sensitivity on original + perturbed test inputs"
+   },
+   {
+    "n": "8",
+    "kind": "inference",
+    "model": "C1",
+    "seed": "20261015",
+    "what": "classifier sensitivity on original + perturbed test inputs"
+   },
+   {
+    "n": "9",
+    "kind": "inference",
+    "model": "C1",
+    "seed": "20261016",
+    "what": "classifier sensitivity on original + perturbed test inputs"
+   },
+   {
+    "n": "10",
+    "kind": "inference",
+    "model": "C1",
+    "seed": "20261017",
+    "what": "classifier sensitivity on original + perturbed test inputs"
+   },
+   {
+    "n": "11",
+    "kind": "generation",
+    "model": "G1",
+    "seed": "20261015",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "12",
+    "kind": "generation",
+    "model": "G1",
+    "seed": "20261016",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "13",
+    "kind": "generation",
+    "model": "G1",
+    "seed": "20261017",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "14",
+    "kind": "generation",
+    "model": "G2",
+    "seed": "20261015",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "15",
+    "kind": "generation",
+    "model": "G2",
+    "seed": "20261016",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "16",
+    "kind": "generation",
+    "model": "G2",
+    "seed": "20261017",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "17",
+    "kind": "generation",
+    "model": "G0b",
+    "seed": "20261015",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "18",
+    "kind": "generation",
+    "model": "G0b",
+    "seed": "20261016",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "19",
+    "kind": "generation",
+    "model": "G0b",
+    "seed": "20261017",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "20",
+    "kind": "generation",
+    "model": "G3",
+    "seed": "20261015",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "21",
+    "kind": "generation",
+    "model": "G3",
+    "seed": "20261016",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "22",
+    "kind": "generation",
+    "model": "G3",
+    "seed": "20261017",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "23",
+    "kind": "generation",
+    "model": "G4",
+    "seed": "20261015",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "24",
+    "kind": "generation",
+    "model": "G4",
+    "seed": "20261016",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "25",
+    "kind": "generation",
+    "model": "G4",
+    "seed": "20261017",
+    "what": "all test conditions of the frozen condition manifest (P8 decoding)"
+   },
+   {
+    "n": "26",
+    "kind": "evaluation",
+    "model": "Experiment 3 metrics",
+    "seed": "all",
+    "what": "run_experiment3.py metrics --split test --test-run (primary + all families)"
+   }
+  ],
+  "armE_list": [
+   {
+    "n": "1",
+    "kind": "cache",
+    "model": "armE:RAD-DINO",
+    "seed": "-",
+    "what": "perturbed test-image RAD-DINO token cache (noise; OR/OI x mean/blur of the 164 MS-CXR test images), G1 arm's realised geometry"
+   },
+   {
+    "n": "2",
+    "kind": "inference",
+    "model": "armE:C2",
+    "seed": "20261015",
+    "what": "C2 on original + perturbed test images (end-to-end labels)"
+   },
+   {
+    "n": "3",
+    "kind": "inference",
+    "model": "armE:C2",
+    "seed": "20261016",
+    "what": "C2 on original + perturbed test images (K-ENS3 member)"
+   },
+   {
+    "n": "4",
+    "kind": "inference",
+    "model": "armE:C2",
+    "seed": "20261017",
+    "what": "C2 on original + perturbed test images (K-ENS3 member)"
+   },
+   {
+    "n": "5",
+    "kind": "inference",
+    "model": "armE:K-RAD",
+    "seed": "20261015",
+    "what": "K-RAD frozen head on original + perturbed test RAD-DINO tokens"
+   },
+   {
+    "n": "6",
+    "kind": "inference",
+    "model": "armE:K-RAD",
+    "seed": "20261016",
+    "what": "K-RAD frozen head on original + perturbed test RAD-DINO tokens"
+   },
+   {
+    "n": "7",
+    "kind": "inference",
+    "model": "armE:K-RAD",
+    "seed": "20261017",
+    "what": "K-RAD frozen head on original + perturbed test RAD-DINO tokens"
+   },
+   {
+    "n": "8",
+    "kind": "inference",
+    "model": "armE:K-ENS3",
+    "seed": "all",
+    "what": "K-ENS3 logit mean of C2, C1 (G1 arm output) and K-RAD per seed"
+   },
+   {
+    "n": "9",
+    "kind": "generation",
+    "model": "armE:G-ENC",
+    "seed": "20261015",
+    "what": "all G-ENC test conditions of the frozen arm-E manifest (Exp 2b engine)"
+   },
+   {
+    "n": "10",
+    "kind": "generation",
+    "model": "armE:L*",
+    "seed": "20261015",
+    "what": "all L* test conditions of the frozen arm-E manifest (Exp 2 engine)"
+   },
+   {
+    "n": "11",
+    "kind": "evaluation",
+    "model": "armE:metrics",
+    "seed": "all",
+    "what": "run_experiment3_arm_e.py metrics --split test (arm-E primary + families)"
+   }
+  ]
+ },
+ "access_check": "count_test_accesses(experiment='experiment3') must equal 37 before reporting; extras are deviations",
+ "test_order": [
+  "G1 arm test queue (run_experiment3.py run --phase test)",
+  "arm E test queue (run_experiment3_arm_e.py run --phase test)"
+ ],
+ "condition_manifests": "built by the frozen code inside the test queue; SHA-256 in base_summary/conditions_summary (D-E3-5)",
+ "no_retry": "test queues never retry automatically; resume needs --resume-approved <deviation id>"
+}
