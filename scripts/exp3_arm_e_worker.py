@@ -175,6 +175,20 @@ def cmd_cache_raddino(args) -> int:
               "weights_sha256": enc.RADDINO_SHA256["model.safetensors"], "revision": enc.RADDINO_REVISION,
               "processor": enc.raddino_processor_record(raddino_dir), "pool_grid": enc.POOL_GRID,
               "image_path": "stored JPEG -> realised perturbation (uint8) -> exp3_arm_e.raddino_array_tensor"}
+    # a finished cache (e.g. only the record write failed) is never rebuilt and never re-logs an access
+    done_meta = Path(args.out) / "meta.json"
+    if done_meta.exists():
+        meta = json.loads(done_meta.read_text())
+        if meta.get("complete") and (meta.get("config") or {}).get("realised_sha256") == real_sha:
+            rec = {"finished_utc": meta["finished_utc"], "complete": True, "dir": rr.repo_rel(args.out),
+                   "rows": meta["rows"], "test_access_id": meta.get("test_access_id"),
+                   "bit_identity_check": meta.get("bit_identity_check"),
+                   "peak_vram": (meta.get("last_run_stats") or {}).get("peak_vram"), "realised_sha256": real_sha,
+                   "sha256": meta["sha256"], "record_from_existing_meta": True}
+            if args.record:
+                rr.write_record(Path(args.record), rec)
+            print(json.dumps({"rows": meta["rows"], "record_from_existing_meta": True}))
+            return 0
     # weights loaded and hash-verified before the access is logged
     encoder = (args.encoder_factory() if getattr(args, "encoder_factory", None) else
                enc.RadDinoEncoder.build(raddino_dir, precision=args.compute_precision, device=args.device,

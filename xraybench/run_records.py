@@ -109,6 +109,7 @@ def write_prob_predictions(path: Path, study_ids: Sequence[str], subject_ids: Se
 
 def write_record(path: Path, record: Dict[str, object]) -> None:
     path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(record, indent=2, default=str))
     tmp.replace(path)
