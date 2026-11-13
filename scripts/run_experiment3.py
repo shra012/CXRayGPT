@@ -306,8 +306,9 @@ def _cpu(job_id, env, argv, outputs, desc, blocked=None, require_finished=False)
 
 
 def _gpu(job_id, env, argv, outputs, desc, blocked=None, require_finished=False) -> P2.Job:
-    return P2.Job(job_id, "gpu", env, argv, outputs, desc, blocked, require_finished,
-                  extra_env={"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
+    # expandable_segments is a torch>=2 allocator option; torch 1.12 (xraygpt env) rejects it (P12)
+    extra = {} if env == "xraygpt" else {"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
+    return P2.Job(job_id, "gpu", env, argv, outputs, desc, blocked, require_finished, extra_env=extra)
 
 
 def _test_args(ctx: Ctx) -> List[str]:
