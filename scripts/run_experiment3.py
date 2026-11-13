@@ -223,12 +223,18 @@ def c1_run(seed: int) -> Path:
     return P2.RUNS / f"c1_densenet121_224_seed{seed}"
 
 
+# Experiment 2 Phase 7 wrote its test artefacts to separate test folders (exp2_pipeline TEST_*); D-E3-1
 def c1_predictions(split: str) -> Path:
-    return P2.PREDICTIONS / f"C1_{split}_seeds3.csv"
+    return (P2.PREDICTIONS if split == "val" else P2.TEST_MERGED_DIR) / f"C1_{split}_seeds3.csv"
 
 
 def ref_labels(split: str) -> Path:
-    return P2.LAB_DIR / f"ref_target_original_{split}.csv"
+    return (P2.LAB_DIR if split == "val" else P2.TEST_LAB_DIR) / f"ref_target_original_{split}.csv"
+
+
+def labels_dir_for(seed: int, split: str) -> Path:
+    """C4-lab injected-label folder: Phase 3 folder (train/val) or the Phase 7 test folder."""
+    return P2.labels_dir(seed) if split != "test" else P2.RUNS / f"c4lab_labels_seed{seed}_test"
 
 
 def c0_sources(model: str, seed: int, split: str, sel) -> Dict[str, Path]:
@@ -241,6 +247,8 @@ def c0_sources(model: str, seed: int, split: str, sel) -> Dict[str, Path]:
         if override:
             return {"generations": REPO / override["generations"], "labels": REPO / override["labels"]}
         name = f"{model}_seed{seed}_test_{ck}"          # Phase 7 naming (confirm or override at Phase 7)
+    if split == "test":
+        return {"generations": P2.TEST_GEN_DIR / f"{name}.csv", "labels": P2.TEST_LAB_DIR / f"{name}.csv"}
     return {"generations": P2.GEN_DIR / f"{name}.csv", "labels": P2.LAB_DIR / f"{name}.csv"}
 
 
@@ -327,7 +335,7 @@ def stage_inputs(ctx: Ctx) -> List[P2.Job]:
 def stage_base(ctx: Ctx) -> List[P2.Job]:
     s = ctx.split
     need = [audit_path(s), ref_labels(s), c1_predictions(s), PIXEL_STATS] + \
-           [P2.labels_dir(x) / f"{s}_labels.csv" for x in _d3().SEEDS]
+           [labels_dir_for(x, s) / f"{s}_labels.csv" for x in _d3().SEEDS]
     missing = [rel(p) for p in need if not Path(p).exists()]
     out = base_dir(s) / "base_summary.json"
     return [_cpu(f"build_base_{s}", "self", [SELF, "build-base", "--split", s, *_test_args(ctx)], [out],
@@ -639,7 +647,7 @@ def gather_base_inputs(split: str) -> Dict[str, object]:
     f = frame.set_index("study_id")
     labels = {}
     for s in d3.SEEDS:
-        labels[s] = gp.InjectedLabels.from_labels_dir(P2.labels_dir(s), split, seed=s).table
+        labels[s] = gp.InjectedLabels.from_labels_dir(labels_dir_for(s, split), split, seed=s).table
     ref = pd.read_csv(ref_labels(split), dtype={"study_id": str}).set_index("study_id")
     c1m, c1t = _c1_mean(split, ids)
     return {"split": split, "audit": audit, "frame": frame, "labels": labels,
@@ -784,7 +792,7 @@ def cmd_build_base(args) -> int:
                              if donors["donor_SW"].notna().any() else None},
                "injections": inj_summary, "perturbations": pert["kind"].value_counts().to_dict(),
                "occlusion_pairs": len(specs), "box_geometry": geometry,
-               "inputs": {"c4lab_label_manifests": {str(s): sha256_file(P2.labels_dir(s) / "label_manifest.json")
+               "inputs": {"c4lab_label_manifests": {str(s): sha256_file(labels_dir_for(s, split) / "label_manifest.json")
                                                     for s in d3.SEEDS},
                           "ref_labels": sha256_file(ref_labels(split)), "c1_predictions": sha256_file(c1_predictions(split)),
                           "c1_params": sha256_file(P2.PREDICTIONS / "C1_params_val.json")},
@@ -815,7 +823,7 @@ def cmd_build_final(args) -> int:
     ok = set(real.loc[real["ok"] == "1", "key"])
     from xraybench import generator_prompts as gp
 
-    labels = {s: gp.InjectedLabels.from_labels_dir(P2.labels_dir(s), split, seed=s).table for s in d3.SEEDS}
+    labels = {s: gp.InjectedLabels.from_labels_dir(labels_dir_for(s, split), split, seed=s).table for s in d3.SEEDS}
     e2e = {}
     for s in d3.SEEDS:
         c = pd.read_csv(cls_csv(split, "C4-lab", s), dtype={"key": str, "study_id": str})
@@ -915,7 +923,7 @@ def load_audit_data(split: str, *, policy: str = "u_zero"):
             if rpath.exists():
                 rg = pd.read_csv(rpath, dtype={"row_key": str})
             runs[(m, s)] = M.RunRows(m, s, cond[keep].reset_index(drop=True), codes[keep.to_numpy()], c0, rg)
-    labels = {s: gp.InjectedLabels.from_labels_dir(P2.labels_dir(s), split, seed=s).table for s in d3.SEEDS}
+    labels = {s: gp.InjectedLabels.from_labels_dir(labels_dir_for(s, split), split, seed=s).table for s in d3.SEEDS}
     classifiers = {}
     for m in ("G1-cls", "C4-lab", "C1"):
         for s in d3.SEEDS:
