@@ -800,3 +800,47 @@ valid translation, the mirror also overlaps a dilated box, leaves the window, or
 tolerance. Exclusions remain concentrated in large regions: half of the large MS-CXR-shaped
 regions are excluded. The realised level and intensity distribution on the 164 test images is
 reported with the results.
+
+## Amendment A-E3-2 (2026-11-12): add the Experiment 2b final system (G-ENC) as a second audited arm
+
+Decided by the user on 2026-11-12, before any Experiment 3 GPU job or model output exists (no
+perturbed feature, classifier output or generation has been produced for either arm). The G1
+audit (sections 1–18, A-E3-1) is unchanged and stays the primary audit. This amendment adds a
+second audited system, the one Experiment 2b selected and tested
+(`experiments/experiment2b/TEST_RESULTS.md`).
+
+**Arm E (final system).**
+
+| ID | What it is | Role |
+|---|---|---|
+| **G-ENC** | Exp 2b R\*: frozen RAD-DINO (518 px, 145 tokens) + mlp2x_gelu projector + Vicuna QLoRA, C2-lab injected labels; ckpt100, seed 20261015; path and sha256 from `experiments/experiment2b/TEST_FREEZE.json` (`f2d8dc05…`) | audited system, every condition G1 gets where the engine allows it |
+| L\* = G3-C2lab | Exp 2b labels-only control (no image tokens), C2-lab labels; ckpt50, sha256 `6673a6a2…` | prompt-copying anchor (the G3 role) |
+| C2 (ConvNeXt-T, seed 20261015) | label source of C2-lab, frozen P1 temperature and val F1-max thresholds (`params_val.json`, sha256 `f32da3b3…`) | end-to-end mode: re-run on the perturbed image (the C4-lab role) |
+| K-ENS3 | Exp 2b K\* | exploratory classification sensitivity (the G1-cls role); no gate |
+
+**Conditions.** The same condition table (§3–§5, A-E3-1) applied to G-ENC with L\* as anchor:
+C0, C0r, B, B-e2e, N, N-e2e, S, NONE, the FP/FN/COR injections, SW and the MS-CXR occlusions
+OR/OI. LO and IO for G-ENC are run only if the step-2 engine supports them without new training
+(else dropped and stated). There is no label-free G-ENC, so the G2/G0b image-only anchors have
+no arm-E counterpart. Perturbations are applied to the stored image before RAD-DINO's own
+preprocessing (shortest edge 518 bicubic, centre crop 518), bit-checked like the P6 path. The
+C2 end-to-end path uses C2's own preprocessing.
+
+**Inputs and labels.** Val C0 and labels: Exp 2b step-1 C2-lab val labels and step-2 val
+generations where the study exists, else generated with the frozen settings. Test C0: the Exp 2b
+test generations (no new access for C0). Decoding: the Exp 2b settings (greedy, 160 new tokens,
+P7 bf16, P8, generation batch 24, 12,288 MiB cap).
+
+**Statistics.** Arm E is its own Holm family with the same endpoints; its primary is OVR-FP
+G-ENC − L\*. One seed only (D-2b-2): no seed credit rule; claims cover one trained model. The
+completion gate (§11) is evaluated separately per arm.
+
+**MS-CXR.** Occlusion stays on the 164 test-split MS-CXR images (D2). RAD-DINO trained on the
+official train split only, so it never saw these test images. The 883-image held-out pool stays
+untouched.
+
+**Budget (D7 revised).** User 2026-11-12 accepted about +15–20 GPU-h for arm E: ceiling 60 GPU-h.
+
+**Order.** G1 val audit first (code ready). Arm-E code and CPU tests next (no GPU). Arm-E val
+audit after that. The analysis freeze covers both arms and comes before any Experiment 3 test
+access.
