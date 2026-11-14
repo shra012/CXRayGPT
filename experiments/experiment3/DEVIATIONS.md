@@ -41,3 +41,12 @@ and their SHA-256 values are written to `base_summary.json` / `conditions_summar
 The freeze pins the code commit, the audit sets, the seeds and the inputs instead. Manifest
 construction reads label tables and audit metadata only; perturbations are applied later,
 inside the guarded cache access.
+
+## D-E3-6 (2026-11-14, test): planned stop of the arm-E test queue at the K-ENS3 ensemble
+
+The arm-E test queue stopped with `armE_ensemble_K-ENS3_test_blocked`: the ensemble job (access 8)
+is planned before its member predictions exist, so the plan marks it blocked and the queue stops
+by design (the same stop happened on val). All earlier jobs (accesses 1-7) finished with code 0.
+Resumed with `--resume-approved D-E3-6` (standing user rule: designed queue stops are resumed and
+logged). Completed jobs are skipped by their completeness check, so no access is repeated;
+`--rerun-access` is not used.
