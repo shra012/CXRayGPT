@@ -1,0 +1,14 @@
+{
+ "gate": "G-ACCESS-3",
+ "planned": 37,
+ "planned_G1_arm": 26,
+ "planned_arm_E": 11,
+ "logged": 37,
+ "logged_arm_E": 11,
+ "logged_G1_arm": 26,
+ "distinct_access_ids": 37,
+ "duplicate_access_keys": 0,
+ "passed": true,
+ "key": "(analysis, model_id, seeds, config_hash, inputs_sha256)",
+ "note": "count_test_accesses(experiment='experiment3'); arm E counted by reason prefix (A-E3-2); the G1 arm uses one shared reason string"
+}
