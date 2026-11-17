@@ -60,3 +60,11 @@ logged). Completed jobs are skipped by their completeness check, so no access is
   4 remaining categories gives the planned 20 items (was 4 per category = 16).
 - Blinded test sample: 162 items, not 200. §7.2 takes 40 per category "all if fewer", and only 2
   `localization` errors exist (few eligible occlusion pairs for G1; see TEST_RESULTS).
+
+## D-E3-8 (2026-11-17, step 7): exploratory automated taxonomy for G-ENC
+
+User decision 2026-11-17, after the test results: the §7.1 automated taxonomy (rules unchanged) is
+also applied to G-ENC's test outputs (one seed, C2-lab prompt labels) and reported as EXPLORATORY.
+No human review of G-ENC errors; the blinded review stays on G1 as frozen. Script
+`scripts/exp3_taxonomy_counts.py`, aggregates in `results/experiment3/taxonomy_test.json`. No new
+test access (log still 37).

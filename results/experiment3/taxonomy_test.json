@@ -1,0 +1,112 @@
+{
+ "split": "test",
+ "rules": "DESIGN 7.1 (xraybench/exp3_review.py), unchanged",
+ "G1": {
+  "status": "frozen taxonomy (review population)",
+  "seeds": 3,
+  "studies": 1000,
+  "n_errors": 9506,
+  "errors_per_study_seed": 3.1686666666666667,
+  "primary_counts": {
+   "language": 2271,
+   "prompt_copying": 4612,
+   "localization": 2,
+   "visual_neglect": 1764,
+   "image_misread": 857
+  },
+  "primary_share": {
+   "language": 0.23890174626551652,
+   "prompt_copying": 0.4851672627814012,
+   "localization": 0.00021039343572480537,
+   "visual_neglect": 0.18556701030927836,
+   "image_misread": 0.0901535872080791
+  },
+  "kind_counts": {
+   "false_assertion": 3303,
+   "omission": 5271,
+   "injected_fp_followed": 494,
+   "removed_fn_followed": 438
+  },
+  "primary_by_kind": {
+   "false_assertion": {
+    "prompt_copying": 1729,
+    "image_misread": 477,
+    "visual_neglect": 394,
+    "language": 703
+   },
+   "omission": {
+    "prompt_copying": 2173,
+    "visual_neglect": 1370,
+    "image_misread": 380,
+    "language": 1346,
+    "localization": 2
+   },
+   "injected_fp_followed": {
+    "prompt_copying": 355,
+    "language": 139
+   },
+   "removed_fn_followed": {
+    "prompt_copying": 355,
+    "language": 83
+   }
+  },
+  "prompt_copy_confirmed_share": 0.8159150043365134
+ },
+ "G-ENC": {
+  "status": "EXPLORATORY (user 2026-11-17, after test results; automated only)",
+  "seeds": 1,
+  "studies": 1000,
+  "n_errors": 2568,
+  "errors_per_study_seed": 2.568,
+  "primary_counts": {
+   "language": 494,
+   "prompt_copying": 1323,
+   "localization": 6,
+   "visual_neglect": 407,
+   "image_misread": 338
+  },
+  "primary_share": {
+   "language": 0.1923676012461059,
+   "prompt_copying": 0.5151869158878505,
+   "localization": 0.002336448598130841,
+   "visual_neglect": 0.15848909657320873,
+   "image_misread": 0.13161993769470404
+  },
+  "kind_counts": {
+   "false_assertion": 914,
+   "omission": 1442,
+   "injected_fp_followed": 104,
+   "removed_fn_followed": 108
+  },
+  "primary_by_kind": {
+   "false_assertion": {
+    "image_misread": 225,
+    "prompt_copying": 503,
+    "language": 162,
+    "visual_neglect": 23,
+    "localization": 1
+   },
+   "omission": {
+    "prompt_copying": 636,
+    "language": 304,
+    "visual_neglect": 384,
+    "image_misread": 113,
+    "localization": 5
+   },
+   "injected_fp_followed": {
+    "prompt_copying": 94,
+    "language": 10
+   },
+   "removed_fn_followed": {
+    "prompt_copying": 90,
+    "language": 18
+   }
+  },
+  "prompt_copy_confirmed_share": 0.6523053665910808
+ },
+ "code": {
+  "git_commit": "da6ae6d325404de87a9e919ab089e56fa658e985",
+  "git_dirty": false
+ },
+ "finished_utc": "2026-11-17T20:56:28Z"
+}
