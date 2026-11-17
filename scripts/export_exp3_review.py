@@ -126,7 +126,7 @@ def load_inputs(split: str) -> dict:
             "subjects": dict(zip(audit["study_id"], audit["subject_id"])),
             "reference_text": {s: str(man.loc[s, "target_original"]) for s in ids}, "runs": {}, "prompt_labels": {}}
     for s in d3.SEEDS:
-        labels = gp.InjectedLabels.from_labels_dir(X.P2.labels_dir(s), split, seed=s).table
+        labels = gp.InjectedLabels.from_labels_dir(X.labels_dir_for(s, split), split, seed=s).table
         name = X.gen_name("G1", s, split)
         cond = pd.read_csv(X.cond_csv(split, "G1", s), dtype=str, keep_default_na=False)
         gen = pd.read_csv(X.gen_dir(split) / f"{name}.csv", dtype={"study_id": str}, keep_default_na=False)
@@ -156,7 +156,8 @@ def main(argv=None) -> int:
 
         X.refuse_test(args)
     calibration = args.split == "val"
-    n_per = 4 if calibration else R.SAMPLE_PER_CATEGORY
+    # val has no occlusion set, so no localization errors: 5 x 4 categories gives the 20 calibration items
+    n_per = 5 if calibration else R.SAMPLE_PER_CATEGORY
     n_total = R.CALIBRATION_N if calibration else R.SAMPLE_TOTAL
     out = args.out_dir or (DEFAULT_OUT / ("calibration_val" if calibration else "blinded_test"))
     data = load_inputs(args.split)

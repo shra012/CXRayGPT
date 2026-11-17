@@ -50,3 +50,13 @@ by design (the same stop happened on val). All earlier jobs (accesses 1-7) finis
 Resumed with `--resume-approved D-E3-6` (standing user rule: designed queue stops are resumed and
 logged). Completed jobs are skipped by their completeness check, so no access is repeated;
 `--rerun-access` is not used.
+
+## D-E3-7 (2026-11-16, step 7): review export fixes and sample size
+
+- `export_exp3_review.py` read the test C4-lab labels from the val-phase folder; now uses
+  `labels_dir_for` (same fix as D-E3-4). No test access: the export reads existing test outputs
+  (access log still 37).
+- Calibration round: val has no occlusion set, so no `localization` errors; 5 per category over the
+  4 remaining categories gives the planned 20 items (was 4 per category = 16).
+- Blinded test sample: 162 items, not 200. §7.2 takes 40 per category "all if fewer", and only 2
+  `localization` errors exist (few eligible occlusion pairs for G1; see TEST_RESULTS).
