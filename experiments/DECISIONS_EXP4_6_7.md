@@ -62,7 +62,7 @@ Shortcut: "accept all defaults" freezes all three as recommended.
 | Data | For | Status | Who |
 |---|---|---|---|
 | MIMIC-IV 3.1 `hosp/patients.csv.gz` | Exp 7 age/sex | **downloaded** (`data/external/mimic-iv-3.1/`) | done |
-| IU X-ray (Open-i) images + reports | Exp 7 primary external | **downloading** from the Hugging Face mirror `ykumards/open-i` (official NLM link is broken) | done by Claude |
+| IU X-ray (Open-i) images + reports | Exp 7 primary external | **downloaded** from the Hugging Face mirror `ykumards/open-i` (official NLM link is broken): 3,851 reports, 3,689 with a frontal image, 2.0 GB, SHA256SUMS recorded (`data/external/iu-xray-hf/`) | done |
 | ReXVal 1.0.0 | Exp 6 error-definition check | **blocked (403)**: sign the project DUA on PhysioNet, then Claude downloads | user signs |
 | VinDr-CXR 1.0.0 (test only) | Exp 7 external | **blocked (403)**: sign the project DUA on PhysioNet, then Claude downloads (about 30-40 GB) | user signs |
 | RadNLI 1.0.0 | Exp 6 optional (off by default) | blocked (403); only if D12 changes | user signs |
