@@ -402,3 +402,16 @@ This draft becomes binding when promoted unchanged (plus this record) to `DESIGN
 - **Role:** secondary external set, below IU X-ray (primary, D3) and VinDr-CXR. The primary comparison
   G-ENC − G1 on IU X-ray is unchanged. Small (200 studies): interpreted with wide intervals.
 - Access is single-use like the other external sets; nothing is selected on it.
+
+## Decisions recorded (2026-11-19, before the freeze)
+
+- **Robustness level 3 (D7 follow-up):** keep the model-free SSIM levels exactly as selected on
+  `audit_val` (0.95 / 0.85 / 0.70), including blur L3 (σ ≈ 46 px) and resolution L3 (≈ 11 px), which
+  effectively destroy the image. L3 is reported as a breakdown stress point; conclusions rest on L1–L2.
+  (User, 2026-11-19.)
+- **LLaVA-Rad on IU X-ray (D12):** the LLaVA-Rad paper states Open-I was held out, but its model card
+  lists Open-I. Treated as contaminated: LLaVA-Rad IU results are descriptive only, no confirmatory
+  contrast. VinDr-CXR stays clean for LLaVA-Rad; the primary G-ENC − G1 contrast on IU is unaffected.
+  (User, 2026-11-19.)
+- Numbering note: the CheXpert-validation amendment appended on 2026-11-19 is **A-E7-1b** (an A-E7-1
+  already existed in this draft); `DEVIATIONS.md` uses that name.
