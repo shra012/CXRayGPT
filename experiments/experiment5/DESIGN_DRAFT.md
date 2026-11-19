@@ -432,3 +432,11 @@ the data.
 - One G-ENC seed; RAD-DINO pre-training overlap with MIMIC; test has 289 patients (MDD stated before
   test).
 - No location, laterality or severity evaluation beyond what RadGraph captures.
+
+## Decisions recorded (2026-11-19)
+
+User: "ok for all": D1–D11 take the recommended defaults in the decisions table above.
+RadNLI 1.0.0 downloaded 2026-11-19 to `data/external/radnli-report-inference-1.0.0/` (PhysioNet https;
+`radnli_dev_v1.jsonl` 480 pairs, `radnli_test_v1.jsonl` 480 pairs, both SHA256 verified; 20 files of the
+authors' bundled code were not fetched and are not needed). This draft becomes binding when promoted
+unchanged (plus this record) to `DESIGN.md`.
