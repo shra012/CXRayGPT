@@ -64,8 +64,8 @@ One sheet. Each row has a recommended default. Write `ok` to accept, or your cho
 | MIMIC-IV 3.1 `hosp/patients.csv.gz` | Exp 7 age/sex | **downloaded** (`data/external/mimic-iv-3.1/`) | done |
 | IU X-ray (Open-i) images + reports | Exp 7 primary external | **downloaded** from the Hugging Face mirror `ykumards/open-i` (official NLM link is broken): 3,851 reports, 3,689 with a frontal image, 2.0 GB, SHA256SUMS recorded (`data/external/iu-xray-hf/`) | done |
 | ReXVal 1.0.0 | Exp 6 error-definition check | **downloaded** via PhysioNet AWS access point (5 files, SHA256SUMS verified), `data/external/rexval-dataset-1.0.0/` | done |
-| VinDr-CXR 1.0.0 (test only) | Exp 7 external | **downloading** via PhysioNet AWS access point: test (3,000 DICOMs, 33.5 GB) + annotations; train excluded | in progress |
+| VinDr-CXR 1.0.0 (test only) | Exp 7 external | **downloaded** via PhysioNet AWS access point: test (3,000 DICOMs, 33.5 GB) + annotations, 3,004 files, SHA256 verified | done |
 | RadNLI 1.0.0 | Exp 6 optional (off by default) | blocked (403); only if D12 changes | user signs |
-| CheXpert test set | Exp 7 external | needs Stanford AIMI account and data agreement; the download link is personal | user downloads |
+| CheXpert test set | Exp 7 external | labels **downloaded** (500 studies, public GitHub repo); images pending: Stanford AIMI CheXlocalize download | user downloads |
 | Chest ImaGenome | Exp 4 optional (deferred) | not needed with the defaults | none |
 
