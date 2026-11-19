@@ -49,3 +49,14 @@ Consequences (DESIGN.md sections 3, 7, 8):
   X-rep = G-ENC - LLaVA-Rad on CheXpert test and VinDr + G-ENC - G1 on CheXpert test and VinDr (4 tests);
   X-sec = RadGraph F1 on IU, G-ENC - G1 only (1 test); G-ENC - LLaVA-Rad RadGraph on IU descriptive.
 - CheXbert (scorer) is out of domain on IU (fine) and is not the reference on CheXpert test / VinDr.
+
+## Addendum 2026-11-19: CheXpert validation replaces CheXpert test (design amendment A-E7-1b)
+
+| System | CheXpert valid |
+|---|---|
+| G-ENC (RAD-DINO pre-training includes CheXpert valid: 234 rows in patients 64,541-64,740) | **CONTAMINATED: descriptive** |
+| K-ENS3, K-RAD (RAD-DINO) | **CONTAMINATED: descriptive** |
+| G1, C1, C2, L* image-free | clean |
+| LLaVA-Rad (paper: CheXpert train split for the encoder, valid-derived n = 63 for evaluation; card: CheXpert Plus images and reports, which include valid) | **treated as CONTAMINATED: descriptive** |
+
+The CheXpert test column above is moot (images unavailable).

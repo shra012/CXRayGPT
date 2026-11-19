@@ -33,15 +33,15 @@
  "pixel_stats": {
   "iu_stored": {
    "n": 3666,
-   "mean_of_means": 159.26745386252063,
-   "mean_of_sds": 57.63939946820483,
-   "sd_of_means": 17.40853619877416
+   "mean_of_means": 159.267454,
+   "mean_of_sds": 57.639399,
+   "sd_of_means": 17.408536
   },
   "mimic_audit_val_stored": {
    "n": 500,
-   "mean_of_means": 121.49293698609932,
-   "mean_of_sds": 76.50404575556732,
-   "sd_of_means": 10.18091609703759
+   "mean_of_means": 121.492937,
+   "mean_of_sds": 76.504046,
+   "sd_of_means": 10.180916
   }
  },
  "files_sha256": {

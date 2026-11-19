@@ -269,7 +269,7 @@ def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("exp3", "armE", "gen-genc", "gen-g1", "conditions", "realised-files", "llava"))
-    p.add_argument("--external", choices=("iu", "chexpert_test", "vindr_test"), default=None)
+    p.add_argument("--external", choices=("iu", "chexpert_valid", "vindr_test"), default=None)
     p.add_argument("--external-manifest", type=Path, default=None)
     p.add_argument("--external-kind", choices=("access", "format_check"), default="format_check")
     p.add_argument("--external-reason", default=None)

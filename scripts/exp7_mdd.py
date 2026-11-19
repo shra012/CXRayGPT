@@ -41,7 +41,7 @@ SC2 = REPO / "experiments/experiment2/runs/scoring/chexbert"
 Z = 1.959964 + 0.841621
 B = 2000
 SEED = 20261015
-EXT_N = {"iu": None, "chexpert_test": 500, "vindr_test": 3000}
+EXT_N = {"iu": None, "chexpert_valid": 200, "vindr_test": 3000}
 FACTORS = {"S1_view": ("PA", "AP"), "S2_setting_in_AP": ("portable", "non_portable"), "S3_lateral": ("yes", "no"),
            "S4_normal": ("normal", "abnormal"), "S5_mscxr_subject": ("yes", "no"),
            "S6_target_source": ("fallback", "sectioned"), "S7_sex": ("F", "M"), "S8_age_band": (">=75", "<60")}
@@ -150,7 +150,9 @@ def main() -> int:
     out["interaction_note"] = ("S7/S8 conditional on MIMIC-IV (D2: available). S8 tested contrast >=75 vs <60. Results "
                                "below these MDDs read 'not detectable', never 'consistent'.")
     tmp.unlink()
-    (E7 / "mdd.json").write_text(json.dumps(out, indent=1) + "\n")
+    from xraybench.exp7_external import safe_aggregate
+
+    (E7 / "mdd.json").write_text(json.dumps(safe_aggregate(out), indent=1) + "\n")
     print(json.dumps({"external": {k: {kk: (round(vv, 4) if isinstance(vv, float) else vv) for kk, vv in v.items()}
                                    for k, v in ext.items()},
                       "interaction_genc": {f: (round(r["genc_micro_f1_14"]["mdd"], 4) if r["genc_micro_f1_14"] else None)

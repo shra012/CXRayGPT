@@ -27,63 +27,63 @@
     "level": 1,
     "target_ssim": 0.95,
     "param": 2.109375,
-    "ssim": 0.9501256851276755,
+    "ssim": 0.950126,
     "reachable": true,
     "evals": 15,
-    "ssim_p5": 0.9383636868072053,
-    "ssim_p95": 0.959605536601492
+    "ssim_p5": 0.938364,
+    "ssim_p95": 0.959606
    },
    {
     "level": 2,
     "target_ssim": 0.85,
-    "param": 3.96240234375,
-    "ssim": 0.8498001950538457,
+    "param": 3.962402,
+    "ssim": 0.8498,
     "reachable": true,
     "evals": 15,
-    "ssim_p5": 0.8185077795586656,
-    "ssim_p95": 0.8754137756586379
+    "ssim_p5": 0.818508,
+    "ssim_p95": 0.875414
    },
    {
     "level": 3,
     "target_ssim": 0.7,
-    "param": 6.3427734375,
-    "ssim": 0.6999930888030048,
+    "param": 6.342773,
+    "ssim": 0.699993,
     "reachable": true,
     "evals": 15,
-    "ssim_p5": 0.6491728092693395,
-    "ssim_p95": 0.7422331809892517
+    "ssim_p5": 0.649173,
+    "ssim_p95": 0.742233
    }
   ],
   "R2": [
    {
     "level": 1,
     "target_ssim": 0.95,
-    "param": 1.0009765625,
-    "ssim": 0.9498658824775499,
+    "param": 1.000977,
+    "ssim": 0.949866,
     "reachable": true,
     "evals": 15,
-    "ssim_p5": 0.9175291942392675,
-    "ssim_p95": 0.9704238519505495
+    "ssim_p5": 0.917529,
+    "ssim_p95": 0.970424
    },
    {
     "level": 2,
     "target_ssim": 0.85,
     "param": 3.515625,
-    "ssim": 0.8499291227191437,
+    "ssim": 0.849929,
     "reachable": true,
     "evals": 15,
-    "ssim_p5": 0.7990957466657064,
-    "ssim_p95": 0.8967854381710197
+    "ssim_p5": 0.799096,
+    "ssim_p95": 0.896785
    },
    {
     "level": 3,
     "target_ssim": 0.7,
-    "param": 46.4111328125,
-    "ssim": 0.7000448367636258,
+    "param": 46.411133,
+    "ssim": 0.700045,
     "reachable": true,
     "evals": 15,
-    "ssim_p5": 0.5775721308452011,
-    "ssim_p95": 0.8099509957342964
+    "ssim_p5": 0.577572,
+    "ssim_p95": 0.809951
    }
   ],
   "R3": [
@@ -91,31 +91,31 @@
     "level": 1,
     "target_ssim": 0.95,
     "param": 71.0,
-    "ssim": 0.9506833386134779,
+    "ssim": 0.950683,
     "reachable": true,
     "evals": 8,
-    "ssim_p5": 0.9210800404800246,
-    "ssim_p95": 0.9696595357284284
+    "ssim_p5": 0.92108,
+    "ssim_p95": 0.96966
    },
    {
     "level": 2,
     "target_ssim": 0.85,
     "param": 13.0,
-    "ssim": 0.858024193318777,
+    "ssim": 0.858024,
     "reachable": true,
     "evals": 8,
-    "ssim_p5": 0.8119470472697282,
-    "ssim_p95": 0.8932358990708988
+    "ssim_p5": 0.811947,
+    "ssim_p95": 0.893236
    },
    {
     "level": 3,
     "target_ssim": 0.7,
     "param": 3.0,
-    "ssim": 0.6973778925344425,
+    "ssim": 0.697378,
     "reachable": true,
     "evals": 8,
-    "ssim_p5": 0.6346911027077847,
-    "ssim_p95": 0.7618745653476531
+    "ssim_p5": 0.634691,
+    "ssim_p95": 0.761875
    }
   ],
   "R4": [
@@ -123,80 +123,80 @@
     "level": 1,
     "target_ssim": 0.95,
     "param": 573.0,
-    "ssim": 0.9499994332498473,
+    "ssim": 0.949999,
     "reachable": true,
     "evals": 11,
-    "ssim_p5": 0.9170934188712395,
-    "ssim_p95": 0.9706968158185801
+    "ssim_p5": 0.917093,
+    "ssim_p95": 0.970697
    },
    {
     "level": 2,
     "target_ssim": 0.85,
     "param": 159.0,
-    "ssim": 0.8498165540758341,
+    "ssim": 0.849817,
     "reachable": true,
     "evals": 11,
-    "ssim_p5": 0.799232469354914,
-    "ssim_p95": 0.8969533079552612
+    "ssim_p5": 0.799232,
+    "ssim_p95": 0.896953
    },
    {
     "level": 3,
     "target_ssim": 0.7,
     "param": 11.0,
-    "ssim": 0.6973010244303715,
+    "ssim": 0.697301,
     "reachable": true,
     "evals": 11,
-    "ssim_p5": 0.5827851035878242,
-    "ssim_p95": 0.8057427290152347
+    "ssim_p5": 0.582785,
+    "ssim_p95": 0.805743
    }
   ],
   "R5": [
    {
     "level": 1,
     "target_ssim": 0.95,
-    "param": 0.25469970703125,
-    "ssim": 0.9499709541987049,
+    "param": 0.2547,
+    "ssim": 0.949971,
     "reachable": true,
     "evals": 15,
-    "ssim_p5": 0.9370015659743793,
-    "ssim_p95": 0.9629625983100062
+    "ssim_p5": 0.937002,
+    "ssim_p95": 0.962963
    },
    {
     "level": 2,
     "target_ssim": 0.85,
-    "param": 0.507568359375,
-    "ssim": 0.8499347591776447,
+    "param": 0.507568,
+    "ssim": 0.849935,
     "reachable": true,
     "evals": 15,
-    "ssim_p5": 0.7963894696350383,
-    "ssim_p95": 0.9024865351576967
+    "ssim_p5": 0.796389,
+    "ssim_p95": 0.902487
    },
    {
     "level": 3,
     "target_ssim": 0.7,
-    "param": 0.8759765625,
-    "ssim": 0.6999231968292996,
+    "param": 0.875977,
+    "ssim": 0.699923,
     "reachable": true,
     "evals": 15,
-    "ssim_p5": 0.5682386466719904,
-    "ssim_p95": 0.8250335454107973
+    "ssim_p5": 0.568239,
+    "ssim_p95": 0.825034
    }
   ],
   "R6": [
    {
     "level": 1,
     "param": 5.0,
-    "ssim": 0.6173024693912166
+    "ssim": 0.617302
    },
    {
     "level": 2,
     "param": 10.0,
-    "ssim": 0.5615604089942606
+    "ssim": 0.56156
    },
    {
     "level": 3,
     "param": 15.0,
-    "ssim": 0.5233242795907017
+    "ssim": 0.523324
    }
   ]
  },
@@ -205,8 +205,8 @@
    {
     "level": "v1",
     "target_ssim": 0.975,
-    "param": 1.45751953125,
-    "ssim": 0.9749200787792752,
+    "param": 1.45752,
+    "ssim": 0.97492,
     "reachable": true,
     "evals": 15
    },
@@ -214,31 +214,31 @@
     "level": "v2",
     "target_ssim": 0.95,
     "param": 2.109375,
-    "ssim": 0.9501256851276755,
+    "ssim": 0.950126,
     "reachable": true,
     "same_as_test_level": 1
    },
    {
     "level": "v3",
     "target_ssim": 0.85,
-    "param": 3.96240234375,
-    "ssim": 0.8498001950538457,
+    "param": 3.962402,
+    "ssim": 0.8498,
     "reachable": true,
     "same_as_test_level": 2
    },
    {
     "level": "v4",
     "target_ssim": 0.7,
-    "param": 6.3427734375,
-    "ssim": 0.6999930888030048,
+    "param": 6.342773,
+    "ssim": 0.699993,
     "reachable": true,
     "same_as_test_level": 3
    },
    {
     "level": "v5",
     "target_ssim": 0.55,
-    "param": 9.0234375,
-    "ssim": 0.5501803561207937,
+    "param": 9.023438,
+    "ssim": 0.55018,
     "reachable": true,
     "evals": 15
    }
@@ -247,16 +247,16 @@
    {
     "level": "v1",
     "target_ssim": 0.975,
-    "param": 0.68359375,
-    "ssim": 0.9749527445702295,
+    "param": 0.683594,
+    "ssim": 0.974953,
     "reachable": true,
     "evals": 15
    },
    {
     "level": "v2",
     "target_ssim": 0.95,
-    "param": 1.0009765625,
-    "ssim": 0.9498658824775499,
+    "param": 1.000977,
+    "ssim": 0.949866,
     "reachable": true,
     "same_as_test_level": 1
    },
@@ -264,15 +264,15 @@
     "level": "v3",
     "target_ssim": 0.85,
     "param": 3.515625,
-    "ssim": 0.8499291227191437,
+    "ssim": 0.849929,
     "reachable": true,
     "same_as_test_level": 2
    },
    {
     "level": "v4",
     "target_ssim": 0.7,
-    "param": 46.4111328125,
-    "ssim": 0.7000448367636258,
+    "param": 46.411133,
+    "ssim": 0.700045,
     "reachable": true,
     "same_as_test_level": 3
    },
@@ -280,7 +280,7 @@
     "level": "v5",
     "target_ssim": 0.55,
     "param": 200.0,
-    "ssim": 0.6101628153099851,
+    "ssim": 0.610163,
     "reachable": false,
     "evals": 1
    }
@@ -290,7 +290,7 @@
     "level": "v1",
     "target_ssim": 0.975,
     "param": 90.0,
-    "ssim": 0.9765522024516077,
+    "ssim": 0.976552,
     "reachable": true,
     "evals": 8
    },
@@ -298,7 +298,7 @@
     "level": "v2",
     "target_ssim": 0.95,
     "param": 71.0,
-    "ssim": 0.9506833386134779,
+    "ssim": 0.950683,
     "reachable": true,
     "same_as_test_level": 1
    },
@@ -306,7 +306,7 @@
     "level": "v3",
     "target_ssim": 0.85,
     "param": 13.0,
-    "ssim": 0.858024193318777,
+    "ssim": 0.858024,
     "reachable": true,
     "same_as_test_level": 2
    },
@@ -314,7 +314,7 @@
     "level": "v4",
     "target_ssim": 0.7,
     "param": 3.0,
-    "ssim": 0.6973778925344425,
+    "ssim": 0.697378,
     "reachable": true,
     "same_as_test_level": 3
    },
@@ -322,7 +322,7 @@
     "level": "v5",
     "target_ssim": 0.55,
     "param": 1.0,
-    "ssim": 0.6915258759402314,
+    "ssim": 0.691526,
     "reachable": false,
     "evals": 1
    }
@@ -332,7 +332,7 @@
     "level": "v1",
     "target_ssim": 0.975,
     "param": 895.0,
-    "ssim": 0.9748388664662476,
+    "ssim": 0.974839,
     "reachable": true,
     "evals": 11
    },
@@ -340,7 +340,7 @@
     "level": "v2",
     "target_ssim": 0.95,
     "param": 573.0,
-    "ssim": 0.9499994332498473,
+    "ssim": 0.949999,
     "reachable": true,
     "same_as_test_level": 1
    },
@@ -348,7 +348,7 @@
     "level": "v3",
     "target_ssim": 0.85,
     "param": 159.0,
-    "ssim": 0.8498165540758341,
+    "ssim": 0.849817,
     "reachable": true,
     "same_as_test_level": 2
    },
@@ -356,7 +356,7 @@
     "level": "v4",
     "target_ssim": 0.7,
     "param": 11.0,
-    "ssim": 0.6973010244303715,
+    "ssim": 0.697301,
     "reachable": true,
     "same_as_test_level": 3
    },
@@ -364,7 +364,7 @@
     "level": "v5",
     "target_ssim": 0.55,
     "param": 2.0,
-    "ssim": 0.5961254960101946,
+    "ssim": 0.596125,
     "reachable": false,
     "evals": 1
    }
@@ -373,40 +373,40 @@
    {
     "level": "v1",
     "target_ssim": 0.975,
-    "param": 0.17413330078125,
-    "ssim": 0.9750085221471104,
+    "param": 0.174133,
+    "ssim": 0.975009,
     "reachable": true,
     "evals": 15
    },
    {
     "level": "v2",
     "target_ssim": 0.95,
-    "param": 0.25469970703125,
-    "ssim": 0.9499709541987049,
+    "param": 0.2547,
+    "ssim": 0.949971,
     "reachable": true,
     "same_as_test_level": 1
    },
    {
     "level": "v3",
     "target_ssim": 0.85,
-    "param": 0.507568359375,
-    "ssim": 0.8499347591776447,
+    "param": 0.507568,
+    "ssim": 0.849935,
     "reachable": true,
     "same_as_test_level": 2
    },
    {
     "level": "v4",
     "target_ssim": 0.7,
-    "param": 0.8759765625,
-    "ssim": 0.6999231968292996,
+    "param": 0.875977,
+    "ssim": 0.699923,
     "reachable": true,
     "same_as_test_level": 3
    },
    {
     "level": "v5",
     "target_ssim": 0.55,
-    "param": 1.39031982421875,
-    "ssim": 0.550030912579354,
+    "param": 1.39032,
+    "ssim": 0.550031,
     "reachable": true,
     "evals": 15
    }
@@ -415,7 +415,7 @@
    {
     "level": "v1",
     "param": 2.5,
-    "ssim": 0.665851626073279
+    "ssim": 0.665852
    },
    {
     "level": "v2",
@@ -435,7 +435,7 @@
    {
     "level": "v5",
     "param": 20.0,
-    "ssim": 0.4937894708651158
+    "ssim": 0.493789
    }
   ]
  },

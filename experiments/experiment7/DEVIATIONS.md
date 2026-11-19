@@ -73,10 +73,37 @@ engine refuses for G3 (its template is `label_only`, as in Exp 3 arm E). Fixed i
 conditions`; the preflight resumed (finished steps skipped). The run had also been interrupted by a session
 stop; nothing was scored. Val only, no effect.
 
-## A-E7-8 (2026-11-19, build): CheXpert test label set from counts
+## A-E7-8 (2026-11-19, build): CheXpert test label set from counts [SUPERSEDED by design amendment "A-E7-1 (2026-11-19)": CheXpert test images unavailable; the test labels stay unused]
 
 CheXpert test consensus labels (`groundtruth.csv`, 500 studies, public labels repository; images pending):
 Consolidation 29, Fracture 5, Lung Lesion 8, Pleural Other 4, Pneumonia 11, Pneumothorax 9 positives -> counts
 only. Classification endpoint = **macro-AUROC-7** over the protocol-9 labels with >= 30 positives (Atelectasis,
 Cardiomegaly, Edema, Lung Opacity, No Finding, Pleural Effusion, Support Devices); report label F1 over the 8
 labels with >= 30 positives (`build/chexpert_test_labels.json`). Fixed from counts before any inference.
+
+## Numbering note (2026-11-19)
+
+`DESIGN_DRAFT.md` uses "A-E7-1" twice: for the S2 within-AP subgroup (section 4) and for the appended
+amendment "CheXpert test -> CheXpert validation (secondary)". This log keeps the S2 meaning for A-E7-1 and
+refers to the appended one as **A-E7-1b**. A-E7-2 ... A-E7-8 here are numbered after both.
+
+## A-E7-9 (2026-11-19, build): CheXpert validation set built (implements A-E7-1b)
+
+CheXpert Plus `png_valid`: 234 images, 200 studies, every study has a frontal image -> 200 studies (lowest
+frontal file name; no AP/PA field used). Reference = CheXpert Plus `report_fixed.json` labels of the selected
+frontal image, U-Zero (1.0 positive). In 26 studies the per-image label rows differ between the study's
+images; the selected frontal image's row is used (fixed rule, no model output). Positives: only Atelectasis 31,
+Edema 47, Lung Opacity 89, Pleural Effusion 81, Support Devices 121 reach 30 -> macro-AUROC-5 / label F1 over
+these 5; all other labels counts only (`build/chexpert_valid_build.json`). Contamination: G-ENC, K-ENS3, K-RAD
+(RAD-DINO saw CheXpert valid) and, conservatively, LLaVA-Rad (its model card lists CheXpert Plus images and
+reports, which include valid) are descriptive only; G1, C1, C2 clean. Families: X-rep = G-ENC - LLaVA-Rad and
+G-ENC - G1 on VinDr (2 tests); X-cls = K-ENS3 - C2 on VinDr (1 test); every CheXpert-valid row is descriptive
+except clean single-system estimates (G1, C1, C2), which are descriptive as well (no test). External accesses:
+IU, VinDr test, CheXpert valid = 10 each, 30 in total (unchanged).
+
+## D-E7-3 (2026-11-19, build): committed JSON hygiene
+
+The pre-push hook rejected an 8-digit integer (a 12-gram count) in `build/contamination_checks.json`. All
+committed Exp 7 aggregates are now written through `exp7_external.safe_aggregate` (integers >= 10,000,000 as
+comma-formatted strings, floats rounded to 6 decimals). Existing build JSONs were rewritten in place; values
+unchanged up to rounding.

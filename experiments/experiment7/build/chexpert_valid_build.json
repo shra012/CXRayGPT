@@ -1,0 +1,61 @@
+{
+ "dataset": "chexpert_valid (amendment: CheXpert test images unavailable; secondary, contaminated for RAD-DINO systems)",
+ "images": 234,
+ "studies": 200,
+ "studies_without_frontal": 0,
+ "included": 200,
+ "studies_with_label_disagreement_between_images": 26,
+ "reference": "CheXpert Plus report_fixed.json labels, U-Zero (1.0 positive)",
+ "labels_sha256": "63a7aaf0203d27ec0171361d7102dde8a7175487b1e9aa72c4dced87866bd93d",
+ "positives_u_zero": {
+  "Atelectasis": 31,
+  "Cardiomegaly": 26,
+  "Consolidation": 11,
+  "Edema": 47,
+  "Enlarged Cardiomediastinum": 7,
+  "Fracture": 5,
+  "Lung Lesion": 12,
+  "Lung Opacity": 89,
+  "No Finding": 17,
+  "Pleural Effusion": 81,
+  "Pleural Other": 10,
+  "Pneumonia": 3,
+  "Pneumothorax": 17,
+  "Support Devices": 121
+ },
+ "label_set": {
+  "macro_labels": [
+   "Atelectasis",
+   "Edema",
+   "Lung Opacity",
+   "Pleural Effusion",
+   "Support Devices"
+  ],
+  "counts_only": [
+   "Cardiomegaly",
+   "Consolidation",
+   "Enlarged Cardiomediastinum",
+   "Fracture",
+   "Lung Lesion",
+   "No Finding",
+   "Pleural Other",
+   "Pneumonia",
+   "Pneumothorax"
+  ],
+  "excluded": [],
+  "min_positives": 30,
+  "primary_auroc_labels": [
+   "Atelectasis",
+   "Edema",
+   "Lung Opacity",
+   "Pleural Effusion",
+   "Support Devices"
+  ]
+ },
+ "manifest_sha256": "17708dfcd4c56aafb0995664a4807bebe469d3ac6cab28c5d232ae5947ad3243",
+ "labels_file_sha256": "a5cb7922fd0f23a9e8c0724ed3d1ac1c42df76d45a79777cf4af3db6e399403e",
+ "code": {
+  "xraybench/exp7_external.py": "6044578f5935b3412375c32bf1ecca4775f7bcbf33d8ef38f26acedc6379f70c",
+  "scripts/exp7_build.py": "f112b93974c1ff79b770b56dbcebe76c5ad5666c2843d400264a4803dd86f5d4"
+ }
+}

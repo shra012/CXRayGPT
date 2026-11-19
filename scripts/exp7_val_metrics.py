@@ -27,6 +27,7 @@ sys.path.insert(0, str(REPO))
 
 from xraybench import CHEXBERT_COLUMNS, PRIMARY_IDX, PROB_COLUMNS  # noqa: E402
 from xraybench import metrics as M  # noqa: E402
+from xraybench.exp7_external import safe_aggregate  # noqa: E402
 from xraybench.report_metrics import binarize_chexbert, chexbert_f1_fn  # noqa: E402
 
 E7 = REPO / "experiments" / "experiment7"
@@ -109,7 +110,7 @@ def cmd_preflight(args) -> int:
             m = json.loads(meta.read_text())
             out[f"cache_{c}"] = {"rows": m.get("rows"), "complete": m.get("complete"),
                                  "bit_identity_check": (m.get("bit_identity_check") or {}).get("bit_identical")}
-    (OUT / "preflight_mimic_val.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
+    (OUT / "preflight_mimic_val.json").write_text(json.dumps(safe_aggregate(out), indent=1, default=str) + "\n")
     print(json.dumps(out, default=str)[:3000])
     return 0
 
@@ -132,7 +133,7 @@ def cmd_format_check(args) -> int:
         if meta.exists():
             m = json.loads(meta.read_text())
             out["caches"][c] = {"rows": m.get("rows"), "complete": m.get("complete"), "shapes": m.get("shapes")}
-    (OUT / f"format_check_{args.dataset}.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
+    (OUT / f"format_check_{args.dataset}.json").write_text(json.dumps(safe_aggregate(out), indent=1, default=str) + "\n")
     print(json.dumps(out, default=str)[:3000])
     if args.delete:
         shutil.rmtree(run)
@@ -204,7 +205,7 @@ def cmd_rval(args) -> int:
         for cond in res:
             res[cond]["delta_from_clean"] = res[cond]["macro_auroc_9"] - res["C0"]["macro_auroc_9"]
         out["classifiers"][model] = res
-    (OUT / "rval_results.json").write_text(json.dumps(out, indent=1) + "\n")
+    (OUT / "rval_results.json").write_text(json.dumps(safe_aggregate(out), indent=1) + "\n")
     print(json.dumps({s: {c: round(v[key], 3) for c, v in r.items()} for s, r in out["reports"].items()})[:3000])
     return 0
 

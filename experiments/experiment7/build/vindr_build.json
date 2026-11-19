@@ -1,8 +1,8 @@
 {
  "n": 3000,
  "manifest_sha256": "f3a2c3995c79938d2efb322c06341021321edb9b4537cd14b1f16fbb971673c8",
- "pixel_mean_of_means": 142.1051808914386,
- "pixel_mean_of_sds": 63.914087066236945,
+ "pixel_mean_of_means": 142.105181,
+ "pixel_mean_of_sds": 63.914087,
  "code": {
   "xraybench/exp7_external.py": "2f64456c4387361cbb9ce79102421c5a9fd4a2e7d69e9ffadd16dbb63d297eca",
   "scripts/exp7_build.py": "cd6867baadce463705ed52448fc3059c87f37a3186a003a5bbbe202eaf3f695f"

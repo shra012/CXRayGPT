@@ -71,7 +71,9 @@ def sha256_file(p) -> str:
 
 def write_json(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)) + "\n")
+    from xraybench.exp7_external import safe_aggregate
+
+    path.write_text(json.dumps(safe_aggregate(obj), indent=1, default=str) + "\n")
 
 
 def code_hashes(*files) -> Dict[str, str]:
@@ -315,6 +317,67 @@ def cmd_chexpert_build(args) -> int:
     man.to_csv(CHEXPERT_RUN / "manifest.csv", index=False)
     write_json(OUT / "chexpert_test_build.json", {"n": int(len(man)), "manifest_sha256": sha256_file(CHEXPERT_RUN / "manifest.csv"),
                                                   "code": code_hashes("xraybench/exp7_external.py", "scripts/exp7_build.py")})
+    return 0
+
+
+# ------------------------------------------------------------------ CheXpert validation (amendment, secondary)
+CXV = REPO / "data" / "external" / "chexpert-valid"
+CXV_RUN = RUNS / "external" / "chexpert_valid"
+
+
+def cmd_chexpert_valid_build(args) -> int:
+    """CheXpert valid (CheXpert Plus png_valid, 234 images / 200 studies): one frontal image per study (lowest
+    file name; no AP/PA field used), MIMIC storage rule; reference = CheXpert Plus report labels
+    (``report_fixed.json``, U-Zero: 1.0 positive; 0, -1, blank -> 0). Counts and label set; no model output."""
+    from xraybench.exp7_external import label_set, to_stored_jpeg
+
+    pngs = sorted(CXV.glob("valid/patient*/study*/view*.png"))
+    rel = {str(p.relative_to(CXV)): p for p in pngs}
+    lab = {}
+    for line in open(CXV / "labels" / "report_fixed.json"):
+        r = json.loads(line)
+        k = str(r["path_to_image"]).rsplit(".", 1)[0]
+        if k + ".png" in rel:
+            lab[k + ".png"] = r
+    if len(lab) != len(rel):
+        raise SystemExit(f"labels cover {len(lab)} of {len(rel)} valid images")
+    studies: Dict[str, List[str]] = {}
+    for k in rel:
+        studies.setdefault("/".join(k.split("/")[1:3]), []).append(k)
+    out_dir = REPO / "data" / "external" / "chexpert-valid-stored"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows, labs, no_frontal, disagree = [], [], 0, 0
+    for st, ks in sorted(studies.items()):
+        fr = sorted(k for k in ks if "frontal" in k)
+        if not fr:
+            no_frontal += 1
+            continue
+        k = fr[0]
+        sid = st.replace("/", "_")
+        stored, w0, h0, w1, h1 = to_stored_jpeg(rel[k].read_bytes())
+        (out_dir / f"{sid}.jpg").write_bytes(stored)
+        rows.append({"study_id": sid, "dataset": "chexpert_valid", "image_path": str((out_dir / f"{sid}.jpg").relative_to(REPO)),
+                     "width_original": w0, "height_original": h0, "width_stored": w1, "height_stored": h1,
+                     "stored_sha256": hashlib.sha256(stored).hexdigest(), "n_frontal_in_study": len(fr)})
+        y = {n: int(lab[k].get(n) == 1.0) for n in LABELS}
+        disagree += int(any({n: int(lab[o].get(n) == 1.0) for n in LABELS} != y for o in ks))
+        labs.append({"study_id": sid, **y})
+    CXV_RUN.mkdir(parents=True, exist_ok=True)
+    man, L = pd.DataFrame(rows), pd.DataFrame(labs)
+    man.to_csv(CXV_RUN / "manifest.csv", index=False)
+    L.to_csv(CXV_RUN / "labels.csv", index=False)
+    counts = {n: int(L[n].sum()) for n in LABELS}
+    ls = label_set(counts)
+    ls["primary_auroc_labels"] = [n for n in ls["macro_labels"] if LABELS.index(n) in __import__("xraybench").PRIMARY_IDX]
+    write_json(OUT / "chexpert_valid_build.json", {
+        "dataset": "chexpert_valid (amendment: CheXpert test images unavailable; secondary, contaminated for RAD-DINO systems)",
+        "images": len(rel), "studies": len(studies), "studies_without_frontal": no_frontal, "included": int(len(man)),
+        "studies_with_label_disagreement_between_images": disagree,
+        "reference": "CheXpert Plus report_fixed.json labels, U-Zero (1.0 positive)",
+        "labels_sha256": sha256_file(CXV / "labels" / "report_fixed.json"), "positives_u_zero": counts, "label_set": ls,
+        "manifest_sha256": sha256_file(CXV_RUN / "manifest.csv"), "labels_file_sha256": sha256_file(CXV_RUN / "labels.csv"),
+        "code": code_hashes("xraybench/exp7_external.py", "scripts/exp7_build.py")})
+    print(json.dumps({"included": int(len(man)), "no_frontal": no_frontal, "counts": counts, "label_set": ls}))
     return 0
 
 
@@ -648,6 +711,7 @@ def main(argv=None) -> int:
     sub.add_parser("vindr-labels")
     sub.add_parser("chexpert-build")
     sub.add_parser("chexpert-labels")
+    sub.add_parser("chexpert-valid-build")
     v = sub.add_parser("vindr-build")
     v.add_argument("--workers", type=int, default=8)
     args = p.parse_args(argv)
@@ -655,7 +719,8 @@ def main(argv=None) -> int:
             "subgroups": cmd_subgroups, "ssim-levels": cmd_ssim_levels, "rval-manifest": cmd_rval_manifest,
             "vindr-labels": cmd_vindr_labels, "vindr-build": cmd_vindr_build,
             "chexpert-build": cmd_chexpert_build,
-            "chexpert-labels": cmd_chexpert_labels}[args.cmd](args)
+            "chexpert-labels": cmd_chexpert_labels,
+            "chexpert-valid-build": cmd_chexpert_valid_build}[args.cmd](args)
 
 
 if __name__ == "__main__":

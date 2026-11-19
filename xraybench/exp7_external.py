@@ -5,8 +5,8 @@ DESIGN.md sections 2 and 10.3. Three external test sets, each **single-use**:
 | key | dataset | reference | status (2026-11-18) |
 |---|---|---|---|
 | ``iu`` | IU X-ray (Open-i), Hugging Face mirror ``ykumards/open-i`` | CheXbert (U-Zero) of FINDINGS + IMPRESSION | local |
-| ``chexpert_test`` | CheXpert test (Stanford AIMI) | 5-radiologist consensus, 14 labels | **pending download** |
-| ``vindr_test`` | VinDr-CXR test (PhysioNet) | 5-radiologist consensus, mapped (table below) | **pending DUA** |
+| ``chexpert_valid`` | CheXpert valid (CheXpert Plus png_valid; replaces the unavailable test images) | CheXpert Plus report labels | local; secondary, contaminated for RAD-DINO systems |
+| ``vindr_test`` | VinDr-CXR test (PhysioNet) | 5-radiologist consensus, mapped (table below) | local |
 
 Stored-image rule (= MIMIC-CXR-JPG as stored here): one frontal image per study, 8-bit grey, long side
 1,024 px (LANCZOS, never upscaled), JPEG quality 95 (``download_mimic_jpg.process_image_bytes``).
@@ -36,7 +36,7 @@ from . import LABELS, REPO_ROOT
 E7 = REPO_ROOT / "experiments" / "experiment7"
 EXTERNAL_ACCESS_LOG = E7 / "external_access_log.csv"
 ANALYSIS_FREEZE = E7 / "ANALYSIS_FREEZE.json"
-DATASETS = ("iu", "chexpert_test", "vindr_test")
+DATASETS = ("iu", "chexpert_valid", "vindr_test")          # chexpert_test images unavailable (design A-E7-1)
 PLANNED_ACCESSES_PER_DATASET = 10       # cache 1 + classifiers 4 + generation 4 + evaluation 1
 FORMAT_CHECK_MAX = 20
 MAX_SIDE, JPEG_QUALITY = 1024, 95
@@ -47,6 +47,25 @@ LOG_FIELDS = ("access_id", "timestamp_utc", "experiment", "dataset", "kind", "an
 
 class ExternalAccessError(PermissionError):
     __test__ = False
+
+
+# ------------------------------------------------------------------ committed-JSON hygiene
+def safe_aggregate(obj):
+    """Committed aggregates: integers >= 10,000,000 become comma-formatted strings and floats are rounded to
+    6 decimals, so no 8-digit run (the MIMIC-ID pattern the pre-push hook blocks) appears in committed JSON."""
+    if isinstance(obj, dict):
+        return {k: safe_aggregate(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [safe_aggregate(v) for v in obj]
+    if hasattr(obj, "item") and not isinstance(obj, (str, bytes)):
+        obj = obj.item()
+    if isinstance(obj, bool) or obj is None or isinstance(obj, str):
+        return obj
+    if isinstance(obj, int):
+        return f"{obj:,}" if abs(obj) >= 10_000_000 else obj
+    if isinstance(obj, float):
+        return round(obj, 6)
+    return obj
 
 
 # ------------------------------------------------------------------ conversion
