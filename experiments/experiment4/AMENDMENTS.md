@@ -64,3 +64,39 @@ threshold of the gate or the access plan.
 13. **Scoring.** RadGraph F1 (partial reward, Exp 2 scorer) of C0 vs `target_original`
     (`targets_v1.csv.gz`); GREEN (4-bit, Exp 2 scorer) for G-FUSE and G1 s20261015; CheXbert micro-F1-14
     of C0 vs the official MIMIC-CXR CheXpert row (positive = 1; uncertain, negative and blank = 0).
+14. **Round-trip check (§7.1)** uses a soft Gaussian blob (sigma 3 % of the short side) drawn on a
+    black canvas of each val image's stored size (a hard disc wider than a 37-grid cell yields tied
+    plateau cells, a tie artefact rather than a mapping error). Result on 50 val images
+    (`results/experiment4/roundtrip_check_val.json`): max error 0.61 cells (EVA squash 16 × 16), 0.59
+    (letterbox 7 × 7), 0.55 (RAD-DINO resize-crop 37 × 37); all within 1 cell.
+
+## A-E4-2 (2026-11-19): measured rates and VRAM (§17 step 2), compute section revised
+
+Measured on val only (`valsyn`, no MS-CXR image), through `scripts/gpu_lock.sh`. An isolated benchmark
+(G1 s20261015, 8 val images, nothing else on the GPU) gave:
+
+| Quantity | Planning value (§13) | Measured | Difference |
+|---|---:|---:|---:|
+| teacher-forced forward + backward per pair (batch 1) | 1.5 s | 1.3 s (median of 8; first call 4.0 s) | −13 % |
+| teacher-forced forward per image, incl. live EVA | 0.25 s | 0.33 s (batch 4) | +32 % |
+| greedy generation per study | 0.9 s | 9.9 s at batch 8 (8 studies); Exp 8 measured 1.43 s at batch 24 (200 studies) | > +50 % |
+| peak VRAM, generator invocation (EVA + LLM + CheXbert, G-FUSE) | ≤ 14,848 MiB stop rule | 8,549 MiB (torch allocated) | within the 12,288 MiB cap |
+
+Forward and generation differ by more than 30 %, so §13 is revised:
+* Generation uses batch 20 (VRAM headroom to the 12,288 MiB cap) and the P8 continuous loop; the
+  planning rate becomes 1.6 s per study. Teacher-forced conditions of one unit are scored in one
+  batched call (original included, so Δ is computed within one batch), planning 0.3 s per image.
+* Wall-clock note: while other agents' CPU / RAM-heavy jobs ran on the same 23.5 GiB machine, the
+  same `valsyn` generator invocations took 8,241–8,405 s for 30 images (model load 1,420 s, 4.5 s per
+  forward, 14.5 s per backward), i.e. about 6–10× the isolated rates. GPU-hours here are lock-held
+  wall-clock hours, so contention counts against the ceiling.
+* Revised central estimate (isolated rates): pool-dev ≈ 3 GPU-h (no GREEN), pool-confirm ≈ 11 GPU-h (incl.
+  GREEN for both generators, 1.7 GPU-h), test part ≈ 3 GPU-h; total ≈ 17.5 GPU-h plus the ≈ 5 GPU-h
+  already spent on the `valsyn` check under contention. This exceeds the 20 GPU-h ceiling (D11).
+  The §13 reductions are therefore pre-committed for the single-use runs, in this order, applied
+  before a run whenever the remaining budget does not cover its estimate: R3 GREEN on G-FUSE only
+  (−0.9), R1 drop blur masking (−0.3), R2 T-own for G1 seed 20261015 only (−0.6). Pool-dev runs the
+  full pipeline (it is the only rehearsal of the confirm run) except GREEN, which no §2.3 item uses
+  and which is rehearsed on `valsyn` (RadGraph runs in the same logged scoring access, so the dev
+  access count stays 18). If the ceiling is still exceeded, the
+  main session asks the user (no silent cuts).

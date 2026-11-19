@@ -766,7 +766,7 @@ def cmd_gen(args) -> int:
         ta = time.time()
         out = []
         for i in range(0, len(grays), args.tf_batch):
-            vs = R.cat_visual([R.visual([g], [c]) for g, c in zip(grays[i:i + args.tf_batch], cgrays[i:i + args.tf_batch])])
+            vs = R.visual(list(grays[i:i + args.tf_batch]), list(cgrays[i:i + args.tf_batch]))   # one batched EVA call
             with torch.no_grad():
                 out += R.loglik([prompts.build(k) for k in prompt_keys[i:i + args.tf_batch]], vs,
                                 targets[i:i + args.tf_batch]).float().cpu().tolist()
@@ -780,7 +780,7 @@ def cmd_gen(args) -> int:
         gray, cgray = decode(u.dicom_id)
         target = phrase_of(u)
         okey = f"orig|{u.dicom_id}"
-        ll0, parts = relevance(gray, cgray, prompts.build(okey), target)
+        _, parts = relevance(gray, cgray, prompts.build(okey), target)
         for k, v in parts.items():
             maps[f"{u.unit_id}|phrase|{k}"] = v
         wm, hw = work_map(parts, gray)
@@ -788,18 +788,20 @@ def cmd_gen(args) -> int:
         opm = op_stored_mask(wm, or_cells(reg, gray.shape, hw), gray.shape)
         conds = ["OR", "OI", "OP"] + (["ORb", "OIb"] if blur else [])
         imgs = {k: (masked(gray, reg, k, opm), masked(cgray, reg, k, opm)) for k in conds}
-        ks = [k for k in conds if imgs[k][0] is not None]
+        imgs["orig"] = (gray, cgray)      # original scored in the same no-grad batch as its conditions
+        ks = ["orig"] + [k for k in conds if imgs[k][0] is not None]
         vals = dict(zip(ks, lls([okey] * len(ks), [imgs[k][0] for k in ks], [imgs[k][1] for k in ks], [target] * len(ks))))
         e2e = [k for k in ("OR", "OI") if imgs[k][0] is not None and f"{k}|{u.unit_id}" in labels.table]
         vals.update({f"{k}_e2e": v for k, v in zip(e2e, lls([f"{k}|{u.unit_id}" for k in e2e], [imgs[k][0] for k in e2e],
                                                               [imgs[k][1] for k in e2e], [target] * len(e2e)))})
         if j < REPEAT_N:
-            repeat.append(abs(ll0 - lls([okey], [gray], [cgray], [target])[0]))
+            repeat.append(abs(vals["orig"] - lls([okey] * len(ks), [imgs[k][0] for k in ks], [imgs[k][1] for k in ks],
+                                                 [target] * len(ks))[0]))
         share = None
         if "cnn" in parts:
             se = sal.grid_to_work(parts["eva"], "squash", (gray.shape[1], gray.shape[0]), hw)[0].sum()
             share = float(se / max(wm.sum(), 1e-12))
-        prow.append({"unit_id": u.unit_id, "dicom_id": u.dicom_id, "category": u.category, "ll_orig": ll0,
+        prow.append({"unit_id": u.unit_id, "dicom_id": u.dicom_id, "category": u.category,
                      **{f"ll_{k}": v for k, v in vals.items()}, "oi_level": reg["level"], "eva_share": share})
     timings["tphrase_s"] = time.time() - t3
 
@@ -815,7 +817,7 @@ def cmd_gen(args) -> int:
             gray, cgray = decode(u.dicom_id)
             okey = f"orig|{u.dicom_id}"
             target = own_text[(u.dicom_id, u.category)]
-            ll0, parts = relevance(gray, cgray, prompts.build(okey), target)
+            _, parts = relevance(gray, cgray, prompts.build(okey), target)
             for k, v in parts.items():
                 maps[f"{u.unit_id}|own|{k}"] = v
             wm, hw = work_map(parts, gray)
@@ -823,8 +825,10 @@ def cmd_gen(args) -> int:
             opm = op_stored_mask(wm, or_cells(reg, gray.shape, hw), gray.shape)
             imgs = {k: (masked(gray, reg, k, opm), masked(cgray, reg, k, opm)) for k in ("OR", "OI", "OP")}
             ks = [k for k in imgs if imgs[k][0] is not None]
-            row.update({"own_ll_orig": ll0, **{f"own_ll_{k}": v for k, v in zip(
-                ks, lls([okey] * len(ks), [imgs[k][0] for k in ks], [imgs[k][1] for k in ks], [target] * len(ks)))}})
+            imgs["orig"] = (gray, cgray)
+            ko = ["orig"] + ks
+            row.update({f"own_ll_{k}": v for k, v in zip(
+                ko, lls([okey] * len(ko), [imgs[k][0] for k in ko], [imgs[k][1] for k in ko], [target] * len(ko)))})
             for k in ks:
                 key = f"{k}|{u.unit_id}"
                 fl_keys.append(key)
@@ -994,8 +998,8 @@ def parse_args(argv=None):
     common(g)
     g.add_argument("--model", required=True, choices=("G1", "G-FUSE"))
     g.add_argument("--seed", type=int, default=SEED, choices=d4.SEEDS)
-    g.add_argument("--gen-batch", type=int, default=16)
-    g.add_argument("--tf-batch", type=int, default=4)
+    g.add_argument("--gen-batch", type=int, default=20)
+    g.add_argument("--tf-batch", type=int, default=8)
     common(sub.add_parser("radgraph"))
     common(sub.add_parser("green"))
     return p.parse_args(argv)

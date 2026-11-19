@@ -361,7 +361,7 @@ def parse_args(argv=None):
         q.add_argument("--part", required=True, choices=("valsyn", "dev", "confirm", "test"))
         q.add_argument("--reason", default=None)
         q.add_argument("--confirm-run", action="store_true")
-        q.add_argument("--gen-batch", type=int, default=16)
+        q.add_argument("--gen-batch", type=int, default=20)
         q.add_argument("--no-green", action="store_true")
         q.add_argument("--only", default=None, help="comma-separated job ids")
         q.add_argument("--dry-run", action="store_true")
