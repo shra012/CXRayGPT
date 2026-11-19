@@ -254,7 +254,7 @@ def cmd_build(args) -> int:
 def jobs(limit: Optional[int] = None) -> List[Dict[str, object]]:
     gen = [PY["xrb-llm"], "scripts/exp6_generate.py"]
     common = ["--run-dir", rel(GENC_RUN), "--checkpoint", CKPT, "--expect-checkpoint-sha256", CKPT_SHA,
-              "--out-dir", rel(RUN / "gen")]
+              "--out-dir", rel(RUN / "gen"), "--chunk", "500"]
     lim = ["--limit", str(limit)] if limit else []
     sfx = f"_smoke{limit}" if limit else ""
     tta = RUN / "tta_cache"
@@ -311,7 +311,8 @@ def run_gpu_job(job: Dict[str, object]) -> int:
     mon = open(LOGS / f"{job['id']}.nvsmi.log", "a")
     smi = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,memory.used,temperature.gpu,utilization.gpu",
                             "--format=csv", "-l", "60"], stdout=mon, stderr=subprocess.DEVNULL)
-    env = dict(os.environ, PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    env = dict(os.environ, PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
+               PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")       # D-E6-3: fragmentation OOM at the cap
     try:
         with open(log, "a") as f:
             f.write(f"\n=== {utc()} {job['id']}\n")
@@ -1000,7 +1001,7 @@ def _test_gpu(args) -> int:
     access = _require_test(args, args.step) if args.step != "T5" else None
     gen = [PY["xrb-llm"], "scripts/exp6_generate.py"]
     common = ["--run-dir", rel(GENC_RUN), "--checkpoint", CKPT, "--expect-checkpoint-sha256", CKPT_SHA, "--split", "test",
-              "--out-dir", rel(TEST_RUN / "gen")]
+              "--out-dir", rel(TEST_RUN / "gen"), "--chunk", "500"]
     tta = TEST_RUN / "tta_cache"
     if args.step == "T5":
         # first process logs the access (TTA cache); the generation continues it

@@ -101,3 +101,10 @@ previous arg-max. Checks run before commit (CPU, tiny random LLaMA, 2026-11-18):
   quiet machine gave 2.6 s/row on 48 rows, which is not steady state (Exp 2b: 1.0 s/row at
   scale). The finding-sentence token mapping got an exact fast path (tested against prefix
   decoding on the real tokenizer).
+
+**D-E6-3 (2026-11-19): CUDA OOM in `gen_U6a` (trivial infrastructure).** The first 2,000-row chunk
+of the NONE/C0r generation hit the 12,288 MiB cap. The cause was allocator fragmentation: 8.4 GiB
+allocated, 3.5 GiB reserved but unallocated. Fix, without changing decoding: every Exp 6 GPU job
+now runs with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, and generation jobs write 500-row
+chunks so a restart loses less work. The generation batch stays at the frozen 24. If it OOMs again,
+the rule is to step the batch down, logged here. Outputs do not depend on chunking (tested).
