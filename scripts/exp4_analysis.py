@@ -91,9 +91,9 @@ def work_map(grids, stored_wh) -> np.ndarray:
 
 def family(model: str) -> str:
     """Threshold family: one t per (model, method); seeds share it, T-own uses its model's T-phrase t."""
-    base = model.split("|")[0]
+    base, _, tgt = model.partition("|")
     base = base.rsplit("_s", 1)[0] if "_s" in base and base.rsplit("_s", 1)[1].isdigit() else base
-    return base
+    return base + ("|T-phrase" if tgt else "")       # T-own shares its model's T-phrase threshold
 
 
 # ------------------------------------------------------------------ prior (leave-one-subject-out on dev)
@@ -166,9 +166,8 @@ def all_unit_metrics(part: str, m, sources) -> pd.DataFrame:
 def choose_thresholds(df: pd.DataFrame) -> Dict[str, dict]:
     out = {}
     df = df.assign(fam=[family(m) if not m.startswith(("prior", "centre")) else m for m in df["model"]])
+    df = df[~df["model"].str.endswith("|T-own")]
     for fam, g in df.groupby("fam"):
-        if "|T-own" in "".join(g["model"].unique()):
-            continue
         res = {float(t): float(g[f"iou@{t}"].mean()) for t in sal.THRESHOLD_GRID}
         best = max(res, key=lambda t: (res[t], -t))
         out[fam] = {"t": best, "mean_iou_by_t": res, "n_unit_model_rows": int(len(g))}
@@ -181,7 +180,7 @@ def t_for(model: str, th: Dict[str, dict]) -> float:
     fam = family(model)
     if fam in th:
         return th[fam]["t"]
-    return th[family(model.replace("T-own", "T-phrase"))]["t"]
+    raise KeyError(f"no threshold for {model}")
 
 
 def apply_thresholds(df: pd.DataFrame, th) -> pd.DataFrame:
@@ -452,12 +451,50 @@ def analyze(part: str) -> dict:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--part", required=True, choices=("valsyn", "dev"))
+    p.add_argument("--md", action="store_true", help="print aggregate markdown tables of an existing summary")
     a = p.parse_args(argv)
+    if a.md:
+        print(render_md(json.loads((d4.RUNS / a.part / "analysis" / "summary.json").read_text())))
+        return 0
     S = analyze(a.part)
     print(json.dumps({"thresholds": {k: v["t"] for k, v in S["thresholds"].items()},
                       "dPG": {k: round(v.get("point", float("nan")), 3) for k, v in S["contrasts"].items()
                               if k.startswith("dPG")}}, default=float))
     return 0
+
+
+
+def render_md(S: dict) -> str:
+    """Aggregate markdown tables of a summary (for POOL_DEV_FINDINGS.md)."""
+    def f(e, k="point", d=3):
+        v = e.get(k) if isinstance(e, dict) else None
+        return "—" if v is None or (isinstance(v, float) and v != v) else f"{v:.{d}f}"
+
+    def ci(e):
+        return f"{f(e)} [{f(e, 'ci_low')}, {f(e, 'ci_high')}]" if isinstance(e, dict) and e.get("n") else "—"
+
+    L = ["| Model / target | n units | PG | Recall@0.25 | Recall@0.50 | mIoU | CNR | energy-in-box |",
+         "|---|---:|---|---|---|---|---|---|"]
+    for k, e in S["localization"].items():
+        L.append(f"| {k.replace('|', ' / ')} | {e['pg_hit'].get('n', 0)} | {ci(e['pg_hit'])} | {ci(e['recall@0.25'])} | {ci(e['recall@0.50'])} | "
+                 f"{ci(e['iou'])} | {f(e['cnr'])} | {f(e['energy'])} |")
+    L += ["", "| Contrast | point [95% CI] | n units | n subjects | MDD on confirm |", "|---|---|---:|---:|---:|"]
+    for k, e in S["contrasts"].items():
+        md = S["mdd"]["contrasts"].get(k, {}).get("mdd")
+        L.append(f"| {k.replace('|', ' / ')} | {ci(e)} | {e.get('n', 0)} | {e.get('n_subjects', 0)} | {'—' if md is None else f'{md:.3f}'} |")
+    L += ["", "| Masking (Δ = original − masked) | RE [95% CI] | FF [95% CI] | RE blur | RE end-to-end | MDD RE / FF |",
+          "|---|---|---|---|---|---|"]
+    for k, e in S["masking"].items():
+        mr = S["mdd"]["contrasts"].get(f"RE {k}", {}).get("mdd")
+        mf = S["mdd"]["contrasts"].get(f"FF {k}", {}).get("mdd")
+        L.append(f"| {k} | {ci(e.get('RE', {}))} | {ci(e.get('FF', {}))} | {ci(e.get('RE_blur', {}))} | "
+                 f"{ci(e.get('RE_e2e', {}))} | {'—' if mr is None else f'{mr:.3f}'} / {'—' if mf is None else f'{mf:.3f}'} |")
+    L += ["", "| Generator | MS-CXR category recall (C0) | CheXbert micro-F1-14 vs official | RadGraph F1 | GFR (binary) | GFR (continuous) |",
+          "|---|---|---|---|---|---|"]
+    for k, e in S["report_correctness"].items():
+        L.append(f"| {k} | {ci(e.get('category_recall', {}))} | {f(e, 'chexbert_micro_f1_14_vs_official')} | "
+                 f"{f(e, 'radgraph_mean')} | {ci(e.get('GFR_binary', {}))} | {ci(e.get('GFR_continuous', {}))} |")
+    return "\n".join(L)
 
 
 if __name__ == "__main__":
