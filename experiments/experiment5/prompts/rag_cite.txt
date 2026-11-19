@@ -1,0 +1,3 @@
+###Patient: <Img><ImageHere></Img> Classifier predicts: {labels}. Evidence:
+{evidence}
+Write the findings and impression of this chest x-ray report. After each sentence, cite the evidence items that support it as [E1], [E2], and so on. ###Doctor: 

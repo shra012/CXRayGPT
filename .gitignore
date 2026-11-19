@@ -65,3 +65,8 @@ experiments/experiment8/logs/
 experiments/experiment4/runs/
 experiments/experiment6/runs/
 experiments/experiment7/runs/
+
+# Experiment 5: logs and judge/retrieval outputs (MIMIC/RadNLI-derived, local only)
+experiments/experiment5/logs/
+# Experiment 5 prompt templates are code (no MIMIC data)
+!experiments/experiment5/prompts/*.txt

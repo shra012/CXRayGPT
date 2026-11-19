@@ -1,0 +1,21 @@
+{
+ "seed": 20261015,
+ "rule": "val_dev: valsel patients in seeded order until >= 1,000 studies; val_hold: offrem",
+ "sets": {
+  "val_dev": {
+   "n_studies": 1010,
+   "n_patients": 346,
+   "sha256": "2877f31512c150350dc8332ccf9550888ca1ad1b8ae684027e7cec395aab5835"
+  },
+  "val_hold": {
+   "n_studies": 1230,
+   "n_patients": 380,
+   "sha256": "31dc94bd6f1f36ca3c29504d169714f9bcbcf49c66d96272c3ccfde84cb8e801"
+  }
+ },
+ "patients_in_both": 0,
+ "inputs": {
+  "valsel_sha256": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03",
+  "offrem_sha256": "c6aeb3421f1fbdbe4b5a2eb467be328ee75e8e2ecac2679ff4795d26c24a4276"
+ }
+}

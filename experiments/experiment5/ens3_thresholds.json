@@ -1,0 +1,46 @@
+{
+ "rule": "A-E5-1: K-ENS3 seed-mean probability >= per-label F1-max threshold (protocol 5.1 rule), fitted on val minus val-hold against CheXbert U-Zero labels of target_original",
+ "seeds": [
+  20261015,
+  20261016,
+  20261017
+ ],
+ "n_fit_studies": 9988,
+ "thresholds": {
+  "Atelectasis": 0.205979,
+  "Cardiomegaly": 0.225889,
+  "Consolidation": 0.122557,
+  "Edema": 0.290569,
+  "Enlarged Cardiomediastinum": 0.076128,
+  "Fracture": 0.036893,
+  "Lung Lesion": 0.063758,
+  "Lung Opacity": 0.213114,
+  "No Finding": 0.580056,
+  "Pleural Effusion": 0.304943,
+  "Pleural Other": 0.050573,
+  "Pneumonia": 0.128886,
+  "Pneumothorax": 0.150319,
+  "Support Devices": 0.327607
+ },
+ "inputs_sha256": {
+  "kens3_val": "96ae08bfbb85814bc6a42e2976a5b84e5857e672f764a0417bf320fe775f1b41",
+  "ref_val": "c6e8097d8a15f68f9573ff09189d4d22591e48e53ffe086363451c27d52e5013",
+  "offrem": "c6aeb3421f1fbdbe4b5a2eb467be328ee75e8e2ecac2679ff4795d26c24a4276"
+ },
+ "val_positive_rate": {
+  "Atelectasis": 0.361,
+  "Cardiomegaly": 0.3616,
+  "Consolidation": 0.0606,
+  "Edema": 0.161,
+  "Enlarged Cardiomediastinum": 0.0894,
+  "Fracture": 0.0949,
+  "Lung Lesion": 0.048,
+  "Lung Opacity": 0.4399,
+  "No Finding": 0.2697,
+  "Pleural Effusion": 0.2832,
+  "Pleural Other": 0.0241,
+  "Pneumonia": 0.0784,
+  "Pneumothorax": 0.0467,
+  "Support Devices": 0.3663
+ }
+}
