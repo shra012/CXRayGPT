@@ -29,7 +29,11 @@ This module decodes the same model with its own loop:
   batch dim). Without ``refill`` a new group is admitted only once the active set is empty,
   which reproduces static batches of ``batch_size`` consecutive queue items, just pruned.
 
-Determinism: no sampling; the schedule depends only on the generated tokens. Numerically, a row
+Sampling (Experiment 6, optional ``sampling=SamplingConfig(...)``): temperature + top-p with a
+per-row seeded generator, so a row's sample does not depend on the batch it is decoded in (up to
+the same bf16 batch-composition effects as greedy). Default is greedy (unchanged behaviour).
+
+Determinism: greedy by default; the schedule depends only on the generated tokens. Numerically, a row
 is computed in different batch compositions than in the HF path (smaller or mixed batches,
 different padding), so bf16/fp16 outputs can differ in the way batch 32 vs 40 vs 48 differ
 (P7_EQUIVALENCE.md section 2). In fp32 the outputs match the HF path token for token on the CPU
@@ -54,6 +58,58 @@ import torch.nn.functional as F
 from .generator import STOP_SEQUENCES, postprocess
 
 DECODE_LOOPS = ("hf", "pruned", "continuous")
+
+
+# ------------------------------------------------------------------ sampling (Experiment 6, U5)
+@dataclass(frozen=True)
+class SamplingConfig:
+    """Temperature / nucleus sampling (Experiment 6 self-consistency, DESIGN_DRAFT 4 U5).
+
+    Reproducibility does not depend on batch composition: every row draws its own uniforms from a
+    ``numpy`` generator seeded by ``(seed, key)`` (one uniform per decode step), and the token is the
+    inverse CDF of the temperature-scaled, top-p-truncated distribution (tokens sorted by
+    probability, ties by token id). ``temperature == 0`` is exact arg-max (greedy); a tiny positive
+    temperature also reproduces greedy whenever the arg-max is unique (tested)."""
+
+    temperature: float = 0.7
+    top_p: float = 0.95
+    seed: int = 20261015
+
+    def __post_init__(self):
+        if self.temperature < 0:
+            raise ValueError("temperature must be >= 0")
+        if not 0.0 < self.top_p <= 1.0:
+            raise ValueError("top_p must be in (0, 1]")
+
+
+def row_rng(seed: int, key) -> "np.random.Generator":
+    """Per-row generator: sha256 of (seed, key) -> 128-bit entropy (no Python hash randomisation)."""
+    import hashlib
+
+    import numpy as np
+
+    h = hashlib.sha256(f"{int(seed)}|{key}".encode()).digest()
+    return np.random.default_rng(int.from_bytes(h[:16], "little"))
+
+
+def sample_tokens(logits: torch.Tensor, cfg: SamplingConfig, uniforms: Sequence[float]) -> torch.Tensor:
+    """(B, V) fp32 logits + one uniform per row -> (B,) sampled token ids (see :class:`SamplingConfig`)."""
+    if cfg.temperature == 0:
+        return logits.argmax(dim=-1)
+    probs = torch.softmax(logits.float() / cfg.temperature, dim=-1)
+    # sort by probability descending, ties broken by token id (stable sort of -p over ascending ids)
+    sp, si = torch.sort(probs, dim=-1, descending=True, stable=True)
+    cum = sp.cumsum(dim=-1)
+    keep = (cum - sp) < cfg.top_p                          # the smallest prefix whose mass reaches top_p
+    keep[:, 0] = True
+    sp = sp * keep
+    cum = sp.cumsum(dim=-1)
+    u = torch.as_tensor(list(uniforms), dtype=cum.dtype, device=cum.device)[:, None] * cum[:, -1:]
+    idx = torch.searchsorted(cum, u, right=True).clamp_(max=sp.shape[-1] - 1)
+    # never land on a dropped (zero-mass) position
+    n_keep = keep.sum(dim=-1, keepdim=True) - 1
+    idx = torch.minimum(idx, n_keep)
+    return si.gather(-1, idx).squeeze(-1)
 
 
 # ------------------------------------------------------------------ per-row stopping / output
@@ -172,8 +228,10 @@ class DecodeStats:
 class FastGreedyDecoder:
     """Greedy decoding of an :class:`xraybench.generator.XRayGenerator` with active-set pruning."""
 
-    def __init__(self, model, *, stops=STOP_SEQUENCES):
+    def __init__(self, model, *, stops=STOP_SEQUENCES, sampling: Optional[SamplingConfig] = None):
         self.model = model
+        self.sampling = sampling
+        self._rngs: Dict[Hashable, object] = {}
         self.tok = model.tokenizer
         llm = model.llm
         self.base = llm.get_base_model() if hasattr(llm, "get_base_model") else llm   # PEFT -> LlamaForCausalLM
@@ -192,6 +250,17 @@ class FastGreedyDecoder:
             logits = self.base.lm_head(hidden)
         return logits.float()[:, -1, :]
 
+    def _choose(self, logits: torch.Tensor, keys: Sequence[Hashable]) -> torch.Tensor:
+        """Greedy arg-max, or one seeded sample per row (``sampling``)."""
+        if self.sampling is None:
+            return logits.argmax(dim=-1)
+        us = []
+        for k in keys:
+            if k not in self._rngs:
+                self._rngs[k] = row_rng(self.sampling.seed, k)
+            us.append(float(self._rngs[k].random()))
+        return sample_tokens(logits, self.sampling, us)
+
     def _prefill(self, keys, prompts, qformer) -> _Active:
         from transformers.cache_utils import DynamicCache
 
@@ -204,7 +273,7 @@ class FastGreedyDecoder:
         out = self.inner(inputs_embeds=embeds, attention_mask=mask, position_ids=pos,
                          past_key_values=DynamicCache(), use_cache=True,
                          cache_position=torch.arange(L, device=embeds.device), return_dict=True)
-        nxt = self._logits_last(out.last_hidden_state[:, -1:, :]).argmax(dim=-1)
+        nxt = self._choose(self._logits_last(out.last_hidden_state[:, -1:, :]), list(keys))
         return _Active(list(keys), [[t] for t in nxt.tolist()], nxt, mask, _as_dynamic(out.past_key_values))
 
     def _step(self, st: _Active) -> None:
@@ -216,7 +285,7 @@ class FastGreedyDecoder:
                          cache_position=torch.tensor([C], dtype=torch.long, device=mask.device), return_dict=True)
         st.cache = _as_dynamic(out.past_key_values)
         st.mask = mask
-        nxt = self._logits_last(out.last_hidden_state[:, -1:, :]).argmax(dim=-1)
+        nxt = self._choose(self._logits_last(out.last_hidden_state[:, -1:, :]), st.keys)
         st.last = nxt
         for r, t in enumerate(nxt.tolist()):
             st.ids[r].append(t)
@@ -307,18 +376,23 @@ class FastGreedyDecoder:
 
 def generate(model, prompts: Sequence, qformer: Optional[torch.Tensor] = None, *, max_new_tokens: Optional[int] = None,
              stops=STOP_SEQUENCES, batch_size: Optional[int] = None, refill: bool = False,
-             refill_min: Optional[int] = None) -> List[Dict[str, object]]:
+             refill_min: Optional[int] = None, sampling: Optional[SamplingConfig] = None,
+             keys: Optional[Sequence[Hashable]] = None) -> List[Dict[str, object]]:
     """Drop-in for ``XRayGenerator.generate(prompts, qformer, max_new_tokens=...)``: same list of
     per-study dicts, in input order. ``batch_size`` defaults to ``len(prompts)`` (one pruned batch)."""
     n = len(prompts)
     if n == 0:
         return []
 
-    def fetch(rows):
-        q = qformer[rows] if qformer is not None else None
-        return [prompts[i] for i in rows], q
+    names = list(keys) if keys is not None else list(range(n))
+    pos = {k: i for i, k in enumerate(names)}
 
-    res, _ = FastGreedyDecoder(model, stops=stops).generate(
-        list(range(n)), fetch, batch_size=batch_size or n, max_new_tokens=max_new_tokens, refill=refill,
+    def fetch(rows):
+        idx = [pos[r] for r in rows]
+        q = qformer[idx] if qformer is not None else None
+        return [prompts[i] for i in idx], q
+
+    res, _ = FastGreedyDecoder(model, stops=stops, sampling=sampling).generate(
+        names, fetch, batch_size=batch_size or n, max_new_tokens=max_new_tokens, refill=refill,
         refill_min=refill_min)
-    return [res[i] for i in range(n)]
+    return [res[k] for k in names]
