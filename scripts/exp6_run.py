@@ -263,7 +263,8 @@ def jobs(limit: Optional[int] = None) -> List[Dict[str, object]]:
                                                     rel(RUN / "studies_D.csv"), "--out", rel(tta)],
          "done": tta / "meta.json"},
         {"id": f"rescore_C0{sfx}", "gpu": True, "argv": gen + ["rescore", "--rows", rel(RUN / "rows_C0.csv"), "--texts",
-                                                              rel(RUN / "greedy_D.csv"), "--name", f"rescore_C0{sfx}"]
+                                                              rel(RUN / "greedy_D.csv"), "--name", f"rescore_C0{sfx}",
+                                                              "--batch-size", "12"]
          + common + lim, "done": RUN / "gen" / f"rescore_C0{sfx}.json"},
         {"id": f"gen_U6a{sfx}", "gpu": True, "argv": gen + ["generate", "--rows", rel(RUN / "rows_U6a.csv"), "--name",
                                                            f"gen_U6a{sfx}"] + common + lim,
@@ -1016,7 +1017,7 @@ def _test_gpu(args) -> int:
         return run_gpu_job({"id": "test_gen_U6b", "argv": argv})
     # T2-T4: the scripts log their own access; _require_test above already logged one -> pass it on
     spec = {"T2": ["rescore", "--rows", rel(TEST_RUN / "rows_C0.csv"), "--texts", rel(TEST_RUN / "greedy_D.csv"),
-                   "--name", "rescore_C0"],
+                   "--name", "rescore_C0", "--batch-size", "12"],
             "T3": ["generate", "--sample", "--temperature", str(TEMPERATURE), "--top-p", str(TOP_P), "--sample-seed",
                    str(SEED), "--rows", rel(TEST_RUN / "rows_U5.csv"), "--name", "gen_U5"],
             "T4": ["generate", "--rows", rel(TEST_RUN / "rows_U6a.csv"), "--name", "gen_U6a"]}[args.step]

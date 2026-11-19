@@ -91,3 +91,13 @@ previous arg-max. Checks run before commit (CPU, tiny random LLaMA, 2026-11-18):
 - **IC-E6-16 Label-level model.** L2 logistic regression on the standardised numeric features and
   the label one-hot. C is chosen from {0.01, 0.1, 1, 10} by 5-fold patient-grouped CV on D-fit;
   Platt calibration on D-cal. The baseline is the negated K-ENS3 margin.
+
+## Run log (infrastructure)
+
+- **2026-11-19, smoke (48 rows per job, val):** all jobs passed. Rescoring at batch 16 peaked at
+  12,010 MiB reserved, close to the 12,288 MiB cap, so the rescoring batch is 12 (the outputs do
+  not depend on the batch; no deviation). The first generation smokes ran at 13-36 s/row because of
+  host contention before a machine reboot (6-minute model loads, GPU mostly idle). A rerun on the
+  quiet machine gave 2.6 s/row on 48 rows, which is not steady state (Exp 2b: 1.0 s/row at
+  scale). The finding-sentence token mapping got an exact fast path (tested against prefix
+  decoding on the real tokenizer).

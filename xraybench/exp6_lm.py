@@ -48,7 +48,23 @@ def sentence_spans(text: str) -> List[Tuple[int, int, bool]]:
 
 
 def token_char_ends(tokenizer, ids: Sequence[int]) -> List[int]:
-    """Character length of ``decode(ids[:i+1])`` for every i (maps tokens to text positions)."""
+    """Character length of ``decode(ids[:i+1])`` for every i (maps tokens to text positions).
+
+    Fast path for SentencePiece tokenizers: cumulative lengths of the pieces (``▁`` = space), used only when
+    the joined pieces reproduce ``decode(ids)`` exactly (up to a leading space); otherwise the exact
+    prefix-decoding path."""
+    conv = getattr(tokenizer, "convert_ids_to_tokens", None)
+    if conv is not None:
+        pieces = [str(t).replace("\u2581", " ") for t in conv(list(ids))]
+        joined = "".join(pieces)
+        full = tokenizer.decode(list(ids), skip_special_tokens=True)
+        if joined.lstrip(" ") == full.lstrip(" ") and not any(p.startswith("<0x") for p in pieces):
+            lead = len(joined) - len(joined.lstrip(" ")) - (len(full) - len(full.lstrip(" ")))
+            out, c = [], 0
+            for piece in pieces:
+                c += len(piece)
+                out.append(max(c - lead, 0))
+            return out
     ends = []
     for i in range(len(ids)):
         ends.append(len(tokenizer.decode(list(ids[: i + 1]), skip_special_tokens=True)))

@@ -62,6 +62,26 @@ class PureTests(unittest.TestCase):
         self.assertAlmostEqual(st["stop_nll"], 0.5)
         self.assertAlmostEqual(st["tok_nll_mean_find"], 1.0)
 
+    def test_fast_char_ends_match_prefix_decoding(self):
+        import exp2_fixtures as fx
+
+        if not (T3.LLM_STACK and fx.have_tokenizer()):
+            self.skipTest("needs the local Vicuna_Radiology tokenizer")
+        from xraybench import generator as gm
+        from xraybench import visual_backbone as vb
+
+        tok = gm.load_tokenizer(vb.VICUNA_RADIOLOGY_PATH)
+
+        class Slow:                                    # hides convert_ids_to_tokens -> exact prefix decoding
+            def decode(self, ids, skip_special_tokens=True):
+                return tok.decode(ids, skip_special_tokens=skip_special_tokens)
+
+        for text in ("Small left pleural effusion. No pneumothorax.", "Heart size is normal.  Lungs are clear.",
+                     "ET tube 4.5 cm above the carina; NG tube in the stomach.", "Mild edema, unchanged."):
+            ids = tok(text, add_special_tokens=False).input_ids
+            self.assertEqual(LM.token_char_ends(tok, ids), LM.token_char_ends(Slow(), ids))
+            self.assertEqual(LM.finding_mask(text, tok, ids).tolist(), LM.finding_mask(text, Slow(), ids).tolist())
+
     @unittest.skipUnless(HAVE_TORCH, "torch")
     def test_sample_tokens(self):
         logits = torch.tensor([[0.0, 2.0, 1.0, -1.0], [3.0, 3.0, 0.0, 0.0]])
