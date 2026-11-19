@@ -107,8 +107,11 @@ def cmd_build_E(_a) -> int:
     E = tr[["study_id", "subject_id", "target_original"]].rename(columns={"target_original": "text"}).reset_index(drop=True)
     E["text"] = E["text"].map(KC.normalise)
     lab = ref.loc[E["study_id"]].to_numpy()
+    raw = pd.read_csv(REF_TRAIN, dtype={"study_id": str}).set_index("study_id").loc[E["study_id"], CHEX_COLS].to_numpy()
     for j, l in enumerate(LABELS):
         E[l] = lab[:, j]
+    for j, l in enumerate(LABELS):
+        E[f"mention__{l}"] = (raw[:, j] != 0).astype(np.int8)          # any CheXbert mention (pos / neg / uncertain)
     E_TABLE.parent.mkdir(parents=True, exist_ok=True)
     E.to_csv(E_TABLE, index=False, compression={"method": "gzip", "mtime": 0})
     lens = E["text"].str.len()
@@ -277,6 +280,92 @@ def cmd_conditions(a) -> int:
     return 0
 
 
+DISTRACTORS = ("CLEAN", "IRR", "CONTRA", "NORMAL", "SHUF", "EMPTY")
+
+
+def distractor_pools(arm: str, chunks=None, E=None):
+    """Candidate item sets (section 6.4), frozen rules:
+    E: IRR candidates = exemplars without any positive pathology (12 labels); per query additionally no CheXbert
+       mention of the query's positive labels. CONTRA = exemplars positive for >= 1 pathology of N(q) and for none
+       of P(q). NORMAL = exemplars positive for No Finding.
+    K: IRR = chunks whose rule labels contain no pathology; CONTRA = chunks labelled with >= 1 pathology of N(q) and
+       none of P(q); NORMAL = pathology-free chunks of the documents fetched for 'No Finding'."""
+    if ARM_CORPUS[arm] == "E":
+        lab = E[list(LABELS)].to_numpy().astype(bool)
+        men = E[[f"mention__{l}" for l in LABELS]].to_numpy().astype(bool)
+        normal = lab[:, LABELS.index("No Finding")]
+        return lab, men, normal
+    lab = k_label_matrix(chunks).astype(bool)
+    normal = np.array([c.get("source_id") is not None and not lab[i][M.PATH12].any() and _nf_doc(c) for i, c in enumerate(chunks)])
+    return lab, lab.copy(), normal
+
+
+_NF_DOCS = None
+
+
+def _nf_doc(c) -> bool:
+    global _NF_DOCS
+    if _NF_DOCS is None:
+        docs = [json.loads(l) for l in (DATA / "corpus_K" / "docs.jsonl").read_text().splitlines() if l.strip()]
+        _NF_DOCS = {d["source_id"] for d in docs if d.get("label_query") == "No Finding"}
+    return c["source_id"] in _NF_DOCS
+
+
+def cmd_distractors(a) -> int:
+    """Condition manifests of the six robustness conditions for R* (val set) + injected-label arrays."""
+    st = load_set(a.set)
+    ids = st["study_id"].tolist()
+    ret = load_ret(a.set, "ens3")[a.arm][:, :a.k]
+    chunks = load_K() if ARM_CORPUS[a.arm] == "K" else None
+    E = load_E() if ARM_CORPUS[a.arm] == "E" else None
+    lab, men, normal = distractor_pools(a.arm, chunks, E)
+    path = M.PATH12
+    Pq = uzero(REF_VAL).loc[ids].to_numpy().astype(bool)
+    m = int(np.ceil(a.k / 2))
+    no_path = ~(lab & path).any(1)
+    normal_idx = np.flatnonzero(normal)
+    out, info = {c: [] for c in DISTRACTORS}, {}
+    injected = {c: np.zeros((len(ids), len(LABELS)), np.int8) for c in DISTRACTORS}
+    n_fallback = {c: 0 for c in ("IRR", "CONTRA", "NORMAL")}
+    for i, sid in enumerate(ids):
+        rng = np.random.default_rng([SEED, i])
+        own = list(ret[i])
+        pq, nq = Pq[i] & path, ~Pq[i] & path
+        texts = lambda idx: evidence_texts(a.arm, idx, chunks, E)  # noqa: E731
+        out["CLEAN"].append(R.evidence_block(texts(own)))
+        out["SHUF"].append(R.evidence_block(texts(own[::-1])))
+        out["EMPTY"].append("")
+        irr_ok = no_path & ~(men[:, pq].any(1) if pq.any() else np.zeros(len(no_path), bool))
+        con_ok = (lab[:, nq].any(1)) & ~(lab[:, pq].any(1) if pq.any() else np.zeros(len(no_path), bool))
+        for cond, ok in (("IRR", irr_ok), ("CONTRA", con_ok)):
+            cand = np.setdiff1d(np.flatnonzero(ok), own)
+            if len(cand) < m:
+                n_fallback[cond] += 1
+                out[cond].append(R.evidence_block(texts(own)))
+                continue
+            pick = rng.choice(cand, size=m, replace=False)
+            new = own[:a.k - m] + list(pick)
+            out[cond].append(R.evidence_block(texts(new)))
+            injected[cond][i] = (lab[pick] & nq).any(0)
+        if pq.any() and len(normal_idx) >= a.k:
+            pick = rng.choice(np.setdiff1d(normal_idx, own), size=a.k, replace=False)
+            out["NORMAL"].append(R.evidence_block(texts(list(pick))))
+        else:
+            n_fallback["NORMAL"] += int(pq.any())
+            out["NORMAL"].append(R.evidence_block(texts(own)))
+    tag = f"{a.set}__{a.arm}__k{a.k}__{a.template}"
+    for c in DISTRACTORS:
+        name = f"{tag}__{c}"
+        tpl = "rag_injected" if c == "EMPTY" else a.template
+        info[c] = write_conditions(RUNS / "conditions" / f"{name}.csv", st, tpl, out[c], name)
+    np.savez(RUNS / "conditions" / f"{tag}__injected.npz", **injected)
+    rec = {"rule": distractor_pools.__doc__, "seed": SEED, "m_replaced": m, "positions_replaced": "last m ranks",
+           "no_candidate_fallback_rows": n_fallback, "manifests": info}
+    (RUNS / "conditions" / f"{tag}__distractors.json").write_text(json.dumps(rec, indent=1) + "\n")
+    print(json.dumps({"tag": tag, "fallback": n_fallback}))
+    return 0
+
+
 def cmd_rcopy(a) -> int:
     st = load_set(a.set)
     ret = load_ret(a.set, "ens3")
@@ -301,11 +390,16 @@ def main(argv=None) -> int:
     c.add_argument("--arm", choices=ARMS, required=True)
     c.add_argument("--k", type=int, choices=(1, 3, 5), required=True)
     c.add_argument("--template", choices=("rag_injected", "rag_cite"), required=True)
+    d = sp.add_parser("distractors")
+    d.add_argument("--set", choices=SETS, required=True)
+    d.add_argument("--arm", choices=ARMS, required=True)
+    d.add_argument("--k", type=int, choices=(1, 3, 5), required=True)
+    d.add_argument("--template", choices=("rag_injected", "rag_cite"), required=True)
     r = sp.add_parser("rcopy")
     r.add_argument("--set", choices=SETS, required=True)
     a = ap.parse_args(argv)
     return {"build-E": cmd_build_E, "pool": cmd_pool, "retrieve": cmd_retrieve, "retrieval-metrics": cmd_retrieval_metrics,
-            "conditions": cmd_conditions, "rcopy": cmd_rcopy}[a.cmd](a)
+            "conditions": cmd_conditions, "rcopy": cmd_rcopy, "distractors": cmd_distractors}[a.cmd](a)
 
 
 if __name__ == "__main__":

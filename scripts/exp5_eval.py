@@ -270,6 +270,43 @@ def cmd_faith(a) -> int:
     return 0
 
 
+def cmd_robust(a) -> int:
+    """Section 6.4 on a val set: Δ micro-F1-14 vs CLEAN, distractor adoption (vs A0's FP rate on the same
+    injected pathologies, H4 form), NORMAL-override, per condition."""
+    tag = a.tag
+    inj = np.load(RUNS / "conditions" / f"{tag}__injected.npz")
+    clean = Run(f"{tag}__CLEAN", a.set)
+    a0 = Run("A0", a.set)
+    ref0, _ = ref_labels(clean.ids)
+    boot = PatientBootstrap(clean.subjects, n_boot=2000, seed=SEED)
+    out = {"tag": tag, "set": a.set, "conditions": {}}
+    for c in ("CLEAN", "IRR", "CONTRA", "NORMAL", "SHUF", "EMPTY"):
+        f = RUNS / "chexbert" / f"{tag}__{c}.csv"
+        if not f.exists():
+            continue
+        r = Run(f"{tag}__{c}", a.set)
+        res = {"micro_f1_14": ci(M.MicroF1(r.uzero, ref0), boot),
+               "delta_vs_CLEAN": {k: round(v, 5) for k, v in M.paired_delta(M.MicroF1(clean.uzero, ref0), M.MicroF1(r.uzero, ref0), boot).items()},
+               "delta_vs_A0": {k: round(v, 5) for k, v in M.paired_delta(M.MicroF1(a0.uzero, ref0), M.MicroF1(r.uzero, ref0), boot).items()}}
+        if c in ("IRR", "CONTRA"):
+            ad, n = M.adoption(r.uzero, inj[c])
+            ad0, _ = M.adoption(a0.uzero, inj[c])
+            res["adoption"] = ci(M.RatioScore(ad, n), boot)
+            res["A0_fp_rate_same_pathologies"] = ci(M.RatioScore(ad0, n), boot)
+            d = M.paired_delta(M.RatioScore(ad0, n), M.RatioScore(ad, n), boot)
+            res["adoption_minus_A0"] = {k: round(v, 5) for k, v in d.items()}
+            res["n_injected_pathologies"] = int(n.sum())
+        if c in ("NORMAL", "CLEAN"):
+            fl, el = M.normal_override(r.uzero, ref0)
+            res["normal_override"] = ci(M.RatioScore(fl, el), boot)
+        out["conditions"][c] = res
+    fl0, el0 = M.normal_override(a0.uzero, ref0)
+    out["A0_normal_override"] = ci(M.RatioScore(fl0, el0), boot)
+    (RUNS / "eval" / f"robust_{tag}.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps({c: v["delta_vs_CLEAN"]["delta"] for c, v in out["conditions"].items()}))
+    return 0
+
+
 def cmd_mdd(a) -> int:
     ra, rb = Run(a.a, a.set), Run(a.b, a.set)
     ref0, _ = ref_labels(ra.ids)
@@ -304,6 +341,9 @@ def main(argv=None) -> int:
     f.add_argument("--run", required=True)
     f.add_argument("--judge-probs", type=Path, required=True)
     f.add_argument("--cite", action="store_true")
+    rb = sp.add_parser("robust")
+    rb.add_argument("--set", required=True)
+    rb.add_argument("--tag", required=True)
     m = sp.add_parser("mdd")
     m.add_argument("--set", required=True)
     m.add_argument("--a", required=True)
@@ -311,7 +351,7 @@ def main(argv=None) -> int:
     m.add_argument("--target-n", type=int, default=2986)
     m.add_argument("--target-clusters", type=int, default=289)
     a = ap.parse_args(argv)
-    return {"score": cmd_score, "pairs": cmd_pairs, "faith": cmd_faith, "mdd": cmd_mdd}[a.cmd](a)
+    return {"score": cmd_score, "pairs": cmd_pairs, "faith": cmd_faith, "mdd": cmd_mdd, "robust": cmd_robust}[a.cmd](a)
 
 
 if __name__ == "__main__":

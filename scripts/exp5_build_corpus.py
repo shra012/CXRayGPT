@@ -34,7 +34,7 @@ sys.path.insert(0, str(REPO))
 from xraybench import LABELS  # noqa: E402
 from xraybench import exp5_corpus as K  # noqa: E402
 
-UA = {"User-Agent": "Mozilla/5.0 (academic research client)"}
+UA = {"User-Agent": "corpus-builder/1.0 (research; python-urllib)"}
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 WIKI = "https://en.wikipedia.org/w/api.php"
 
@@ -53,7 +53,7 @@ def get(url: str, params=None, tries: int = 6) -> bytes:
         except Exception as e:  # noqa: BLE001
             if getattr(e, "code", None) == 404:
                 raise
-            time.sleep(3 * (i + 1))
+            time.sleep(10 * (i + 1))
     raise RuntimeError(f"fetch failed after {tries} tries")
 
 
@@ -137,7 +137,7 @@ def fetch_wiki(raw: Path) -> list:
                 if cut in text:
                     text = text.split(cut)[0]
             rev = page["revisions"][0]
-            docs.append({"source": "wikipedia", "source_id": f"pageid:{page['pageid']}",
+            docs.append({"source": "wikipedia", "source_id": f"wpid{page['pageid']}",
                          "url": f"https://en.wikipedia.org/w/index.php?oldid={rev['revid']}", "licence": K.LICENCES["wikipedia"],
                          "retrieved_utc": j["retrieved_utc"], "source_version": f"revid:{rev['revid']} ts:{rev['timestamp']}",
                          "title": page["title"], "text": text, "label_query": lab})

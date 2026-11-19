@@ -1,0 +1,3172 @@
+{
+ "chunk_chars": {
+  "max": 9096,
+  "mean": 508.6214481342006
+ },
+ "chunks_by_label": {
+  "Atelectasis": 339,
+  "Cardiomegaly": 341,
+  "Consolidation": 491,
+  "Edema": 589,
+  "Enlarged Cardiomediastinum": 103,
+  "Fracture": 442,
+  "Lung Lesion": 656,
+  "Lung Opacity": 690,
+  "Pleural Effusion": 662,
+  "Pleural Other": 312,
+  "Pneumonia": 1892,
+  "Pneumothorax": 717,
+  "Support Devices": 2494
+ },
+ "chunks_by_licence": {
+  "CC-BY-4.0": 10762,
+  "CC-BY-SA-4.0": 653,
+  "CC0-1.0": 204,
+  "LicenseRef-RadLex-2.1": 65
+ },
+ "chunks_by_source": {
+  "pmc_oa": 10966,
+  "radlex": 65,
+  "wikipedia": 653
+ },
+ "chunks_path": "data/exp5/corpus_K/chunks.jsonl",
+ "chunks_sha256": "a50bc418d0562b95372e548410f02c9ac0b475ec7af7f3e83a1774d7689fcc49",
+ "chunks_without_label": 5331,
+ "created_utc": "2026-11-19T22:47:53Z",
+ "dedup": {
+  "exact_removed": 14,
+  "n_in": 11711,
+  "n_kept": 11684,
+  "near_removed": 13
+ },
+ "definitions": {
+  "chest_terms": [
+   "chest radiograph",
+   "chest x-ray",
+   "chest radiography",
+   "chest film"
+  ],
+  "chunk_chars": 600,
+  "label_rule_version": "exp5-lexicon-v1 (chexpert-labeler mention phrases + RadLex 4.3 RIDs and direct children)",
+  "near_dup_jaccard": 0.8,
+  "pmc_per_label": 15,
+  "pmc_queries": {
+   "Atelectasis": "(TITLE_ABS:\"atelectasis\" OR TITLE_ABS:\"lung collapse\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Cardiomegaly": "(TITLE_ABS:\"cardiomegaly\" OR TITLE_ABS:\"cardiac enlargement\" OR TITLE_ABS:\"cardiothoracic ratio\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Consolidation": "(TITLE_ABS:\"consolidation\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Edema": "(TITLE_ABS:\"pulmonary edema\" OR TITLE_ABS:\"pulmonary oedema\" OR TITLE_ABS:\"pulmonary congestion\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Enlarged Cardiomediastinum": "(TITLE_ABS:\"widened mediastinum\" OR TITLE_ABS:\"mediastinal widening\" OR TITLE_ABS:\"cardiomediastinal\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Fracture": "(TITLE_ABS:\"rib fracture\" OR TITLE_ABS:\"rib fractures\" OR TITLE_ABS:\"fracture\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Lung Lesion": "(TITLE_ABS:\"pulmonary nodule\" OR TITLE_ABS:\"lung nodule\" OR TITLE_ABS:\"lung mass\" OR TITLE_ABS:\"lung cancer\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Lung Opacity": "(TITLE_ABS:\"opacity\" OR TITLE_ABS:\"opacities\" OR TITLE_ABS:\"infiltrate\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "No Finding": "(TITLE_ABS:\"normal chest radiograph\" OR TITLE_ABS:\"normal chest x-ray\" OR TITLE_ABS:\"interpretation\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Pleural Effusion": "(TITLE_ABS:\"pleural effusion\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Pleural Other": "(TITLE_ABS:\"pleural thickening\" OR TITLE_ABS:\"pleural plaque\" OR TITLE_ABS:\"pleural plaques\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Pneumonia": "(TITLE_ABS:\"pneumonia\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Pneumothorax": "(TITLE_ABS:\"pneumothorax\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")",
+   "Support Devices": "(TITLE_ABS:\"central venous catheter\" OR TITLE_ABS:\"endotracheal tube\" OR TITLE_ABS:\"nasogastric tube\" OR TITLE_ABS:\"pacemaker\" OR TITLE_ABS:\"chest tube\" OR TITLE_ABS:\"catheter position\" OR TITLE_ABS:\"tube position\") AND (TITLE_ABS:\"chest radiograph\" OR TITLE_ABS:\"chest x-ray\" OR TITLE_ABS:\"chest radiography\" OR TITLE_ABS:\"chest film\") AND OPEN_ACCESS:y AND IN_EPMC:y AND HAS_FT:y AND (LICENSE:\"cc by\" OR LICENSE:\"cc0\")"
+  },
+  "pmc_sort": "CITED desc",
+  "pmc_terms": {
+   "Atelectasis": [
+    "atelectasis",
+    "lung collapse"
+   ],
+   "Cardiomegaly": [
+    "cardiomegaly",
+    "cardiac enlargement",
+    "cardiothoracic ratio"
+   ],
+   "Consolidation": [
+    "consolidation"
+   ],
+   "Edema": [
+    "pulmonary edema",
+    "pulmonary oedema",
+    "pulmonary congestion"
+   ],
+   "Enlarged Cardiomediastinum": [
+    "widened mediastinum",
+    "mediastinal widening",
+    "cardiomediastinal"
+   ],
+   "Fracture": [
+    "rib fracture",
+    "rib fractures",
+    "fracture"
+   ],
+   "Lung Lesion": [
+    "pulmonary nodule",
+    "lung nodule",
+    "lung mass",
+    "lung cancer"
+   ],
+   "Lung Opacity": [
+    "opacity",
+    "opacities",
+    "infiltrate"
+   ],
+   "No Finding": [
+    "normal chest radiograph",
+    "normal chest x-ray",
+    "interpretation"
+   ],
+   "Pleural Effusion": [
+    "pleural effusion"
+   ],
+   "Pleural Other": [
+    "pleural thickening",
+    "pleural plaque",
+    "pleural plaques"
+   ],
+   "Pneumonia": [
+    "pneumonia"
+   ],
+   "Pneumothorax": [
+    "pneumothorax"
+   ],
+   "Support Devices": [
+    "central venous catheter",
+    "endotracheal tube",
+    "nasogastric tube",
+    "pacemaker",
+    "chest tube",
+    "catheter position",
+    "tube position"
+   ]
+  },
+  "radlex_rids": {
+   "Atelectasis": [
+    "RID28493"
+   ],
+   "Cardiomegaly": [],
+   "Consolidation": [
+    "RID43255"
+   ],
+   "Edema": [
+    "RID4866"
+   ],
+   "Enlarged Cardiomediastinum": [],
+   "Fracture": [
+    "RID4650"
+   ],
+   "Lung Lesion": [
+    "RID50149"
+   ],
+   "Lung Opacity": [
+    "RID28530",
+    "RID28531"
+   ],
+   "No Finding": [],
+   "Pleural Effusion": [
+    "RID34539"
+   ],
+   "Pleural Other": [
+    "RID43269"
+   ],
+   "Pneumonia": [
+    "RID5350"
+   ],
+   "Pneumothorax": [
+    "RID5352"
+   ],
+   "Support Devices": [
+    "RID5578",
+    "RID5557",
+    "RID5566",
+    "RID5436"
+   ]
+  },
+  "shingle": 5,
+  "wiki_titles": {
+   "Atelectasis": [
+    "Atelectasis"
+   ],
+   "Cardiomegaly": [
+    "Cardiomegaly"
+   ],
+   "Consolidation": [
+    "Pulmonary consolidation"
+   ],
+   "Edema": [
+    "Pulmonary edema"
+   ],
+   "Enlarged Cardiomediastinum": [
+    "Mediastinum"
+   ],
+   "Fracture": [
+    "Rib fracture"
+   ],
+   "Lung Lesion": [
+    "Lung nodule"
+   ],
+   "Lung Opacity": [
+    "Ground-glass opacity",
+    "Pulmonary infiltrate"
+   ],
+   "No Finding": [
+    "Chest radiograph"
+   ],
+   "Pleural Effusion": [
+    "Pleural effusion"
+   ],
+   "Pleural Other": [
+    "Pleural thickening"
+   ],
+   "Pneumonia": [
+    "Pneumonia"
+   ],
+   "Pneumothorax": [
+    "Pneumothorax"
+   ],
+   "Support Devices": [
+    "Central venous catheter",
+    "Tracheal intubation",
+    "Nasogastric intubation",
+    "Artificial cardiac pacemaker",
+    "Chest tube"
+   ]
+  }
+ },
+ "definitions_sha256": "266158df87e2067843e7bdd6d9a327dd7a7d08dd959052f993a5969ec166261c",
+ "documents": [
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:31:54Z",
+   "sha256_of_source_text": "4d936980441385df8391bed4c2c30650ae074003f200121e2f9490202d382884",
+   "source": "pmc_oa",
+   "source_id": "PMC6245676",
+   "source_version": "EuropePMC fullTextXML sha256:68f137cd9cca7d20",
+   "url": "https://europepmc.org/article/PMC/PMC6245676"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:32:11Z",
+   "sha256_of_source_text": "4595387543af8e256dbc92aea359a6ccfc7e6062884d9dbd375594ff21c51d5f",
+   "source": "pmc_oa",
+   "source_id": "PMC6245672",
+   "source_version": "EuropePMC fullTextXML sha256:c84e954947866af5",
+   "url": "https://europepmc.org/article/PMC/PMC6245672"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:32:40Z",
+   "sha256_of_source_text": "116d60c9c9cacb81ae4cde0b3567a5fe283f53f1e531ec0b690089bc8ad208c6",
+   "source": "pmc_oa",
+   "source_id": "PMC3672621",
+   "source_version": "EuropePMC fullTextXML sha256:84c5d2044c6d2c07",
+   "url": "https://europepmc.org/article/PMC/PMC3672621"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:32:52Z",
+   "sha256_of_source_text": "c042ba868e26943c42254e2c5a0b7a59fc14f4b4c2354065dba67da83bfd8966",
+   "source": "pmc_oa",
+   "source_id": "PMC4696329",
+   "source_version": "EuropePMC fullTextXML sha256:7dcfa901bc200b86",
+   "url": "https://europepmc.org/article/PMC/PMC4696329"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:33:21Z",
+   "sha256_of_source_text": "fb5421055264db5fe2767ce878bf3782c439634d74666a7286a8465296aec50c",
+   "source": "pmc_oa",
+   "source_id": "PMC2996377",
+   "source_version": "EuropePMC fullTextXML sha256:01c61b06eccf862b",
+   "url": "https://europepmc.org/article/PMC/PMC2996377"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:33:32Z",
+   "sha256_of_source_text": "7148d7426b1b1d180817aa68e2702c59b538bea5eceadbf4b51fa2562ce3b9bd",
+   "source": "pmc_oa",
+   "source_id": "PMC8128725",
+   "source_version": "EuropePMC fullTextXML sha256:4d157b161638d2d9",
+   "url": "https://europepmc.org/article/PMC/PMC8128725"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:33:41Z",
+   "sha256_of_source_text": "3e19d0e45bbc895f073f09de359ae7f346487129b1d2681182c7d6f98aa8907d",
+   "source": "pmc_oa",
+   "source_id": "PMC9410336",
+   "source_version": "EuropePMC fullTextXML sha256:7539d10d53e6bd86",
+   "url": "https://europepmc.org/article/PMC/PMC9410336"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:33:56Z",
+   "sha256_of_source_text": "9c991423d4dc8145c2d08ddb15537755e1bef38be5a1f53bbc1a7441d0eaef6c",
+   "source": "pmc_oa",
+   "source_id": "PMC3282236",
+   "source_version": "EuropePMC fullTextXML sha256:d2ad826c1228b871",
+   "url": "https://europepmc.org/article/PMC/PMC3282236"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:34:14Z",
+   "sha256_of_source_text": "e866436844dda691006dd33ead09063d8100b539e1898d2e1514e04eda393ee3",
+   "source": "pmc_oa",
+   "source_id": "PMC10604083",
+   "source_version": "EuropePMC fullTextXML sha256:2f37c50c1797d896",
+   "url": "https://europepmc.org/article/PMC/PMC10604083"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:34:39Z",
+   "sha256_of_source_text": "bd43a75af0e3bd2ca3b0fe3911881ad5e93d468b867a841933b681fb84e7e06f",
+   "source": "pmc_oa",
+   "source_id": "PMC1584227",
+   "source_version": "EuropePMC fullTextXML sha256:0e30b89f5731b4a4",
+   "url": "https://europepmc.org/article/PMC/PMC1584227"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:34:47Z",
+   "sha256_of_source_text": "9a4e767e28e25bd4aea6667a478e0470f8a44b05edb7feda1f00baf6618e5c44",
+   "source": "pmc_oa",
+   "source_id": "PMC1269442",
+   "source_version": "EuropePMC fullTextXML sha256:59375007c69ed0a9",
+   "url": "https://europepmc.org/article/PMC/PMC1269442"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:34:55Z",
+   "sha256_of_source_text": "a5daa057d6f38000c07b00f2e35b1e03a412833bde2e15575a953debc62cd50e",
+   "source": "pmc_oa",
+   "source_id": "PMC7803468",
+   "source_version": "EuropePMC fullTextXML sha256:fe926bf084b777f2",
+   "url": "https://europepmc.org/article/PMC/PMC7803468"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:35:20Z",
+   "sha256_of_source_text": "98dca3ebaeb2f6b07e29c6873684cbaa8c323c6fb91726d6f1b5a6a7b531b047",
+   "source": "pmc_oa",
+   "source_id": "PMC8008676",
+   "source_version": "EuropePMC fullTextXML sha256:0e92d92c6bcf73ed",
+   "url": "https://europepmc.org/article/PMC/PMC8008676"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:35:33Z",
+   "sha256_of_source_text": "8fb01c50af890b48a3b7b086621f16bc54ac3bbacefc6ad5fd91fa8f4fc8667b",
+   "source": "pmc_oa",
+   "source_id": "PMC11460009",
+   "source_version": "EuropePMC fullTextXML sha256:f54b9aa5bb86508e",
+   "url": "https://europepmc.org/article/PMC/PMC11460009"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:35:42Z",
+   "sha256_of_source_text": "94da14b5fb024247770195c147800852f91f1004b98902fd12be7b8bb9a29648",
+   "source": "pmc_oa",
+   "source_id": "PMC8038138",
+   "source_version": "EuropePMC fullTextXML sha256:4c8abef6b38c2aca",
+   "url": "https://europepmc.org/article/PMC/PMC8038138"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:35:56Z",
+   "sha256_of_source_text": "f7fba0c86690aa284742cd999bff8600947cad0454371b283782a123aec617cb",
+   "source": "pmc_oa",
+   "source_id": "PMC10556963",
+   "source_version": "EuropePMC fullTextXML sha256:ac2cf46b316ed72e",
+   "url": "https://europepmc.org/article/PMC/PMC10556963"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:36:17Z",
+   "sha256_of_source_text": "8644e19b06f35af043da1b5c97d51ce894fb37d2f44f9ebdc5ef3253ae14d32e",
+   "source": "pmc_oa",
+   "source_id": "PMC8289984",
+   "source_version": "EuropePMC fullTextXML sha256:3758c89ca6fbdede",
+   "url": "https://europepmc.org/article/PMC/PMC8289984"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:36:32Z",
+   "sha256_of_source_text": "1f798f6716a6149c9e89a1eab3abfaade66833aa2230d5d9db35252db4efc117",
+   "source": "pmc_oa",
+   "source_id": "PMC8223623",
+   "source_version": "EuropePMC fullTextXML sha256:86261de775adb5db",
+   "url": "https://europepmc.org/article/PMC/PMC8223623"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:36:42Z",
+   "sha256_of_source_text": "d63c57c18bb2e56ba2e7f552de8734405274d1c0bed5dae7d07b469d7066c85f",
+   "source": "pmc_oa",
+   "source_id": "PMC7141544",
+   "source_version": "EuropePMC fullTextXML sha256:43670325093999da",
+   "url": "https://europepmc.org/article/PMC/PMC7141544"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:37:07Z",
+   "sha256_of_source_text": "233b9ff17f878ccb925b873b272ac66ddc9bcde8da2a6aff9b94bfaf566b0641",
+   "source": "pmc_oa",
+   "source_id": "PMC12249172",
+   "source_version": "EuropePMC fullTextXML sha256:a721123f3ac43096",
+   "url": "https://europepmc.org/article/PMC/PMC12249172"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:37:13Z",
+   "sha256_of_source_text": "7a7de770e7813c0a849b84e01afab2484b54ee7c24942ef08e9265fd7cf98510",
+   "source": "pmc_oa",
+   "source_id": "PMC3721952",
+   "source_version": "EuropePMC fullTextXML sha256:b7e6653daded82a5",
+   "url": "https://europepmc.org/article/PMC/PMC3721952"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:37:16Z",
+   "sha256_of_source_text": "ccf6ed44df3c2e4f876e715d2ae3b3bb1938548b7dbb7c6ca02f8e9692a2556b",
+   "source": "pmc_oa",
+   "source_id": "PMC8566609",
+   "source_version": "EuropePMC fullTextXML sha256:79546adcd7bc962b",
+   "url": "https://europepmc.org/article/PMC/PMC8566609"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:37:45Z",
+   "sha256_of_source_text": "acddc223124f647558c2fab0fbc95a14fff73472af129046c33450542b9b14e7",
+   "source": "pmc_oa",
+   "source_id": "PMC546006",
+   "source_version": "EuropePMC fullTextXML sha256:e0d04e4b66a5d905",
+   "url": "https://europepmc.org/article/PMC/PMC546006"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:38:07Z",
+   "sha256_of_source_text": "5e281e78012e93546894ab7ed581872043c6e58ef8404a01f95d2ce7754228a3",
+   "source": "pmc_oa",
+   "source_id": "PMC6934640",
+   "source_version": "EuropePMC fullTextXML sha256:798156dad6ed88bc",
+   "url": "https://europepmc.org/article/PMC/PMC6934640"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:38:12Z",
+   "sha256_of_source_text": "5825ad8533f5bb33739155c4ad4dbb2d54466c3a4fd7e82b2e826a92bc1f3744",
+   "source": "pmc_oa",
+   "source_id": "PMC10716309",
+   "source_version": "EuropePMC fullTextXML sha256:d2883e26994b1df5",
+   "url": "https://europepmc.org/article/PMC/PMC10716309"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:38:37Z",
+   "sha256_of_source_text": "7408f707e83813934e3b6752ca5f0a6bdd2efea3ce63b059ccc95dbf2a845074",
+   "source": "pmc_oa",
+   "source_id": "PMC9689183",
+   "source_version": "EuropePMC fullTextXML sha256:a80d0aa38e36a6f3",
+   "url": "https://europepmc.org/article/PMC/PMC9689183"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:39:10Z",
+   "sha256_of_source_text": "85425a9e6b01f2028c5420240b9fa5036507ce1a7252a285baaa2f27f8e2ce0d",
+   "source": "pmc_oa",
+   "source_id": "PMC7884693",
+   "source_version": "EuropePMC fullTextXML sha256:937ba1fbb5461560",
+   "url": "https://europepmc.org/article/PMC/PMC7884693"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:39:29Z",
+   "sha256_of_source_text": "ca5b0e0eea5b6c99606c203929941133860628894aa076607002e6884b9c051e",
+   "source": "pmc_oa",
+   "source_id": "PMC4219436",
+   "source_version": "EuropePMC fullTextXML sha256:f4f9e1275ea9238a",
+   "url": "https://europepmc.org/article/PMC/PMC4219436"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:39:46Z",
+   "sha256_of_source_text": "faa5a8db8bc901c34706be15841d4b5cb88d390a6cbc69fba948f4dee9261433",
+   "source": "pmc_oa",
+   "source_id": "PMC8376868",
+   "source_version": "EuropePMC fullTextXML sha256:b6b87d8884588e05",
+   "url": "https://europepmc.org/article/PMC/PMC8376868"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:40:03Z",
+   "sha256_of_source_text": "71b0d48cf497567ea5a7959ec9f77031753cbbbbad8ec908a9ad910edaf10b27",
+   "source": "pmc_oa",
+   "source_id": "PMC6441024",
+   "source_version": "EuropePMC fullTextXML sha256:d5ef2e4ff59aeb8d",
+   "url": "https://europepmc.org/article/PMC/PMC6441024"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:40:21Z",
+   "sha256_of_source_text": "250a1d51a1b0c3d2457a7290b3c562c13976af2c0b519e0a240bdd97f50a1942",
+   "source": "pmc_oa",
+   "source_id": "PMC4043495",
+   "source_version": "EuropePMC fullTextXML sha256:b1a78f6f917aef69",
+   "url": "https://europepmc.org/article/PMC/PMC4043495"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:40:46Z",
+   "sha256_of_source_text": "42261a001528eab272b67c9549aef8dd91af053330a209a14848d0f69f01dcd5",
+   "source": "pmc_oa",
+   "source_id": "PMC6852716",
+   "source_version": "EuropePMC fullTextXML sha256:6254135d72792fb7",
+   "url": "https://europepmc.org/article/PMC/PMC6852716"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:41:05Z",
+   "sha256_of_source_text": "e892906824cb125ada8106082a93712556b0687687e86082185cd7088c50c728",
+   "source": "pmc_oa",
+   "source_id": "PMC3396276",
+   "source_version": "EuropePMC fullTextXML sha256:5c5995d181bb9ef2",
+   "url": "https://europepmc.org/article/PMC/PMC3396276"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:41:06Z",
+   "sha256_of_source_text": "840a0221fb7ab75eba7e72c9e2c75205efce52b4a20c9cad950061b49f3ac73e",
+   "source": "pmc_oa",
+   "source_id": "PMC5328906",
+   "source_version": "EuropePMC fullTextXML sha256:0c56dfc8141ec123",
+   "url": "https://europepmc.org/article/PMC/PMC5328906"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:41:25Z",
+   "sha256_of_source_text": "b33d8b71279967ad7144b0f6361af423235f190c39b357165ce4d6e22576fba7",
+   "source": "pmc_oa",
+   "source_id": "PMC7543667",
+   "source_version": "EuropePMC fullTextXML sha256:c77617fb6ce37619",
+   "url": "https://europepmc.org/article/PMC/PMC7543667"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:41:30Z",
+   "sha256_of_source_text": "1da3b1a641cb1f5b536c9de5be223b2c6898f29bb90e0e622fd6224c7fe70e99",
+   "source": "pmc_oa",
+   "source_id": "PMC7309210",
+   "source_version": "EuropePMC fullTextXML sha256:08793053919d9c54",
+   "url": "https://europepmc.org/article/PMC/PMC7309210"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:41:55Z",
+   "sha256_of_source_text": "1b90d14caa9fc45cc6f86488401988c8dd509c3db65dc360e40f7446014d6214",
+   "source": "pmc_oa",
+   "source_id": "PMC6286612",
+   "source_version": "EuropePMC fullTextXML sha256:acb84a24c92ef8c3",
+   "url": "https://europepmc.org/article/PMC/PMC6286612"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:41:57Z",
+   "sha256_of_source_text": "31f68ae4e1ab892062670b8f543e17d1ca8916118d16c7ff41c17805482762d6",
+   "source": "pmc_oa",
+   "source_id": "PMC4602774",
+   "source_version": "EuropePMC fullTextXML sha256:b87d8e02276f40cb",
+   "url": "https://europepmc.org/article/PMC/PMC4602774"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:41:59Z",
+   "sha256_of_source_text": "49d6b710191140a85a169b77cf018ebf805ee82dfc16cf922c7cf7f342005221",
+   "source": "pmc_oa",
+   "source_id": "PMC5480773",
+   "source_version": "EuropePMC fullTextXML sha256:1d39203b0d687728",
+   "url": "https://europepmc.org/article/PMC/PMC5480773"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:42:01Z",
+   "sha256_of_source_text": "aba1017c1b4839a4736e224e6e4a699a13bc4ab8010a8eb846a0af424b362dd6",
+   "source": "pmc_oa",
+   "source_id": "PMC5463359",
+   "source_version": "EuropePMC fullTextXML sha256:38627d083dd47f19",
+   "url": "https://europepmc.org/article/PMC/PMC5463359"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:42:03Z",
+   "sha256_of_source_text": "160e92f772715a9f862eb59b2ccf548057c5d6599e15450c39d6e24715a73ff2",
+   "source": "pmc_oa",
+   "source_id": "PMC5447837",
+   "source_version": "EuropePMC fullTextXML sha256:35f03b73ef7cc8b9",
+   "url": "https://europepmc.org/article/PMC/PMC5447837"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:42:23Z",
+   "sha256_of_source_text": "3e47c30c4a55f6e4b72ce41704f13987ccda26539d498fd8fb2234c25ae8a318",
+   "source": "pmc_oa",
+   "source_id": "PMC3222032",
+   "source_version": "EuropePMC fullTextXML sha256:fddc8bf102f3c97c",
+   "url": "https://europepmc.org/article/PMC/PMC3222032"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:42:45Z",
+   "sha256_of_source_text": "4e1c25a0f2fd318a4d3a3b6e9b9fe6cfb0ac30cd7b7e64db300ee76dd9ae6700",
+   "source": "pmc_oa",
+   "source_id": "PMC7306947",
+   "source_version": "EuropePMC fullTextXML sha256:8be3a739eccdc35c",
+   "url": "https://europepmc.org/article/PMC/PMC7306947"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:43:15Z",
+   "sha256_of_source_text": "51385e696e856b58bb2104b9dc8557883dc04fe2372f125c346fcca4f0f3ef00",
+   "source": "pmc_oa",
+   "source_id": "PMC4370861",
+   "source_version": "EuropePMC fullTextXML sha256:1c604bd222ffa30a",
+   "url": "https://europepmc.org/article/PMC/PMC4370861"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:43:17Z",
+   "sha256_of_source_text": "a54562bbdf29a8621a811996aeefccc2b95d0b124a064918670461e52a386772",
+   "source": "pmc_oa",
+   "source_id": "PMC7465849",
+   "source_version": "EuropePMC fullTextXML sha256:ca2c4271174f1269",
+   "url": "https://europepmc.org/article/PMC/PMC7465849"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:43:46Z",
+   "sha256_of_source_text": "8c39ec559748bb037f151022b94e9db3f3e51220ebbc7dbfb629e5924b0d2cae",
+   "source": "pmc_oa",
+   "source_id": "PMC6484641",
+   "source_version": "EuropePMC fullTextXML sha256:c0f1f67900a7c88b",
+   "url": "https://europepmc.org/article/PMC/PMC6484641"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:44:19Z",
+   "sha256_of_source_text": "463fd4c96f81272168396fc14a237241a34efddd1e247a0262bc5b816c68a0fd",
+   "source": "pmc_oa",
+   "source_id": "PMC3219351",
+   "source_version": "EuropePMC fullTextXML sha256:6b2ea7ea0a565c96",
+   "url": "https://europepmc.org/article/PMC/PMC3219351"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:44:26Z",
+   "sha256_of_source_text": "8e7c129497f50be8e8417a1cbd05b4d9ae6a04d3bf2b93e0a02e6de24a63fb5c",
+   "source": "pmc_oa",
+   "source_id": "PMC5583207",
+   "source_version": "EuropePMC fullTextXML sha256:8aadb898edb93aad",
+   "url": "https://europepmc.org/article/PMC/PMC5583207"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:44:52Z",
+   "sha256_of_source_text": "440e23e4c6d16ad0b23fe89f8790e4678332a7c29f9572ad911db4eb19a88791",
+   "source": "pmc_oa",
+   "source_id": "PMC4891828",
+   "source_version": "EuropePMC fullTextXML sha256:2bc326248a0b34cd",
+   "url": "https://europepmc.org/article/PMC/PMC4891828"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:45:14Z",
+   "sha256_of_source_text": "acb707deb1f4d85fbe3383fc7c87b285591093bec5f9ac3e44225a3941dbfeb9",
+   "source": "pmc_oa",
+   "source_id": "PMC2887155",
+   "source_version": "EuropePMC fullTextXML sha256:de26a6f3394f59bc",
+   "url": "https://europepmc.org/article/PMC/PMC2887155"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:45:39Z",
+   "sha256_of_source_text": "cd3962a5da2a1fac8edf6e5414672fea9d6739b614bf1aa0dfe521701c1747db",
+   "source": "pmc_oa",
+   "source_id": "PMC3846630",
+   "source_version": "EuropePMC fullTextXML sha256:ec7b1500f0443c95",
+   "url": "https://europepmc.org/article/PMC/PMC3846630"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:45:46Z",
+   "sha256_of_source_text": "fa62fa5919374950c58cf2ab9eba374b4695c2b6bc45874bd793d9abe19ee16c",
+   "source": "pmc_oa",
+   "source_id": "PMC3707778",
+   "source_version": "EuropePMC fullTextXML sha256:f2ca6054a05d6c0f",
+   "url": "https://europepmc.org/article/PMC/PMC3707778"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:46:12Z",
+   "sha256_of_source_text": "0d76f7dc0a661c6e10905c36886250c3308e9db217c4b76d88d6011e08d9b982",
+   "source": "pmc_oa",
+   "source_id": "PMC2911751",
+   "source_version": "EuropePMC fullTextXML sha256:3102a242987c9256",
+   "url": "https://europepmc.org/article/PMC/PMC2911751"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:46:17Z",
+   "sha256_of_source_text": "85f9c18bd388fbb8289f90faaef9678067f2aac4e305d34c6afed03407715a6f",
+   "source": "pmc_oa",
+   "source_id": "PMC6023636",
+   "source_version": "EuropePMC fullTextXML sha256:5e74eea61c0adc14",
+   "url": "https://europepmc.org/article/PMC/PMC6023636"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:46:21Z",
+   "sha256_of_source_text": "03407ce2620b7c5f94a05a1efcf836178943f3c1753a141be903db01f1a53b4b",
+   "source": "pmc_oa",
+   "source_id": "PMC5804607",
+   "source_version": "EuropePMC fullTextXML sha256:fb41879bae45fdc6",
+   "url": "https://europepmc.org/article/PMC/PMC5804607"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:46:28Z",
+   "sha256_of_source_text": "7da2163bf703ab8d94b733578fb580c50c77c10e9504f7c18d2b0b03eed9b8b1",
+   "source": "pmc_oa",
+   "source_id": "PMC6090641",
+   "source_version": "EuropePMC fullTextXML sha256:3c8978eefbb4c893",
+   "url": "https://europepmc.org/article/PMC/PMC6090641"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:46:39Z",
+   "sha256_of_source_text": "8c1176ce4032560277a7a24ae6779d3b612e73f065bff8a557f705dd4cf5b80f",
+   "source": "pmc_oa",
+   "source_id": "PMC7657510",
+   "source_version": "EuropePMC fullTextXML sha256:dba46cc029292565",
+   "url": "https://europepmc.org/article/PMC/PMC7657510"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:46:57Z",
+   "sha256_of_source_text": "33c9ca6a67b175f8fd3bb81e5bc8f63a88ed2a776b2a36af8604767926a7bfe6",
+   "source": "pmc_oa",
+   "source_id": "PMC4575742",
+   "source_version": "EuropePMC fullTextXML sha256:99a42f30dc91f331",
+   "url": "https://europepmc.org/article/PMC/PMC4575742"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:47:01Z",
+   "sha256_of_source_text": "40c844f3519846e5501bc5949525816b9d197a263268cb585c12dd3e339b4819",
+   "source": "pmc_oa",
+   "source_id": "PMC11588275",
+   "source_version": "EuropePMC fullTextXML sha256:5664a924732ec5a1",
+   "url": "https://europepmc.org/article/PMC/PMC11588275"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:47:21Z",
+   "sha256_of_source_text": "a2c85f3bc30e6544c328f8a7f188e58b1b319bb6cf272a9fba153680ef323790",
+   "source": "pmc_oa",
+   "source_id": "PMC8906881",
+   "source_version": "EuropePMC fullTextXML sha256:0f0263db4b223a00",
+   "url": "https://europepmc.org/article/PMC/PMC8906881"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:47:55Z",
+   "sha256_of_source_text": "7bd20bb867b61d873638dbfccda39e717a1701d4a1d69550aa7a47e6b59c3291",
+   "source": "pmc_oa",
+   "source_id": "PMC3396328",
+   "source_version": "EuropePMC fullTextXML sha256:df73b4c8f9eaaf21",
+   "url": "https://europepmc.org/article/PMC/PMC3396328"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:48:11Z",
+   "sha256_of_source_text": "fdbc9cd8726e8a1339fe1ae2fa1d3089dd3d946741baa1586dc0dbf13b43c3cf",
+   "source": "pmc_oa",
+   "source_id": "PMC3664074",
+   "source_version": "EuropePMC fullTextXML sha256:9a7be33757d8c6b4",
+   "url": "https://europepmc.org/article/PMC/PMC3664074"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:48:38Z",
+   "sha256_of_source_text": "94b4be613400883d3db9ce206bdeace4b7d94b6aa78142d53b0f88dcb497f166",
+   "source": "pmc_oa",
+   "source_id": "PMC8007901",
+   "source_version": "EuropePMC fullTextXML sha256:22847d8059b783a7",
+   "url": "https://europepmc.org/article/PMC/PMC8007901"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:49:10Z",
+   "sha256_of_source_text": "d02fe86ab201c2c9d319b65501e4a9ee99d68ab6889691958ddc3569acd5e2f8",
+   "source": "pmc_oa",
+   "source_id": "PMC9600490",
+   "source_version": "EuropePMC fullTextXML sha256:b0d97f3ffbd377d1",
+   "url": "https://europepmc.org/article/PMC/PMC9600490"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:49:31Z",
+   "sha256_of_source_text": "8c66b4a70497093e90d5dfe494c199ab5db37349f25feab65b5c70dc8978eb34",
+   "source": "pmc_oa",
+   "source_id": "PMC3954165",
+   "source_version": "EuropePMC fullTextXML sha256:b80f4ad05f3b5281",
+   "url": "https://europepmc.org/article/PMC/PMC3954165"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:49:40Z",
+   "sha256_of_source_text": "d8475f8d2584b2560565d0f91ca72864208e93ef47ff17ab94ee78a8c4467130",
+   "source": "pmc_oa",
+   "source_id": "PMC2663564",
+   "source_version": "EuropePMC fullTextXML sha256:9b74a8861646e5db",
+   "url": "https://europepmc.org/article/PMC/PMC2663564"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:50:04Z",
+   "sha256_of_source_text": "194b8d55d5ee17f38ad1403c8200defbcde21b7a80fdef2146aa33f3f8f7e9f4",
+   "source": "pmc_oa",
+   "source_id": "PMC7360270",
+   "source_version": "EuropePMC fullTextXML sha256:47e913229d7e6dce",
+   "url": "https://europepmc.org/article/PMC/PMC7360270"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:50:21Z",
+   "sha256_of_source_text": "6c85b5879c5602c965dc75878d2d823b2f7de76e5a8da18a7b81793e8782692b",
+   "source": "pmc_oa",
+   "source_id": "PMC5238410",
+   "source_version": "EuropePMC fullTextXML sha256:44f74c5e05a3ad48",
+   "url": "https://europepmc.org/article/PMC/PMC5238410"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:50:44Z",
+   "sha256_of_source_text": "0d78344f92787c0d4ae454ae1c5e38c5d60b709da6c169997afce61eb42a4b27",
+   "source": "pmc_oa",
+   "source_id": "PMC4010064",
+   "source_version": "EuropePMC fullTextXML sha256:79cabcd0f9c28f5e",
+   "url": "https://europepmc.org/article/PMC/PMC4010064"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:51:02Z",
+   "sha256_of_source_text": "efb27b085ecae6eac47e591cb8df8d3226d3cfc6ba9813f8888a0928e1ae9e32",
+   "source": "pmc_oa",
+   "source_id": "PMC3295726",
+   "source_version": "EuropePMC fullTextXML sha256:b9bb7090e623032e",
+   "url": "https://europepmc.org/article/PMC/PMC3295726"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:51:03Z",
+   "sha256_of_source_text": "87c3e819f80972192c4d78c457fa20cf9071b9fa01f34f65f8c551ba1819236e",
+   "source": "pmc_oa",
+   "source_id": "PMC5623765",
+   "source_version": "EuropePMC fullTextXML sha256:f79ec99cd04f893c",
+   "url": "https://europepmc.org/article/PMC/PMC5623765"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:51:32Z",
+   "sha256_of_source_text": "7ff3b6e7ad8744d707057644e8c153c258ea2b630e89f3778f7ba19dc36b2ddd",
+   "source": "pmc_oa",
+   "source_id": "PMC5969794",
+   "source_version": "EuropePMC fullTextXML sha256:f9b4ee571d549fe0",
+   "url": "https://europepmc.org/article/PMC/PMC5969794"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:52:04Z",
+   "sha256_of_source_text": "685302f93be13fbf40fb6e2ead383bc0179afe99af521294285abf5aebdff00c",
+   "source": "pmc_oa",
+   "source_id": "PMC3492084",
+   "source_version": "EuropePMC fullTextXML sha256:d47cf09ce6759696",
+   "url": "https://europepmc.org/article/PMC/PMC3492084"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:52:13Z",
+   "sha256_of_source_text": "7747aa22301e29058e63d404b801b24a02672a47d1c733244acc5fd2d7936282",
+   "source": "pmc_oa",
+   "source_id": "PMC7021241",
+   "source_version": "EuropePMC fullTextXML sha256:e1c8827775a1ac58",
+   "url": "https://europepmc.org/article/PMC/PMC7021241"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:52:31Z",
+   "sha256_of_source_text": "2f8c26ac456bbe2fafdf3bb3df8fba3066c1f950805c92c321d0aa35456b1dce",
+   "source": "pmc_oa",
+   "source_id": "PMC2556664",
+   "source_version": "EuropePMC fullTextXML sha256:b33ae1752c24e749",
+   "url": "https://europepmc.org/article/PMC/PMC2556664"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:53:03Z",
+   "sha256_of_source_text": "368d9a0fa41f8583a02f53f0b6bc62bcc9406702b96bfc7b9e9a26cca4ea974c",
+   "source": "pmc_oa",
+   "source_id": "PMC6052683",
+   "source_version": "EuropePMC fullTextXML sha256:2493574846060d1a",
+   "url": "https://europepmc.org/article/PMC/PMC6052683"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:53:19Z",
+   "sha256_of_source_text": "377226b1ad13b45fab12b854ada7c13c1e87627c0fc6c605d2047bfc40229dd3",
+   "source": "pmc_oa",
+   "source_id": "PMC8078171",
+   "source_version": "EuropePMC fullTextXML sha256:55f8fe849c468caa",
+   "url": "https://europepmc.org/article/PMC/PMC8078171"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:53:35Z",
+   "sha256_of_source_text": "8f55c262799bb5c98c2d7cfd25e9469d88478ee9e967745f25a646e445daa362",
+   "source": "pmc_oa",
+   "source_id": "PMC6350458",
+   "source_version": "EuropePMC fullTextXML sha256:5b58cb44aff42365",
+   "url": "https://europepmc.org/article/PMC/PMC6350458"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:53:50Z",
+   "sha256_of_source_text": "0739c08eb63edb05661fbc9d32b5606a8478de03964d5d7dddf5e9e4ea4a10bf",
+   "source": "pmc_oa",
+   "source_id": "PMC10996416",
+   "source_version": "EuropePMC fullTextXML sha256:e35b5595a3881025",
+   "url": "https://europepmc.org/article/PMC/PMC10996416"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:54:09Z",
+   "sha256_of_source_text": "200315aaa57bdcfd4598890798e14c85d9c98844a47c6aa2c697e63163906a9e",
+   "source": "pmc_oa",
+   "source_id": "PMC2918633",
+   "source_version": "EuropePMC fullTextXML sha256:78547ee99c6c9d0c",
+   "url": "https://europepmc.org/article/PMC/PMC2918633"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:54:29Z",
+   "sha256_of_source_text": "a48fd7d9aa56283a781d197fa58f78b053648745bd5555561a1785e17a67dee4",
+   "source": "pmc_oa",
+   "source_id": "PMC4305061",
+   "source_version": "EuropePMC fullTextXML sha256:78f67bb56e355a2f",
+   "url": "https://europepmc.org/article/PMC/PMC4305061"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:54:37Z",
+   "sha256_of_source_text": "168b1fd272b062ce98dc13a5e24d9c7f362cba3ae6c2420cfa73b1b3d3932ecf",
+   "source": "pmc_oa",
+   "source_id": "PMC4827203",
+   "source_version": "EuropePMC fullTextXML sha256:f79f1e7b1658a65c",
+   "url": "https://europepmc.org/article/PMC/PMC4827203"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:54:54Z",
+   "sha256_of_source_text": "16f1580b9c3489254c3f3298a3ce44d51c7c3289e95d2550a79c406a3d916bba",
+   "source": "pmc_oa",
+   "source_id": "PMC9885575",
+   "source_version": "EuropePMC fullTextXML sha256:d927ef4395d81e77",
+   "url": "https://europepmc.org/article/PMC/PMC9885575"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:55:17Z",
+   "sha256_of_source_text": "9656b48333e246cf849de6404b4b0d166ac994bd837ff6a8ea9e04190c05cbc0",
+   "source": "pmc_oa",
+   "source_id": "PMC3933392",
+   "source_version": "EuropePMC fullTextXML sha256:20b80c5fdac6f724",
+   "url": "https://europepmc.org/article/PMC/PMC3933392"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:55:41Z",
+   "sha256_of_source_text": "cbeeae4e0fb76b0b6a575e327004ec2ed5b3052c3f0bc7500b5f857083b2dd55",
+   "source": "pmc_oa",
+   "source_id": "PMC11169143",
+   "source_version": "EuropePMC fullTextXML sha256:cb53f83aaa84e5b8",
+   "url": "https://europepmc.org/article/PMC/PMC11169143"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:55:45Z",
+   "sha256_of_source_text": "1d4447875fcc6916da255326eef3a9b7c3012d7eaf9a67c5112a56d082fdf95d",
+   "source": "pmc_oa",
+   "source_id": "PMC10501970",
+   "source_version": "EuropePMC fullTextXML sha256:b5b010eb6b76a879",
+   "url": "https://europepmc.org/article/PMC/PMC10501970"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:56:05Z",
+   "sha256_of_source_text": "95b4eb620038f4d2142144189414156c6f7fc6ccd2672c9a31095d441974e3f9",
+   "source": "pmc_oa",
+   "source_id": "PMC7457007",
+   "source_version": "EuropePMC fullTextXML sha256:2e230e487b419135",
+   "url": "https://europepmc.org/article/PMC/PMC7457007"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:56:08Z",
+   "sha256_of_source_text": "f291e84ba61125154adcbeaa9569b47346643f5e9d843ed262776d2b3e9b77d9",
+   "source": "pmc_oa",
+   "source_id": "PMC9497851",
+   "source_version": "EuropePMC fullTextXML sha256:7c90955b8df966ca",
+   "url": "https://europepmc.org/article/PMC/PMC9497851"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:56:36Z",
+   "sha256_of_source_text": "77ba030ef234bceb469129e1c3f9e64ff828863c0a6ef14da09d9305e1d7e984",
+   "source": "pmc_oa",
+   "source_id": "PMC8960630",
+   "source_version": "EuropePMC fullTextXML sha256:f7316f6485c93b74",
+   "url": "https://europepmc.org/article/PMC/PMC8960630"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:57:04Z",
+   "sha256_of_source_text": "dbc35724982213dd0b9d0e7267afdcfe9f06842229b6ff53263456322bee6658",
+   "source": "pmc_oa",
+   "source_id": "PMC4141660",
+   "source_version": "EuropePMC fullTextXML sha256:832ee5e4764a3be9",
+   "url": "https://europepmc.org/article/PMC/PMC4141660"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:57:34Z",
+   "sha256_of_source_text": "78768004602c69b5d6069e9e98a968be898c9f5d85025236cbcd87a149c43162",
+   "source": "pmc_oa",
+   "source_id": "PMC8027892",
+   "source_version": "EuropePMC fullTextXML sha256:3cd1b8f5dc2aefd4",
+   "url": "https://europepmc.org/article/PMC/PMC8027892"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:57:48Z",
+   "sha256_of_source_text": "8f7683adbc44720f66d901c41456a4b0463dfe92c2739b367e07d953dc92f91d",
+   "source": "pmc_oa",
+   "source_id": "PMC4251899",
+   "source_version": "EuropePMC fullTextXML sha256:a7e2709358f1ecfe",
+   "url": "https://europepmc.org/article/PMC/PMC4251899"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC0-1.0",
+   "retrieved_utc": "2026-11-19T21:58:03Z",
+   "sha256_of_source_text": "a6edda990554d1de0b1d4036cf2e52c7af2644ad306f08658a44c2d1512759e3",
+   "source": "pmc_oa",
+   "source_id": "PMC5380315",
+   "source_version": "EuropePMC fullTextXML sha256:76fed8c42f8849f8",
+   "url": "https://europepmc.org/article/PMC/PMC5380315"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:58:21Z",
+   "sha256_of_source_text": "3940e0e3411acf666a1b4d75e9add31c775a327ca53c84c78c01f961a3ec0138",
+   "source": "pmc_oa",
+   "source_id": "PMC3737088",
+   "source_version": "EuropePMC fullTextXML sha256:8eb931b77a4de2a4",
+   "url": "https://europepmc.org/article/PMC/PMC3737088"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:58:44Z",
+   "sha256_of_source_text": "34b99d860a7f700fcae13aed74d0c55dc5c741bcdf4fb9e5f93f223671f0a0ca",
+   "source": "pmc_oa",
+   "source_id": "PMC9311401",
+   "source_version": "EuropePMC fullTextXML sha256:27f3990f858a9af8",
+   "url": "https://europepmc.org/article/PMC/PMC9311401"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:59:16Z",
+   "sha256_of_source_text": "aad4d26e1fcb3c437987cdd48ed16112b84ce28c239b2116c63f253059c3a417",
+   "source": "pmc_oa",
+   "source_id": "PMC6646994",
+   "source_version": "EuropePMC fullTextXML sha256:484099a96b744c82",
+   "url": "https://europepmc.org/article/PMC/PMC6646994"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:59:36Z",
+   "sha256_of_source_text": "757a40d4668b65e9b46b02fea5dad9cc0fd9373c6244047dc47839ca018f0e96",
+   "source": "pmc_oa",
+   "source_id": "PMC2391122",
+   "source_version": "EuropePMC fullTextXML sha256:f433527df69680e2",
+   "url": "https://europepmc.org/article/PMC/PMC2391122"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T21:59:44Z",
+   "sha256_of_source_text": "419ae2bc0e2d6d01fac9e4d401f6c88b12bfcbcee25464f3aac441d05385fae0",
+   "source": "pmc_oa",
+   "source_id": "PMC10235827",
+   "source_version": "EuropePMC fullTextXML sha256:d8f3003771988596",
+   "url": "https://europepmc.org/article/PMC/PMC10235827"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:00:08Z",
+   "sha256_of_source_text": "08fc9e9e2ff8528b1e124c0b70e14ab9458ab826f956dc4893ff10b330c2a3d8",
+   "source": "pmc_oa",
+   "source_id": "PMC8021541",
+   "source_version": "EuropePMC fullTextXML sha256:db5de016d85aa80a",
+   "url": "https://europepmc.org/article/PMC/PMC8021541"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:00:25Z",
+   "sha256_of_source_text": "2084f3ba32005c97ca1dfe631bfb8670f9ff3781f914b2e9f11db752a187d904",
+   "source": "pmc_oa",
+   "source_id": "PMC6092821",
+   "source_version": "EuropePMC fullTextXML sha256:bdb48fd02d2bc17f",
+   "url": "https://europepmc.org/article/PMC/PMC6092821"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:00:45Z",
+   "sha256_of_source_text": "7f68e292a96c3465821e3234ac7dd28cc4ffebc93295aa586ed83174e8cbab27",
+   "source": "pmc_oa",
+   "source_id": "PMC9688236",
+   "source_version": "EuropePMC fullTextXML sha256:e85f78aed118abe7",
+   "url": "https://europepmc.org/article/PMC/PMC9688236"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:01:02Z",
+   "sha256_of_source_text": "e9da01eb6533eb74cf7deea759917201ea15673bdca2402790573750503aa837",
+   "source": "pmc_oa",
+   "source_id": "PMC5346215",
+   "source_version": "EuropePMC fullTextXML sha256:41cb07f67319d3db",
+   "url": "https://europepmc.org/article/PMC/PMC5346215"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:01:20Z",
+   "sha256_of_source_text": "8311532401df7d8c6ee9493373ebe6cb9159e39eab6b68b3a292a1b0b1540932",
+   "source": "pmc_oa",
+   "source_id": "PMC2361948",
+   "source_version": "EuropePMC fullTextXML sha256:b0172b88988efcd3",
+   "url": "https://europepmc.org/article/PMC/PMC2361948"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:01:32Z",
+   "sha256_of_source_text": "de6fa90fd7b2cc9016f45e043eb81f91e4efcd34aaf4810ebb3dee0d09699e17",
+   "source": "pmc_oa",
+   "source_id": "PMC4847569",
+   "source_version": "EuropePMC fullTextXML sha256:1247f412239279aa",
+   "url": "https://europepmc.org/article/PMC/PMC4847569"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC0-1.0",
+   "retrieved_utc": "2026-11-19T22:01:56Z",
+   "sha256_of_source_text": "fa4e915dbd785231f4504c7f0260d45fe3bfac6ff9f692537a3f4706f9e5c4da",
+   "source": "pmc_oa",
+   "source_id": "PMC4076275",
+   "source_version": "EuropePMC fullTextXML sha256:f460585ca0459a97",
+   "url": "https://europepmc.org/article/PMC/PMC4076275"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:02:20Z",
+   "sha256_of_source_text": "4af9440d1bb271cffc901a9155ca205bac29f5bfc65d232bd6942b227646cebf",
+   "source": "pmc_oa",
+   "source_id": "PMC1821031",
+   "source_version": "EuropePMC fullTextXML sha256:5d978691bc7bb227",
+   "url": "https://europepmc.org/article/PMC/PMC1821031"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:02:45Z",
+   "sha256_of_source_text": "6ff7123636b31877d58dcc20c2a267de65f66220534b3688d07f69489be75c5b",
+   "source": "pmc_oa",
+   "source_id": "PMC8646019",
+   "source_version": "EuropePMC fullTextXML sha256:6ab8f1813bea285d",
+   "url": "https://europepmc.org/article/PMC/PMC8646019"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:02:57Z",
+   "sha256_of_source_text": "8d8e1e357d5b4cd0f24e5a194f66a1f298e0efcf1a9e176c7e72909a1ab9972f",
+   "source": "pmc_oa",
+   "source_id": "PMC10037479",
+   "source_version": "EuropePMC fullTextXML sha256:c06ddd3ac27b1521",
+   "url": "https://europepmc.org/article/PMC/PMC10037479"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:03:12Z",
+   "sha256_of_source_text": "a7d2ba573cc745cd87340c019623272200f3dc9ba53ea9e70e479959dae01aaa",
+   "source": "pmc_oa",
+   "source_id": "PMC3625190",
+   "source_version": "EuropePMC fullTextXML sha256:fb966f0ac7590f47",
+   "url": "https://europepmc.org/article/PMC/PMC3625190"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:03:32Z",
+   "sha256_of_source_text": "15eb2f1454c01611b6f83c08b473e567be1a6c785f0d2f0fbf76109e5c7a3f37",
+   "source": "pmc_oa",
+   "source_id": "PMC6171827",
+   "source_version": "EuropePMC fullTextXML sha256:7a27ac7eb7b04400",
+   "url": "https://europepmc.org/article/PMC/PMC6171827"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:03:56Z",
+   "sha256_of_source_text": "7ca06548d88dd39d98fa9e4bd4c135a64c5ac6edf21a5194d19e6f10fba0a523",
+   "source": "pmc_oa",
+   "source_id": "PMC7451075",
+   "source_version": "EuropePMC fullTextXML sha256:d5ac6739f61d4ff3",
+   "url": "https://europepmc.org/article/PMC/PMC7451075"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:04:18Z",
+   "sha256_of_source_text": "7dfb34c0e7756264b613a5c9807c69056ac05defd65e4dfabffe26d295ada1a3",
+   "source": "pmc_oa",
+   "source_id": "PMC7447601",
+   "source_version": "EuropePMC fullTextXML sha256:4ddf3ad658e86970",
+   "url": "https://europepmc.org/article/PMC/PMC7447601"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:04:40Z",
+   "sha256_of_source_text": "3674799fe2cabd530e4cdb9ebb4294d2f275a28a839c31deba2c659090c87c19",
+   "source": "pmc_oa",
+   "source_id": "PMC7224391",
+   "source_version": "EuropePMC fullTextXML sha256:480d8ab30f625a3a",
+   "url": "https://europepmc.org/article/PMC/PMC7224391"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:05:03Z",
+   "sha256_of_source_text": "5d8ea0e6ee29a7f772b709f51df788648f535f9ba6dfe6debee698b5619446e4",
+   "source": "pmc_oa",
+   "source_id": "PMC7491017",
+   "source_version": "EuropePMC fullTextXML sha256:aef963c7e95abc28",
+   "url": "https://europepmc.org/article/PMC/PMC7491017"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:05:07Z",
+   "sha256_of_source_text": "07860aad889b811b876c4c9fc8fafa4e52627e102c120692657dbd77e990bc63",
+   "source": "pmc_oa",
+   "source_id": "PMC7386587",
+   "source_version": "EuropePMC fullTextXML sha256:80269a7231c68fc3",
+   "url": "https://europepmc.org/article/PMC/PMC7386587"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:05:12Z",
+   "sha256_of_source_text": "e0ac2836170b774a23462a582ecf3c1029fe0685011cb400989bab96b336ac43",
+   "source": "pmc_oa",
+   "source_id": "PMC4550040",
+   "source_version": "EuropePMC fullTextXML sha256:9c3578f34bc3c444",
+   "url": "https://europepmc.org/article/PMC/PMC4550040"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:05:40Z",
+   "sha256_of_source_text": "b9ab65de67fa40d77bbc3c89b11d6deb949e2a79e2b346fe1e6d66b81203cc2e",
+   "source": "pmc_oa",
+   "source_id": "PMC8182690",
+   "source_version": "EuropePMC fullTextXML sha256:37840d8d782f8bb8",
+   "url": "https://europepmc.org/article/PMC/PMC8182690"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:06:10Z",
+   "sha256_of_source_text": "9493329a0a8520ab71b27f8f0b7d071eea36f7896afa9b8ec6c100517fe415d7",
+   "source": "pmc_oa",
+   "source_id": "PMC4608327",
+   "source_version": "EuropePMC fullTextXML sha256:1e0ec83927445ba0",
+   "url": "https://europepmc.org/article/PMC/PMC4608327"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:06:30Z",
+   "sha256_of_source_text": "b89d618dd19850034ca8414d21770dc8e989e963558d14257a3977b65d263d8c",
+   "source": "pmc_oa",
+   "source_id": "PMC4095698",
+   "source_version": "EuropePMC fullTextXML sha256:82f06c497678ee6d",
+   "url": "https://europepmc.org/article/PMC/PMC4095698"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:06:40Z",
+   "sha256_of_source_text": "0fd949fe6bec3d8b2098850e77b2f94aa9a4d4d2fea27af8cc73aa3eaf276ae1",
+   "source": "pmc_oa",
+   "source_id": "PMC8587284",
+   "source_version": "EuropePMC fullTextXML sha256:5e2cba6945f13fd8",
+   "url": "https://europepmc.org/article/PMC/PMC8587284"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:07:08Z",
+   "sha256_of_source_text": "9ce3cce214d668166b8351aab939994e3ce7e76dbe843e30c0e6fe96d4fffc03",
+   "source": "pmc_oa",
+   "source_id": "PMC6908718",
+   "source_version": "EuropePMC fullTextXML sha256:8ff6a167a87823bf",
+   "url": "https://europepmc.org/article/PMC/PMC6908718"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:07:37Z",
+   "sha256_of_source_text": "bd2d302cb0728a8a36bc2c8fefdb3327d6f450d6eb52c66568ba3af6324c2450",
+   "source": "pmc_oa",
+   "source_id": "PMC7547659",
+   "source_version": "EuropePMC fullTextXML sha256:d8c7be43badc6e99",
+   "url": "https://europepmc.org/article/PMC/PMC7547659"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:07:55Z",
+   "sha256_of_source_text": "89d7d6e205bb6527cad1ff0dbdf2c1976bd4ec76f40e18af0a1a491952ae8fb3",
+   "source": "pmc_oa",
+   "source_id": "PMC3494003",
+   "source_version": "EuropePMC fullTextXML sha256:808eebd28ad34ae7",
+   "url": "https://europepmc.org/article/PMC/PMC3494003"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:08:22Z",
+   "sha256_of_source_text": "8bb7ef554b7af5e984d05592a7abb16bbfe3d9f6f611b0168f5ea4cbf5436621",
+   "source": "pmc_oa",
+   "source_id": "PMC12514336",
+   "source_version": "EuropePMC fullTextXML sha256:7423dd5afef7d048",
+   "url": "https://europepmc.org/article/PMC/PMC12514336"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:08:45Z",
+   "sha256_of_source_text": "7c297b9853c95f31a229ba7aa572a5b911e1e3e7b87965c9f217b7e23a6d8fe5",
+   "source": "pmc_oa",
+   "source_id": "PMC9792370",
+   "source_version": "EuropePMC fullTextXML sha256:23944f0859a653da",
+   "url": "https://europepmc.org/article/PMC/PMC9792370"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:08:47Z",
+   "sha256_of_source_text": "f41568f6ec4673fb964831e78483007a19bb1a6f2c5fc8113204f4479c28aaf2",
+   "source": "pmc_oa",
+   "source_id": "PMC9530758",
+   "source_version": "EuropePMC fullTextXML sha256:20354d6eeab1e401",
+   "url": "https://europepmc.org/article/PMC/PMC9530758"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:09:10Z",
+   "sha256_of_source_text": "e9a4f85c49db30ce7a8d3f47c0977eea96a816e9eafa7fdce115b0a1d063da0a",
+   "source": "pmc_oa",
+   "source_id": "PMC7191268",
+   "source_version": "EuropePMC fullTextXML sha256:0e60118eaa8c18c1",
+   "url": "https://europepmc.org/article/PMC/PMC7191268"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:09:29Z",
+   "sha256_of_source_text": "94e74470b10b58664f297a00c9369468c59ce4a17324cac0f30b0fb9edec536b",
+   "source": "pmc_oa",
+   "source_id": "PMC9300471",
+   "source_version": "EuropePMC fullTextXML sha256:f6ce3f8fd6ce3a6d",
+   "url": "https://europepmc.org/article/PMC/PMC9300471"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:09:32Z",
+   "sha256_of_source_text": "7464690524fa4833303aa7a142a7987ca694a3f1af88c012443cb09e82f31868",
+   "source": "pmc_oa",
+   "source_id": "PMC10957478",
+   "source_version": "EuropePMC fullTextXML sha256:0ba1bfdb4a0d077b",
+   "url": "https://europepmc.org/article/PMC/PMC10957478"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:09:51Z",
+   "sha256_of_source_text": "ddb1f26edbef92936a7cfafefeadb3587a25b4faccd19535bd611b310ef8e017",
+   "source": "pmc_oa",
+   "source_id": "PMC8332197",
+   "source_version": "EuropePMC fullTextXML sha256:fefb553c36e2c073",
+   "url": "https://europepmc.org/article/PMC/PMC8332197"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:10:07Z",
+   "sha256_of_source_text": "28dd80493d846b26aecdc4f996e6a2d16bf955761f1ceb97ca6d9387c2f17d11",
+   "source": "pmc_oa",
+   "source_id": "PMC5121129",
+   "source_version": "EuropePMC fullTextXML sha256:7f7a1257b2fce676",
+   "url": "https://europepmc.org/article/PMC/PMC5121129"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:10:14Z",
+   "sha256_of_source_text": "c0f8bffe11e091e71b4332d67454e7c117086e9da81574565e633b56cc7164b8",
+   "source": "pmc_oa",
+   "source_id": "PMC7250407",
+   "source_version": "EuropePMC fullTextXML sha256:3838f0ddabc06c94",
+   "url": "https://europepmc.org/article/PMC/PMC7250407"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:10:34Z",
+   "sha256_of_source_text": "e281c0ef6d9087ba2722a9e7ddbafcac7e5b5b80d8f8bcc65e5275036d731a56",
+   "source": "pmc_oa",
+   "source_id": "PMC8565798",
+   "source_version": "EuropePMC fullTextXML sha256:406cd478731d39f0",
+   "url": "https://europepmc.org/article/PMC/PMC8565798"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:10:51Z",
+   "sha256_of_source_text": "00bea6ec3e8c210cee4160b5d0ca1b2f1a7e08e126e481f3c570cf0b41cadb5d",
+   "source": "pmc_oa",
+   "source_id": "PMC5608773",
+   "source_version": "EuropePMC fullTextXML sha256:f2a3e85f78c99e5f",
+   "url": "https://europepmc.org/article/PMC/PMC5608773"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:11:16Z",
+   "sha256_of_source_text": "152eca6e28fdf4446a86ff4e4dc6357b7e9f1a4a96d23c89a108557e4f86a296",
+   "source": "pmc_oa",
+   "source_id": "PMC4156349",
+   "source_version": "EuropePMC fullTextXML sha256:48208834efb0d0a5",
+   "url": "https://europepmc.org/article/PMC/PMC4156349"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:11:35Z",
+   "sha256_of_source_text": "ab7d5c55d38a3be6d4a94837521a604bb3d57d3204c6d0c66496f2d72fdef313",
+   "source": "pmc_oa",
+   "source_id": "PMC5745967",
+   "source_version": "EuropePMC fullTextXML sha256:c1ef46c830b822eb",
+   "url": "https://europepmc.org/article/PMC/PMC5745967"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:11:59Z",
+   "sha256_of_source_text": "8718d5a2a08a216360a323150b1a8c409cf1de6c19bb18412e35b60948cf1694",
+   "source": "pmc_oa",
+   "source_id": "PMC8423280",
+   "source_version": "EuropePMC fullTextXML sha256:a8e151337806452e",
+   "url": "https://europepmc.org/article/PMC/PMC8423280"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:12:36Z",
+   "sha256_of_source_text": "239069a2fff28f424ca07644c42b23432de658b826327c87cfd7fc877a9daacf",
+   "source": "pmc_oa",
+   "source_id": "PMC4012508",
+   "source_version": "EuropePMC fullTextXML sha256:6fd6cef6af5363a3",
+   "url": "https://europepmc.org/article/PMC/PMC4012508"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:12:45Z",
+   "sha256_of_source_text": "757099d8bb6aaada8bdcb23cd1d26d6a684e73c67cb84e1ea408f027bb02a858",
+   "source": "pmc_oa",
+   "source_id": "PMC10698597",
+   "source_version": "EuropePMC fullTextXML sha256:08c2275023c2f841",
+   "url": "https://europepmc.org/article/PMC/PMC10698597"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:13:12Z",
+   "sha256_of_source_text": "abc375f4a6c31dd6de7ab66432c8808938e4e2110f060d102d65612a1777d6a8",
+   "source": "pmc_oa",
+   "source_id": "PMC9698564",
+   "source_version": "EuropePMC fullTextXML sha256:bb37262183236820",
+   "url": "https://europepmc.org/article/PMC/PMC9698564"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:13:38Z",
+   "sha256_of_source_text": "af9f2a5dee23ede96431b7f3f2137dc08128acefc18dda6538e6d4a765455e2d",
+   "source": "pmc_oa",
+   "source_id": "PMC2803814",
+   "source_version": "EuropePMC fullTextXML sha256:013d1d24c9dc044a",
+   "url": "https://europepmc.org/article/PMC/PMC2803814"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:13:57Z",
+   "sha256_of_source_text": "7dc02051e83606f75ea35f59fcc31d31ae91db3577005855f8e00b23d0d7167f",
+   "source": "pmc_oa",
+   "source_id": "PMC7475717",
+   "source_version": "EuropePMC fullTextXML sha256:80b73d2c2277a521",
+   "url": "https://europepmc.org/article/PMC/PMC7475717"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:14:27Z",
+   "sha256_of_source_text": "4efc0f79a96b20a8ee45503ea62716190a253e6bad15217c2dd8cad32545b747",
+   "source": "pmc_oa",
+   "source_id": "PMC6210728",
+   "source_version": "EuropePMC fullTextXML sha256:64db1bf9bd86e043",
+   "url": "https://europepmc.org/article/PMC/PMC6210728"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:14:50Z",
+   "sha256_of_source_text": "98635e8d13c17a64bb73258c62b83802739c8537c4481c3f73b12703bdedf43c",
+   "source": "pmc_oa",
+   "source_id": "PMC3614886",
+   "source_version": "EuropePMC fullTextXML sha256:8befb0e658d7f364",
+   "url": "https://europepmc.org/article/PMC/PMC3614886"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:14:51Z",
+   "sha256_of_source_text": "f5cc0a1c071b6839e6e099b60c4042541c64f3e3e73805ca9c56eb7dff01192d",
+   "source": "pmc_oa",
+   "source_id": "PMC3548832",
+   "source_version": "EuropePMC fullTextXML sha256:5896b49a1f33f2d6",
+   "url": "https://europepmc.org/article/PMC/PMC3548832"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:14:53Z",
+   "sha256_of_source_text": "b933415e2c2614f9a01c829a8dfdf109b0aefab648dc4a48d6717bbaa4b2d94e",
+   "source": "pmc_oa",
+   "source_id": "PMC4051407",
+   "source_version": "EuropePMC fullTextXML sha256:ab855e594cc2d641",
+   "url": "https://europepmc.org/article/PMC/PMC4051407"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:15:18Z",
+   "sha256_of_source_text": "da75fa201656f1e1fa9432cefe45d01d6033e70b3aae4eda9de7ce73d81b9bca",
+   "source": "pmc_oa",
+   "source_id": "PMC10805747",
+   "source_version": "EuropePMC fullTextXML sha256:784d2a7e67bd8857",
+   "url": "https://europepmc.org/article/PMC/PMC10805747"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:15:35Z",
+   "sha256_of_source_text": "2ede3593f72be578b63977118192fedfc94a74d754df4bc916379d5e1301c2b0",
+   "source": "pmc_oa",
+   "source_id": "PMC9951126",
+   "source_version": "EuropePMC fullTextXML sha256:0c5ca0acadf518eb",
+   "url": "https://europepmc.org/article/PMC/PMC9951126"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:15:52Z",
+   "sha256_of_source_text": "ac395e84f2f8399842a899861371bf7ecd68924195393ed87b2a7f3c39f36cad",
+   "source": "pmc_oa",
+   "source_id": "PMC8469935",
+   "source_version": "EuropePMC fullTextXML sha256:f6cef12906a4a72b",
+   "url": "https://europepmc.org/article/PMC/PMC8469935"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:16:16Z",
+   "sha256_of_source_text": "87e25627fe7fa2d3be79076ffee91020e25c06a6600b8c52f1951147cfdd6e07",
+   "source": "pmc_oa",
+   "source_id": "PMC7514404",
+   "source_version": "EuropePMC fullTextXML sha256:da39abb6ba16a522",
+   "url": "https://europepmc.org/article/PMC/PMC7514404"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:16:48Z",
+   "sha256_of_source_text": "1d4f2ddcf126fd836aa058e7c029c44b30dc00a621383eb60db7bc5bbb5928e5",
+   "source": "pmc_oa",
+   "source_id": "PMC3539991",
+   "source_version": "EuropePMC fullTextXML sha256:41443cd81b5eb663",
+   "url": "https://europepmc.org/article/PMC/PMC3539991"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:17:22Z",
+   "sha256_of_source_text": "2bf571f21f7cc538c041bfe5270aee6ae608a03adc3333518d1b3ccf50a3ff0c",
+   "source": "pmc_oa",
+   "source_id": "PMC8307285",
+   "source_version": "EuropePMC fullTextXML sha256:da2e5176797553fc",
+   "url": "https://europepmc.org/article/PMC/PMC8307285"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:17:25Z",
+   "sha256_of_source_text": "23770eacad478455732086e0f102e91d10d242b374f2d2cb027c3f61d1ce8f71",
+   "source": "pmc_oa",
+   "source_id": "PMC2553409",
+   "source_version": "EuropePMC fullTextXML sha256:0dca4133f8c762d7",
+   "url": "https://europepmc.org/article/PMC/PMC2553409"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:18:14Z",
+   "sha256_of_source_text": "33fa5ce0ba430b03ab70a836e03a02feb0cf101f475cac1e5cf1a1ee88eca41c",
+   "source": "pmc_oa",
+   "source_id": "PMC7861240",
+   "source_version": "EuropePMC fullTextXML sha256:79eee02dde845c6b",
+   "url": "https://europepmc.org/article/PMC/PMC7861240"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:18:35Z",
+   "sha256_of_source_text": "71273985becb4774a575aff115d310e933a597e43f7bbaaaea6a0d106a06bf6e",
+   "source": "pmc_oa",
+   "source_id": "PMC4672131",
+   "source_version": "EuropePMC fullTextXML sha256:5b50533cb95be3ce",
+   "url": "https://europepmc.org/article/PMC/PMC4672131"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:18:59Z",
+   "sha256_of_source_text": "0ab17b209bf06e4d3c8e8a145d0523d54079f0896e2c52c5c1d131a3d67b78db",
+   "source": "pmc_oa",
+   "source_id": "PMC8572653",
+   "source_version": "EuropePMC fullTextXML sha256:ebeb76559117af0e",
+   "url": "https://europepmc.org/article/PMC/PMC8572653"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:19:28Z",
+   "sha256_of_source_text": "5fd10ee236dc5acadca5ec395315b4f69482e9b9e553d18a5bea340e5705e2ff",
+   "source": "pmc_oa",
+   "source_id": "PMC2988181",
+   "source_version": "EuropePMC fullTextXML sha256:350bbbbf612ca246",
+   "url": "https://europepmc.org/article/PMC/PMC2988181"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:19:55Z",
+   "sha256_of_source_text": "8c5af69e00d66a67e857858930a66e43b17be793dfd515adfb8e8a9a447ae0d7",
+   "source": "pmc_oa",
+   "source_id": "PMC4366170",
+   "source_version": "EuropePMC fullTextXML sha256:652c04569c1b15ab",
+   "url": "https://europepmc.org/article/PMC/PMC4366170"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:20:07Z",
+   "sha256_of_source_text": "24ea424d1528cfbace93b699db6868a3cc8eca1dce56bc8f253d8db52bb48b1c",
+   "source": "pmc_oa",
+   "source_id": "PMC4012178",
+   "source_version": "EuropePMC fullTextXML sha256:de5ecf77810f7c5d",
+   "url": "https://europepmc.org/article/PMC/PMC4012178"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:20:18Z",
+   "sha256_of_source_text": "70e42eacb5b41d444596213a7293427b19b27e166cc31606f4539f186daac9a8",
+   "source": "pmc_oa",
+   "source_id": "PMC7384989",
+   "source_version": "EuropePMC fullTextXML sha256:a244198add573ca3",
+   "url": "https://europepmc.org/article/PMC/PMC7384989"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:20:30Z",
+   "sha256_of_source_text": "38e27a1b4df044b5fef585568efcc34583171a8bfbcfb43abe3f406bb2da8c5d",
+   "source": "pmc_oa",
+   "source_id": "PMC4575982",
+   "source_version": "EuropePMC fullTextXML sha256:5c61ed56ddaf2723",
+   "url": "https://europepmc.org/article/PMC/PMC4575982"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:20:43Z",
+   "sha256_of_source_text": "acd2184f8b5015eaf32a4ffca9805ff26c625ccb0b9fcde07bacd079bb7c1c31",
+   "source": "pmc_oa",
+   "source_id": "PMC2704219",
+   "source_version": "EuropePMC fullTextXML sha256:2f521022cfcb70dd",
+   "url": "https://europepmc.org/article/PMC/PMC2704219"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:21:09Z",
+   "sha256_of_source_text": "ad896664e47ee610b05431321acd96b105a1e2a5fb331cae65e160f291da837e",
+   "source": "pmc_oa",
+   "source_id": "PMC9646869",
+   "source_version": "EuropePMC fullTextXML sha256:c400f91f663cd221",
+   "url": "https://europepmc.org/article/PMC/PMC9646869"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:21:18Z",
+   "sha256_of_source_text": "05e0fd96081739d81063871487543ffc94de2b3099aae44dbe586e8b0a7b9405",
+   "source": "pmc_oa",
+   "source_id": "PMC7668430",
+   "source_version": "EuropePMC fullTextXML sha256:c0a485bd4010d2d9",
+   "url": "https://europepmc.org/article/PMC/PMC7668430"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:21:43Z",
+   "sha256_of_source_text": "75f6dbb5e1e40ed1ac0ca54ac0d21d4a22aba197b19f1dffbbc3550d4f4fb89b",
+   "source": "pmc_oa",
+   "source_id": "PMC12248413",
+   "source_version": "EuropePMC fullTextXML sha256:d0be8ef1c34a9fd5",
+   "url": "https://europepmc.org/article/PMC/PMC12248413"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:22:22Z",
+   "sha256_of_source_text": "88045208d25941af1e8103b7b92c97195a11fa8779395a39f2e498669fe535ce",
+   "source": "pmc_oa",
+   "source_id": "PMC4005846",
+   "source_version": "EuropePMC fullTextXML sha256:73e22c573bd54331",
+   "url": "https://europepmc.org/article/PMC/PMC4005846"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC0-1.0",
+   "retrieved_utc": "2026-11-19T22:22:37Z",
+   "sha256_of_source_text": "6370e5b6b1a64f0f1e92a4483ae37e3366bb7a1915995276aa40413156484b66",
+   "source": "pmc_oa",
+   "source_id": "PMC2994907",
+   "source_version": "EuropePMC fullTextXML sha256:38731f310b43cea1",
+   "url": "https://europepmc.org/article/PMC/PMC2994907"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:22:55Z",
+   "sha256_of_source_text": "297134683d7a7c398ef687e401e3d884725fb35ce8b5d60f72fe52adbd29afd6",
+   "source": "pmc_oa",
+   "source_id": "PMC4479467",
+   "source_version": "EuropePMC fullTextXML sha256:f4b66fdd41a21a93",
+   "url": "https://europepmc.org/article/PMC/PMC4479467"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:23:04Z",
+   "sha256_of_source_text": "4f9c86eeb44ed98a2b70aa95563ee06f3ee46fede5fca8d2fb4f4b3e12bfa7a3",
+   "source": "pmc_oa",
+   "source_id": "PMC6755817",
+   "source_version": "EuropePMC fullTextXML sha256:a900dd146df8333f",
+   "url": "https://europepmc.org/article/PMC/PMC6755817"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:23:13Z",
+   "sha256_of_source_text": "086db69dfe7da4362d58a214057f5d4f09fb4541086e93d31b3b05624a0b558c",
+   "source": "pmc_oa",
+   "source_id": "PMC6458916",
+   "source_version": "EuropePMC fullTextXML sha256:c50f1844869def74",
+   "url": "https://europepmc.org/article/PMC/PMC6458916"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:23:42Z",
+   "sha256_of_source_text": "77b736c159190172448ec4b6ba7c06dbdd282f5f5d1d7c2e3e997d490786f247",
+   "source": "pmc_oa",
+   "source_id": "PMC1199623",
+   "source_version": "EuropePMC fullTextXML sha256:44bfba8e6b443c8a",
+   "url": "https://europepmc.org/article/PMC/PMC1199623"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:24:01Z",
+   "sha256_of_source_text": "7e2e248214d7e927585f4eeb9adaf67889b9c74fad7e23aef5cfa34671b911bd",
+   "source": "pmc_oa",
+   "source_id": "PMC5279077",
+   "source_version": "EuropePMC fullTextXML sha256:2380f9b153eb8975",
+   "url": "https://europepmc.org/article/PMC/PMC5279077"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:24:25Z",
+   "sha256_of_source_text": "859dd9f8a153b8a717124fec9a9aaa422deac0f266987a8f8b78e8bfabba105b",
+   "source": "pmc_oa",
+   "source_id": "PMC2917358",
+   "source_version": "EuropePMC fullTextXML sha256:f345a3b81b5ef677",
+   "url": "https://europepmc.org/article/PMC/PMC2917358"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:25:47Z",
+   "sha256_of_source_text": "8275c6e5a15ef589feb15610b452d75b8caae628bc17dd7bd97db787dec7e2a4",
+   "source": "pmc_oa",
+   "source_id": "PMC3439382",
+   "source_version": "EuropePMC fullTextXML sha256:8799477561ff5f2f",
+   "url": "https://europepmc.org/article/PMC/PMC3439382"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:25:58Z",
+   "sha256_of_source_text": "0afd1ff43a1da09a7341792bad8800480592f31058a5084aeb83faefd5c306dd",
+   "source": "pmc_oa",
+   "source_id": "PMC7371960",
+   "source_version": "EuropePMC fullTextXML sha256:80c5e53e4dcb78d7",
+   "url": "https://europepmc.org/article/PMC/PMC7371960"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:26:12Z",
+   "sha256_of_source_text": "eda6387cafc43ad56e19ad0472f8ed884b841baa1cac47718c4717ea8c123f44",
+   "source": "pmc_oa",
+   "source_id": "PMC8022260",
+   "source_version": "EuropePMC fullTextXML sha256:71d6c062fd26117a",
+   "url": "https://europepmc.org/article/PMC/PMC8022260"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC0-1.0",
+   "retrieved_utc": "2026-11-19T22:26:34Z",
+   "sha256_of_source_text": "5bb7b48f9c606c63d4c76ac13dab570899479f0d1a3a06523e15ef698aac9155",
+   "source": "pmc_oa",
+   "source_id": "PMC2699035",
+   "source_version": "EuropePMC fullTextXML sha256:ea96b931b3823f53",
+   "url": "https://europepmc.org/article/PMC/PMC2699035"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:27:00Z",
+   "sha256_of_source_text": "b0ebc5fadc339d82a61927fa086b6d3e8983e33d0afa51530f438eecdc729f69",
+   "source": "pmc_oa",
+   "source_id": "PMC6861262",
+   "source_version": "EuropePMC fullTextXML sha256:4734340a2d530387",
+   "url": "https://europepmc.org/article/PMC/PMC6861262"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:27:23Z",
+   "sha256_of_source_text": "17a46c9ab0eddbc049e55cca7f9af631c16e683c387fd980244b681a7eed4aa5",
+   "source": "pmc_oa",
+   "source_id": "PMC5794373",
+   "source_version": "EuropePMC fullTextXML sha256:f0ef598b4444ceba",
+   "url": "https://europepmc.org/article/PMC/PMC5794373"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:27:39Z",
+   "sha256_of_source_text": "d32c5c1994b389bd2fba9873d7872a4e7329701b7047ff66dc85bb07617c9a1b",
+   "source": "pmc_oa",
+   "source_id": "PMC8085195",
+   "source_version": "EuropePMC fullTextXML sha256:75ac289972787298",
+   "url": "https://europepmc.org/article/PMC/PMC8085195"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:28:13Z",
+   "sha256_of_source_text": "8e775f0a4561f45e648450ea2d56e1f6520906edfa79e983ae77296b1c67c475",
+   "source": "pmc_oa",
+   "source_id": "PMC4057340",
+   "source_version": "EuropePMC fullTextXML sha256:fae8346490d798d7",
+   "url": "https://europepmc.org/article/PMC/PMC4057340"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:28:16Z",
+   "sha256_of_source_text": "b6e598e3d50a0a5282368ee55355eefc316f84767c90e64284915fec4f74c35f",
+   "source": "pmc_oa",
+   "source_id": "PMC1751015",
+   "source_version": "EuropePMC fullTextXML sha256:580c18b2d2288cc3",
+   "url": "https://europepmc.org/article/PMC/PMC1751015"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:28:45Z",
+   "sha256_of_source_text": "c3cb9a82c35261d6b967ec23352e46505039b42acef1dcd1f7be69c422a83a70",
+   "source": "pmc_oa",
+   "source_id": "PMC3222000",
+   "source_version": "EuropePMC fullTextXML sha256:3edfceb047621c01",
+   "url": "https://europepmc.org/article/PMC/PMC3222000"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:29:00Z",
+   "sha256_of_source_text": "6e8e20f5b52d32178a6d99a224558959f0b45717b47557d2a2d27660329b0539",
+   "source": "pmc_oa",
+   "source_id": "PMC5851097",
+   "source_version": "EuropePMC fullTextXML sha256:9c0c68f1c8120d8f",
+   "url": "https://europepmc.org/article/PMC/PMC5851097"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:29:14Z",
+   "sha256_of_source_text": "6881c19de802fcf4f8499bee88aaf905fc714db7e0d45b45a52a7588b8665f35",
+   "source": "pmc_oa",
+   "source_id": "PMC3259405",
+   "source_version": "EuropePMC fullTextXML sha256:50b0c1f6f1312659",
+   "url": "https://europepmc.org/article/PMC/PMC3259405"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:29:29Z",
+   "sha256_of_source_text": "2ddc99b8365bae0fd6b13af8c435b504edc72a5812d82729a2fd569d3f789c25",
+   "source": "pmc_oa",
+   "source_id": "PMC2984400",
+   "source_version": "EuropePMC fullTextXML sha256:772a99fa222c09f0",
+   "url": "https://europepmc.org/article/PMC/PMC2984400"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:29:48Z",
+   "sha256_of_source_text": "f2c3ec467b5497fdb4c2a086586e02c0c603deff11f0a53aac2328526f66da69",
+   "source": "pmc_oa",
+   "source_id": "PMC4904536",
+   "source_version": "EuropePMC fullTextXML sha256:2dedaf193ed34097",
+   "url": "https://europepmc.org/article/PMC/PMC4904536"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:30:04Z",
+   "sha256_of_source_text": "099f8334960ad55461d958f5a8518fdcdcebe33b31db4a1d76b4502b41785f91",
+   "source": "pmc_oa",
+   "source_id": "PMC2700561",
+   "source_version": "EuropePMC fullTextXML sha256:ff54362d89604e19",
+   "url": "https://europepmc.org/article/PMC/PMC2700561"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:30:27Z",
+   "sha256_of_source_text": "8d1aaae1912c244bac4ad5c90e2cecf08d74b69df9457235220b298b3a41b644",
+   "source": "pmc_oa",
+   "source_id": "PMC8279140",
+   "source_version": "EuropePMC fullTextXML sha256:a2ad599864e8eed7",
+   "url": "https://europepmc.org/article/PMC/PMC8279140"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:30:45Z",
+   "sha256_of_source_text": "f1979d28aca751783e608aa31f6fa8659aec12a47ca7ffafa2eec31d019eb284",
+   "source": "pmc_oa",
+   "source_id": "PMC8409695",
+   "source_version": "EuropePMC fullTextXML sha256:84c814912b77d963",
+   "url": "https://europepmc.org/article/PMC/PMC8409695"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:30:59Z",
+   "sha256_of_source_text": "89d5dd820dbf93b2f30cceaf42cc55cd74cbbd15392890e202402f20b2ca443e",
+   "source": "pmc_oa",
+   "source_id": "PMC6732835",
+   "source_version": "EuropePMC fullTextXML sha256:f3bb50d783d78df4",
+   "url": "https://europepmc.org/article/PMC/PMC6732835"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:31:14Z",
+   "sha256_of_source_text": "3f075e1074b529e325198e93f0a93a7a7afbc963a45199068fd44d62d2552edc",
+   "source": "pmc_oa",
+   "source_id": "PMC2984474",
+   "source_version": "EuropePMC fullTextXML sha256:97d83536865dda93",
+   "url": "https://europepmc.org/article/PMC/PMC2984474"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:31:25Z",
+   "sha256_of_source_text": "e9c7fb036e7d3083103c06e41009eaf84281de8eb0359a862d6665eab9ad67a1",
+   "source": "pmc_oa",
+   "source_id": "PMC9025806",
+   "source_version": "EuropePMC fullTextXML sha256:bf31c6873a5b3517",
+   "url": "https://europepmc.org/article/PMC/PMC9025806"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:31:38Z",
+   "sha256_of_source_text": "cea67ed87452874c2a31bca0b677faab5a3c4cabd050f7f52f28bfa10c831e5a",
+   "source": "pmc_oa",
+   "source_id": "PMC1557847",
+   "source_version": "EuropePMC fullTextXML sha256:5b8278deb96090f4",
+   "url": "https://europepmc.org/article/PMC/PMC1557847"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:32:01Z",
+   "sha256_of_source_text": "a958412f70ac8753d8a199258de99ddd0ffa20f40c01b624b3708fc8e2a7d9a0",
+   "source": "pmc_oa",
+   "source_id": "PMC9252561",
+   "source_version": "EuropePMC fullTextXML sha256:ce14f9ec30ca0f77",
+   "url": "https://europepmc.org/article/PMC/PMC9252561"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:32:33Z",
+   "sha256_of_source_text": "06392d91719a4c175c97ba0b6d1ada4fbe485ff33217f97671396c38287a23c4",
+   "source": "pmc_oa",
+   "source_id": "PMC4644031",
+   "source_version": "EuropePMC fullTextXML sha256:692082f894c6775b",
+   "url": "https://europepmc.org/article/PMC/PMC4644031"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:32:38Z",
+   "sha256_of_source_text": "b9857289f7ef5f43335fd7191a5c9aa590e039da96b2632d860081fec33aa412",
+   "source": "pmc_oa",
+   "source_id": "PMC3477076",
+   "source_version": "EuropePMC fullTextXML sha256:7239e7856c32cfda",
+   "url": "https://europepmc.org/article/PMC/PMC3477076"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:33:01Z",
+   "sha256_of_source_text": "017bdb2dab9d76b53db1df2e29d5ac32795cfc3eb70584f186de07ff15d8fbe1",
+   "source": "pmc_oa",
+   "source_id": "PMC6537849",
+   "source_version": "EuropePMC fullTextXML sha256:e07d1845c7183cb0",
+   "url": "https://europepmc.org/article/PMC/PMC6537849"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:33:03Z",
+   "sha256_of_source_text": "192c0d9602cea9caf012c2f880d4b3b99d319854fb3d7f19cde32e29818279ee",
+   "source": "pmc_oa",
+   "source_id": "PMC3735420",
+   "source_version": "EuropePMC fullTextXML sha256:8452a6ecb55e5ea8",
+   "url": "https://europepmc.org/article/PMC/PMC3735420"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:33:25Z",
+   "sha256_of_source_text": "726cf6b077de3293b8837ad501f9f814578c8579a7e73d600318121d99dc49d5",
+   "source": "pmc_oa",
+   "source_id": "PMC6047781",
+   "source_version": "EuropePMC fullTextXML sha256:d23febaf3db5eb06",
+   "url": "https://europepmc.org/article/PMC/PMC6047781"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:33:57Z",
+   "sha256_of_source_text": "808be1ef53ea17001d1c43f5616c4aacb677922e68aea3fcc26b053a585f55f5",
+   "source": "pmc_oa",
+   "source_id": "PMC2760909",
+   "source_version": "EuropePMC fullTextXML sha256:a7d341f79712da38",
+   "url": "https://europepmc.org/article/PMC/PMC2760909"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:34:24Z",
+   "sha256_of_source_text": "b11943f190b5b7b26dd0f55e762826266846bbe2c51c4843c1c4530ccf38b788",
+   "source": "pmc_oa",
+   "source_id": "PMC3975933",
+   "source_version": "EuropePMC fullTextXML sha256:a0d7828279236a44",
+   "url": "https://europepmc.org/article/PMC/PMC3975933"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:34:52Z",
+   "sha256_of_source_text": "a4ce88a39ef872bf1766e51a1f278df2f4c8e6f19c519d8262e268f215fcb74a",
+   "source": "pmc_oa",
+   "source_id": "PMC10509123",
+   "source_version": "EuropePMC fullTextXML sha256:9b0d03aee36b3e01",
+   "url": "https://europepmc.org/article/PMC/PMC10509123"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:35:01Z",
+   "sha256_of_source_text": "1227868973355386620e8712e80fbbd2f7afeb139203e8dd771a026c64faf706",
+   "source": "pmc_oa",
+   "source_id": "PMC9643179",
+   "source_version": "EuropePMC fullTextXML sha256:74ebaac86f8bcc71",
+   "url": "https://europepmc.org/article/PMC/PMC9643179"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:35:17Z",
+   "sha256_of_source_text": "03ef1d657567ecf5c5fd3b78cf0b810079ada87346bb26799fd26c2db6031cc1",
+   "source": "pmc_oa",
+   "source_id": "PMC9027702",
+   "source_version": "EuropePMC fullTextXML sha256:4c52c49dd71ad0ac",
+   "url": "https://europepmc.org/article/PMC/PMC9027702"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:35:33Z",
+   "sha256_of_source_text": "37e29aadb03e372600e2f6adb7ab3c8a440e89497582cabec467de517ada34f3",
+   "source": "pmc_oa",
+   "source_id": "PMC6312600",
+   "source_version": "EuropePMC fullTextXML sha256:ee8a0d341159a9ab",
+   "url": "https://europepmc.org/article/PMC/PMC6312600"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:35:56Z",
+   "sha256_of_source_text": "003d9d133990b5912dce34b6b8b1a0af16b13d929f0d85b52fbfa9310761d0ac",
+   "source": "pmc_oa",
+   "source_id": "PMC4721019",
+   "source_version": "EuropePMC fullTextXML sha256:fc8b3ff9393183f9",
+   "url": "https://europepmc.org/article/PMC/PMC4721019"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:36:15Z",
+   "sha256_of_source_text": "9c92c5a874f2d916b70b9af9c49bac57d7794af03b866284b40f7f2797c3fd32",
+   "source": "pmc_oa",
+   "source_id": "PMC9508650",
+   "source_version": "EuropePMC fullTextXML sha256:3a85a19ed1f61b4c",
+   "url": "https://europepmc.org/article/PMC/PMC9508650"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:36:38Z",
+   "sha256_of_source_text": "a40d045bf6c72b6e13e702238ab97722996b1fa62d4840ab8d0c6147df586189",
+   "source": "pmc_oa",
+   "source_id": "PMC9201277",
+   "source_version": "EuropePMC fullTextXML sha256:8a882b055259fc18",
+   "url": "https://europepmc.org/article/PMC/PMC9201277"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-4.0",
+   "retrieved_utc": "2026-11-19T22:36:58Z",
+   "sha256_of_source_text": "74607c2407f41d4eca0c7e07eb6d07e77783c95c40ebe206e621ef224585799d",
+   "source": "pmc_oa",
+   "source_id": "PMC8455772",
+   "source_version": "EuropePMC fullTextXML sha256:0ab69592f5bcec97",
+   "url": "https://europepmc.org/article/PMC/PMC8455772"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:36:58Z",
+   "sha256_of_source_text": "f35916a1f94f3b82c43390ee6219f7b1c5198d07f6e15feda2717c6f44d26911",
+   "source": "wikipedia",
+   "source_id": "wpid1171612",
+   "source_version": "revid:1365464879 ts:2026-07-22T16:12:38Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1365464879"
+  },
+  {
+   "label_query": "Cardiomegaly",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:36:59Z",
+   "sha256_of_source_text": "9f92dce474fc03d29668e81168501aa285c9417a9ff6095e58189a6bd1e43dd4",
+   "source": "wikipedia",
+   "source_id": "wpid3219051",
+   "source_version": "revid:1380172305 ts:2026-10-14T05:25:04Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1380172305"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:37:00Z",
+   "sha256_of_source_text": "52c9e4010830b91dc14a1ce30ba805f2cd5dfb4d57b9f78a83ab8881bab52aba",
+   "source": "wikipedia",
+   "source_id": "wpid3935253",
+   "source_version": "revid:1328723364 ts:2025-12-21T14:14:34Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1328723364"
+  },
+  {
+   "label_query": "Edema",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:37:02Z",
+   "sha256_of_source_text": "fd6fdec5619b3da30b427810aac04f97e1bef9b31ccf2ffe0ebb0a7ae52852ae",
+   "source": "wikipedia",
+   "source_id": "wpid418160",
+   "source_version": "revid:1380999343 ts:2026-10-19T10:20:30Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1380999343"
+  },
+  {
+   "label_query": "Enlarged Cardiomediastinum",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:37:03Z",
+   "sha256_of_source_text": "e403144d21bf8c3bb27debab44bd8ee40e0bc2b39c36ee11c2370cf7949e3797",
+   "source": "wikipedia",
+   "source_id": "wpid1341634",
+   "source_version": "revid:1346717130 ts:2026-04-02T12:48:02Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1346717130"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:37:04Z",
+   "sha256_of_source_text": "8a84e488af6f18a76e12380ae0031876165fb294238e290b84d7a1df4892ed9c",
+   "source": "wikipedia",
+   "source_id": "wpid3634070",
+   "source_version": "revid:1375956918 ts:2026-09-21T03:10:49Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1375956918"
+  },
+  {
+   "label_query": "Lung Lesion",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:37:05Z",
+   "sha256_of_source_text": "62aa37d3e06fcda9a4d202848ce8e8c289a7cf52b7d0cf811ae225a12661ffa6",
+   "source": "wikipedia",
+   "source_id": "wpid18183459",
+   "source_version": "revid:1381610321 ts:2026-10-23T17:32:59Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1381610321"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:37:06Z",
+   "sha256_of_source_text": "ab74ae50f6b30844aa230ba9e61f2f099715687fcd9d996737b8c9ddd5b0e8a5",
+   "source": "wikipedia",
+   "source_id": "wpid34569993",
+   "source_version": "revid:1362437422 ts:2026-07-03T23:09:57Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1362437422"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:37:08Z",
+   "sha256_of_source_text": "e26b05afa7a0446d5f732dec1dafb1b913f92a98a74a748a90d5aa8be629ba20",
+   "source": "wikipedia",
+   "source_id": "wpid40853342",
+   "source_version": "revid:1334392082 ts:2026-01-23T07:11:36Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1334392082"
+  },
+  {
+   "label_query": "No Finding",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:37:09Z",
+   "sha256_of_source_text": "26d9ba3c349231f419456bd9cf7e2397fceae4f5a4758bf86c99527cc2a409f6",
+   "source": "wikipedia",
+   "source_id": "wpid1502182",
+   "source_version": "revid:1376075109 ts:2026-09-21T22:34:32Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1376075109"
+  },
+  {
+   "label_query": "Pleural Effusion",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:37:10Z",
+   "sha256_of_source_text": "299f2812352eaa9a509d8eddf5f0b4d9bff1ceb8d7f1edea6efbcec06f1f94a1",
+   "source": "wikipedia",
+   "source_id": "wpid356988",
+   "source_version": "revid:1351825430 ts:2026-04-30T10:58:02Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1351825430"
+  },
+  {
+   "label_query": "Pleural Other",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:46:39Z",
+   "sha256_of_source_text": "afefbae6915626e49a7cb4e9242cd638b9b8dfbed733b70dbb0e0a77a278c38d",
+   "source": "wikipedia",
+   "source_id": "wpid3184177",
+   "source_version": "revid:1321662733 ts:2025-11-11T22:18:51Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1321662733"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:46:40Z",
+   "sha256_of_source_text": "171dd9c88b98fb6f3b443a3154340e482c096512406a438a9e59b93d2ea100a0",
+   "source": "wikipedia",
+   "source_id": "wpid52135",
+   "source_version": "revid:1385281018 ts:2026-11-12T16:44:45Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1385281018"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:46:41Z",
+   "sha256_of_source_text": "31412fd4893f5381a6adf948711526e65f2054ae83851d8d75a6db662c03d96e",
+   "source": "wikipedia",
+   "source_id": "wpid286359",
+   "source_version": "revid:1386409390 ts:2026-11-18T10:44:50Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1386409390"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:46:43Z",
+   "sha256_of_source_text": "83adbc605e7055b7636f9893a33d4b6d78ff8e60f811621367643b2f5678a46b",
+   "source": "wikipedia",
+   "source_id": "wpid81854",
+   "source_version": "revid:1373020580 ts:2026-09-03T15:20:49Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1373020580"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:46:44Z",
+   "sha256_of_source_text": "6374deed11437f9cb656246cdc1fd2b0ac12bd92680874f591811b29556e87cd",
+   "source": "wikipedia",
+   "source_id": "wpid146396",
+   "source_version": "revid:1376407535 ts:2026-09-24T00:35:43Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1376407535"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:46:45Z",
+   "sha256_of_source_text": "4456ac1dc279a07d5b49ca4ad14882dab3c9ba1e05308abb9de58f0d144d9721",
+   "source": "wikipedia",
+   "source_id": "wpid338082",
+   "source_version": "revid:1375634698 ts:2026-09-19T01:44:20Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1375634698"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:46:46Z",
+   "sha256_of_source_text": "4457f2e5ba766dab6e5f524d567375fbce19cc14e557c58921a17fde7b468783",
+   "source": "wikipedia",
+   "source_id": "wpid80732",
+   "source_version": "revid:1377417573 ts:2026-09-29T07:46:27Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1377417573"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "CC-BY-SA-4.0",
+   "retrieved_utc": "2026-11-19T22:46:48Z",
+   "sha256_of_source_text": "89f9f3ae81f37c4b6773d7af541f2445ee23697967ed8ddd92b13848379a6c58",
+   "source": "wikipedia",
+   "source_id": "wpid1111296",
+   "source_version": "revid:1371842045 ts:2026-08-28T20:28:02Z",
+   "url": "https://en.wikipedia.org/w/index.php?oldid=1371842045"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "30ba8fbd9060d877d84b094b26196557375b443a94651f6afbb5ba63f5e06ca3",
+   "source": "radlex",
+   "source_id": "RID28493",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28493"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "a9543960efeaf696ce5c5baa22a6ef046fbc2f1da3fcef87d5722a44958ab1b7",
+   "source": "radlex",
+   "source_id": "RID28494",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28494"
+  },
+  {
+   "label_query": "Atelectasis",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "ad36cafc989070297795ffb34605ae0275ad2982bee2806f2b6267a82016b72b",
+   "source": "radlex",
+   "source_id": "RID28513",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28513"
+  },
+  {
+   "label_query": "Consolidation",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "1237b60cb3f273cc943e758ce865cf2e393feabeb4baa002fa9ead027ef4d8e5",
+   "source": "radlex",
+   "source_id": "RID43255",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID43255"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "a70d75d48e024db0b1790b0db733ecc24cc2770f1140f90ace7b8498e4a176c6",
+   "source": "radlex",
+   "source_id": "RID29117",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29117"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "74b758207c512e77e6936825f10ce5c975418784ff97048331d3a1b5e00a60c3",
+   "source": "radlex",
+   "source_id": "RID29118",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29118"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "7264d16318daea19e073c3450d8a1e2f838836c7d83d0458cb9d6fbba694dff0",
+   "source": "radlex",
+   "source_id": "RID29120",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29120"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "19ad268fc66fa573a6ac4bd81c63810c40c9454451a3c47774fc23a8238d990f",
+   "source": "radlex",
+   "source_id": "RID29121",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29121"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "0110e84cd42ad368196d5312b48bde6d73b6f99e0a2262579c023dccce6685e5",
+   "source": "radlex",
+   "source_id": "RID29122",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29122"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "279b8d7c86e1114f1085b85ff2e43c03840b3a1be76c662a2e354cec4fca229e",
+   "source": "radlex",
+   "source_id": "RID29123",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29123"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "d009da5c46275201c942fe96d535728eefe456b232b98579a0e6a0b2f7c48431",
+   "source": "radlex",
+   "source_id": "RID29124",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29124"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "3889b1713f4b2866efec56450b53e9bbef48afbf1720ca1ea9817b1212c1d7d8",
+   "source": "radlex",
+   "source_id": "RID29125",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29125"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "65e876db89f776b30f1c3b35e8ca90782e78e1e9ac1d46dc7163690f546961c7",
+   "source": "radlex",
+   "source_id": "RID29126",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29126"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "be9cb997d7a84e52c49fb26129e34d21c12d36f231fdda92551bb0b99131837b",
+   "source": "radlex",
+   "source_id": "RID29127",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29127"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "21b3ff39d2ff170e07a9c84d56d496d95bd234802383ad6dd072b7dcd90bc97e",
+   "source": "radlex",
+   "source_id": "RID29128",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29128"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "e6172745ab99fc90112630f6533eff7df01fbaa9c86bef5a34f74550ddffeac8",
+   "source": "radlex",
+   "source_id": "RID29133",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29133"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "1a18535ae60cc05076198187cfeb75d21431aa407879582abe692527a26e388f",
+   "source": "radlex",
+   "source_id": "RID29134",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29134"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "366f254bdeff4c6542a6f5eef1754ff61b380e8391df4182be963408908186c5",
+   "source": "radlex",
+   "source_id": "RID29135",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29135"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "4a44ee90dfaa6bb18110c8ffefa2cc1778b55a9b96510ef9367aeb4f5656eb01",
+   "source": "radlex",
+   "source_id": "RID29136",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29136"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "2776cd5c2c599a491b1ed0fa03d35063caf346120dafa2f2c6e3c365fd9e221e",
+   "source": "radlex",
+   "source_id": "RID29137",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29137"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "3493faa88d77441c94180792e7cf5f990da10b2bac61f87f92e793beba7142bf",
+   "source": "radlex",
+   "source_id": "RID29139",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29139"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "9ebd694e90190043e856a484736a76c1ecbec1e1d6d7ada6ae55a7202e217201",
+   "source": "radlex",
+   "source_id": "RID29140",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29140"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "cb1b3613699fd2346e345161a3a2826c993dda656e774bfb678a1b180ad473c5",
+   "source": "radlex",
+   "source_id": "RID29141",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29141"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "181f467f00d0fe601d6bd4fd594739c8f95af62a96f7153a9b646e1f3d4f4d79",
+   "source": "radlex",
+   "source_id": "RID29142",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29142"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "02154ab453f3e58e02854a7c474127a3991b671d0c64d8cfc2b09f92d3598869",
+   "source": "radlex",
+   "source_id": "RID29144",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29144"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "91404a8efbce47a7516594183fe3269f5ba795648598369ca044a1d337142f27",
+   "source": "radlex",
+   "source_id": "RID29145",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29145"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "5bf4fde38ae9b84c1372bb84fda10613a27a8f8b01f735d766d22ffd56e2502c",
+   "source": "radlex",
+   "source_id": "RID29146",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29146"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "c0bb828ae21d9bad1c32eb366439667dfa5aa60b3f4a5217b5e4e8b6db34f392",
+   "source": "radlex",
+   "source_id": "RID29147",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29147"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "34fa0a286d70dab51f0d2b1878cf3fc20fae62420cee52fe57211aa71a44592d",
+   "source": "radlex",
+   "source_id": "RID29149",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29149"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "49701f0410acd537fe61ee3f2a0a2e5dfbfddbde2b4399e3dbe86b717b009e6c",
+   "source": "radlex",
+   "source_id": "RID29150",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29150"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "2860b1b127c022e688ff269e13d81fb89907c41118f9666e3c481d9afb6c3303",
+   "source": "radlex",
+   "source_id": "RID29151",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29151"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "88444232f6e9707aef23bed0a1aaeb206fd07d0afa563db2a09cce99e30442ea",
+   "source": "radlex",
+   "source_id": "RID29226",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID29226"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "b93da190b9ab5e0d70f8ecba71e5b5dfacbf3b2db74e730c7d108c0dcdcc5110",
+   "source": "radlex",
+   "source_id": "RID4650",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4650"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "5f88ef3075cf403b213adc38eeb5b125b862dac78c4114a16540ba9a28757cfe",
+   "source": "radlex",
+   "source_id": "RID4651",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4651"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "6755494aea85f9560859054ad8e23405197a56c5a07fb252581d737f9a1bdfa9",
+   "source": "radlex",
+   "source_id": "RID4658",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4658"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "6bd0641323cffac77e5751c9b2179a2c3b194d8182dfd28cde771133eb851b53",
+   "source": "radlex",
+   "source_id": "RID4667",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4667"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "f6e03a16ea1d5417fcce11054dbd16d77f7a4a56d0e53432bd7bc17e93c34021",
+   "source": "radlex",
+   "source_id": "RID4668",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4668"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "c70441bc2571058f5287c3b2b6099a5968ebb5cdee7d6d5d8311f218e858d63f",
+   "source": "radlex",
+   "source_id": "RID4669",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4669"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "9407f1fc24d92de599f1f37754cebd12ac2f838f701bcb2322dc23c6c300ae07",
+   "source": "radlex",
+   "source_id": "RID4674",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4674"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "46165822531be9a4e5729a6baafd6e120abf0265325e47c68ffa23954f375a9c",
+   "source": "radlex",
+   "source_id": "RID4683",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4683"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "9e91fd2463de1298d94b2c694f55226267e099362843166e93eb77a6b4db9c1b",
+   "source": "radlex",
+   "source_id": "RID4694",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4694"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "3c18b7b97460142859cf30636bc5fb7842a3e56dacd0e16f5e7b81f6f7aed703",
+   "source": "radlex",
+   "source_id": "RID4695",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4695"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "99363df8070893dced9da98551424d2a192009accd0df8ba600a9e9575512cd6",
+   "source": "radlex",
+   "source_id": "RID4696",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID4696"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "9477d669ad0d5e989b2165d2404abd543331565ba8fcfd0f4af929a4cfdaa93c",
+   "source": "radlex",
+   "source_id": "RID6339",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID6339"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "c58451fc40bc62d08a719a85e90de6a9b5741a9b97e202d02dd4938ab2693f90",
+   "source": "radlex",
+   "source_id": "RID6341",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID6341"
+  },
+  {
+   "label_query": "Fracture",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "0ee8751e69e8bb3256befc2401b08fc4b023d02f79328f1977b10f56b2352afd",
+   "source": "radlex",
+   "source_id": "RID6345",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID6345"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "9f09f2caa88dfc2dcdeedc105da5462540cdfedb80fe8be70c8ac36ea082bc57",
+   "source": "radlex",
+   "source_id": "RID28530",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28530"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "e2ef174244517ff72ebc4d65e1e9a0accef770da661ae5df6f0d8663cdaeb463",
+   "source": "radlex",
+   "source_id": "RID28531",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28531"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "5f5096151b2c37a17efab7a3b9536e3929b65257d2b57572f0cf476071d1034a",
+   "source": "radlex",
+   "source_id": "RID28532",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28532"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "4c0ddd044107cc9a327a6736ffb05d763f134bb3e0e7d4db08e11365488d0173",
+   "source": "radlex",
+   "source_id": "RID28533",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28533"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "9d0bd4b93f9c5bd58a2de4e016bb861936f46c39ea63bb5c7950a33e182f5cd8",
+   "source": "radlex",
+   "source_id": "RID28534",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28534"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "b304b6a922aa724437d5aef23f87611b7995b8911c6a0e8bec0c71f169025db2",
+   "source": "radlex",
+   "source_id": "RID28536",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28536"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "34efa777f27f1b1d1110df06ffc85a0fa977df78fce3e7d10023b3b292c10923",
+   "source": "radlex",
+   "source_id": "RID43273",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID43273"
+  },
+  {
+   "label_query": "Lung Opacity",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "7ffffaaac9e5dc9d37c177029d592c7a44d1dec032efe2817ffa79410cc45088",
+   "source": "radlex",
+   "source_id": "RID43413",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID43413"
+  },
+  {
+   "label_query": "Pneumonia",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "429e126ec9f0681f1532abf10fcead334380f3c00984ca7be3f5c85772197016",
+   "source": "radlex",
+   "source_id": "RID5350",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID5350"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "c84bbb5be42b4f48b10f41ef068aa46d428fea28284525bb534a559316df1146",
+   "source": "radlex",
+   "source_id": "RID28525",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID28525"
+  },
+  {
+   "label_query": "Pneumothorax",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "1604d860f1792680079273b3fdf23f53f0f9031f52275d3983ee66b1acc6faf6",
+   "source": "radlex",
+   "source_id": "RID5352",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID5352"
+  },
+  {
+   "label_query": "Support Devices",
+   "licence": "LicenseRef-RadLex-2.1",
+   "retrieved_utc": "2026-11-19T00:00:00Z",
+   "sha256_of_source_text": "94125f7b4a9e6d339ec4715ec05e7b0e4ccde90b468c16bb2bdc2fc9d6a24cb8",
+   "source": "radlex",
+   "source_id": "RID5436",
+   "source_version": "RadLex 4.3 (Radlex.csv sha256:3777991e6175)",
+   "url": "http://radlex.org/RID/RID5436"
+  }
+ ],
+ "documents_by_source": {
+  "pmc_oa": 210,
+  "radlex": 58,
+  "wikipedia": 19
+ },
+ "label_rule_version": "exp5-lexicon-v1 (chexpert-labeler mention phrases + RadLex 4.3 RIDs and direct children)",
+ "lexicon_sha256": "716f29dec586b4b7f861defde0e022b1c30f28a3c37c1a1c11e20399b661d316",
+ "n_chunks": 11684,
+ "n_documents": 287,
+ "note": "Wikipedia source ids written as wpid<pageid> (post-build rename of pageid:<n>; build script updated identically)",
+ "pmc_query_log": {
+  "Atelectasis": {
+   "hit_count": 164,
+   "kept": 15
+  },
+  "Cardiomegaly": {
+   "hit_count": 189,
+   "kept": 15
+  },
+  "Consolidation": {
+   "hit_count": 303,
+   "kept": 15
+  },
+  "Edema": {
+   "hit_count": 166,
+   "kept": 15
+  },
+  "Enlarged Cardiomediastinum": {
+   "hit_count": 45,
+   "kept": 15
+  },
+  "Fracture": {
+   "hit_count": 93,
+   "kept": 15
+  },
+  "Lung Lesion": {
+   "hit_count": 353,
+   "kept": 15
+  },
+  "Lung Opacity": {
+   "hit_count": 538,
+   "kept": 15
+  },
+  "No Finding": {
+   "hit_count": 408,
+   "kept": 15
+  },
+  "Pleural Effusion": {
+   "hit_count": 471,
+   "kept": 15
+  },
+  "Pleural Other": {
+   "hit_count": 30,
+   "kept": 15
+  },
+  "Pneumonia": {
+   "hit_count": 1294,
+   "kept": 15
+  },
+  "Pneumothorax": {
+   "hit_count": 422,
+   "kept": 15
+  },
+  "Support Devices": {
+   "hit_count": 320,
+   "kept": 15
+  }
+ }
+}
