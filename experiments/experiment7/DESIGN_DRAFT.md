@@ -380,3 +380,8 @@ Rates (measured): G-ENC 1.0 s/study (planning, Exp 3 arm E), G1 0.71, L\* 0.67, 
    `ANALYSIS_FREEZE.json` committed.
 6. **Single-use runs:** subgroup accesses T1–T8 (CPU) → external E1–E3 → robustness test T9–T17.
 7. **G-ACCESS-7**, results (`TEST_RESULTS.md`), report, `PROGRESS.md` update.
+
+## Decisions recorded (2026-11-18)
+
+User: "accept all defaults". D1-D12 take the recommended defaults in the decisions table above.
+This draft becomes binding when promoted unchanged (plus this record) to `DESIGN.md`.

@@ -398,3 +398,8 @@ in any document or conversation.
 - Test has 289 patients: wide intervals; the MDD is stated before the test run.
 - "Predicts automatically defined error" is the only supported wording. Clinical validation needs
   reader adjudication (Experiment 8, future work).
+
+## Decisions recorded (2026-11-18)
+
+User: "accept all defaults". D1-D13 take the recommended defaults in the decisions table above.
+This draft becomes binding when promoted unchanged (plus this record) to `DESIGN.md`.

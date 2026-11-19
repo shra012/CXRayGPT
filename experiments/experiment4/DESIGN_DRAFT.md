@@ -482,3 +482,8 @@ only (−2.7). Peak VRAM risk: generator backward; measured on the synthetic val
 4. **Analysis freeze** (`DESIGN.md`, `ANALYSIS_FREEZE.json`, `mdd.json`), committed.
 5. **Pool-confirm** (18) → **test part** (21, if D3) → G-ACCESS-4.
 6. Scoring, figures, gate table, `EXPERIMENT4_REPORT.md`; update PROGRESS and the claim table.
+
+## Decisions recorded (2026-11-18)
+
+User: "accept all defaults". D1-D12 take the recommended defaults in the decisions table above.
+This draft becomes binding when promoted unchanged (plus this record) to `DESIGN.md`.
