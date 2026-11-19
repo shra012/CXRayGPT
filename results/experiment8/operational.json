@@ -1,0 +1,356 @@
+{
+ "experiment": "experiment8",
+ "what": "offline operational benchmark (technical only)",
+ "split": "val",
+ "created_utc": "2026-11-18T23:15:52Z",
+ "env": {
+  "python": "3.10.22",
+  "torch": "2.4.1+cu121",
+  "cuda": "12.1",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu_count": 20,
+  "cuda_visible_devices": null,
+  "transformers": "4.44.2",
+  "peft": "0.12.0",
+  "bitsandbytes": "0.44.1",
+  "accelerate": "0.34.2",
+  "gpu": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+  "gpu_vram_mib": 16383,
+  "nvidia_smi_gpu": "NVIDIA GeForce RTX 3080 Ti Laptop GPU",
+  "driver": "596.08",
+  "nvidia_smi_memory_total_mib": 16384.0,
+  "driver_cuda_version": "13.2",
+  "cudnn": 90100,
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900HK",
+  "ram_gib": 23.5,
+  "opencv": "4.10.0"
+ },
+ "device_mem_baseline_mib": 346.0,
+ "vram_cap_mib": 12288,
+ "notes": [
+  "K-ENS3 batched runs use batch 32: batch 64 (RAD-DINO eager attention, fp16) ran out of memory under the 12,288 MiB cap in the first attempt (2026-11-18); C2 alone keeps batch 64",
+  "image files are read from local disk; the batch-1 classifier pass reads each file first, so the batched passes see a warm page cache"
+ ],
+ "population": {
+  "list": "experiments/experiment2/subsets/val_selection_subset.csv",
+  "sha256": "35c682c7114156a3c2e3fce844ef0fe5e5b1be58f67e878671701e65b9328e03",
+  "n_cls": 1000,
+  "n_gen": 200,
+  "n_gen_b1": 200,
+  "order": "file order prefix"
+ },
+ "classifier_stack_load_peak_vram_torch": {
+  "allocated_mib": 539.73876953125,
+  "reserved_mib": 552.0
+ },
+ "classifiers": {
+  "latency": {
+   "decode_preprocess": {
+    "n": 997,
+    "mean_ms": 31.30979879537383,
+    "p50_ms": 31.210242000270227,
+    "p95_ms": 39.77550620038527,
+    "p99_ms": 44.74154600004111,
+    "min_ms": 20.188497000162897,
+    "max_ms": 50.424225999449845
+   },
+   "C2": {
+    "n": 997,
+    "mean_ms": 17.49578804314718,
+    "p50_ms": 16.86698499997874,
+    "p95_ms": 25.0635622005575,
+    "p99_ms": 29.84018131966875,
+    "min_ms": 9.054506999746081,
+    "max_ms": 35.343227999874216
+   },
+   "C1": {
+    "n": 997,
+    "mean_ms": 28.12825366297276,
+    "p50_ms": 26.034581999738293,
+    "p95_ms": 46.58887979967401,
+    "p99_ms": 55.01814391995139,
+    "min_ms": 19.30240199999389,
+    "max_ms": 60.77463200017519
+   },
+   "RAD-DINO": {
+    "n": 997,
+    "mean_ms": 37.755224754274295,
+    "p50_ms": 38.155326999913086,
+    "p95_ms": 40.051737199610216,
+    "p99_ms": 42.23587640004553,
+    "min_ms": 34.25341700040008,
+    "max_ms": 44.14702399935777
+   },
+   "K-RAD": {
+    "n": 997,
+    "mean_ms": 0.92091281944745,
+    "p50_ms": 0.8429570007137954,
+    "p95_ms": 1.412876199719902,
+    "p99_ms": 2.1000313202239327,
+    "min_ms": 0.5515410002772114,
+    "max_ms": 5.231550000644347
+   },
+   "ensemble_binarize": {
+    "n": 997,
+    "mean_ms": 0.3133916940824531,
+    "p50_ms": 0.30089700067037484,
+    "p95_ms": 0.40280760022142204,
+    "p99_ms": 0.5500913998548635,
+    "min_ms": 0.22211499981494853,
+    "max_ms": 0.8481210006721085
+   },
+   "C2_alone_e2e": {
+    "n": 997,
+    "mean_ms": 20.547326421243817,
+    "p50_ms": 19.39269700051227,
+    "p95_ms": 28.72168519970728,
+    "p99_ms": 33.59873460034577,
+    "min_ms": 13.430959000288567,
+    "max_ms": 60.993089000476175
+   },
+   "K-ENS3_e2e": {
+    "n": 997,
+    "mean_ms": 115.92336976929798,
+    "p50_ms": 114.14862499987066,
+    "p95_ms": 141.73461479949765,
+    "p99_ms": 154.27639771991377,
+    "min_ms": 89.35017300063919,
+    "max_ms": 176.049850999334
+   }
+  },
+  "peak_vram_torch": {
+   "allocated_mib": 743.263671875,
+   "reserved_mib": 790.0
+  },
+  "n": 1000,
+  "warmup_excluded": 3,
+  "throughput_b1": {
+   "C2_alone": 48.6681322668872,
+   "K-ENS3": 8.62638829418197
+  },
+  "c2lab_vs_stored_val_labels": {
+   "n": 1000,
+   "identical_label_vectors": 0.985,
+   "label_agreement": 0.9989285714285714
+  },
+  "throughput_batched": {
+   "C2_alone": {
+    "batch": 64,
+    "workers": 4,
+    "seconds": 2.405753337000533,
+    "studies_per_s": 415.6702121618125,
+    "peak_vram_torch": {
+     "allocated_mib": 1026.0078125,
+     "reserved_mib": 1190.0
+    }
+   },
+   "K-ENS3": {
+    "batch": 32,
+    "workers": 4,
+    "seconds": 39.409062847000314,
+    "studies_per_s": 25.374873893407404,
+    "peak_vram_torch": {
+     "allocated_mib": 6864.857421875,
+     "reserved_mib": 7232.0
+    }
+   }
+  },
+  "nvidia_smi": {
+   "device_mem_used_peak_mib": 7823.0,
+   "temp_min_c": 58.0,
+   "temp_max_c": 82.0
+  }
+ },
+ "load_seconds": {
+  "C2": 0.672662210999988,
+  "C1": 0.28574240600028133,
+  "RAD-DINO": 0.42576538100001926,
+  "K-RAD head": 0.26741968399983307,
+  "G-ENC (Vicuna 4-bit + LoRA + projector)": 32.339362522000556
+ },
+ "all_models_resident_after_load_vram_torch": {
+  "allocated_mib": 5213.92822265625,
+  "reserved_mib": 7232.0
+ },
+ "gen_decoding": {
+  "greedy": true,
+  "max_new_tokens": 160,
+  "batch_frozen": 24,
+  "batch_used": 24,
+  "loop": "P8 continuous",
+  "length_bucketing": true,
+  "precision": "bf16 autocast, 4-bit NF4 LLM",
+  "nonquant_dtype": "bf16"
+ },
+ "generation_batched": {
+  "n": 200,
+  "batch": 24,
+  "classifier_stage_seconds": 25.26972528599981,
+  "generation_seconds": 285.05154806000064,
+  "pipeline_seconds": 310.32127334600045,
+  "generation_studies_per_s": 0.7016274823313778,
+  "pipeline_studies_per_s": 0.6444933595545188,
+  "new_tokens_per_s": 46.14603951293472,
+  "mean_new_tokens": 65.77,
+  "stop_reason_counts": {
+   "stop_sequence": 194,
+   "max_new_tokens": 6
+  },
+  "empty_output_rate": 0.0,
+  "exact_text_match_vs_stored_exp2b_val": 0.785,
+  "peak_vram_torch": {
+   "allocated_mib": 10666.0234375,
+   "reserved_mib": 11010.0
+  }
+ },
+ "end_to_end_b1": {
+  "n": 200,
+  "warmup_excluded": 3,
+  "latency": {
+   "decode_preprocess": {
+    "n": 197,
+    "mean_ms": 38.763319091425,
+    "p50_ms": 37.96592100025009,
+    "p95_ms": 48.933413999839104,
+    "p99_ms": 54.58569352012999,
+    "min_ms": 26.133611998375272,
+    "max_ms": 59.26046800050244
+   },
+   "classifiers_K-ENS3_C2lab": {
+    "n": 197,
+    "mean_ms": 133.46926680705695,
+    "p50_ms": 129.38536500041664,
+    "p95_ms": 159.02806500052975,
+    "p99_ms": 183.71319700007004,
+    "min_ms": 110.26648600090994,
+    "max_ms": 204.93273200008844
+   },
+   "prompt": {
+    "n": 197,
+    "mean_ms": 0.21225206091912696,
+    "p50_ms": 0.20431599932635436,
+    "p95_ms": 0.27702060033334414,
+    "p99_ms": 0.3447841598972443,
+    "min_ms": 0.13966000005893875,
+    "max_ms": 0.39188300070236437
+   },
+   "generation": {
+    "n": 197,
+    "mean_ms": 9923.161380233518,
+    "p50_ms": 8250.56292499994,
+    "p95_ms": 19999.177468800364,
+    "p99_ms": 24203.184935158803,
+    "min_ms": 5330.843150000874,
+    "max_ms": 29265.81298400015
+   },
+   "end_to_end": {
+    "n": 197,
+    "mean_ms": 10095.606218192917,
+    "p50_ms": 8425.644112000555,
+    "p95_ms": 20169.482318800503,
+    "p99_ms": 24390.928598160113,
+    "min_ms": 5493.6726199994155,
+    "max_ms": 29480.91552599999
+   }
+  },
+  "studies_per_s": 0.09905299180528031,
+  "new_tokens_per_s_mean": 6.823438422862475,
+  "mean_new_tokens": 67.06598984771574,
+  "exact_text_match_vs_stored_exp2b_val": 0.745,
+  "exact_text_match_vs_batched_run": 0.775,
+  "peak_vram_torch": {
+   "allocated_mib": 4727.98388671875,
+   "reserved_mib": 9324.0
+  }
+ },
+ "failures": {
+  "cases": [
+   {
+    "case": "blank image (all-zero 2544x3056)",
+    "outcome": "output",
+    "exception": null,
+    "healthy_after": true,
+    "n_new_tokens": 160,
+    "stop_reason": "max_new_tokens",
+    "n_positive_labels_injected": 3
+   },
+   {
+    "case": "uniform grey image (128)",
+    "outcome": "output",
+    "exception": null,
+    "healthy_after": true,
+    "n_new_tokens": 33,
+    "stop_reason": "stop_sequence",
+    "n_positive_labels_injected": 2
+   },
+   {
+    "case": "missing label list (None for the study)",
+    "outcome": "rejected",
+    "exception": "LabelLeakageError",
+    "healthy_after": true
+   },
+   {
+    "case": "empty label list (no positives)",
+    "outcome": "output",
+    "exception": null,
+    "healthy_after": true,
+    "n_new_tokens": 87,
+    "stop_reason": "stop_sequence",
+    "n_positive_labels_injected": 0
+   },
+   {
+    "case": "corrupt file (random bytes)",
+    "outcome": "rejected",
+    "exception": "FileNotFoundError",
+    "healthy_after": true
+   },
+   {
+    "case": "zero-byte file",
+    "outcome": "rejected",
+    "exception": "FileNotFoundError",
+    "healthy_after": true
+   },
+   {
+    "case": "missing file path",
+    "outcome": "rejected",
+    "exception": "FileNotFoundError",
+    "healthy_after": true
+   },
+   {
+    "case": "truncated JPEG (first 50% of bytes)",
+    "outcome": "rejected",
+    "exception": "OSError",
+    "healthy_after": true
+   },
+   {
+    "case": "truncated JPEG (first 5% of bytes)",
+    "outcome": "rejected",
+    "exception": "OSError",
+    "healthy_after": true
+   }
+  ],
+  "counts": {
+   "output": 3,
+   "rejected": 6,
+   "crash": 0
+  },
+  "peak_vram_torch": {
+   "allocated_mib": 4716.24853515625,
+   "reserved_mib": 4886.0
+  }
+ },
+ "generation_nvidia_smi": {
+  "device_mem_used_peak_mib": 11561.0,
+  "temp_min_c": 58.0,
+  "temp_max_c": 86.0
+ },
+ "gpu_monitor": {
+  "samples": 4535,
+  "device_mem_used_peak_mib": 11561.0,
+  "temp_min_c": 56.0,
+  "temp_max_c": 86.0,
+  "util_mean_pct": 36.67453142227122
+ },
+ "wall_seconds_total": 2598.210953474045,
+ "finished_utc": "2026-11-18T23:59:10Z"
+}
