@@ -55,3 +55,13 @@ experiments/experiment3/logs/
 experiments/experiment3/runs_armE/
 experiments/experiment3/logs_armE/
 experiments/experiment3/review/
+
+# shared GPU lock (scripts/gpu_lock.sh) and experiment 4/6/7/8 logs
+/logs/
+experiments/experiment4/logs/
+experiments/experiment6/logs/
+experiments/experiment7/logs/
+experiments/experiment8/logs/
+experiments/experiment4/runs/
+experiments/experiment6/runs/
+experiments/experiment7/runs/
