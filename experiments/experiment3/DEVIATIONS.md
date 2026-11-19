@@ -68,3 +68,11 @@ also applied to G-ENC's test outputs (one seed, C2-lab prompt labels) and report
 No human review of G-ENC errors; the blinded review stays on G1 as frozen. Script
 `scripts/exp3_taxonomy_counts.py`, aggregates in `results/experiment3/taxonomy_test.json`. No new
 test access (log still 37).
+
+## D-E3-9 (2026-11-19, step 7): review packets sent as an AES-256 encrypted email attachment
+
+§7.2 and the review README say packets are never e-mailed. User decision 2026-11-19: send the two
+packets (calibration_val, blinded_test: packet.html, items.csv, blank forms, DUA notice) to the second
+reviewer as one AES-256 encrypted zip, password shared out of band (not in the e-mail). `key.csv`
+(study/subject IDs) is excluded and stays on this machine. The second reviewer is PhysioNet-credentialed
+and has signed the MIMIC-CXR DUA (user). Google stores only ciphertext. No effect on the review protocol.
