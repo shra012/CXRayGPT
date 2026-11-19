@@ -1,0 +1,20 @@
+{
+ "n_images": 50,
+ "criterion": "peak within 1 grid cell",
+ "split": "val",
+ "squash_16": {
+  "max_cells": 0.6108650730145645,
+  "median_cells": 0.3985970011766582,
+  "pass": true
+ },
+ "letterbox_7": {
+  "max_cells": 0.5852976688720548,
+  "median_cells": 0.40243968342306113,
+  "pass": true
+ },
+ "resize_crop_37": {
+  "max_cells": 0.5509502971279124,
+  "median_cells": 0.3553151496059992,
+  "pass": true
+ }
+}

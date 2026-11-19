@@ -1,0 +1,82 @@
+{
+ "counts": {
+  "pool_images": 883,
+  "pool_subjects": 755,
+  "test_images": 164,
+  "test_subjects": 96,
+  "pool_phrase_units": 973,
+  "pool_category_units": 945,
+  "test_phrase_units": 189,
+  "test_category_units": 188
+ },
+ "parts": {
+  "dev": {
+   "images": 184,
+   "subjects": 151,
+   "phrase_units": 206,
+   "category_units": 200,
+   "geometry_failures": 0,
+   "category_units_by_category": {
+    "Atelectasis": 9,
+    "Cardiomegaly": 45,
+    "Consolidation": 18,
+    "Edema": 6,
+    "Lung Opacity": 16,
+    "Pleural Effusion": 19,
+    "Pneumonia": 40,
+    "Pneumothorax": 47
+   },
+   "subjects_sha256": "761474c2ac2106c296f3facbd475862bd98cb5dd95ca6d1fd9fd9abf632cd0ca"
+  },
+  "confirm": {
+   "images": 699,
+   "subjects": 604,
+   "phrase_units": 767,
+   "category_units": 745,
+   "geometry_failures": 0,
+   "category_units_by_category": {
+    "Atelectasis": 35,
+    "Cardiomegaly": 177,
+    "Consolidation": 74,
+    "Edema": 24,
+    "Lung Opacity": 57,
+    "Pleural Effusion": 75,
+    "Pneumonia": 124,
+    "Pneumothorax": 179
+   },
+   "subjects_sha256": "f4dfb600d7faffed9827e9135dec1588e4165be20c5da892d115cde991c7094a"
+  },
+  "test": {
+   "images": 164,
+   "subjects": 96,
+   "phrase_units": 189,
+   "category_units": 188,
+   "geometry_failures": 0,
+   "category_units_by_category": {
+    "Atelectasis": 17,
+    "Cardiomegaly": 111,
+    "Consolidation": 25,
+    "Edema": 16,
+    "Lung Opacity": 9,
+    "Pleural Effusion": 2,
+    "Pneumonia": 1,
+    "Pneumothorax": 7
+   },
+   "subjects_sha256": "30640f013fe66f291924b5e8ccbbf05f2274663eb138a807f39fcf56abd05fb7"
+  }
+ },
+ "files_sha256": {
+  "images": "95829346bbb6a006e22d1b6691dedde25b0d933ce04cbab00a58ddbc52f57b79",
+  "phrase_units": "fa5daa881fa7d399c2641a76cd68959690ce19dc9fa8a6e36c41f65d505e0365",
+  "category_units": "b6f4d4694313af726ed082e5c60d1c7010c124298a7148d290b0f2dee4f5b6b9"
+ },
+ "seed": 20261015,
+ "dev_fraction": 0.2,
+ "rule": "pool subjects -> dev by seeded hash rank inside strata of the subject's rarest pool category (fewest pool (image, category) pairs), largest-remainder quotas summing to round(0.2 x 755)",
+ "inputs_sha256": {
+  "ms_cxr_csv": "ba328facb36e92376c716b3a5d0e069b77a438eb1b73657b0e8eda631ee6f394",
+  "holdout_csv": "4cfa0f39db8729fbd73e930d5ae0b7e6abc984305db51b756c73dc545cf63e8d",
+  "download_ledger": "8ad2447c0bb9cc368bcd05a4a7b40d8b166414b17a4b56f02d0111c29bf324f6"
+ },
+ "note": "row-level files are local (git-ignored); counts are aggregates"
+}
