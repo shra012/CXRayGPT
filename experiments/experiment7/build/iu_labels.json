@@ -1,0 +1,125 @@
+{
+ "dataset": "iu",
+ "n_studies": 3666,
+ "policy": "u_zero (primary); u_ones counts descriptive",
+ "label_file_sha256": "b93e5da73ad8854fb04b30d1fc94117cc1a641c4fd58c333d098d8758eb67a78",
+ "positives_u_zero": {
+  "Atelectasis": 216,
+  "Cardiomegaly": 415,
+  "Consolidation": 31,
+  "Edema": 49,
+  "Enlarged Cardiomediastinum": 70,
+  "Fracture": 127,
+  "Lung Lesion": 165,
+  "Lung Opacity": 516,
+  "No Finding": 1408,
+  "Pleural Effusion": 129,
+  "Pleural Other": 56,
+  "Pneumonia": 68,
+  "Pneumothorax": 20,
+  "Support Devices": 163
+ },
+ "positives_u_ones": {
+  "Atelectasis": 349,
+  "Cardiomegaly": 468,
+  "Consolidation": 37,
+  "Edema": 96,
+  "Enlarged Cardiomediastinum": 269,
+  "Fracture": 132,
+  "Lung Lesion": 180,
+  "Lung Opacity": 519,
+  "No Finding": 1408,
+  "Pleural Effusion": 165,
+  "Pleural Other": 76,
+  "Pneumonia": 124,
+  "Pneumothorax": 27,
+  "Support Devices": 163
+ },
+ "no_finding_and_no_pathology": 1407,
+ "any_pathology": 1251,
+ "label_set": {
+  "macro_labels": [
+   "Atelectasis",
+   "Cardiomegaly",
+   "Consolidation",
+   "Edema",
+   "Enlarged Cardiomediastinum",
+   "Fracture",
+   "Lung Lesion",
+   "Lung Opacity",
+   "No Finding",
+   "Pleural Effusion",
+   "Pleural Other",
+   "Pneumonia",
+   "Support Devices"
+  ],
+  "counts_only": [
+   "Pneumothorax"
+  ],
+  "excluded": [],
+  "min_positives": 30
+ },
+ "mesh_sanity_kappa": {
+  "note": "sanity check only (not an endpoint); unambiguous MeSH heads mapped",
+  "map": {
+   "cardiomegaly": "Cardiomegaly",
+   "pleural effusion": "Pleural Effusion",
+   "pneumothorax": "Pneumothorax",
+   "pulmonary atelectasis": "Atelectasis",
+   "atelectasis": "Atelectasis",
+   "pulmonary edema": "Edema",
+   "edema": "Edema",
+   "pneumonia": "Pneumonia",
+   "consolidation": "Consolidation",
+   "fractures, bone": "Fracture",
+   "normal": "No Finding"
+  },
+  "per_label": {
+   "Atelectasis": {
+    "kappa": 0.78,
+    "mesh_pos": 295,
+    "chexbert_pos": 216
+   },
+   "Cardiomegaly": {
+    "kappa": 0.794,
+    "mesh_pos": 319,
+    "chexbert_pos": 415
+   },
+   "Consolidation": {
+    "kappa": 0.88,
+    "mesh_pos": 28,
+    "chexbert_pos": 31
+   },
+   "Edema": {
+    "kappa": 0.775,
+    "mesh_pos": 41,
+    "chexbert_pos": 49
+   },
+   "Fracture": {
+    "kappa": 0.755,
+    "mesh_pos": 83,
+    "chexbert_pos": 127
+   },
+   "No Finding": {
+    "kappa": 0.813,
+    "mesh_pos": 1320,
+    "chexbert_pos": 1408
+   },
+   "Pleural Effusion": {
+    "kappa": 0.903,
+    "mesh_pos": 138,
+    "chexbert_pos": 129
+   },
+   "Pneumonia": {
+    "kappa": 0.61,
+    "mesh_pos": 36,
+    "chexbert_pos": 68
+   },
+   "Pneumothorax": {
+    "kappa": 0.856,
+    "mesh_pos": 22,
+    "chexbert_pos": 20
+   }
+  }
+ }
+}

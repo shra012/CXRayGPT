@@ -1,0 +1,92 @@
+{
+ "dataset": "vindr_test",
+ "n_images": 3000,
+ "source": "annotations/image_labels_test.csv (consensus)",
+ "source_sha256": "9874c665991c5098db571082f9d9d096fe80c40ac3c2b2007a76d8d226c87a02",
+ "positives_mapped": {
+  "Atelectasis": 86,
+  "Cardiomegaly": 309,
+  "Consolidation": 96,
+  "Edema": 0,
+  "Enlarged Cardiomediastinum": 237,
+  "Fracture": 13,
+  "Lung Lesion": 189,
+  "Lung Opacity": 621,
+  "No Finding": 2051,
+  "Pleural Effusion": 111,
+  "Pleural Other": 169,
+  "Pneumonia": 246,
+  "Pneumothorax": 18,
+  "Support Devices": null
+ },
+ "positives_source": {
+  "Aortic enlargement": 220,
+  "Atelectasis": 86,
+  "Calcification": 194,
+  "Cardiomegaly": 309,
+  "Clavicle fracture": 2,
+  "Consolidation": 96,
+  "Edema": 0,
+  "Emphysema": 3,
+  "Enlarged PA": 8,
+  "ILD": 221,
+  "Infiltration": 58,
+  "Lung Opacity": 84,
+  "Lung cavity": 9,
+  "Lung cyst": 2,
+  "Mediastinal shift": 20,
+  "Nodule/Mass": 176,
+  "Pleural effusion": 111,
+  "Pleural thickening": 169,
+  "Pneumothorax": 18,
+  "Pulmonary fibrosis": 217,
+  "Rib fracture": 11,
+  "Other lesion": 94,
+  "COPD": 2,
+  "Lung tumor": 80,
+  "Pneumonia": 246,
+  "Tuberculosis": 164,
+  "Other disease": 657,
+  "No finding": 2051
+ },
+ "label_set": {
+  "macro_labels": [
+   "Atelectasis",
+   "Cardiomegaly",
+   "Consolidation",
+   "Enlarged Cardiomediastinum",
+   "Lung Lesion",
+   "Lung Opacity",
+   "No Finding",
+   "Pleural Effusion",
+   "Pleural Other",
+   "Pneumonia"
+  ],
+  "counts_only": [
+   "Edema",
+   "Fracture",
+   "Pneumothorax"
+  ],
+  "excluded": [
+   "Support Devices"
+  ],
+  "min_positives": 30,
+  "descriptive_only": [
+   "Enlarged Cardiomediastinum"
+  ],
+  "primary_auroc_labels": [
+   "Atelectasis",
+   "Cardiomegaly",
+   "Consolidation",
+   "Lung Opacity",
+   "No Finding",
+   "Pleural Effusion",
+   "Pneumonia"
+  ]
+ },
+ "labels_file_sha256": "f65404a2bc6740a016ddfbb75e89236bee6b2770d4ad1acec0e005bd24377b30",
+ "code": {
+  "xraybench/exp7_external.py": "f2a15660714c55c2a043de1490cb60cb3bb8bcb8118f691fe7ec43fb5f119668",
+  "scripts/exp7_build.py": "2fc58f332e06cce6a2fc081941344643cefa753e8c7e8a1015d1174663da0a6e"
+ }
+}

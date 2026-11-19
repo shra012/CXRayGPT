@@ -1,0 +1,54 @@
+{
+ "dataset": "IU X-ray (Open-i), Hugging Face mirror ykumards/open-i (official NLM link broken; D-E7-1)",
+ "source_shards_sha256_ok": true,
+ "n_shards": 5,
+ "counts": {
+  "reports": 3851,
+  "no_frontal": 162,
+  "both_sections_empty": 25,
+  "both_excl": 2,
+  "included": 3666,
+  "findings_empty_included": 467,
+  "impression_empty_included": 6,
+  "duplicate_uid": 0
+ },
+ "unit": "report (uid) = study; one frontal image (mirror column img_frontal)",
+ "reference_text": "FINDINGS + ' ' + IMPRESSION (original, XXXX tokens kept; D8); studies with both empty excluded",
+ "conversion": {
+  "rule": "MIMIC-CXR-JPG storage: grey L, LANCZOS long side 1024 (no upscale), JPEG q95",
+  "code": {
+   "scripts/download_mimic_jpg.py": "5a9edcee584dd0056869c60a22245a81f28b95fa64ca1e515533246512f29604",
+   "xraybench/exp7_external.py": "f2a15660714c55c2a043de1490cb60cb3bb8bcb8118f691fe7ec43fb5f119668",
+   "scripts/exp7_build.py": "385d429ecca91593e10fe78ecf4f46d4f9c6c1bdcd3bc2e02833ca30deecd555"
+  },
+  "source_format": "JPEG (mirror re-encoded; original NLM PNGs not used)",
+  "original_size_median_wh": [
+   2073.0,
+   2048.0
+  ],
+  "stored_long_side_values": [
+   1024
+  ]
+ },
+ "pixel_stats": {
+  "iu_stored": {
+   "n": 3666,
+   "mean_of_means": 159.26745386252063,
+   "mean_of_sds": 57.63939946820483,
+   "sd_of_means": 17.40853619877416
+  },
+  "mimic_audit_val_stored": {
+   "n": 500,
+   "mean_of_means": 121.49293698609932,
+   "mean_of_sds": 76.50404575556732,
+   "sd_of_means": 10.18091609703759
+  }
+ },
+ "files_sha256": {
+  "manifest.csv": "cf31f6e244ceaf85a218d4393479edae8f91898e281df17b2684fd93ea35d3fb",
+  "reference_text.csv": "bb4f7f3bc830bdf04385ba2dfb40822f9ee5a7e70d8dfde64199fa04b33ddc36",
+  "mesh.csv": "5fcaae83849601feaa88b3bb32fc15f9f5f5f7180c1c23377183a73e4e13965e"
+ },
+ "files_location": "experiments/experiment7/runs/external/iu/ (git-ignored); images data/external/iu-xray-stored/",
+ "runtime_seconds": 106.4
+}

@@ -1,0 +1,258 @@
+{
+ "table": {
+  "path": "experiments/experiment7/runs/subgroups/assignment.csv",
+  "sha256": "164002ef1b672f63e96dc4b706d334c85b0125ff836fec6d276965d3a7aefabd",
+  "rows": 14204,
+  "git_ignored": true
+ },
+ "sources": {
+  "manifest_sha256": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+  "metadata_sha256": "bffbd01c24dfa84586f0eb81a90d1aacd8091e4cd6df41e257b03d6930059a0f",
+  "mscxr_holdout_sha256": "4cfa0f39db8729fbd73e930d5ae0b7e6abc984305db51b756c73dc545cf63e8d",
+  "mimic_iv_patients_sha256": "4c7507de7ecad8c5ba7647ea4d26018e88ff6672c5fc22ab59c2a5697d687cdd",
+  "mimic_iv_version": "3.1"
+ },
+ "definitions": {
+  "S1": "PA vs AP (AP AXIAL etc. pooled into AP)",
+  "S2": "within AP: PerformedProcedureStepDescription contains 'PORT' (portable) vs not; missing/placeholder description excluded",
+  "S3": "study_has_lateral",
+  "S4": "any pathology label (not NF, not SD) = abnormal; No Finding only = normal; neither excluded",
+  "S5": "subject in MS-CXR holdout list",
+  "S6": "report_target_source not in {both, findings, impression} (fallback, last_paragraph)",
+  "S7": "MIMIC-IV patients.gender",
+  "S8": "anchor_age + StudyDate year - anchor_year, capped 91; bands <60, 60-74, >=75",
+  "V1": "val split_source"
+ },
+ "sizes": {
+  "test": {
+   "S1_view": {
+    "AP": {
+     "studies": 2117,
+     "patients": 269
+    },
+    "PA": {
+     "studies": 869,
+     "patients": 203
+    }
+   },
+   "S2_setting_in_AP": {
+    "excluded_missing": {
+     "studies": 17,
+     "patients": 17
+    },
+    "non_portable": {
+     "studies": 335,
+     "patients": 141
+    },
+    "portable": {
+     "studies": 1765,
+     "patients": 253
+    }
+   },
+   "S3_lateral": {
+    "no": {
+     "studies": 1804,
+     "patients": 257
+    },
+    "yes": {
+     "studies": 1182,
+     "patients": 237
+    }
+   },
+   "S4_normal": {
+    "abnormal": {
+     "studies": 2315,
+     "patients": 277
+    },
+    "neither_excluded": {
+     "studies": 150,
+     "patients": 97
+    },
+    "normal": {
+     "studies": 521,
+     "patients": 172
+    }
+   },
+   "S5_mscxr_subject": {
+    "no": {
+     "studies": 1261,
+     "patients": 193
+    },
+    "yes": {
+     "studies": 1725,
+     "patients": 96
+    }
+   },
+   "S6_target_source": {
+    "fallback": {
+     "studies": 293,
+     "patients": 125
+    },
+    "sectioned": {
+     "studies": 2693,
+     "patients": 289
+    }
+   },
+   "S7_sex": {
+    "F": {
+     "studies": 1298,
+     "patients": 122
+    },
+    "M": {
+     "studies": 1531,
+     "patients": 153
+    },
+    "missing": {
+     "studies": 157,
+     "patients": 14
+    }
+   },
+   "S8_age_band": {
+    "60-74": {
+     "studies": 1335,
+     "patients": 122
+    },
+    "<60": {
+     "studies": 599,
+     "patients": 58
+    },
+    ">=75": {
+     "studies": 895,
+     "patients": 114
+    },
+    "missing": {
+     "studies": 157,
+     "patients": 14
+    }
+   },
+   "V1_val_source": {}
+  },
+  "val": {
+   "S1_view": {
+    "AP": {
+     "studies": 6631,
+     "patients": 1841
+    },
+    "PA": {
+     "studies": 4587,
+     "patients": 2531
+    }
+   },
+   "S2_setting_in_AP": {
+    "excluded_missing": {
+     "studies": 41,
+     "patients": 39
+    },
+    "non_portable": {
+     "studies": 1187,
+     "patients": 737
+    },
+    "portable": {
+     "studies": 5403,
+     "patients": 1469
+    }
+   },
+   "S3_lateral": {
+    "no": {
+     "studies": 5501,
+     "patients": 1504
+    },
+    "yes": {
+     "studies": 5717,
+     "patients": 2910
+    }
+   },
+   "S4_normal": {
+    "abnormal": {
+     "studies": 6523,
+     "patients": 1879
+    },
+    "neither_excluded": {
+     "studies": 699,
+     "patients": 549
+    },
+    "normal": {
+     "studies": 3996,
+     "patients": 2395
+    }
+   },
+   "S5_mscxr_subject": {
+    "no": {
+     "studies": 11218,
+     "patients": 3596
+    }
+   },
+   "S6_target_source": {
+    "fallback": {
+     "studies": 502,
+     "patients": 302
+    },
+    "sectioned": {
+     "studies": 10716,
+     "patients": 3556
+    }
+   },
+   "S7_sex": {
+    "F": {
+     "studies": 5313,
+     "patients": 1793
+    },
+    "M": {
+     "studies": 5329,
+     "patients": 1616
+    },
+    "missing": {
+     "studies": 576,
+     "patients": 187
+    }
+   },
+   "S8_age_band": {
+    "60-74": {
+     "studies": 3237,
+     "patients": 934
+    },
+    "<60": {
+     "studies": 4186,
+     "patients": 1687
+    },
+    ">=75": {
+     "studies": 3219,
+     "patients": 849
+    },
+    "missing": {
+     "studies": 576,
+     "patients": 187
+    }
+   },
+   "V1_val_source": {
+    "official": {
+     "studies": 1583,
+     "patients": 483
+    },
+    "train_carveout": {
+     "studies": 9635,
+     "patients": 3113
+    }
+   }
+  }
+ },
+ "mimic_iv_coverage": {
+  "test": {
+   "studies": 2986,
+   "studies_joined": 2829,
+   "patients": 289,
+   "patients_joined": 275,
+   "age_missing_studies": 157
+  },
+  "val": {
+   "studies": 11218,
+   "studies_joined": 10642,
+   "patients": 3596,
+   "patients_joined": 3409,
+   "age_missing_studies": 576
+  }
+ },
+ "code": {
+  "scripts/exp7_build.py": "385d429ecca91593e10fe78ecf4f46d4f9c6c1bdcd3bc2e02833ca30deecd555"
+ }
+}
