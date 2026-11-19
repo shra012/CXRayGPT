@@ -65,3 +65,18 @@ instead of the design's "macro-AUROC-8"; report label F1 uses the 9 non-descript
 
 `training_images.csv` was not kept locally after Experiment 2b; it was re-downloaded from the same revision
 (`110cbc18`) to `data/external/rad-dino-list/` (git-ignored). No effect.
+
+## D-E7-2 (2026-11-19, val preflight): L* condition template
+
+The first preflight run built the L* (G3-C2lab) condition manifest with template `label_injected`, which the
+engine refuses for G3 (its template is `label_only`, as in Exp 3 arm E). Fixed in `scripts/exp7_worker.py
+conditions`; the preflight resumed (finished steps skipped). The run had also been interrupted by a session
+stop; nothing was scored. Val only, no effect.
+
+## A-E7-8 (2026-11-19, build): CheXpert test label set from counts
+
+CheXpert test consensus labels (`groundtruth.csv`, 500 studies, public labels repository; images pending):
+Consolidation 29, Fracture 5, Lung Lesion 8, Pleural Other 4, Pneumonia 11, Pneumothorax 9 positives -> counts
+only. Classification endpoint = **macro-AUROC-7** over the protocol-9 labels with >= 30 positives (Atelectasis,
+Cardiomegaly, Edema, Lung Opacity, No Finding, Pleural Effusion, Support Devices); report label F1 over the 8
+labels with >= 30 positives (`build/chexpert_test_labels.json`). Fixed from counts before any inference.

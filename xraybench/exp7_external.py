@@ -66,9 +66,12 @@ def to_stored_jpeg(data: bytes) -> tuple:
 
 def dicom_to_uint8(path) -> np.ndarray:
     """VinDr DICOM -> 8-bit grey: modality LUT, VOI LUT (window), MONOCHROME1 inverted. Needs pydicom
-    (not installed yet; install with the VinDr download)."""
+    (installed 2026-11-19 in the base env, 3.0.2)."""
     import pydicom
-    from pydicom.pixel_data_handlers.util import apply_modality_lut, apply_voi_lut
+    try:
+        from pydicom.pixels import apply_modality_lut, apply_voi_lut
+    except ImportError:         # pydicom < 3
+        from pydicom.pixel_data_handlers.util import apply_modality_lut, apply_voi_lut
 
     ds = pydicom.dcmread(str(path))
     x = apply_modality_lut(ds.pixel_array, ds).astype(np.float64)

@@ -1,0 +1,15 @@
+{
+ "rows": 15000,
+ "families": [
+  "R1",
+  "R2",
+  "R3",
+  "R4",
+  "R5",
+  "R6"
+ ],
+ "levels_per_family": 5,
+ "studies": 500,
+ "sha256": "35feaa7ce21201edc2a9f0d745bbbe7d5a1fd51dfb9ceb655ccc75e8cd26f6ae",
+ "path": "experiments/experiment7/runs/robustness/val/rval.realised.csv (git-ignored)"
+}

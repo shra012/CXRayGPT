@@ -1,0 +1,50 @@
+{
+ "raddino_list": {
+  "file": "microsoft/rad-dino@110cbc18 training_images.csv",
+  "sha256": "baab4b9b33f036deb38298b46095de32e39fbc86ffb7c153f1e160c6ce2db007",
+  "rows": 882775,
+  "top_level_dirs": {
+   "mimic-cxr-2.0.0_png_518": 368960,
+   "Chexpert": 223648,
+   "padchest_png_518": 136787,
+   "NIH_CXR8": 112120,
+   "BRAX": 41260
+  },
+  "pattern_hits": {
+   "iu_openi_names (CXR<n>_..., IM-)": 0,
+   "openi/indiana/iu text": 0,
+   "vindr names (32-hex .dicom)": 0,
+   "chexpert test dir": 0
+  },
+  "chexpert_split_dirs": {
+   "patients_min": 1,
+   "patients_max": 64740,
+   "distinct_patients": 64740,
+   "rows_in_test_patient_range_64741_65240": 0,
+   "rows_in_valid_patient_range_64541_64740": 234
+  },
+  "note": "IU mirror has no original file names; check = no Open-i/IU-like path and no Open-i source directory in the list"
+ },
+ "vicuna_12gram": {
+  "method": "lower-case alphanumeric word 12-grams (as Exp 2 CONTAMINATION.md), any shared 12-gram between an IU reference and the local conversation sample",
+  "samples": {
+   "Healthcare_Radiology_vicuna_conversational_sample.json": {
+    "records": 28914,
+    "distinct_12grams": 5135717,
+    "iu_reports_with_12gram": 3593,
+    "iu_reports_overlapping": 0,
+    "rate": 0.0
+   },
+   "HealthCareMagic-100k_vicuna_conversational_sample.json": {
+    "records": 112165,
+    "distinct_12grams": "18,698,051",
+    "iu_reports_with_12gram": 3593,
+    "iu_reports_overlapping": 0,
+    "rate": 0.0
+   }
+  },
+  "threshold": 0.01,
+  "radiology_rate_ge_threshold": false
+ },
+ "runtime_seconds": 40.2
+}

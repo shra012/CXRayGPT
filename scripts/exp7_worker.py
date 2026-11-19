@@ -222,8 +222,9 @@ def cmd_conditions(args) -> int:
     df.insert(7, "template", "label_injected")
     if args.model == "G-ENC":
         df["arm"], df["arm_model"] = "E", "G-ENC"
-    if args.model == "G3":       # L*: labels only, no image path
+    if args.model == "G3":       # L*: labels only, no image path (G3's own template)
         df["image_source"] = "none"
+        df["template"] = "label_only"
     args.out.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(args.out, index=False)
     print(json.dumps({"rows": len(df), "conditions": int(df["condition"].nunique())}))

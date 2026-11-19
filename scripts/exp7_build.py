@@ -262,43 +262,58 @@ CHEXPERT = REPO / "data" / "external" / "chexpert-test"
 CHEXPERT_RUN = RUNS / "external" / "chexpert_test"
 
 
-def cmd_chexpert_build(args) -> int:
-    """CheXpert test (AIMI): groundtruth CSV (Study/Path + 14 consensus labels) -> one frontal image per study
-    (PA > AP, lowest file name), MIMIC storage rule, labels, counts and label set. Pending the download."""
-    from xraybench.exp7_external import label_set, to_stored_jpeg
+def cmd_chexpert_labels(args) -> int:
+    """Consensus labels only (groundtruth.csv, public labels repo): counts and label set, no images."""
+    from xraybench.exp7_external import label_set
 
-    gt = next(iter(sorted(CHEXPERT.glob("**/groundtruth.csv"))), None) or next(iter(sorted(CHEXPERT.glob("**/test*.csv"))), None)
-    if gt is None:
-        raise SystemExit("CheXpert test not downloaded yet (data/external/chexpert-test/)")
+    gt = CHEXPERT / "groundtruth.csv"
     d = pd.read_csv(gt)
-    pcol = "Path" if "Path" in d.columns else d.columns[0]
-    d["study"] = d[pcol].astype(str).str.extract(r"(patient\d+/study\d+)")[0]
-    d["frontal"] = d[pcol].astype(str).str.contains("frontal")
-    d["pa"] = d.get("AP/PA", pd.Series("", index=d.index)).astype(str).str.upper().eq("PA")
-    d = d[d["frontal"]].sort_values(["study", "pa", pcol], ascending=[True, False, True]).drop_duplicates("study")
+    if d["Study"].duplicated().any():
+        raise SystemExit("one row per study expected")
+    bad = {n: int((~d[n].isin([0, 1])).sum()) for n in LABELS}
+    if any(bad.values()):
+        raise SystemExit(f"non-binary labels: {bad}")
+    counts = {n: int(d[n].sum()) for n in LABELS}
+    ls = label_set(counts)
+    ls["primary_auroc_labels"] = [n for n in ls["macro_labels"] if LABELS.index(n) in __import__("xraybench").PRIMARY_IDX]
     CHEXPERT_RUN.mkdir(parents=True, exist_ok=True)
+    d.assign(study_id=d["Study"].str.extract(r"(patient\d+/study\d+)")[0].str.replace("/", "_"))[
+        ["study_id", *LABELS]].to_csv(CHEXPERT_RUN / "labels.csv", index=False)
+    write_json(OUT / "chexpert_test_labels.json", {"dataset": "chexpert_test", "n_studies": int(len(d)),
+               "n_patients": int(d["Study"].str.extract(r"(patient\d+)")[0].nunique()),
+               "source": "groundtruth.csv (rajpurkarlab/cheXpert-test-set-labels, radiologist consensus)",
+               "source_sha256": sha256_file(gt), "positives": counts, "label_set": ls,
+               "code": code_hashes("scripts/exp7_build.py")})
+    print(json.dumps({"n": int(len(d)), "counts": counts, "macro": ls["macro_labels"], "auroc": ls["primary_auroc_labels"]}))
+    return 0
+
+
+def cmd_chexpert_build(args) -> int:
+    """CheXpert test images (pending from the user, expected under data/external/chexpert-test/**/test/patient*/
+    study*/view*_frontal.jpg): one frontal image per study (lowest file name; the test set has no AP/PA field
+    used here), MIMIC storage rule, manifest. Labels: ``chexpert-labels``."""
+    from xraybench.exp7_external import to_stored_jpeg
+
+    lab = pd.read_csv(CHEXPERT_RUN / "labels.csv")
     out_dir = REPO / "data" / "external" / "chexpert-test-stored"
     out_dir.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for r in d.to_dict("records"):
-        rel = str(r[pcol]).split("/", 1)[-1]          # drop the release folder prefix
-        src = next(iter(sorted(CHEXPERT.glob(f"**/{rel}"))), None)
-        if src is None:
-            raise SystemExit("an image listed in the ground truth is missing")
-        sid = r["study"].replace("/", "_")
-        stored, w0, h0, w1, h1 = to_stored_jpeg(Path(src).read_bytes())
+    rows, missing = [], 0
+    for sid in lab["study_id"]:
+        pat, st = sid.split("_")
+        imgs = sorted(CHEXPERT.glob(f"**/test/{pat}/{st}/*frontal*.jpg"))
+        if not imgs:
+            missing += 1
+            continue
+        stored, w0, h0, w1, h1 = to_stored_jpeg(imgs[0].read_bytes())
         (out_dir / f"{sid}.jpg").write_bytes(stored)
         rows.append({"study_id": sid, "dataset": "chexpert_test", "image_path": str((out_dir / f"{sid}.jpg").relative_to(REPO)),
                      "width_original": w0, "height_original": h0, "width_stored": w1, "height_stored": h1,
-                     "stored_sha256": hashlib.sha256(stored).hexdigest()})
+                     "stored_sha256": hashlib.sha256(stored).hexdigest(), "n_frontal_in_study": len(imgs)})
+    if missing:
+        raise SystemExit(f"CheXpert test images not available for {missing} of {len(lab)} studies")
     man = pd.DataFrame(rows)
     man.to_csv(CHEXPERT_RUN / "manifest.csv", index=False)
-    lab = d.assign(study_id=d["study"].str.replace("/", "_"))[["study_id", *LABELS]]
-    lab.to_csv(CHEXPERT_RUN / "labels.csv", index=False)
-    counts = {n: int((lab[n] == 1).sum()) for n in LABELS}
-    write_json(OUT / "chexpert_test_build.json", {"n": int(len(man)), "positives": counts, "label_set": label_set(counts),
-                                                  "manifest_sha256": sha256_file(CHEXPERT_RUN / "manifest.csv"),
-                                                  "groundtruth_sha256": sha256_file(gt),
+    write_json(OUT / "chexpert_test_build.json", {"n": int(len(man)), "manifest_sha256": sha256_file(CHEXPERT_RUN / "manifest.csv"),
                                                   "code": code_hashes("xraybench/exp7_external.py", "scripts/exp7_build.py")})
     return 0
 
@@ -632,13 +647,15 @@ def main(argv=None) -> int:
     sub.add_parser("rval-manifest")
     sub.add_parser("vindr-labels")
     sub.add_parser("chexpert-build")
+    sub.add_parser("chexpert-labels")
     v = sub.add_parser("vindr-build")
     v.add_argument("--workers", type=int, default=8)
     args = p.parse_args(argv)
     return {"iu-build": cmd_iu_build, "iu-labels": cmd_iu_labels, "contamination": cmd_contamination,
             "subgroups": cmd_subgroups, "ssim-levels": cmd_ssim_levels, "rval-manifest": cmd_rval_manifest,
             "vindr-labels": cmd_vindr_labels, "vindr-build": cmd_vindr_build,
-            "chexpert-build": cmd_chexpert_build}[args.cmd](args)
+            "chexpert-build": cmd_chexpert_build,
+            "chexpert-labels": cmd_chexpert_labels}[args.cmd](args)
 
 
 if __name__ == "__main__":

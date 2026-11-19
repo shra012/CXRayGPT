@@ -1,0 +1,448 @@
+{
+ "selection": "model-free: mean SSIM to the original on audit_val (D7); bisection; no model output",
+ "audit_val": {
+  "n": 500,
+  "sha256": "e472df65386547a3cf3833f2da70fb5772f2a0d382498e9bd40ce732fe52bc99"
+ },
+ "ssim": "skimage structural_similarity, data_range 255, 7x7 window, on the stored image (PIL decode)",
+ "families": {
+  "R1": "gaussian_noise",
+  "R2": "gaussian_blur",
+  "R3": "jpeg",
+  "R4": "resolution",
+  "R5": "contrast_gamma",
+  "R6": "rotation"
+ },
+ "param_units": {
+  "R1": "sigma (grey levels)",
+  "R2": "sigma (px)",
+  "R3": "JPEG quality",
+  "R4": "long side (px)",
+  "R5": "|log gamma| (sign seeded)",
+  "R6": "degrees (sign seeded)"
+ },
+ "test_levels": {
+  "R1": [
+   {
+    "level": 1,
+    "target_ssim": 0.95,
+    "param": 2.109375,
+    "ssim": 0.9501256851276755,
+    "reachable": true,
+    "evals": 15,
+    "ssim_p5": 0.9383636868072053,
+    "ssim_p95": 0.959605536601492
+   },
+   {
+    "level": 2,
+    "target_ssim": 0.85,
+    "param": 3.96240234375,
+    "ssim": 0.8498001950538457,
+    "reachable": true,
+    "evals": 15,
+    "ssim_p5": 0.8185077795586656,
+    "ssim_p95": 0.8754137756586379
+   },
+   {
+    "level": 3,
+    "target_ssim": 0.7,
+    "param": 6.3427734375,
+    "ssim": 0.6999930888030048,
+    "reachable": true,
+    "evals": 15,
+    "ssim_p5": 0.6491728092693395,
+    "ssim_p95": 0.7422331809892517
+   }
+  ],
+  "R2": [
+   {
+    "level": 1,
+    "target_ssim": 0.95,
+    "param": 1.0009765625,
+    "ssim": 0.9498658824775499,
+    "reachable": true,
+    "evals": 15,
+    "ssim_p5": 0.9175291942392675,
+    "ssim_p95": 0.9704238519505495
+   },
+   {
+    "level": 2,
+    "target_ssim": 0.85,
+    "param": 3.515625,
+    "ssim": 0.8499291227191437,
+    "reachable": true,
+    "evals": 15,
+    "ssim_p5": 0.7990957466657064,
+    "ssim_p95": 0.8967854381710197
+   },
+   {
+    "level": 3,
+    "target_ssim": 0.7,
+    "param": 46.4111328125,
+    "ssim": 0.7000448367636258,
+    "reachable": true,
+    "evals": 15,
+    "ssim_p5": 0.5775721308452011,
+    "ssim_p95": 0.8099509957342964
+   }
+  ],
+  "R3": [
+   {
+    "level": 1,
+    "target_ssim": 0.95,
+    "param": 71.0,
+    "ssim": 0.9506833386134779,
+    "reachable": true,
+    "evals": 8,
+    "ssim_p5": 0.9210800404800246,
+    "ssim_p95": 0.9696595357284284
+   },
+   {
+    "level": 2,
+    "target_ssim": 0.85,
+    "param": 13.0,
+    "ssim": 0.858024193318777,
+    "reachable": true,
+    "evals": 8,
+    "ssim_p5": 0.8119470472697282,
+    "ssim_p95": 0.8932358990708988
+   },
+   {
+    "level": 3,
+    "target_ssim": 0.7,
+    "param": 3.0,
+    "ssim": 0.6973778925344425,
+    "reachable": true,
+    "evals": 8,
+    "ssim_p5": 0.6346911027077847,
+    "ssim_p95": 0.7618745653476531
+   }
+  ],
+  "R4": [
+   {
+    "level": 1,
+    "target_ssim": 0.95,
+    "param": 573.0,
+    "ssim": 0.9499994332498473,
+    "reachable": true,
+    "evals": 11,
+    "ssim_p5": 0.9170934188712395,
+    "ssim_p95": 0.9706968158185801
+   },
+   {
+    "level": 2,
+    "target_ssim": 0.85,
+    "param": 159.0,
+    "ssim": 0.8498165540758341,
+    "reachable": true,
+    "evals": 11,
+    "ssim_p5": 0.799232469354914,
+    "ssim_p95": 0.8969533079552612
+   },
+   {
+    "level": 3,
+    "target_ssim": 0.7,
+    "param": 11.0,
+    "ssim": 0.6973010244303715,
+    "reachable": true,
+    "evals": 11,
+    "ssim_p5": 0.5827851035878242,
+    "ssim_p95": 0.8057427290152347
+   }
+  ],
+  "R5": [
+   {
+    "level": 1,
+    "target_ssim": 0.95,
+    "param": 0.25469970703125,
+    "ssim": 0.9499709541987049,
+    "reachable": true,
+    "evals": 15,
+    "ssim_p5": 0.9370015659743793,
+    "ssim_p95": 0.9629625983100062
+   },
+   {
+    "level": 2,
+    "target_ssim": 0.85,
+    "param": 0.507568359375,
+    "ssim": 0.8499347591776447,
+    "reachable": true,
+    "evals": 15,
+    "ssim_p5": 0.7963894696350383,
+    "ssim_p95": 0.9024865351576967
+   },
+   {
+    "level": 3,
+    "target_ssim": 0.7,
+    "param": 0.8759765625,
+    "ssim": 0.6999231968292996,
+    "reachable": true,
+    "evals": 15,
+    "ssim_p5": 0.5682386466719904,
+    "ssim_p95": 0.8250335454107973
+   }
+  ],
+  "R6": [
+   {
+    "level": 1,
+    "param": 5.0,
+    "ssim": 0.6173024693912166
+   },
+   {
+    "level": 2,
+    "param": 10.0,
+    "ssim": 0.5615604089942606
+   },
+   {
+    "level": 3,
+    "param": 15.0,
+    "ssim": 0.5233242795907017
+   }
+  ]
+ },
+ "val_sweep_levels": {
+  "R1": [
+   {
+    "level": "v1",
+    "target_ssim": 0.975,
+    "param": 1.45751953125,
+    "ssim": 0.9749200787792752,
+    "reachable": true,
+    "evals": 15
+   },
+   {
+    "level": "v2",
+    "target_ssim": 0.95,
+    "param": 2.109375,
+    "ssim": 0.9501256851276755,
+    "reachable": true,
+    "same_as_test_level": 1
+   },
+   {
+    "level": "v3",
+    "target_ssim": 0.85,
+    "param": 3.96240234375,
+    "ssim": 0.8498001950538457,
+    "reachable": true,
+    "same_as_test_level": 2
+   },
+   {
+    "level": "v4",
+    "target_ssim": 0.7,
+    "param": 6.3427734375,
+    "ssim": 0.6999930888030048,
+    "reachable": true,
+    "same_as_test_level": 3
+   },
+   {
+    "level": "v5",
+    "target_ssim": 0.55,
+    "param": 9.0234375,
+    "ssim": 0.5501803561207937,
+    "reachable": true,
+    "evals": 15
+   }
+  ],
+  "R2": [
+   {
+    "level": "v1",
+    "target_ssim": 0.975,
+    "param": 0.68359375,
+    "ssim": 0.9749527445702295,
+    "reachable": true,
+    "evals": 15
+   },
+   {
+    "level": "v2",
+    "target_ssim": 0.95,
+    "param": 1.0009765625,
+    "ssim": 0.9498658824775499,
+    "reachable": true,
+    "same_as_test_level": 1
+   },
+   {
+    "level": "v3",
+    "target_ssim": 0.85,
+    "param": 3.515625,
+    "ssim": 0.8499291227191437,
+    "reachable": true,
+    "same_as_test_level": 2
+   },
+   {
+    "level": "v4",
+    "target_ssim": 0.7,
+    "param": 46.4111328125,
+    "ssim": 0.7000448367636258,
+    "reachable": true,
+    "same_as_test_level": 3
+   },
+   {
+    "level": "v5",
+    "target_ssim": 0.55,
+    "param": 200.0,
+    "ssim": 0.6101628153099851,
+    "reachable": false,
+    "evals": 1
+   }
+  ],
+  "R3": [
+   {
+    "level": "v1",
+    "target_ssim": 0.975,
+    "param": 90.0,
+    "ssim": 0.9765522024516077,
+    "reachable": true,
+    "evals": 8
+   },
+   {
+    "level": "v2",
+    "target_ssim": 0.95,
+    "param": 71.0,
+    "ssim": 0.9506833386134779,
+    "reachable": true,
+    "same_as_test_level": 1
+   },
+   {
+    "level": "v3",
+    "target_ssim": 0.85,
+    "param": 13.0,
+    "ssim": 0.858024193318777,
+    "reachable": true,
+    "same_as_test_level": 2
+   },
+   {
+    "level": "v4",
+    "target_ssim": 0.7,
+    "param": 3.0,
+    "ssim": 0.6973778925344425,
+    "reachable": true,
+    "same_as_test_level": 3
+   },
+   {
+    "level": "v5",
+    "target_ssim": 0.55,
+    "param": 1.0,
+    "ssim": 0.6915258759402314,
+    "reachable": false,
+    "evals": 1
+   }
+  ],
+  "R4": [
+   {
+    "level": "v1",
+    "target_ssim": 0.975,
+    "param": 895.0,
+    "ssim": 0.9748388664662476,
+    "reachable": true,
+    "evals": 11
+   },
+   {
+    "level": "v2",
+    "target_ssim": 0.95,
+    "param": 573.0,
+    "ssim": 0.9499994332498473,
+    "reachable": true,
+    "same_as_test_level": 1
+   },
+   {
+    "level": "v3",
+    "target_ssim": 0.85,
+    "param": 159.0,
+    "ssim": 0.8498165540758341,
+    "reachable": true,
+    "same_as_test_level": 2
+   },
+   {
+    "level": "v4",
+    "target_ssim": 0.7,
+    "param": 11.0,
+    "ssim": 0.6973010244303715,
+    "reachable": true,
+    "same_as_test_level": 3
+   },
+   {
+    "level": "v5",
+    "target_ssim": 0.55,
+    "param": 2.0,
+    "ssim": 0.5961254960101946,
+    "reachable": false,
+    "evals": 1
+   }
+  ],
+  "R5": [
+   {
+    "level": "v1",
+    "target_ssim": 0.975,
+    "param": 0.17413330078125,
+    "ssim": 0.9750085221471104,
+    "reachable": true,
+    "evals": 15
+   },
+   {
+    "level": "v2",
+    "target_ssim": 0.95,
+    "param": 0.25469970703125,
+    "ssim": 0.9499709541987049,
+    "reachable": true,
+    "same_as_test_level": 1
+   },
+   {
+    "level": "v3",
+    "target_ssim": 0.85,
+    "param": 0.507568359375,
+    "ssim": 0.8499347591776447,
+    "reachable": true,
+    "same_as_test_level": 2
+   },
+   {
+    "level": "v4",
+    "target_ssim": 0.7,
+    "param": 0.8759765625,
+    "ssim": 0.6999231968292996,
+    "reachable": true,
+    "same_as_test_level": 3
+   },
+   {
+    "level": "v5",
+    "target_ssim": 0.55,
+    "param": 1.39031982421875,
+    "ssim": 0.550030912579354,
+    "reachable": true,
+    "evals": 15
+   }
+  ],
+  "R6": [
+   {
+    "level": "v1",
+    "param": 2.5,
+    "ssim": 0.665851626073279
+   },
+   {
+    "level": "v2",
+    "param": 5.0,
+    "same_as_test_level": 1
+   },
+   {
+    "level": "v3",
+    "param": 10.0,
+    "same_as_test_level": 2
+   },
+   {
+    "level": "v4",
+    "param": 15.0,
+    "same_as_test_level": 3
+   },
+   {
+    "level": "v5",
+    "param": 20.0,
+    "ssim": 0.4937894708651158
+   }
+  ]
+ },
+ "seeding": "perturbations.rng_for(20261015, 'exp7', family, study_id, level)",
+ "code": {
+  "xraybench/exp7_corruptions.py": "00eb4a2868b041a3c9cb35b2d2a140431d4c214cad698ce3f5ba27d5d8021b7e",
+  "scripts/exp7_build.py": "bd4d032233dae9a012718ecbf55df180cec77b2eafac3c8e1556bf2f15d2d0d9"
+ },
+ "runtime_seconds": 32176.1
+}

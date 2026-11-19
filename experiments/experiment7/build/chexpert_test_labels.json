@@ -1,0 +1,57 @@
+{
+ "dataset": "chexpert_test",
+ "n_studies": 500,
+ "n_patients": 500,
+ "source": "groundtruth.csv (rajpurkarlab/cheXpert-test-set-labels, radiologist consensus)",
+ "source_sha256": "307325997d3260cf2a08b7d6314bb5707391fa255cf83cd9427f6d49b15867c0",
+ "positives": {
+  "Atelectasis": 153,
+  "Cardiomegaly": 151,
+  "Consolidation": 29,
+  "Edema": 78,
+  "Enlarged Cardiomediastinum": 253,
+  "Fracture": 5,
+  "Lung Lesion": 8,
+  "Lung Opacity": 264,
+  "No Finding": 62,
+  "Pleural Effusion": 104,
+  "Pleural Other": 4,
+  "Pneumonia": 11,
+  "Pneumothorax": 9,
+  "Support Devices": 261
+ },
+ "label_set": {
+  "macro_labels": [
+   "Atelectasis",
+   "Cardiomegaly",
+   "Edema",
+   "Enlarged Cardiomediastinum",
+   "Lung Opacity",
+   "No Finding",
+   "Pleural Effusion",
+   "Support Devices"
+  ],
+  "counts_only": [
+   "Consolidation",
+   "Fracture",
+   "Lung Lesion",
+   "Pleural Other",
+   "Pneumonia",
+   "Pneumothorax"
+  ],
+  "excluded": [],
+  "min_positives": 30,
+  "primary_auroc_labels": [
+   "Atelectasis",
+   "Cardiomegaly",
+   "Edema",
+   "Lung Opacity",
+   "No Finding",
+   "Pleural Effusion",
+   "Support Devices"
+  ]
+ },
+ "code": {
+  "scripts/exp7_build.py": "c798acff55c1984e754337266d6149015be6a254e1005baea74127e16ad676bf"
+ }
+}
