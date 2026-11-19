@@ -385,3 +385,20 @@ Rates (measured): G-ENC 1.0 s/study (planning, Exp 3 arm E), G1 0.71, L\* 0.67, 
 
 User: "accept all defaults". D1-D12 take the recommended defaults in the decisions table above.
 This draft becomes binding when promoted unchanged (plus this record) to `DESIGN.md`.
+
+## Amendment A-E7-1 (2026-11-19, before any external access): CheXpert test → CheXpert validation (secondary)
+
+- **Why:** the CheXpert test images (500 studies) could not be obtained: they are not on Stanford AIMI's
+  Redivis (CheXlocalize holds only annotations and Grad-CAM maps; CheXpert Plus holds train + valid), and
+  public sources disagree on whether they were ever released. The test labels alone (public GitHub
+  `rajpurkarlab/cheXpert-test-set-labels`, 500 studies) are kept locally but unused.
+- **Replacement (user decision 2026-11-19):** the CheXpert **validation** set from CheXpert Plus on Redivis
+  (`aimi.chexpert_plus:5yyj:v1_0`, `png_valid`: 234 frontal/lateral PNGs, 200 studies; MD5 verified),
+  with CheXpert Plus report-derived labels (`report_fixed.json`, all 234 images covered; SHA256 recorded).
+  Reference = labels of the full report (analogous to MIMIC `target_original`).
+- **Contamination:** RAD-DINO was pre-trained on CheXpert train **and valid** → G-ENC, K-ENS3 and K-RAD are
+  contaminated on this set: **descriptive only**, no confirmatory contrast. Clean: G1, G0b, C1, C2
+  (MIMIC-only training; EVA pre-trained on general web images). LLaVA-Rad: per D12 check.
+- **Role:** secondary external set, below IU X-ray (primary, D3) and VinDr-CXR. The primary comparison
+  G-ENC − G1 on IU X-ray is unchanged. Small (200 studies): interpreted with wide intervals.
+- Access is single-use like the other external sets; nothing is selected on it.
