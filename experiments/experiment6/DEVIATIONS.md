@@ -108,3 +108,10 @@ allocated, 3.5 GiB reserved but unallocated. Fix, without changing decoding: eve
 now runs with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, and generation jobs write 500-row
 chunks so a restart loses less work. The generation batch stays at the frozen 24. If it OOMs again,
 the rule is to step the batch down, logged here. Outputs do not depend on chunking (tested).
+
+**D-E6-4 (2026-11-20): `chexbert_U6a` failed at start (trivial infrastructure, val only).** The
+xraygpt env (torch 1.12.1, used by CheXbert) rejects `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
+("Unrecognized CachingAllocator option"). This is the same issue as Exp 3 D-E3-1. Fix: the option is
+set only for jobs not run with the xraygpt interpreter, so the xrb-llm generation and scoring jobs
+keep it. CheXbert labelling is unchanged and the results are unaffected. The queue was resumed:
+completed jobs (`gen_U6a`, `gen_U6b`, `gen_U5`) are skipped by their done-markers, not rerun.

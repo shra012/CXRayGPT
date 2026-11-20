@@ -311,8 +311,9 @@ def run_gpu_job(job: Dict[str, object]) -> int:
     mon = open(LOGS / f"{job['id']}.nvsmi.log", "a")
     smi = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,memory.used,temperature.gpu,utilization.gpu",
                             "--format=csv", "-l", "60"], stdout=mon, stderr=subprocess.DEVNULL)
-    env = dict(os.environ, PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
-               PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")       # D-E6-3: fragmentation OOM at the cap
+    env = dict(os.environ, PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    if PY["xraygpt"] not in job["argv"]:         # D-E6-3 / D-E6-4: torch 1.12 (xraygpt env) rejects the option
+        env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
     try:
         with open(log, "a") as f:
             f.write(f"\n=== {utc()} {job['id']}\n")
