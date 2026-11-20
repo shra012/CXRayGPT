@@ -1,0 +1,311 @@
+{
+ "gate": "G-FREEZE-4 addendum",
+ "experiment": "experiment4",
+ "created_utc": "2026-11-20",
+ "supersedes": "nothing; ANALYSIS_FREEZE.json stays as frozen (primary, families, gate, dev settings)",
+ "user_decisions_2026_11_20": [
+  "A-E4-4 border-robust secondary (family B)",
+  "A-E4-5 exploratory methods dropped; G-ENC / K-RAD / K-ENS3 test-part code built",
+  "single-use runs approved: pool-confirm then test part, once each"
+ ],
+ "code_commit": "d0e7b38ca1869611303692c8d20edb2225e6a419",
+ "code_sha256": {
+  "xraybench/exp4_design.py": "e2353d590e50520dedf79fc4a121638236c7557ade0ca26b80e907bdfa18f3eb",
+  "xraybench/exp4_saliency.py": "b8d1c48eb96794dc72e961f511c578b8025596874701430edd4a285617cdadb5",
+  "xraybench/exp4_metrics.py": "79334c196eeaea11d47892cff8d403b70f2f42d34a0480bff5f1578da3c77389",
+  "scripts/exp4_worker.py": "58639e60be83d295d79e69bb3610206cf0afd72db04d444dcb42cecec7e43612",
+  "scripts/exp4_analysis.py": "c4a1c10534d8461c399d86d7b4a9eb05efe6de3be8a093df440e77b77041bb8f",
+  "scripts/run_experiment4.py": "adc834119c0ec0e4bc8cfe2d1256b4a15ad2ce792ce4ad6340a77181c4d86233",
+  "xraybench/perturbations.py": "b23bcf08c1615afa7c9a36fd3ba1fa219aa6b9410105e9203c388cc78b9ab240"
+ },
+ "documents_sha256": {
+  "DESIGN.md": "418a07e35d97496ad435faecc27b1e7e278bcc6d41030ea88e1573fd08572ea0",
+  "AMENDMENTS.md": "7a7855443db5834eed0799e936060682d7badc35bfa8862c7eccf2a41fc70a1d",
+  "DEVIATIONS.md": "64f82f4b601857270a676e8a34d9e9f9b0d4eab77fe262e4c262c1071ce900ea",
+  "POOL_DEV_FINDINGS.md": "7e8f3e95b423398001eb732930b9c26ccee8d4df79ba48b64624be1f0431b579",
+  "ANALYSIS_FREEZE.json": "2dc8c3639d0c9683bb972fe11c17b82921c6860d6918383201a3949c3a1a2ecf"
+ },
+ "family_B": {
+  "rule": "outer 10% band of every map and of the prior set to 0; frozen t and prior",
+  "contrasts": [
+   "dPG G-FUSE|T-phrase",
+   "dPG G1|T-phrase",
+   "dPG G1-cls",
+   "dPG C4-lab",
+   "dPG K-ENS2"
+  ],
+  "mdd": "results/experiment4/mdd_addendum.json",
+  "mdd_sha256": "0dcd9c63e1146cb1b04981a7355cec53f90220ae1721fd9d139f81b95e476ffd"
+ },
+ "test_only_thresholds": {
+  "G-ENC|T-phrase": "G-FUSE t (0.2)",
+  "K-RAD": "K-ENS2 t (0.2)",
+  "K-ENS3": "K-ENS2 t (0.2)"
+ },
+ "planned_accesses": {
+  "pool_confirm_count": 18,
+  "pool_confirm": [
+   {
+    "n": 1,
+    "analysis": "realise_regions",
+    "model_id": "regions",
+    "seed": null
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C4-lab",
+    "seed": 20261015,
+    "n": 2
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C4-lab",
+    "seed": 20261016,
+    "n": 3
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C4-lab",
+    "seed": 20261017,
+    "n": 4
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C2",
+    "seed": 20261015,
+    "n": 5
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C1",
+    "seed": 20261015,
+    "n": 6
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C2",
+    "seed": 20261016,
+    "n": 7
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C1",
+    "seed": 20261016,
+    "n": 8
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C2",
+    "seed": 20261017,
+    "n": 9
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C1",
+    "seed": 20261017,
+    "n": 10
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1-cls",
+    "seed": 20261015,
+    "n": 11
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1-cls",
+    "seed": 20261016,
+    "n": 12
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1-cls",
+    "seed": 20261017,
+    "n": 13
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1",
+    "seed": 20261015,
+    "n": 14
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1",
+    "seed": 20261016,
+    "n": 15
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1",
+    "seed": 20261017,
+    "n": 16
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G-FUSE",
+    "seed": 20261015,
+    "n": 17
+   },
+   {
+    "analysis": "scoring",
+    "model_id": "scorers",
+    "seed": null,
+    "n": 18
+   }
+  ],
+  "test_part_count": 21,
+  "test_part": [
+   {
+    "n": 1,
+    "analysis": "realise_regions",
+    "model_id": "regions",
+    "seed": null,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C4-lab",
+    "seed": 20261015,
+    "n": 2,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C4-lab",
+    "seed": 20261016,
+    "n": 3,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C4-lab",
+    "seed": 20261017,
+    "n": 4,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C2",
+    "seed": 20261015,
+    "n": 5,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C1",
+    "seed": 20261015,
+    "n": 6,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C2",
+    "seed": 20261016,
+    "n": 7,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C1",
+    "seed": 20261016,
+    "n": 8,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C2",
+    "seed": 20261017,
+    "n": 9,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C1",
+    "seed": 20261017,
+    "n": 10,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1-cls",
+    "seed": 20261015,
+    "n": 11,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1-cls",
+    "seed": 20261016,
+    "n": 12,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1-cls",
+    "seed": 20261017,
+    "n": 13,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1",
+    "seed": 20261015,
+    "n": 14,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1",
+    "seed": 20261016,
+    "n": 15,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1",
+    "seed": 20261017,
+    "n": 16,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G-FUSE",
+    "seed": 20261015,
+    "n": 17,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "analysis": "scoring",
+    "model_id": "scorers",
+    "seed": null,
+    "n": 18,
+    "log": "experiments/test_access_log.csv (guard, experiment4)"
+   },
+   {
+    "n": 19,
+    "analysis": "inference",
+    "model_id": "G-ENC",
+    "seed": 20261015
+   },
+   {
+    "n": 20,
+    "analysis": "feature_inference",
+    "model_id": "RAD-DINO",
+    "seed": null
+   },
+   {
+    "n": 21,
+    "analysis": "inference",
+    "model_id": "K-RAD",
+    "seed": "20261015;20261016;20261017"
+   }
+  ]
+ },
+ "green": "pool-confirm: G-FUSE only (R3); test part: none",
+ "accesses_logged_at_addendum": {
+  "pool_dev": 18,
+  "pool_confirm": 0,
+  "test_experiment4": 0
+ }
+}
