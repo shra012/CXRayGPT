@@ -1,0 +1,33 @@
+{
+ "rule": "E = locked-train studies (Exp 1 manifest), text = target_original (normalised whitespace), labels = CheXbert U-Zero of target_original; L1 asserted in code (xraybench.exp5_corpus.assert_train_only)",
+ "n_studies": 87765,
+ "n_patients": 27380,
+ "label_prevalence": {
+  "Atelectasis": 0.2631,
+  "Cardiomegaly": 0.249,
+  "Consolidation": 0.0484,
+  "Edema": 0.1273,
+  "Enlarged Cardiomediastinum": 0.0529,
+  "Fracture": 0.0344,
+  "Lung Lesion": 0.0379,
+  "Lung Opacity": 0.2573,
+  "No Finding": 0.2025,
+  "Pleural Effusion": 0.2511,
+  "Pleural Other": 0.0182,
+  "Pneumonia": 0.0475,
+  "Pneumothorax": 0.0347,
+  "Support Devices": 0.351
+ },
+ "text_chars": {
+  "mean": 367.3,
+  "median": 331.0,
+  "max": 2821,
+  "share_over_1200": 0.0032
+ },
+ "inputs_sha256": {
+  "manifest": "ed6a787cd3bd20c48b2b2a42800ed6b19ebfc4aa6cdd99ea244b8def9d95e733",
+  "ref_train_labels": "2f9ed3ec44cd378e1b87d765603f695b6c94292f44f0f2f3485f1196f94a240a"
+ },
+ "table_sha256": "6eab455c30d9c76ec8abc37252aae425d8c7cd2bce0b4be3dc44fdd3f9721ca4",
+ "L1_assertion": "passed"
+}
