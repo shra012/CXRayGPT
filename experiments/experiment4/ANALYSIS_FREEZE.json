@@ -1,0 +1,377 @@
+{
+ "gate": {
+  "L-a": "dPG > 0, CI excludes 0, point >= 0.05",
+  "L-b": "Recall@0.25 above prior, CI excludes 0",
+  "L-c": "RE > 0, CI excludes 0",
+  "L-d": "FF > 0, CI excludes 0",
+  "L-e": "descriptive",
+  "seed_rule": "3-seed models: CI excludes 0 and all seed estimates share its sign"
+ },
+ "experiment": "experiment4",
+ "created_utc": "2026-11-20T10:37:01Z",
+ "code": {
+  "git_commit": "afe9b27ada662bed0369b01cbd17c3c689682efd",
+  "git_dirty": true
+ },
+ "code_sha256": {
+  "xraybench/exp4_design.py": "e2353d590e50520dedf79fc4a121638236c7557ade0ca26b80e907bdfa18f3eb",
+  "xraybench/exp4_saliency.py": "b8d1c48eb96794dc72e961f511c578b8025596874701430edd4a285617cdadb5",
+  "xraybench/exp4_metrics.py": "79334c196eeaea11d47892cff8d403b70f2f42d34a0480bff5f1578da3c77389",
+  "scripts/exp4_worker.py": "0cb7ee80e899db88875b2df39632ec445cfbbbc3ed9a0974c73ce6de59905008",
+  "scripts/exp4_analysis.py": "026f830026a58b154a5d760af8381e425a1a26ddf3cfab565411e1ec00d3833b",
+  "scripts/run_experiment4.py": "2505b307e7756ff5f9954f88b9253f3292acac4296e8a266518e360b9dce8df7",
+  "xraybench/perturbations.py": "b23bcf08c1615afa7c9a36fd3ba1fa219aa6b9410105e9203c388cc78b9ab240"
+ },
+ "documents_sha256": {
+  "DESIGN.md": "418a07e35d97496ad435faecc27b1e7e278bcc6d41030ea88e1573fd08572ea0",
+  "AMENDMENTS.md": "b334749182d61233a89af5c5756c831377394bda1a7a330a85d13acbfd7e14ba",
+  "DEVIATIONS.md": "64f82f4b601857270a676e8a34d9e9f9b0d4eab77fe262e4c262c1071ce900ea",
+  "POOL_DEV_FINDINGS.md": "7e8f3e95b423398001eb732930b9c26ccee8d4df79ba48b64624be1f0431b579"
+ },
+ "manifest": {
+  "files_sha256": {
+   "images": "95829346bbb6a006e22d1b6691dedde25b0d933ce04cbab00a58ddbc52f57b79",
+   "phrase_units": "fa5daa881fa7d399c2641a76cd68959690ce19dc9fa8a6e36c41f65d505e0365",
+   "category_units": "b6f4d4694313af726ed082e5c60d1c7010c124298a7148d290b0f2dee4f5b6b9"
+  },
+  "counts": {
+   "pool_images": 883,
+   "pool_subjects": 755,
+   "test_images": 164,
+   "test_subjects": 96,
+   "pool_phrase_units": 973,
+   "pool_category_units": 945,
+   "test_phrase_units": 189,
+   "test_category_units": 188
+  },
+  "parts": {
+   "dev": {
+    "images": 184,
+    "subjects": 151,
+    "phrase_units": 206,
+    "category_units": 200,
+    "geometry_failures": 0,
+    "subjects_sha256": "761474c2ac2106c296f3facbd475862bd98cb5dd95ca6d1fd9fd9abf632cd0ca"
+   },
+   "confirm": {
+    "images": 699,
+    "subjects": 604,
+    "phrase_units": 767,
+    "category_units": 745,
+    "geometry_failures": 0,
+    "subjects_sha256": "f4dfb600d7faffed9827e9135dec1588e4165be20c5da892d115cde991c7094a"
+   },
+   "test": {
+    "images": 164,
+    "subjects": 96,
+    "phrase_units": 189,
+    "category_units": 188,
+    "geometry_failures": 0,
+    "subjects_sha256": "30640f013fe66f291924b5e8ccbbf05f2274663eb138a807f39fcf56abd05fb7"
+   }
+  }
+ },
+ "dev_settings": {
+  "thresholds": {
+   "C1": 0.4,
+   "C2": 0.2,
+   "C4-lab": 0.2,
+   "G-FUSE|T-phrase": 0.2,
+   "G1-cls": 0.2,
+   "G1|T-phrase": 0.2,
+   "K-ENS2": 0.2,
+   "centre|category": 0.4,
+   "centre|phrase": 0.4,
+   "prior|category": 0.4,
+   "prior|phrase": 0.4
+  },
+  "threshold_grid": [
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8
+  ],
+  "prior_maps": {
+   "path": "experiments/experiment4/runs/dev/analysis/prior_maps.npz",
+   "sha256": "5e108425dcebcddd77a1251538b60942c1aff249ed381ff776d86903fab4fed5",
+   "n_units": {
+    "Pneumonia": 40,
+    "Atelectasis": 9,
+    "Cardiomegaly": 45,
+    "Pleural Effusion": 19,
+    "Pneumothorax": 47,
+    "Lung Opacity": 16,
+    "Edema": 6,
+    "Consolidation": 18
+   },
+   "grid": 64
+  }
+ },
+ "weights": {
+  "G1_s20261015": {
+   "path": "experiments/experiment2/runs/G1_seed20261015_20261017T091343Z/ckpt50.pt",
+   "sha256": "e3a81f51a6554641fbeb56a9d011920599e9ed4e6e89893a0c6ab606ee68f33a"
+  },
+  "G1-cls_s20261015": {
+   "path": "experiments/experiment2/runs/G1_seed20261015_20261017T091343Z/ckpt100.pt",
+   "sha256": "571c20a1860d1733fe3e65eba4c5a7aad91590e933b86a549368a7f35f2d1865"
+  },
+  "C4-lab_s20261015": {
+   "path": "experiments/experiment2/runs/c4lab_seed20261015_full/best.pt",
+   "sha256": "46d44200008392a1b60718935820a6970df1fceb9bd0a0bd1dda790de001d349"
+  },
+  "C4-lab_s20261015_params": {
+   "path": "experiments/experiment2/runs/c4lab_seed20261015_full/params.json",
+   "sha256": "8e7a12198ed54cc96f583cf55d5fb0290a074210d37a94ce600dacc454aa7bbb"
+  },
+  "C2_s20261015": {
+   "path": "experiments/experiment2/runs/c2_convnext_tiny_224_seed20261015/best.pt",
+   "sha256": "df6d9c6e074efa228dacd97472cd84512e61316998b7e3598f4d16b4e9ba09ce"
+  },
+  "C1_s20261015": {
+   "path": "experiments/experiment2/runs/c1_densenet121_224_seed20261015/best.pt",
+   "sha256": "10f75eb2a7844185fe802ae8160d166b7905ae2266b4720d11f96dd899092e45"
+  },
+  "G1_s20261016": {
+   "path": "experiments/experiment2/runs/G1_seed20261016_20261017T150812Z/ckpt50.pt",
+   "sha256": "e4051379e1ac2e6e6b0a3699533c222da25d828becd2c19121775fcbc9318ad8"
+  },
+  "G1-cls_s20261016": {
+   "path": "experiments/experiment2/runs/G1_seed20261016_20261017T150812Z/ckpt100.pt",
+   "sha256": "0291957f0f41d5a568caedd921aafc1a32af2cac4aa15d74adbd144ad8827c12"
+  },
+  "C4-lab_s20261016": {
+   "path": "experiments/experiment2/runs/c4lab_seed20261016_full/best.pt",
+   "sha256": "d829132af83a59075d2e981e63b1b8a3c010f9eafecd03b89d5e955cc12e85d6"
+  },
+  "C4-lab_s20261016_params": {
+   "path": "experiments/experiment2/runs/c4lab_seed20261016_full/params.json",
+   "sha256": "bb1f7350b9dfb0f6cc3d7b61bc6eb1015ff5d0e98eb8056bfcd5bb035ebefbb6"
+  },
+  "C2_s20261016": {
+   "path": "experiments/experiment2/runs/c2_convnext_tiny_224_seed20261016/best.pt",
+   "sha256": "9656600f9030c750e7b2f407ec155c14eac235eb2788b641be86170feca65b4c"
+  },
+  "C1_s20261016": {
+   "path": "experiments/experiment2/runs/c1_densenet121_224_seed20261016/best.pt",
+   "sha256": "35fb09c667987ce757de4a27a4407e1d646a1dfa32fddb57b629777428397915"
+  },
+  "G1_s20261017": {
+   "path": "experiments/experiment2/runs/G1_seed20261017_20261017T203001Z/ckpt50.pt",
+   "sha256": "5ae8665262454898ee75dfa184bc4bf0aed8cd1caba33cb8e9513138a8d3ddee"
+  },
+  "G1-cls_s20261017": {
+   "path": "experiments/experiment2/runs/G1_seed20261017_20261017T203001Z/ckpt100.pt",
+   "sha256": "fe7fc537065487e46eda4b0461968bc0e0353a8ddf9fb1f3f88838146c915e1b"
+  },
+  "C4-lab_s20261017": {
+   "path": "experiments/experiment2/runs/c4lab_seed20261017_full/best.pt",
+   "sha256": "9cb46b099d3e4496252726cbf421d55dea411caf2b234592930c4c7a8085d878"
+  },
+  "C4-lab_s20261017_params": {
+   "path": "experiments/experiment2/runs/c4lab_seed20261017_full/params.json",
+   "sha256": "465aa6f112939ab6975a54d41057d829761333e516001ebb08edd38ed7cb78d3"
+  },
+  "C2_s20261017": {
+   "path": "experiments/experiment2/runs/c2_convnext_tiny_224_seed20261017/best.pt",
+   "sha256": "dd6d82a7be11e8e34f8337d4f9d040518a6d6bb7cd7948d9ef9ed97dd6f0c093"
+  },
+  "C1_s20261017": {
+   "path": "experiments/experiment2/runs/c1_densenet121_224_seed20261017/best.pt",
+   "sha256": "bbd581be46cc20e44df1e723681bee1c98c21f8aaf8a79fe438ffcbe5fa5b364"
+  },
+  "C2_s20261015_params (C2-lab)": {
+   "path": "experiments/experiment2/runs/c2_convnext_tiny_224_seed20261015/params_val.json",
+   "sha256": "f32da3b368d98cd8149583dcbb4c4c03690c130b2ff6953ffdd21bb9cf94c657"
+  },
+  "G-FUSE": {
+   "path": "experiments/experiment2b/runs/step2/G-FUSE_seed20261015/ckpt100.pt",
+   "sha256": "812debc6f1255e482f15dd715f2f06247444758814182999e9316f3543630ad3"
+  },
+  "C2-comp": {
+   "path": "experiments/experiment2b/runs/step2/c2comp_seed20261015/final.pt",
+   "sha256": "99218e07db98bbb13fcac38920c6ea39d7ae803ef21d613200b6ce3f7532e4e0"
+  }
+ },
+ "primary_endpoint": {
+  "name": "dPG G-FUSE (T-phrase, gradient x activation) - category prior",
+  "set": "pool-confirm phrase units (767; 604 subjects)",
+  "H1": "dPG > 0",
+  "test": "patient-cluster bootstrap B = 2000, seed 20261015; credit if the two-sided 95% percentile CI excludes 0 in the stated direction (design 9.1)",
+  "mdd": 0.053245694819899325
+ },
+ "holm_families": {
+  "primary": [
+   "dPG G-FUSE"
+  ],
+  "L": [
+   "dPG K-ENS2",
+   "dPG C2",
+   "dPG C1",
+   "dPG G1",
+   "dPG G1-cls",
+   "dRecall@0.25 G-FUSE",
+   "dRecall@0.25 K-ENS2"
+  ],
+  "M": [
+   "RE G-FUSE",
+   "FF G-FUSE",
+   "RE K-ENS2",
+   "FF K-ENS2",
+   "RE G1",
+   "FF G1"
+  ],
+  "C": [
+   "PG G-FUSE - G1",
+   "PG G-FUSE - C2",
+   "PG K-ENS2 - G1-cls"
+  ],
+  "T": [
+   "dPG G-FUSE",
+   "RE G-FUSE",
+   "dPG K-ENS2",
+   "RE K-ENS2",
+   "dPG G-ENC",
+   "RE G-ENC",
+   "dPG K-ENS3",
+   "RE K-ENS3"
+  ]
+ },
+ "planned_accesses": {
+  "pool_confirm": [
+   {
+    "n": 1,
+    "analysis": "realise_regions",
+    "model_id": "regions",
+    "seed": null
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C4-lab",
+    "seed": 20261015,
+    "n": 2
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C4-lab",
+    "seed": 20261016,
+    "n": 3
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C4-lab",
+    "seed": 20261017,
+    "n": 4
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C2",
+    "seed": 20261015,
+    "n": 5
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C1",
+    "seed": 20261015,
+    "n": 6
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C2",
+    "seed": 20261016,
+    "n": 7
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C1",
+    "seed": 20261016,
+    "n": 8
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C2",
+    "seed": 20261017,
+    "n": 9
+   },
+   {
+    "analysis": "inference",
+    "model_id": "C1",
+    "seed": 20261017,
+    "n": 10
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1-cls",
+    "seed": 20261015,
+    "n": 11
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1-cls",
+    "seed": 20261016,
+    "n": 12
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1-cls",
+    "seed": 20261017,
+    "n": 13
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1",
+    "seed": 20261015,
+    "n": 14
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1",
+    "seed": 20261016,
+    "n": 15
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G1",
+    "seed": 20261017,
+    "n": 16
+   },
+   {
+    "analysis": "inference",
+    "model_id": "G-FUSE",
+    "seed": 20261015,
+    "n": 17
+   },
+   {
+    "analysis": "scoring",
+    "model_id": "scorers",
+    "seed": null,
+    "n": 18
+   }
+  ],
+  "pool_confirm_count": 18,
+  "test_part_count": 21,
+  "test_part_note": "design 12.2: the 18 of 12.1 on the 164 test images + G-ENC (1) + RAD-DINO cache and K-RAD for K-ENS3 (2); worker paths for G-ENC / K-RAD to be added and tested on valsyn before that run"
+ },
+ "pool_dev_accesses_logged": 18,
+ "pool_confirm_accesses_logged": 0,
+ "test_accesses_logged_experiment4": 0,
+ "mdd": "results/experiment4/mdd.json",
+ "pool_access_ledger": {
+  "path": "experiments/exp4_holdout_access_log.csv (local; CSVs are blocked by the pre-push hook)",
+  "sha256_at_freeze": "2f52cebf64926db1fd726fe1379877839224c75aa3a3ff566c8bef2ae926688a",
+  "rows_at_freeze": 18
+ },
+ "reductions": {
+  "R3": "applied (A-E4-3): GREEN on G-FUSE only",
+  "R1": "if needed (drop blur)",
+  "R2": "if needed (T-own G1 s20261015 only)"
+ },
+ "observations_before_freeze": "POOL_DEV_FINDINGS.md section 4 (EVA-token maps peak at the image border; dev dPG G-FUSE negative)",
+ "open_items": [
+  "D-E4-2: exploratory methods (Grad-CAM++, occlusion sensitivity, Chefer) not implemented",
+  "D-E4-2: G-ENC / K-RAD worker paths for the test part not implemented"
+ ]
+}

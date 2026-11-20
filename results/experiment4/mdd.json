@@ -1,0 +1,230 @@
+{
+ "experiment": "experiment4",
+ "source": "pool-dev (runs/dev/analysis/summary.json)",
+ "n_subjects_dev": 151,
+ "n_subjects_confirm": 604,
+ "method": "SE of the dev patient-cluster bootstrap (B = 2000) x sqrt(dev subjects / 604); MDD = (z0.975 + z0.80) x SE",
+ "contrasts": {
+  "dPG G-FUSE|T-phrase": {
+   "se_dev": 0.038011119187560116,
+   "se_target": 0.019005559593780058,
+   "mdd": 0.053245694819899325,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.27184466019417475
+  },
+  "dRecall@0.25 G-FUSE|T-phrase": {
+   "se_dev": 0.036666387921376546,
+   "se_target": 0.018333193960688273,
+   "mdd": 0.05136200520106221,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.42105263157894735
+  },
+  "dPG G1|T-phrase": {
+   "se_dev": 0.03858660724531935,
+   "se_target": 0.019293303622659675,
+   "mdd": 0.05405183423780873,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.35436893203883496
+  },
+  "dRecall@0.25 G1|T-phrase": {
+   "se_dev": 0.0371235848044385,
+   "se_target": 0.01856179240221925,
+   "mdd": 0.05200244321573906,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.5676691729323309
+  },
+  "dPG K-ENS2": {
+   "se_dev": 0.038286405599406874,
+   "se_target": 0.019143202799703437,
+   "mdd": 0.05363131399098794,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": 0.10666666666666666
+  },
+  "dRecall@0.25 K-ENS2": {
+   "se_dev": 0.03201869019213913,
+   "se_target": 0.016009345096069567,
+   "mdd": 0.044851544572817835,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.2005012531328321
+  },
+  "dPG C2": {
+   "se_dev": 0.037684077277203534,
+   "se_target": 0.018842038638601767,
+   "mdd": 0.05278757692902011,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": 0.10166666666666666
+  },
+  "dRecall@0.25 C2": {
+   "se_dev": 0.030533356661954128,
+   "se_target": 0.015266678330977064,
+   "mdd": 0.042770900341750906,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.15664160401002508
+  },
+  "dPG C1": {
+   "se_dev": 0.03673193844647775,
+   "se_target": 0.018365969223238875,
+   "mdd": 0.05145382789214375,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.06500000000000002
+  },
+  "dRecall@0.25 C1": {
+   "se_dev": 0.03110942716504655,
+   "se_target": 0.015554713582523276,
+   "mdd": 0.04357785564477822,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.28822055137844615
+  },
+  "dPG G1-cls": {
+   "se_dev": 0.04713603606191138,
+   "se_target": 0.02356801803095569,
+   "mdd": 0.06602781093574536,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.2216666666666667
+  },
+  "dRecall@0.25 G1-cls": {
+   "se_dev": 0.038729564785318055,
+   "se_target": 0.019364782392659027,
+   "mdd": 0.05425208810324781,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.46992481203007525
+  },
+  "dPG C4-lab": {
+   "se_dev": 0.049311471933853164,
+   "se_target": 0.024655735966926582,
+   "mdd": 0.06907514542663777,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.21500000000000002
+  },
+  "dRecall@0.25 C4-lab": {
+   "se_dev": 0.040708125235260774,
+   "se_target": 0.020354062617630387,
+   "mdd": 0.057023640958099045,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.4573934837092732
+  },
+  "PG G-FUSE - G1": {
+   "se_dev": 0.026520071609423875,
+   "se_target": 0.013260035804711938,
+   "mdd": 0.03714912030212966,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": 0.0825242718446602
+  },
+  "PG G-FUSE - C2": {
+   "se_dev": 0.03279055677558964,
+   "se_target": 0.01639527838779482,
+   "mdd": 0.04593276957809299,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.3932038834951456
+  },
+  "PG K-ENS2 - G1-cls": {
+   "se_dev": 0.0364223768633987,
+   "se_target": 0.01821118843169935,
+   "mdd": 0.05102019631451879,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": 0.32833333333333337
+  },
+  "RE G-FUSE": {
+   "se_dev": 0.006696874890902781,
+   "se_target": 0.0032010559091942923,
+   "mdd": 0.008968030917551897,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.04908089719101123
+  },
+  "FF G-FUSE": {
+   "se_dev": 0.005769813604957397,
+   "se_target": 0.0027579275760680508,
+   "mdd": 0.00772656912973838,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.023528158988764057
+  },
+  "RE G1": {
+   "se_dev": 0.0016111910624923146,
+   "se_target": 0.0007701372289988814,
+   "mdd": 0.002157605076681748,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.0010437573033708011
+  },
+  "FF G1": {
+   "se_dev": 0.001549900679291912,
+   "se_target": 0.000740840886075267,
+   "mdd": 0.0020755288754021814,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.005673969475655434
+  },
+  "RE K-ENS2": {
+   "se_dev": 0.01089659406302359,
+   "se_target": 0.005208490136633116,
+   "mdd": 0.014592028975478533,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.11637415415607355
+  },
+  "FF K-ENS2": {
+   "se_dev": 0.010439890020230514,
+   "se_target": 0.004990189033693052,
+   "mdd": 0.013980439832383892,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.1294645386678786
+  },
+  "RE C2": {
+   "se_dev": 0.011253379345162634,
+   "se_target": 0.005379030822297736,
+   "mdd": 0.015069813239523382,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.1219019613372093
+  },
+  "FF C2": {
+   "se_dev": 0.010314096287117868,
+   "se_target": 0.004930060573884605,
+   "mdd": 0.013811984828196646,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.13539657842248062
+  },
+  "RE C1": {
+   "se_dev": 0.011292421395192176,
+   "se_target": 0.005397692629034472,
+   "mdd": 0.015122095881420303,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.10925342460465115
+  },
+  "FF C1": {
+   "se_dev": 0.011442124567212837,
+   "se_target": 0.005469249621098462,
+   "mdd": 0.015322568892639405,
+   "n_subjects_dev": 138,
+   "n_subjects_target": 604,
+   "dev_point": 0.11977726749031006
+  }
+ },
+ "a_priori_design_9_5": {
+  "dPG pool-confirm": 0.067,
+  "dPG test part": 0.15,
+  "per category": 0.14
+ }
+}
