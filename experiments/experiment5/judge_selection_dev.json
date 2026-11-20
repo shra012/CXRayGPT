@@ -1,0 +1,326 @@
+{
+ "split": "RadNLI dev (480 pairs); RadNLI test not opened by any judge",
+ "selection_rule": "DESIGN section 7 step 1: highest macro-F1 among candidates and prompt variants; no fine-tuning",
+ "candidates": {
+  "deberta-v3-base": {
+   "n": 480,
+   "accuracy": 0.6396,
+   "macro_f1": 0.6238,
+   "per_class": {
+    "entailment": {
+     "precision": 0.5678,
+     "recall": 0.7204,
+     "f1": 0.6351
+    },
+    "neutral": {
+     "precision": 0.7447,
+     "recall": 0.6228,
+     "f1": 0.6783
+    },
+    "contradiction": {
+     "precision": 0.5118,
+     "recall": 0.6132,
+     "f1": 0.5579
+    }
+   },
+   "confusion_rows_gold_cols_pred": [
+    [
+     67,
+     25,
+     1
+    ],
+    [
+     45,
+     175,
+     61
+    ],
+    [
+     6,
+     35,
+     65
+    ]
+   ],
+   "ci95_pairs_bootstrap": {
+    "accuracy": [
+     0.5958,
+     0.6833
+    ],
+    "macro_f1": [
+     0.5781,
+     0.6699
+    ],
+    "entail_precision": [
+     0.4732,
+     0.6619
+    ],
+    "contra_recall": [
+     0.5189,
+     0.7059
+    ]
+   },
+   "acceptance_dev_estimate": {
+    "J1_acc>=0.70_and_LB>=0.62": false,
+    "J2_entailP>=0.80": false,
+    "J3_contraR>=0.60": true
+   },
+   "seconds": 3.5
+  },
+  "deberta-v3-large": {
+   "n": 480,
+   "accuracy": 0.5854,
+   "macro_f1": 0.5729,
+   "per_class": {
+    "entailment": {
+     "precision": 0.5812,
+     "recall": 0.7312,
+     "f1": 0.6476
+    },
+    "neutral": {
+     "precision": 0.6897,
+     "recall": 0.5694,
+     "f1": 0.6238
+    },
+    "contradiction": {
+     "precision": 0.4046,
+     "recall": 0.5,
+     "f1": 0.4473
+    }
+   },
+   "confusion_rows_gold_cols_pred": [
+    [
+     68,
+     23,
+     2
+    ],
+    [
+     45,
+     160,
+     76
+    ],
+    [
+     4,
+     49,
+     53
+    ]
+   ],
+   "ci95_pairs_bootstrap": {
+    "accuracy": [
+     0.5396,
+     0.6292
+    ],
+    "macro_f1": [
+     0.5244,
+     0.6165
+    ],
+    "entail_precision": [
+     0.4924,
+     0.6695
+    ],
+    "contra_recall": [
+     0.4054,
+     0.6
+    ]
+   },
+   "acceptance_dev_estimate": {
+    "J1_acc>=0.70_and_LB>=0.62": false,
+    "J2_entailP>=0.80": false,
+    "J3_contraR>=0.60": false
+   },
+   "seconds": 2.9
+  },
+  "gemma-4-E4B-it|P1": {
+   "n": 480,
+   "accuracy": 0.7333,
+   "macro_f1": 0.7172,
+   "per_class": {
+    "entailment": {
+     "precision": 0.5355,
+     "recall": 0.8925,
+     "f1": 0.6694
+    },
+    "neutral": {
+     "precision": 0.8054,
+     "recall": 0.7367,
+     "f1": 0.7695
+    },
+    "contradiction": {
+     "precision": 0.9118,
+     "recall": 0.5849,
+     "f1": 0.7126
+    }
+   },
+   "confusion_rows_gold_cols_pred": [
+    [
+     83,
+     10,
+     0
+    ],
+    [
+     68,
+     207,
+     6
+    ],
+    [
+     4,
+     40,
+     62
+    ]
+   ],
+   "ci95_pairs_bootstrap": {
+    "accuracy": [
+     0.6958,
+     0.7729
+    ],
+    "macro_f1": [
+     0.6737,
+     0.7588
+    ],
+    "entail_precision": [
+     0.4552,
+     0.6185
+    ],
+    "contra_recall": [
+     0.4886,
+     0.6759
+    ]
+   },
+   "acceptance_dev_estimate": {
+    "J1_acc>=0.70_and_LB>=0.62": true,
+    "J2_entailP>=0.80": false,
+    "J3_contraR>=0.60": false
+   },
+   "seconds": 16.1
+  },
+  "gemma-4-E4B-it|P2": {
+   "n": 480,
+   "accuracy": 0.7917,
+   "macro_f1": 0.7805,
+   "per_class": {
+    "entailment": {
+     "precision": 0.6107,
+     "recall": 0.8602,
+     "f1": 0.7143
+    },
+    "neutral": {
+     "precision": 0.8588,
+     "recall": 0.7794,
+     "f1": 0.8172
+    },
+    "contradiction": {
+     "precision": 0.8617,
+     "recall": 0.7642,
+     "f1": 0.81
+    }
+   },
+   "confusion_rows_gold_cols_pred": [
+    [
+     80,
+     12,
+     1
+    ],
+    [
+     50,
+     219,
+     12
+    ],
+    [
+     1,
+     24,
+     81
+    ]
+   ],
+   "ci95_pairs_bootstrap": {
+    "accuracy": [
+     0.7542,
+     0.8271
+    ],
+    "macro_f1": [
+     0.7398,
+     0.8173
+    ],
+    "entail_precision": [
+     0.5231,
+     0.697
+    ],
+    "contra_recall": [
+     0.6813,
+     0.8431
+    ]
+   },
+   "acceptance_dev_estimate": {
+    "J1_acc>=0.70_and_LB>=0.62": true,
+    "J2_entailP>=0.80": false,
+    "J3_contraR>=0.60": true
+   },
+   "seconds": 20.8
+  },
+  "gemma-4-E4B-it|P3": {
+   "n": 480,
+   "accuracy": 0.7729,
+   "macro_f1": 0.7621,
+   "per_class": {
+    "entailment": {
+     "precision": 0.596,
+     "recall": 0.9677,
+     "f1": 0.7377
+    },
+    "neutral": {
+     "precision": 0.8766,
+     "recall": 0.7331,
+     "f1": 0.7984
+    },
+    "contradiction": {
+     "precision": 0.7979,
+     "recall": 0.7075,
+     "f1": 0.75
+    }
+   },
+   "confusion_rows_gold_cols_pred": [
+    [
+     90,
+     2,
+     1
+    ],
+    [
+     57,
+     206,
+     18
+    ],
+    [
+     4,
+     27,
+     75
+    ]
+   ],
+   "ci95_pairs_bootstrap": {
+    "accuracy": [
+     0.7354,
+     0.8083
+    ],
+    "macro_f1": [
+     0.7195,
+     0.7995
+    ],
+    "entail_precision": [
+     0.5141,
+     0.6768
+    ],
+    "contra_recall": [
+     0.6198,
+     0.7921
+    ]
+   },
+   "acceptance_dev_estimate": {
+    "J1_acc>=0.70_and_LB>=0.62": true,
+    "J2_entailP>=0.80": false,
+    "J3_contraR>=0.60": true
+   },
+   "seconds": 25.5
+  }
+ },
+ "selected": {
+  "J": "gemma-4-E4B-it|P2",
+  "J2": "deberta-v3-base"
+ },
+ "note": "D7 named the cross-encoder for slot J; on dev it is clearly worse (macro-F1 0.624 vs 0.781) and the LLM judge costs about 21 s per 480 pairs, so the dev selection rule puts Gemma P2 in slot J and the best cross-encoder in slot J2 (amendment A-E5-7, flagged for the user). Both judges are run on val."
+}

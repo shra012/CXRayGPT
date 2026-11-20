@@ -8,7 +8,7 @@
 #    or: COND=<manifest.csv> NAME=<run name> scripts/exp5_pipeline.sh <set> - - - [batch]   (distractor runs)
 set -uo pipefail
 cd "$(dirname "$0")/.."
-SET=$1; ARM=$2; K=$3; TPL=$4; BS=${5:-${BATCH:-16}}
+SET=$1; ARM=$2; K=$3; TPL=$4; BS=${5:-${BATCH:-12}}
 R=experiments/experiment5/runs; L=experiments/experiment5/logs; J=$R/gpu_job.sh
 PY="conda run --no-capture-output -n xrb-llm python"
 if [ -z "${COND:-}" ]; then
@@ -18,7 +18,7 @@ if [ -z "${COND:-}" ]; then
 fi
 mkdir -p $R/generations $R/chexbert $R/radgraph $R/eval
 if [ ! -s "$R/generations/$NAME.csv" ]; then
-  $J "gen_$NAME" "$L/gen_$NAME.log" $PY scripts/exp5_generate.py --run-dir experiments/experiment2b/runs/step2/G-ENC_seed20261015 \
+  PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True $J "gen_$NAME" "$L/gen_$NAME.log" $PY scripts/exp5_generate.py --run-dir experiments/experiment2b/runs/step2/G-ENC_seed20261015 \
      --checkpoint ckpt100 --split val --conditions "$COND" --batch-size "$BS" --vram-cap-mib 12288 \
      --out-dir $R/generations --name "$NAME" || { echo "gen failed: $NAME"; exit 1; }
 fi

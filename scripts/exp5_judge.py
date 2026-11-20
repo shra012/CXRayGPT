@@ -116,7 +116,7 @@ class GemmaJudge:
         except TypeError:
             return self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
 
-    def probs(self, pairs: Sequence[Tuple[str, str]], template: str, batch: int = 16) -> np.ndarray:
+    def probs(self, pairs: Sequence[Tuple[str, str]], template: str, batch: int = 8) -> np.ndarray:
         texts = [self.prompt(template, p, h) for p, h in pairs]
         idx = np.argsort([len(t) for t in texts])
         res = np.zeros((len(pairs), 3), np.float32)
@@ -124,7 +124,7 @@ class GemmaJudge:
             ii = idx[lo:lo + batch]
             enc = self.tok([texts[i] for i in ii], return_tensors="pt", padding=True, add_special_tokens=False).to(self.device)
             with self.torch.no_grad():
-                lg = self.m(**enc).logits[:, -1, :].float()
+                lg = self.m(**enc, logits_to_keep=1).logits[:, -1, :].float()
             pr = self.torch.softmax(lg, -1)
             s = self.torch.stack([pr[:, ws].sum(-1) for ws in self.word_ids], -1)
             res[ii] = (s / s.sum(-1, keepdim=True)).cpu().numpy()

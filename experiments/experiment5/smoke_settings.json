@@ -1,0 +1,10 @@
+{
+ "purpose": "generation batch for evidence prompts (P13 precedent); longest val-dev manifest (A-BM25, k = 3, rag_injected; mean evidence 1,566 characters), --smoke --limit 96, VRAM cap 12,288 MiB",
+ "results": {
+  "bs24": "OOM", "bs16": "OOM", "bs12": "OOM (default allocator)",
+  "bs8": {"peak_allocated_mib": 8541, "peak_reserved_mib": 12280, "seconds_per_study": 3.87},
+  "bs16_expandable_segments": "OOM",
+  "bs12_expandable_segments": {"peak_allocated_mib": 10221, "peak_reserved_mib": 11540, "seconds_per_study": 2.94}
+ },
+ "chosen": {"batch_size": 12, "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "rule": "largest batch under the cap on the longest prompt; used for every Exp 5 evidence run"}
+}
