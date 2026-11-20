@@ -1,0 +1,351 @@
+{
+ "experiment": "experiment7",
+ "status": "DRAFT (not a freeze; enables nothing)",
+ "user_approved": null,
+ "documents": {
+  "DESIGN.md": "9b08acc6e8218b7865b4ab054f1d7dcd53e55bbf647ae05da2fa1b1942d7650c",
+  "CONTAMINATION_E7.md": "4c9fd3ad68e6feabbe30dd6f771be6d332a55ff13c9839f333b78b87daa9c89c",
+  "DEVIATIONS.md": "532a87f6814250f767d177d824102822df94ea967f5804fd08b9e38fd471d499",
+  "mdd.json": "8a2d69450984ab3dcf7559cb13aa44184fd2458292db02b5f1360687ae5cf297",
+  "build/chexpert_test_labels.json": "c4538a837926826b305fecd537b087946c7e6c29f23bb97351132168ac7a2155",
+  "build/chexpert_valid_build.json": "4fb1243ca7dea88633caa1629059d386a7156ffbb9624970f25dee4df1506bdd",
+  "build/contamination_checks.json": "bf3afe384f976b91157a25fa050c6be21f76eb980ac8e46b9e72af2ebf7a9230",
+  "build/iu_build.json": "89b2dcf5dd31f542e54ef6e03d29584f8148544f1bc8e022dcfcfa093f57cf39",
+  "build/iu_labels.json": "3620bcf1a553b283618b715cf0b433d122345780434bd7eabb2c49945f2b101f",
+  "build/preflight_mimic_val.json": "e6b6475dd5f09cb3ea0ce90a90f447231b0e8c824e164525cc3a83e8d3f75866",
+  "build/robustness_levels.json": "279b189d97a4ffee9118ea28f9a846023e275ee4c0bda817e159c2e7245948e4",
+  "build/rtest_manifest.json": "d1e5a4d9a4ec5ce01630150ae8cc51d6a623fc2bdc1740a945902bb5732c0e41",
+  "build/rval_manifest.json": "14ae46c2106779266c600afca705153767f2f4e196a0a8c77b69dae783bd0660",
+  "build/subgroups.json": "2eebee85dbb1a6df696728c721d91a129c5cd3f4521e2fbe942e9c12c07eff4d",
+  "build/vindr_build.json": "b3201410ea97ccc621fe3aef9fa877bab48329778fa87213abee39157c5e3410",
+  "build/vindr_labels.json": "711f1dbf001962d3c946132618f77eb5134d23f2a02b7131fd337379a8982db5"
+ },
+ "external_manifests": {
+  "iu": {
+   "path": "experiments/experiment7/runs/external/iu/manifest.csv",
+   "sha256": "cf31f6e244ceaf85a218d4393479edae8f91898e281df17b2684fd93ea35d3fb",
+   "reference_files": {
+    "external/iu/reference_text.csv": "bb4f7f3bc830bdf04385ba2dfb40822f9ee5a7e70d8dfde64199fa04b33ddc36",
+    "external/iu/chexbert_reference.csv": "b93e5da73ad8854fb04b30d1fc94117cc1a641c4fd58c333d098d8758eb67a78"
+   }
+  },
+  "vindr_test": {
+   "path": "experiments/experiment7/runs/external/vindr_test/manifest.csv",
+   "sha256": "f3a2c3995c79938d2efb322c06341021321edb9b4537cd14b1f16fbb971673c8",
+   "reference_files": {
+    "external/vindr_test/labels.csv": "f65404a2bc6740a016ddfbb75e89236bee6b2770d4ad1acec0e005bd24377b30"
+   }
+  },
+  "chexpert_valid": {
+   "path": "experiments/experiment7/runs/external/chexpert_valid/manifest.csv",
+   "sha256": "17708dfcd4c56aafb0995664a4807bebe469d3ac6cab28c5d232ae5947ad3243",
+   "reference_files": {
+    "external/chexpert_valid/labels.csv": "a5cb7922fd0f23a9e8c0724ed3d1ac1c42df76d45a79777cf4af3db6e399403e"
+   }
+  }
+ },
+ "subgroup_table": {
+  "path": "experiments/experiment7/runs/subgroups/assignment.csv",
+  "sha256": "164002ef1b672f63e96dc4b706d334c85b0125ff836fec6d276965d3a7aefabd"
+ },
+ "robustness_manifests": {
+  "rtest.realised.csv": "9abc3a8142b673103a8c625868c68aa647378c49cef9c4507a5a3319be8424e7",
+  "rext.realised.csv": "4a4877e9b24d169e1c86925fd772ddca8fe008b0e6130096796a88940a6de1c7",
+  "studies.csv": "3dc81de91677216b9ea43899dab91d83af35048f5dade84b73a941cbddcee34a"
+ },
+ "mimic_test_access_plan": [
+  {
+   "n": 1,
+   "id": "T1",
+   "what": "subgroup evaluation S1 (existing Phase 7 outputs, all systems)"
+  },
+  {
+   "n": 2,
+   "id": "T2",
+   "what": "subgroup evaluation S2 (existing Phase 7 outputs, all systems)"
+  },
+  {
+   "n": 3,
+   "id": "T3",
+   "what": "subgroup evaluation S3 (existing Phase 7 outputs, all systems)"
+  },
+  {
+   "n": 4,
+   "id": "T4",
+   "what": "subgroup evaluation S4 (existing Phase 7 outputs, all systems)"
+  },
+  {
+   "n": 5,
+   "id": "T5",
+   "what": "subgroup evaluation S5 (existing Phase 7 outputs, all systems)"
+  },
+  {
+   "n": 6,
+   "id": "T6",
+   "what": "subgroup evaluation S6 (existing Phase 7 outputs, all systems)"
+  },
+  {
+   "n": 7,
+   "id": "T7",
+   "what": "subgroup S7 sex (MIMIC-IV available, D2)"
+  },
+  {
+   "n": 8,
+   "id": "T8",
+   "what": "subgroup S8 age (MIMIC-IV available, D2)"
+  },
+  {
+   "n": 9,
+   "id": "T9",
+   "what": "robustness: corrupted audit_test images, RAD-DINO + EVA caches"
+  },
+  {
+   "n": 10,
+   "id": "T10",
+   "what": "robustness: C2 (end-to-end labels; K-ENS3 member)"
+  },
+  {
+   "n": 11,
+   "id": "T11",
+   "what": "robustness: C1"
+  },
+  {
+   "n": 12,
+   "id": "T12",
+   "what": "robustness: K-RAD"
+  },
+  {
+   "n": 13,
+   "id": "T13",
+   "what": "robustness: C4-lab (G1 end-to-end labels)"
+  },
+  {
+   "n": 14,
+   "id": "T14",
+   "what": "robustness: G-ENC generation, 18 conditions"
+  },
+  {
+   "n": 15,
+   "id": "T15",
+   "what": "robustness: G1 generation, 18 conditions"
+  },
+  {
+   "n": 16,
+   "id": "T16",
+   "what": "robustness: LLaVA-Rad reduced set (R-ext; needs the VRAM go-ahead, D-E7-5)"
+  },
+  {
+   "n": 17,
+   "id": "T17",
+   "what": "robustness evaluation, one invocation (families R, R-ext)"
+  }
+ ],
+ "mimic_test_accesses_planned": 17,
+ "external_access_plan": [
+  {
+   "dataset": "iu",
+   "n": 1,
+   "analysis": "feature_cache",
+   "what": "RAD-DINO + EVA/Q-Former caches"
+  },
+  {
+   "dataset": "iu",
+   "n": 2,
+   "analysis": "inference",
+   "what": "C1"
+  },
+  {
+   "dataset": "iu",
+   "n": 3,
+   "analysis": "inference",
+   "what": "C2 (+C2-lab)"
+  },
+  {
+   "dataset": "iu",
+   "n": 4,
+   "analysis": "inference",
+   "what": "K-RAD (+K-ENS3)"
+  },
+  {
+   "dataset": "iu",
+   "n": 5,
+   "analysis": "inference",
+   "what": "C4-lab"
+  },
+  {
+   "dataset": "iu",
+   "n": 6,
+   "analysis": "generation",
+   "what": "G-ENC"
+  },
+  {
+   "dataset": "iu",
+   "n": 7,
+   "analysis": "generation",
+   "what": "G1"
+  },
+  {
+   "dataset": "iu",
+   "n": 8,
+   "analysis": "generation",
+   "what": "LLaVA-Rad"
+  },
+  {
+   "dataset": "iu",
+   "n": 9,
+   "analysis": "generation",
+   "what": "L*"
+  },
+  {
+   "dataset": "iu",
+   "n": 10,
+   "analysis": "evaluation",
+   "what": "all systems, one invocation"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 1,
+   "analysis": "feature_cache",
+   "what": "RAD-DINO + EVA/Q-Former caches"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 2,
+   "analysis": "inference",
+   "what": "C1"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 3,
+   "analysis": "inference",
+   "what": "C2 (+C2-lab)"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 4,
+   "analysis": "inference",
+   "what": "K-RAD (+K-ENS3)"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 5,
+   "analysis": "inference",
+   "what": "C4-lab"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 6,
+   "analysis": "generation",
+   "what": "G-ENC"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 7,
+   "analysis": "generation",
+   "what": "G1"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 8,
+   "analysis": "generation",
+   "what": "LLaVA-Rad"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 9,
+   "analysis": "generation",
+   "what": "L*"
+  },
+  {
+   "dataset": "chexpert_valid",
+   "n": 10,
+   "analysis": "evaluation",
+   "what": "all systems, one invocation"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 1,
+   "analysis": "feature_cache",
+   "what": "RAD-DINO + EVA/Q-Former caches"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 2,
+   "analysis": "inference",
+   "what": "C1"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 3,
+   "analysis": "inference",
+   "what": "C2 (+C2-lab)"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 4,
+   "analysis": "inference",
+   "what": "K-RAD (+K-ENS3)"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 5,
+   "analysis": "inference",
+   "what": "C4-lab"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 6,
+   "analysis": "generation",
+   "what": "G-ENC"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 7,
+   "analysis": "generation",
+   "what": "G1"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 8,
+   "analysis": "generation",
+   "what": "LLaVA-Rad"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 9,
+   "analysis": "generation",
+   "what": "L*"
+  },
+  {
+   "dataset": "vindr_test",
+   "n": 10,
+   "analysis": "evaluation",
+   "what": "all systems, one invocation"
+  }
+ ],
+ "holm_families": {
+  "S": "interactions S1-S8 x {G-ENC micro-F1-14, K-ENS3 macro-AUROC-9} (S4: G-ENC only) = 15 tests",
+  "S-gap": "G-ENC - LLaVA-Rad micro-F1-14 interactions S1-S8 = 8 tests",
+  "P-E7 (primary)": "G-ENC - G1 CheXbert micro-F1-14 on IU X-ray, alpha 0.05",
+  "X-rep": "G-ENC - LLaVA-Rad and G-ENC - G1 label F1 on VinDr test (2 tests); IU LLaVA-Rad and all CheXpert-valid G-ENC rows descriptive (A-E7-3, A-E7-9)",
+  "X-cls": "K-ENS3 - C2 macro-AUROC-7 on VinDr test (1 test; CheXpert valid descriptive)",
+  "X-sec": "RadGraph F1 on IU, G-ENC - G1 (1 test)",
+  "R": "R1-R6 at level 3, delta-from-clean G-ENC vs G1 (6 tests)",
+  "R-ext": "R1, R2, R4 x levels 2, 3, G-ENC vs LLaVA-Rad on the reduced subset (6 tests)"
+ },
+ "gpu_ceiling_hours": 50,
+ "code": {
+  "xraybench/exp7_corruptions.py": "00eb4a2868b041a3c9cb35b2d2a140431d4c214cad698ce3f5ba27d5d8021b7e",
+  "xraybench/exp7_external.py": "4262350335e6fd731ed21808006a680c8ae315c5c1a76961f11676c3e79bf4a3",
+  "scripts/exp7_build.py": "3b39a441d1f60b9a7b02c8ef91df8d9dc87b38592d8cfc24eee6178a0338e11e",
+  "scripts/exp7_worker.py": "0f5ee1e457bb62db624b7fa4f4548e48de29a52727c697875efed11e0a079a10",
+  "scripts/exp7_pipeline.sh": "2238b612723cc4b1b505832a308414dec86be530a148d71798595e21239f59e8",
+  "scripts/exp7_mdd.py": "7c83e85d14ced7fa448a7ff36a6a1eeb9567fe7eb86c8e38c4bee8fd08b61b8e",
+  "scripts/exp7_val_metrics.py": "aef1ca2df9ccd4675651a8bfaba8581a88b96df4ee9468c657438741606ff13e",
+  "scripts/exp3_worker.py": "2c3da244149134fbdc5fb16fe53cceab0e8361bf2a1e76af5620d0d8d70af930",
+  "scripts/exp3_arm_e_worker.py": "4583be93a29eb9ce63d712296e06cda17886c4ca34dc25a04cad6bf49433b3a1",
+  "scripts/exp3_arm_e_generate.py": "38fa731ba35b01f14498b60a7143125a461f381beb8305870b628a1f9319121f",
+  "scripts/generate_reports.py": "da5c6e9f14181170b9732158e97b06639c0a71848119132eb0d8fd199b56da80",
+  "xraybench/evaluate.py": "a9cbbcc498ea0e451885eb7b4a86d72c93e3d50274dc6dc4874d16bf188f9179"
+ }
+}

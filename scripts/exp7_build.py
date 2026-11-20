@@ -695,6 +695,51 @@ def cmd_rval_manifest(args) -> int:
     return 0
 
 
+AUDIT_TEST = REPO / "experiments" / "experiment3" / "audit_sets" / "audit_test.csv"
+RTEST_DIR = RUNS / "robustness" / "test"
+
+
+def cmd_rtest_manifest(args) -> int:
+    """Frozen robustness test conditions (DESIGN.md 5): audit_test x R1-R6 x the 3 frozen levels = 18 conditions,
+    and the LLaVA-Rad reduced subset (R1, R2, R4 x levels 2, 3 on whole patients chosen by SHA-256 order of the
+    subject id until >= 300 studies). Reads only the audit_test id list (no image, label or model output)."""
+    lv = json.loads((OUT / "robustness_levels.json").read_text())["test_levels"]
+    a = pd.read_csv(AUDIT_TEST, dtype=str)
+    rows = []
+    for fam, levels in lv.items():
+        for L in levels:
+            for sid, sub in zip(a["study_id"], a["subject_id"]):
+                rows.append({"key": f"corrupt|{fam}|L{L['level']}|{sid}", "kind": "corrupt", "study_id": sid,
+                             "subject_id": sub, "ok": "1",
+                             "params_json": json.dumps({"family": fam, "param": float(L["param"]), "level": f"L{L['level']}",
+                                                        "val_level": f"L{L['level']}"})})
+    df = pd.DataFrame(rows)
+    RTEST_DIR.mkdir(parents=True, exist_ok=True)
+    df.to_csv(RTEST_DIR / "rtest.realised.csv", index=False)
+    a[["study_id"]].to_csv(RTEST_DIR / "studies.csv", index=False)
+    order = sorted(a["subject_id"].unique(), key=lambda s: hashlib.sha256(f"exp7-rext|{s}".encode()).hexdigest())
+    chosen, n = [], 0
+    per = a["subject_id"].value_counts()
+    for s in order:
+        if n >= 300:
+            break
+        chosen.append(s)
+        n += int(per[s])
+    sub = a[a["subject_id"].isin(chosen)]
+    ext = df[df["study_id"].isin(set(sub["study_id"])) & df["params_json"].map(
+        lambda p: json.loads(p)["family"] in ("R1", "R2", "R4") and json.loads(p)["level"] in ("L2", "L3"))]
+    ext.to_csv(RTEST_DIR / "rext.realised.csv", index=False)
+    write_json(OUT / "rtest_manifest.json", {
+        "audit_test": {"sha256": sha256_file(AUDIT_TEST), "studies": int(len(a)), "patients": int(a["subject_id"].nunique())},
+        "conditions": 18, "rows": int(len(df)), "sha256": sha256_file(RTEST_DIR / "rtest.realised.csv"),
+        "rext": {"rule": "whole patients by sha256('exp7-rext|'+subject_id) order until >= 300 studies; R1,R2,R4 x L2,L3",
+                 "patients": len(chosen), "studies": int(len(sub)), "rows": int(len(ext)),
+                 "sha256": sha256_file(RTEST_DIR / "rext.realised.csv")},
+        "paths": "experiments/experiment7/runs/robustness/test/ (git-ignored)"})
+    print(json.dumps({"rows": len(df), "rext_studies": int(len(sub)), "rext_rows": int(len(ext))}))
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -712,6 +757,7 @@ def main(argv=None) -> int:
     sub.add_parser("chexpert-build")
     sub.add_parser("chexpert-labels")
     sub.add_parser("chexpert-valid-build")
+    sub.add_parser("rtest-manifest")
     v = sub.add_parser("vindr-build")
     v.add_argument("--workers", type=int, default=8)
     args = p.parse_args(argv)
@@ -720,7 +766,8 @@ def main(argv=None) -> int:
             "vindr-labels": cmd_vindr_labels, "vindr-build": cmd_vindr_build,
             "chexpert-build": cmd_chexpert_build,
             "chexpert-labels": cmd_chexpert_labels,
-            "chexpert-valid-build": cmd_chexpert_valid_build}[args.cmd](args)
+            "chexpert-valid-build": cmd_chexpert_valid_build,
+            "rtest-manifest": cmd_rtest_manifest}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,18 @@
+{
+ "audit_test": {
+  "sha256": "970bf57f052e90f720741b76301c9cc55feb65aa3d51594e26529bbb518a19d7",
+  "studies": 1000,
+  "patients": 288
+ },
+ "conditions": 18,
+ "rows": 18000,
+ "sha256": "9abc3a8142b673103a8c625868c68aa647378c49cef9c4507a5a3319be8424e7",
+ "rext": {
+  "rule": "whole patients by sha256('exp7-rext|'+subject_id) order until >= 300 studies; R1,R2,R4 x L2,L3",
+  "patients": 81,
+  "studies": 304,
+  "rows": 1824,
+  "sha256": "4a4877e9b24d169e1c86925fd772ddca8fe008b0e6130096796a88940a6de1c7"
+ },
+ "paths": "experiments/experiment7/runs/robustness/test/ (git-ignored)"
+}
