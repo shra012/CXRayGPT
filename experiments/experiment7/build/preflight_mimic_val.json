@@ -1,0 +1,112 @@
+{
+ "what": "external-pipeline preflight on 16 MIMIC val studies (kind=file rows = stored JPEG read as an external file; no orig rows)",
+ "generations": {
+  "G-ENC": {
+   "rows": 16,
+   "empty_output_rate": 0.0,
+   "mean_new_tokens": 62.5625,
+   "seconds_per_row": 53.835552,
+   "peak_vram": {
+    "allocated_mib": 5972.201172,
+    "reserved_mib": 6880.0
+   },
+   "stored_val_rows_compared": 16,
+   "exact_text_match_rate_vs_stored_val": 0.75
+  },
+  "G1": {
+   "rows": 16,
+   "empty_output_rate": 0.0,
+   "mean_new_tokens": 68.4375,
+   "seconds_per_row": 73.312017,
+   "peak_vram": {
+    "allocated_mib": 5372.174316,
+    "reserved_mib": 5934.0
+   },
+   "stored_val_rows_compared": 16,
+   "exact_text_match_rate_vs_stored_val": 0.875
+  },
+  "LLaVA-Rad": {
+   "rows": 16,
+   "empty_output_rate": 0.0,
+   "mean_new_tokens": 85.375,
+   "seconds_per_row": 9.809792,
+   "peak_vram": 13920.599121
+  },
+  "Lstar": {
+   "rows": 16,
+   "empty_output_rate": 0.0,
+   "mean_new_tokens": 72.5,
+   "seconds_per_row": 5.935312,
+   "peak_vram": {
+    "allocated_mib": 4902.024902,
+    "reserved_mib": 5418.0
+   },
+   "stored_val_rows_compared": 16,
+   "exact_text_match_rate_vs_stored_val": 0.75
+  }
+ },
+ "classifiers": {
+  "C1_seed20261015": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 0.000471,
+   "mean_abs_prob_diff": 4.5e-05
+  },
+  "C1_seed20261016": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 0.000336,
+   "mean_abs_prob_diff": 4.7e-05
+  },
+  "C1_seed20261017": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 0.000433,
+   "mean_abs_prob_diff": 4.5e-05
+  },
+  "C2_seed20261015": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 0.001581,
+   "mean_abs_prob_diff": 0.000274,
+   "c2lab_label_agreement": 0.991071
+  },
+  "C2_seed20261016": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 0.001528,
+   "mean_abs_prob_diff": 0.000232
+  },
+  "C2_seed20261017": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 0.001517,
+   "mean_abs_prob_diff": 0.000274
+  },
+  "C4-lab_seed20261015": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 0.002876,
+   "mean_abs_prob_diff": 0.000285,
+   "c4lab_label_agreement": 1.0
+  },
+  "K-RAD_seed20261015": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 1e-06,
+   "mean_abs_prob_diff": 0.0
+  },
+  "K-RAD_seed20261016": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 1e-06,
+   "mean_abs_prob_diff": 0.0
+  },
+  "K-RAD_seed20261017": {
+   "rows": 16,
+   "max_abs_prob_diff_vs_stored_val": 1e-06,
+   "mean_abs_prob_diff": 0.0
+  }
+ },
+ "cache_eva": {
+  "rows": 16,
+  "complete": true,
+  "bit_identity_check": null
+ },
+ "cache_raddino": {
+  "rows": 16,
+  "complete": true,
+  "bit_identity_check": 8
+ }
+}

@@ -107,3 +107,22 @@ The pre-push hook rejected an 8-digit integer (a 12-gram count) in `build/contam
 committed Exp 7 aggregates are now written through `exp7_external.safe_aggregate` (integers >= 10,000,000 as
 comma-formatted strings, floats rounded to 6 decimals). Existing build JSONs were rewritten in place; values
 unchanged up to rounding.
+
+## D-E7-4 (2026-11-20, val): val chain stalled about 22 h (infra only)
+
+`runs/chain_val.sh` waited for the MIMIC-val preflight with `while pgrep -f "exp7_pipeline.sh .../preflight/mimic_val"`.
+That pattern also matched a stale watcher shell whose own command line contained it, so the wait never
+ended although the preflight had finished ("pipeline done"). With the user's approval the coordinator killed
+the watcher at about 18:45 UTC; the chain then continued (IU format check, R-val). No output changed; no
+effect on results. Future waits use PID files or a self-excluding pattern (`pgrep -f '[e]xp7_pipeline...'`).
+
+## D-E7-5 (2026-11-20, val preflight): results and LLaVA-Rad VRAM
+
+External-pipeline preflight on 16 MIMIC val studies (stored JPEGs read as external files; `build/preflight_mimic_val.json`):
+every system produced 16 non-empty outputs; classifier probabilities match the stored val predictions (max |dp|
+C1 0.0005, C2 0.0016, C4-lab 0.0029, K-RAD 6e-7; C2-lab labels 99.1%, C4-lab labels 100%); RAD-DINO array path
+bit-identical on 8/8. Exact text match with the stored val generations: G-ENC 75%, G1 88%, L* 75% (batch
+composition changes bf16 numerics, as the Exp 3 C0r noise floor showed); not a pipeline error. LLaVA-Rad peaked at
+13,921 MiB allocated, above the 12,288 MiB agent cap but below the 14,848 MiB stop rule its Exp 2 / Exp 8 runs used
+(14.3 GB measured); it cannot run under 12,288 at fp16 batch 1. External LLaVA-Rad runs need the user's go-ahead
+for this cap (or are dropped first under the D9 reductions).
