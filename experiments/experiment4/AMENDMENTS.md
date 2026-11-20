@@ -114,3 +114,49 @@ GREEN plan the remaining 12.6 GPU-h are exceeded. Pre-committed, before the conf
 **R3 applies (GREEN on G-FUSE only, ≈ 3.4 GPU-h)**, giving confirm ≈ 10.5 and test ≈ 2.1, total
 ≈ 20 GPU-h. R1 (drop blur) and R2 (T-own for G1 seed 20261015 only) apply in that order if the
 confirm run's measured progress projects beyond the ceiling. Any further shortfall goes to the user.
+
+## A-E4-4 (2026-11-20, user decision): border-robust secondary analysis
+
+Decided by the user after `POOL_DEV_FINDINGS.md` §4 and written before any pool-confirm or test-part
+access. Defined and computed on pool-dev only. **The frozen primary endpoint (ΔPG of G-FUSE T-phrase
+vs the category prior, MDD 0.053), every family of design §9.2 and the gate are unchanged.**
+
+* **Rule.** For every map of every model *and* for the category prior, the work-frame cells in the
+  outer 10 % band of the image (rows < 0.1 H or ≥ 0.9 H, columns < 0.1 W or ≥ 0.9 W, rounded) are set
+  to 0 before every metric; GT boxes, units, thresholds *t* (the frozen dev values), the frozen dev
+  prior and the bootstrap are unchanged. No unit of the pool-dev set has its GT boxes wholly inside the
+  band (0 / 206 phrase units, 0 / 200 category units).
+* **Family B (secondary, own Holm family, α = 0.05):** ΔPG vs the border-masked prior for G-FUSE
+  (T-phrase), G1 (T-phrase, 3 seeds), G1-cls, C4-lab and K-ENS2 on pool-confirm; same credit rule
+  (CI excludes 0, all seeds share the sign). Recall@IoU, mIoU, CNR, energy and per-category values
+  are reported descriptively for every model under the same rule. Test part: descriptive only.
+* **Dev values (descriptive):** ΔPG G-FUSE −0.238 [−0.322, −0.160]; G1 −0.293 [−0.382, −0.214];
+  G1-cls −0.118 [−0.214, −0.026]; C4-lab −0.133 [−0.228, −0.042]; K-ENS2 +0.115 [0.039, 0.190].
+  MDD on pool-confirm (dev SE scaled to 604 subjects): 0.057, 0.058, 0.066, 0.067, 0.053
+  (`results/experiment4/mdd_addendum.json`, keys `B:`).
+* It answers only whether the EVA border-token artefact (high-norm background tokens) drives the low
+  pointing of EVA-based maps; it cannot rescue a failed primary.
+
+## A-E4-5 (2026-11-20, user decision): D-E4-2 resolved
+
+1. **Exploratory attribution methods dropped.** Grad-CAM++, occlusion sensitivity (§3.1) and the
+   Chefer et al. attention explainability (§3.2) are removed from Experiment 4. They were exploratory
+   and fed no endpoint, family or gate criterion. Limitation: maps are gradient-based only.
+2. **Test-part RAD-DINO systems built** (`exp4_worker.py gen --model G-ENC`, `krad`), rehearsed on the
+   val `valsyn` part only (no pool access for RAD-DINO systems, design §1.1):
+   * G-ENC: frozen Exp 2b checkpoint (`TEST_FREEZE.json`, sha-checked), C2-lab injected labels as
+     G-FUSE, live RAD-DINO (own BitImageProcessor: shortest edge 518, centre crop 518; fp16), gradient ×
+     activation at the 37 × 37 last-layer patch tokens (before the 145-token pooling), mapped by the
+     exact `resize_crop` inverse; units whose GT has no overlap with the crop are excluded for that
+     model and counted (§9.4). C0 test reports are generated inside the G-ENC access (not re-read from
+     Exp 2b) so that every model uses the same pipeline; no extra access.
+   * K-RAD × 3 (frozen heads, sha-checked): gradient × activation of the category logit at the same
+     RAD-DINO tokens. K-ENS3 map = ReLU of the sum of its members' signed maps on the work frame
+     (C2 / C1 pre-ReLU Grad-CAM, K-RAD signed gradient × activation); probabilities = seed-matched
+     logit mean as in Exp 2b. OP regions from these maps. The planned 2 accesses are logged as
+     `RAD-DINO` and `K-RAD`; the C2_s / C1_s probabilities on the K-ENS3 OP images are computed
+     inside the K-RAD access (their other conditions come from the planned C2 / C1 accesses).
+   * Thresholds (no dev data exist for these models): G-ENC uses G-FUSE's frozen *t*, K-RAD and K-ENS3
+     use K-ENS2's frozen *t*; the frozen dev prior applies.
+3. GREEN is not run on the test part (design D8 covers pool C0 reports; budget, A-E4-3). Planned
+   test-part accesses stay 21 (18 of §12.1 + G-ENC 1 + RAD-DINO / K-RAD 2).

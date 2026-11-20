@@ -541,6 +541,133 @@ def cmd_qcls(args) -> int:
     return 0
 
 
+# ====================================================================== RAD-DINO classifiers (test part): K-RAD, K-ENS3
+def krad_load(seed: int, device: str):
+    import torch
+
+    import exp2b_classifier_arm as CA
+
+    run = E2B / "runs" / "classifier" / f"K-RAD_seed{seed}"
+    rec = json.loads((run / "run_record.json").read_text())
+    want = json.loads((E2B / "TEST_FREEZE.json").read_text())["krad_heads"][str(seed)]["sha256"]
+    sha = d4.sha256_file(run / "head.pt")
+    if sha != want:
+        raise SystemExit(f"K-RAD seed {seed} head differs from the Exp 2b test freeze")
+    payload = torch.load(run / "head.pt", map_location="cpu", weights_only=True)
+    net = CA.TokenMeanClassifier(CA.HEAD_ARMS["K-RAD"], seed=seed, hidden=int(rec["recipe"]["hidden"]),
+                                 dropout=float(rec["recipe"]["dropout"]))
+    net.load_state_dict(payload["state"])
+    net.to(device).eval()
+    for q in net.parameters():
+        q.requires_grad_(False)
+    return net, {"run": str(run.relative_to(REPO)), "head_sha256": sha}
+
+
+def cmd_krad(args) -> int:
+    """K-RAD x 3 (RAD-DINO tokens) and the K-ENS3 ensemble (C2_s, C1_s, K-RAD_s) on the test part (design
+    1.1 / 12.2: RAD-DINO systems are excluded from the pool). Two logged accesses: RAD-DINO, K-RAD; the
+    C2 / C1 re-runs on K-ENS3 own-region (OP) images happen inside the K-RAD access (A-E4-5)."""
+    import torch
+
+    from xraybench.data import decode_grayscale
+
+    precheck_access(args)
+    if args.part in d4.STAGES:
+        raise SystemExit("RAD-DINO systems are excluded from the pool (design 1.1)")
+    set_vram_cap(args.device)
+    m = load_units(args.part)
+    regions = Regions(part_dir(args.part) / "regions.csv")
+    t0 = time.time()
+    aids = {"RAD-DINO": access(args, m, analysis="feature_inference", model_id="RAD-DINO", seeds=[],
+                               inputs_sha256=regions.sha256),
+            "K-RAD": access(args, m, analysis="inference", model_id="K-RAD", seeds=list(d4.SEEDS),
+                            inputs_sha256=regions.sha256)}
+    rad = RadDinoPath(args.device)
+    heads, info = {}, {}
+    cnns = {}
+    for sd in d4.SEEDS:
+        heads[sd], info[f"K-RAD_s{sd}"] = krad_load(sd, args.device)
+        cnns[sd] = {n: _cnn_load(n, sd, args.device)[0] for n in ("C2", "C1")}
+    img = m["images"].set_index("dicom_id")
+    rows, maps = [], {}
+
+    def kprobs(net, grays):
+        with torch.no_grad():
+            return torch.sigmoid(net({"raddino": rad.tokens(rad.hidden(grays))}).float()).cpu().numpy()
+
+    def add(model, sd, key, kind, uid, cond, p):
+        rows.append({"model": model, "seed": sd, "key": key, "unit_kind": kind, "unit_id": uid, "cond": cond,
+                     **{c: float(v) for c, v in zip(PROB_COLUMNS, p)}})
+
+    for dicom, r in img.iterrows():
+        gray, cgray = pt.load_stored_gray(image_path(r)), decode_grayscale(image_path(r))
+        wh = (gray.shape[1], gray.shape[0])
+        work_hw = sal.work_shape(wh)
+        hid0 = rad.hidden([gray])
+        cu = m["category_units"][m["category_units"]["dicom_id"] == dicom]
+        cats = [CAT_IDX[c] for c in cu["category"]]
+        for sd in d4.SEEDS:
+            net = heads[sd]
+            with torch.no_grad():
+                add("K-RAD", sd, f"orig|{dicom}", "image", dicom, "orig",
+                    torch.sigmoid(net({"raddino": rad.tokens(hid0)}).float()).cpu().numpy()[0])
+            h = hid0.detach().requires_grad_(True)
+            logits = net({"raddino": rad.e2b.pool_cls_grid(h)})
+            kmaps = {}
+            for j, c in enumerate(cats):
+                g, = torch.autograd.grad(logits[0, c], h, retain_graph=j < len(cats) - 1)
+                kmaps[c] = rad_map(h, g, signed=True)
+            cams = {n: cnn_gradcam(n, cnns[sd][n], cgray, cats, args.device) for n in ("C2", "C1")}
+            for u in cu.itertuples(index=False):
+                c = CAT_IDX[u.category]
+                maps[f"{u.unit_id}|KRADraw|{sd}"] = kmaps[c]
+                reg = regions.get("category", u.unit_id)
+                n_or = or_cells(reg, gray.shape, work_hw)
+                wk = sal.grid_to_work(kmaps[c], "resize_crop", wh, work_hw)[0]
+                w2 = sal.grid_to_work(cams["C2"][c], "letterbox", wh, work_hw)[0]
+                w1 = sal.grid_to_work(cams["C1"][c], "letterbox", wh, work_hw)[0]
+                op_k = op_stored_mask(sal.relu(wk), n_or, gray.shape)
+                op_e = op_stored_mask(sal.relu((wk + w2 + w1) / 3.0), n_or, gray.shape)
+                conds = {"OR": masked(gray, reg, "OR"), "OI": masked(gray, reg, "OI"),
+                         "OP:K-RAD": masked(gray, reg, "OP", op_k), "OP:K-ENS3": masked(gray, reg, "OP", op_e)}
+                if sd == BLUR_SEED:
+                    conds.update({"ORb": masked(gray, reg, "ORb"), "OIb": masked(gray, reg, "OIb")})
+                keys = [k for k, v in conds.items() if v is not None]
+                for k, p in zip(keys, kprobs(heads[sd], [conds[k] for k in keys])):
+                    add("K-RAD", sd, f"{k}|{u.unit_id}", "category", u.unit_id, k, p)
+                ce = masked(cgray, reg, "OP", op_e)
+                for n in ("C2", "C1"):
+                    add(n, sd, f"OP:K-ENS3|{u.unit_id}", "category", u.unit_id, "OP:K-ENS3",
+                        cnn_probs(n, cnns[sd][n], [ce], args.device)[0])
+    rand = {}
+    if args.randomization:
+        net = heads[SEED]
+        torch.manual_seed(SEED)
+        for mod in list(net.projectors.values()) + [net.classifier]:
+            for sub in mod.modules():
+                if hasattr(sub, "reset_parameters"):
+                    sub.reset_parameters()
+        rhos = []
+        for u in m["category_units"].head(RANDOMIZATION_N).itertuples(index=False):
+            gray = pt.load_stored_gray(image_path(img.loc[u.dicom_id]))
+            h = rad.hidden([gray]).detach().requires_grad_(True)
+            g, = torch.autograd.grad(net({"raddino": rad.e2b.pool_cls_grid(h)})[0, CAT_IDX[u.category]], h)
+            rhos.append(sal.spearman(rad_map(h, g), sal.relu(maps[f"{u.unit_id}|KRADraw|{SEED}"])))
+        rand = {"K-RAD": {"n": len(rhos), "median_rho": float(np.nanmedian(rhos))},
+                "randomized": "K-RAD projector + head (seed 20261015)"}
+    out_dir = part_dir(args.part) / "krad"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    df = pd.DataFrame(rows)
+    df.to_csv(out_dir / "probs_krad.csv", index=False, float_format="%.7g")
+    np.savez_compressed(out_dir / "maps_krad.npz", **maps)
+    rec = {"part": args.part, "access_ids": aids, "models": info, "rows": len(df), "randomization": rand,
+           "probs_sha256": d4.sha256_file(out_dir / "probs_krad.csv"), "peak_vram_mib": peak_mib(),
+           "runtime_s": round(time.time() - t0, 1)}
+    write_json(out_dir / "record_krad.json", rec)
+    print(json.dumps({k: rec[k] for k in ("rows", "randomization", "peak_vram_mib", "runtime_s")}))
+    return 0
+
+
 # ====================================================================== generators
 SENT_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
@@ -577,15 +704,64 @@ def load_generator(model_id: str, seed: int, device: str):
         model, variant, s, info, rec = G2R.load_trained(a)
         info["c2comp"] = rec.get("c2comp")
         return model, variant, info
+    if model_id == "G-ENC":
+        import exp2b_generate_reports as G2R
+        from xraybench import visual_backbone as vb
+
+        fz = json.loads((E2B / "TEST_FREEZE.json").read_text())["systems"]["G-ENC"]
+        a = SimpleNamespace(run_dir=REPO / fz["run_dir"], checkpoint=fz["checkpoint"], smoke=False,
+                            llm_path=vb.VICUNA_RADIOLOGY_PATH, no_4bit=False, precision="bf16", device=device,
+                            nonquant_dtype="bf16")
+        model, variant, s, info, rec = G2R.load_trained(a)
+        if info["checkpoint_sha256"] != fz["sha256"]:
+            raise SystemExit("G-ENC checkpoint differs from the Exp 2b test freeze")
+        return model, variant, info
     raise SystemExit(f"unknown generator {model_id}")
+
+
+class RadDinoPath:
+    """Live RAD-DINO (fp16 autocast, frozen): stored grey -> PIL RGB -> its own BitImageProcessor (shortest
+    edge 518, bicubic, centre crop 518) -> last hidden state (1 + 37 x 37 tokens); pooled to the 145-token
+    G-ENC / K-RAD input with ``encoders_2b.pool_cls_grid`` (cached as fp16 in Exp 2b, so rounded the same way)."""
+
+    def __init__(self, device: str):
+        from transformers import AutoImageProcessor
+
+        from xraybench import encoders_2b as e2b
+
+        self.e2b = e2b
+        self.enc = e2b.RadDinoEncoder.build(precision="fp16", device=device)
+        self.proc = AutoImageProcessor.from_pretrained(str(e2b.RADDINO_DIR), local_files_only=True)
+        self.device = device
+
+    def hidden(self, grays):
+        import torch
+        from PIL import Image
+
+        x = torch.stack([self.proc(images=Image.fromarray(g, mode="L").convert("RGB"), return_tensors="pt")
+                         ["pixel_values"][0] for g in grays]).to(self.device)
+        return self.enc.hidden(x).float()
+
+    def tokens(self, hidden):
+        import torch
+
+        return self.e2b.pool_cls_grid(hidden).to(torch.float16).float()
+
+
+def rad_map(hidden_req, grad, signed: bool = False) -> np.ndarray:
+    """37 x 37 gradient x activation of the RAD-DINO patch tokens (CLS dropped); ``signed`` keeps the sign
+    (K-ENS3 combines signed member maps before the ReLU)."""
+    a, g = sal._np(hidden_req[0, 1:]), sal._np(grad[0, 1:])
+    r = (a * g).sum(axis=1).reshape(37, 37).astype(np.float32)
+    return r if signed else sal.relu(r)
 
 
 class GenRunner:
     """Image features (EVA Q-Former tokens, optionally C2-comp stage-4 tokens), prompts, scores."""
 
-    def __init__(self, model, variant, model_id: str, device: str, eva: EvaPath, c2enc=None):
+    def __init__(self, model, variant, model_id: str, device: str, eva: Optional[EvaPath], c2enc=None, rad=None):
         self.model, self.variant, self.model_id, self.device = model, variant, model_id, device
-        self.eva, self.c2enc = eva, c2enc
+        self.eva, self.c2enc, self.rad = eva, c2enc, rad
         self.fuse = model_id == "G-FUSE"
         self.n_end = len(model.end_ids)
 
@@ -603,8 +779,15 @@ class GenRunner:
         """No-grad features, or (features, handles) with ``grad`` (batch 1)."""
         import torch
 
-        vit = self.eva.vit(pil_grays)
         handles = {}
+        if self.rad is not None:                 # G-ENC: RAD-DINO tokens only
+            hid = self.rad.hidden(pil_grays)
+            if grad:
+                hid = hid.detach().requires_grad_(True)
+                handles["rad"] = hid
+                return self.rad.e2b.pool_cls_grid(hid), handles
+            return self.rad.tokens(hid)
+        vit = self.eva.vit(pil_grays)
         if grad:
             vit = vit.detach().float().requires_grad_(True)
             handles["eva"] = vit
@@ -672,12 +855,15 @@ def cmd_gen(args) -> int:
                  inputs_sha256=d4.sha256_file(lab_path))
     model, variant, info = load_generator(mid, seed, args.device)
     prompts = gp.PromptBuilder(variant, "infer", labels=labels)
-    eva = EvaPath(args.device)
+    if mid == "G-ENC" and args.part in d4.STAGES:
+        raise SystemExit("G-ENC is excluded from the pool (RAD-DINO saw the pool subjects; design 1.1)")
+    eva = EvaPath(args.device) if mid != "G-ENC" else None
+    rad = RadDinoPath(args.device) if mid == "G-ENC" else None
     c2enc = None
     if mid == "G-FUSE":
         c2 = info["c2comp"]
         c2enc = e2b.ConvNeXtStage4Encoder.build(REPO / c2["path"], expected_sha256=c2["sha256"], device=args.device)
-    R = GenRunner(model, variant, mid, args.device, eva, c2enc)
+    R = GenRunner(model, variant, mid, args.device, eva, c2enc, rad)
     t_load = time.time() - t0
     img = m["images"].set_index("dicom_id")
     blur = seed == BLUR_SEED
@@ -746,7 +932,7 @@ def cmd_gen(args) -> int:
         ll = R.loglik([prompt], v, [target])[0]
         grads = torch.autograd.grad(ll, list(h.values()))
         g = dict(zip(h.keys(), grads))
-        out = {"eva": eva_map(h["eva"], g["eva"])}
+        out = {"rad": rad_map(h["rad"], g["rad"])} if "rad" in h else {"eva": eva_map(h["eva"], g["eva"])}
         if "cnn" in h:
             out["cnn"] = sal.grad_x_act_fmap(h["cnn"][0], g["cnn"][0])
         n_bw += 1
@@ -756,7 +942,10 @@ def cmd_gen(args) -> int:
     def work_map(parts, gray):
         wh = (gray.shape[1], gray.shape[0])
         hw = sal.work_shape(wh)
-        mp = sal.grid_to_work(parts["eva"], "squash", wh, hw)[0]
+        if "rad" in parts:
+            mp = sal.grid_to_work(parts["rad"], "resize_crop", wh, hw)[0]
+        else:
+            mp = sal.grid_to_work(parts["eva"], "squash", wh, hw)[0]
         if "cnn" in parts:
             mp = mp + sal.grid_to_work(parts["cnn"], "letterbox", wh, hw)[0]
         return mp, hw
@@ -858,12 +1047,12 @@ def cmd_gen(args) -> int:
     rand = {}
     if args.randomization:
         torch.manual_seed(SEED)
-        mods = list(model.projectors.values()) if mid == "G-FUSE" else [model.llama_proj]
+        mods = list(model.projectors.values()) if mid in ("G-FUSE", "G-ENC") else [model.llama_proj]
         for mod in mods:
             for sub in mod.modules():
                 if hasattr(sub, "reset_parameters"):
                     sub.reset_parameters()
-        rhos = {"eva": [], "cnn": [], "combined": []}
+        rhos = {"eva": [], "cnn": [], "rad": [], "combined": []}
         for u in pu.head(RANDOMIZATION_N).itertuples(index=False):
             gray, cgray = decode(u.dicom_id)
             _, parts = relevance(gray, cgray, prompts.build(f"orig|{u.dicom_id}"), phrase_of(u))
@@ -906,7 +1095,7 @@ def cmd_gen(args) -> int:
 
 
 # ====================================================================== scoring (access 6)
-GEN_TAGS = [f"G1_seed{s}" for s in d4.SEEDS] + [f"G-FUSE_seed{SEED}"]
+GEN_TAGS = [f"G1_seed{s}" for s in d4.SEEDS] + [f"G-FUSE_seed{SEED}", f"G-ENC_seed{SEED}"]
 GREEN_TAGS = [f"G-FUSE_seed{SEED}"]          # A-E4-3: reduction R3 (GREEN on G-FUSE only) pre-committed
 
 
@@ -934,8 +1123,8 @@ def cmd_radgraph(args) -> int:
     agg = {}
     for tag in GEN_TAGS:
         if not (part_dir(args.part) / "gen" / f"generations_{tag}.csv").exists():
-            if args.part == "valsyn":
-                continue           # valsyn runs a subset of the generators
+            if args.part == "valsyn" or (tag.startswith("G-ENC") and args.part != "test"):
+                continue           # valsyn runs a subset; G-ENC exists on the test part only
             raise SystemExit(f"missing generations of {tag}")
         ids, hyps, refs = _c0_pairs(args.part, tag, m)
         sc = RGS.score_pairs(hyps, refs, ann)
@@ -996,10 +1185,11 @@ def parse_args(argv=None):
     q.add_argument("--seed", type=int, required=True, choices=d4.SEEDS)
     g = sub.add_parser("gen")
     common(g)
-    g.add_argument("--model", required=True, choices=("G1", "G-FUSE"))
+    g.add_argument("--model", required=True, choices=("G1", "G-FUSE", "G-ENC"))
     g.add_argument("--seed", type=int, default=SEED, choices=d4.SEEDS)
     g.add_argument("--gen-batch", type=int, default=20)
     g.add_argument("--tf-batch", type=int, default=8)
+    common(sub.add_parser("krad"))
     common(sub.add_parser("radgraph"))
     common(sub.add_parser("green"))
     return p.parse_args(argv)
@@ -1013,7 +1203,7 @@ def main(argv=None) -> int:
         torch.set_num_threads(int(os.environ.get("XRB_TORCH_THREADS", "4")))
     except ImportError:
         pass
-    return {"realise": cmd_realise, "cnn": cmd_cnn, "qcls": cmd_qcls, "gen": cmd_gen, "radgraph": cmd_radgraph,
+    return {"realise": cmd_realise, "cnn": cmd_cnn, "qcls": cmd_qcls, "gen": cmd_gen, "krad": cmd_krad, "radgraph": cmd_radgraph,
             "green": cmd_green}[args.cmd](args)
 
 

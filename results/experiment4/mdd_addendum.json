@@ -1,0 +1,64 @@
+{
+ "experiment": "experiment4",
+ "amendment": "A-E4-4",
+ "source": "pool-dev, border-robust variant",
+ "method": "SE of the dev patient-cluster bootstrap (B = 2000) x sqrt(dev subjects / 604); MDD = (z0.975 + z0.80) x SE",
+ "contrasts": {
+  "B:dPG G-FUSE|T-phrase": {
+   "se_dev": 0.04099120954686237,
+   "se_target": 0.020495604773431184,
+   "mdd": 0.0574201833695304,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.23786407766990292
+  },
+  "B:dPG G1|T-phrase": {
+   "se_dev": 0.04169923961153267,
+   "se_target": 0.020849619805766335,
+   "mdd": 0.058411986651110345,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.29288025889967634
+  },
+  "B:dPG K-ENS2": {
+   "se_dev": 0.03787667983900676,
+   "se_target": 0.01893833991950338,
+   "mdd": 0.053057373174079416,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": 0.115
+  },
+  "B:dPG C2": {
+   "se_dev": 0.03790921354357284,
+   "se_target": 0.01895460677178642,
+   "mdd": 0.0531029461469808,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": 0.10833333333333332
+  },
+  "B:dPG C1": {
+   "se_dev": 0.037391367650758595,
+   "se_target": 0.018695683825379297,
+   "mdd": 0.052377551447696354,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.05500000000000002
+  },
+  "B:dPG G1-cls": {
+   "se_dev": 0.04724732425343384,
+   "se_target": 0.02362366212671692,
+   "mdd": 0.06618370261190529,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.11833333333333335
+  },
+  "B:dPG C4-lab": {
+   "se_dev": 0.04787753311298904,
+   "se_target": 0.02393876655649452,
+   "mdd": 0.06706649452453213,
+   "n_subjects_dev": 151,
+   "n_subjects_target": 604,
+   "dev_point": -0.13333333333333333
+  }
+ }
+}

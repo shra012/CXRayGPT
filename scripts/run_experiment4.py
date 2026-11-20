@@ -124,10 +124,12 @@ def cmd_valsyn_manifest(args) -> int:
 def jobs_for(part: str, args) -> List[Job]:
     pd_ = d4.RUNS / part
     acc = []
-    if part in d4.STAGES:
+    if part in d4.STAGES or part == "test":
         acc = ["--reason", args.reason or "<reason>"]
         if part == "confirm":
             acc.append("--confirm-run")
+        if part == "test":
+            acc.append("--test-run")
     rnd = ["--randomization"] if part in ("dev", "valsyn") else []
     W = [WORKER]
     jobs = [Job("realise", "cpu", "xrb-llm", W + ["realise", "--part", part] + acc, [pd_ / "regions.csv.json"],
@@ -148,6 +150,12 @@ def jobs_for(part: str, args) -> List[Job]:
         jobs.append(Job(f"g1_s{s}", "gpu", "xrb-llm", W + ["gen", "--part", part, "--model", "G1", "--seed", str(s)]
                         + gb + acc + (rnd if s == d4.SEED else []),
                         [pd_ / "gen" / f"record_G1_seed{s}.json"], f"G1 seed {s}"))
+    if part in ("test", "valsyn"):
+        jobs.append(Job("genc", "gpu", "xrb-llm", W + ["gen", "--part", part, "--model", "G-ENC"] + gb + acc
+                        + (rnd if part == "valsyn" else []),
+                        [pd_ / "gen" / f"record_G-ENC_seed{d4.SEED}.json"], "G-ENC (test part only; RAD-DINO)"))
+        jobs.append(Job("krad", "gpu", "xrb-llm", W + ["krad", "--part", part] + acc + (rnd if part == "valsyn" else []),
+                        [pd_ / "krad" / "record_krad.json"], "RAD-DINO + K-RAD x 3, K-ENS3 (two accesses)"))
     jobs.append(Job("radgraph", "gpu", "xrb-radgraph", W + ["radgraph", "--part", part] + acc,
                     [pd_ / "scoring" / "radgraph_record.json"], "RadGraph of C0 (scoring access)"))
     if not args.no_green:
@@ -166,7 +174,9 @@ def cmd_plan(args) -> int:
 
 def cmd_run(args) -> int:
     if args.part == "test":
-        raise SystemExit("the test part is run only after the freeze and a user decision (not from this queue)")
+        if not (args.test_run and args.reason and (d4.E4 / "ANALYSIS_FREEZE.json").exists()
+                and (d4.E4 / "FREEZE_ADDENDUM.json").exists()):
+            raise SystemExit("the test part needs --test-run --reason, the analysis freeze and its addendum")
     if args.part in d4.STAGES and not args.reason:
         raise SystemExit("pool parts need --reason")
     if args.part == "confirm" and not (args.confirm_run and (d4.E4 / "ANALYSIS_FREEZE.json").exists()):
@@ -361,6 +371,7 @@ def parse_args(argv=None):
         q.add_argument("--part", required=True, choices=("valsyn", "dev", "confirm", "test"))
         q.add_argument("--reason", default=None)
         q.add_argument("--confirm-run", action="store_true")
+        q.add_argument("--test-run", action="store_true")
         q.add_argument("--gen-batch", type=int, default=20)
         q.add_argument("--no-green", action="store_true")
         q.add_argument("--only", default=None, help="comma-separated job ids")
