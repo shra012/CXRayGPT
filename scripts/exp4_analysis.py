@@ -197,6 +197,8 @@ def apply_thresholds(df: pd.DataFrame, th) -> pd.DataFrame:
 def seed_mean(df: pd.DataFrame, models: List[str], col: str) -> pd.Series:
     """Per-unit mean over seeds (units present for every model)."""
     piv = df[df["model"].isin(models)].pivot_table(index="unit_id", columns="model", values=col)
+    if any(m_.endswith("|T-own") for m_ in models):     # asserted sets differ by seed: pooled, descriptive
+        return piv.mean(axis=1)
     return piv.dropna().mean(axis=1)
 
 
@@ -361,15 +363,13 @@ def analyze(part: str) -> dict:
             continue
         e = {}
         for c in ("RE", "FF", "FFgap", "RE_e2e", "RE_blur", "dOR", "dOI", "dOP"):
-            cols = [src[k][c] for k in keys if c in src[k]]
-            if not cols:
+            kc = [k for k in keys if c in src[k]]
+            if not kc or (len(kc) != len(keys) and c != "RE_blur"):      # blur: seed 20261015 only (A-E4-1)
                 continue
-            v = pd.concat(cols, axis=1).dropna().mean(axis=1) if len(cols) == len(keys) or c in ("RE_blur",) else None
-            if v is None:
-                continue
+            v = pd.concat([src[k][c] for k in kc], axis=1).dropna().mean(axis=1)
             e[c] = summarize(v, subj_of)
-            if len(keys) > 1:
-                e[c]["by_seed"] = {k: float(src[k][c].mean()) for k in keys}
+            if len(kc) > 1:
+                e[c]["by_seed"] = {k: float(src[k][c].mean()) for k in kc}
         if fam in ("G-FUSE",) and mask.get("G-FUSE_eva_share_mean") is not None:
             e["eva_path_share_mean"] = mask["G-FUSE_eva_share_mean"]
         masking[fam] = e

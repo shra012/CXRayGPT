@@ -152,7 +152,7 @@ def jobs_for(part: str, args) -> List[Job]:
                     [pd_ / "scoring" / "radgraph_record.json"], "RadGraph of C0 (scoring access)"))
     if not args.no_green:
         jobs.append(Job("green", "gpu", "xrb-llm", W + ["green", "--part", part] + acc,
-                        [pd_ / "scoring" / "green_record.json"], "GREEN of C0, G-FUSE + G1 s20261015 (same access)"))
+                        [pd_ / "scoring" / "green_record.json"], "GREEN of C0, G-FUSE (R3, A-E4-3; same access)"))
     return jobs
 
 

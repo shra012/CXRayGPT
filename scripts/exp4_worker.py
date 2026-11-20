@@ -907,7 +907,7 @@ def cmd_gen(args) -> int:
 
 # ====================================================================== scoring (access 6)
 GEN_TAGS = [f"G1_seed{s}" for s in d4.SEEDS] + [f"G-FUSE_seed{SEED}"]
-GREEN_TAGS = [f"G-FUSE_seed{SEED}", f"G1_seed{SEED}"]
+GREEN_TAGS = [f"G-FUSE_seed{SEED}"]          # A-E4-3: reduction R3 (GREEN on G-FUSE only) pre-committed
 
 
 def _c0_pairs(part: str, tag: str, m) -> Tuple[List[str], List[str], List[str]]:

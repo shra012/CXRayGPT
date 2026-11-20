@@ -10,3 +10,28 @@ phrases are attached to two MS-CXR categories on the same image. The manifest ke
 prior and the per-category results: **973** pool phrase units (dev 206, confirm 767). The test part is
 unchanged (189). Category units (945 / 188), images (883 / 164) and subjects (755 / 96) match §2.1.
 Found while building the manifest, before any image was opened.
+
+## D-E4-2 (2026-11-20): exploratory attribution methods and test-part model paths not yet implemented
+
+The exploratory methods of design §3.1 (Grad-CAM++, occlusion sensitivity) and §3.2 (Chefer et al.
+attention explainability) were not implemented before pool-dev; no gate input depends on them. The
+test-part-only systems (G-ENC, K-ENS3 / K-RAD; design §1.1, §12.2) have geometry support
+(`resize_crop` inverse, round trip passed) but no worker path yet. Both must be added and rehearsed
+on `valsyn` before the runs that need them, or dropped by a dated amendment; either is decided by the
+main session with the user before any single-use run.
+
+## D-E4-3 (2026-11-20): CPU analysis fixes after the pool-dev outputs existed
+
+Two bugs in `scripts/exp4_analysis.py` surfaced on `valsyn` / dev and were fixed without any new
+access: threshold families were not keyed by target (G1 T-phrase and T-own fell into one family and
+were skipped), and the blur aggregate failed because blur exists for seed 20261015 only (A-E4-1 item 6).
+T-own descriptive summaries now pool seeds (each seed asserts a different unit set). The worker outputs
+were not re-generated. Earlier, two infrastructure fixes were made on `valsyn` only: torch CPU threads
+capped at 4 (CPU contention with other agents made the image transform 60× slower) and the RadGraph
+job skips generators absent from `valsyn`.
+
+## D-E4-4 (2026-11-20): `valsyn` G-FUSE run repeated
+
+The first `valsyn` G-FUSE invocation (val only) ran before the teacher-forced batching change of
+A-E4-2; it was repeated with the final code (outputs of the first run kept locally under `gen_v0/`).
+No MS-CXR image is involved.

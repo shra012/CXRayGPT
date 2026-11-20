@@ -100,3 +100,17 @@ Forward and generation differ by more than 30 %, so §13 is revised:
   and which is rehearsed on `valsyn` (RadGraph runs in the same logged scoring access, so the dev
   access count stays 18). If the ceiling is still exceeded, the
   main session asks the user (no silent cuts).
+
+## A-E4-3 (2026-11-20): compute after pool-dev; reductions for the single-use runs
+
+GPU time used so far (lock-held worker time): `valsyn` checks ≈ 5.5 GPU-h (≈ 4.7 of it from two
+generator invocations slowed by machine contention, A-E4-2), pool-dev 1.9 GPU-h; total ≈ 7.4 of the
+20 GPU-h ceiling (D11). Measured on pool-dev: G1 / G-FUSE invocations 0.21–0.43 GPU-h each,
+classifiers 0.02–0.20 GPU-h each. GREEN on `valsyn` took 17.6 s per report (planning value 11 s).
+
+Projection (dev rates × 699 / 184 images): pool-confirm ≈ 7.1 GPU-h without GREEN; GREEN for two
+generators on 699 reports ≈ 6.8 GPU-h; test part ≈ 1.6 GPU-h plus G-ENC / K-RAD (≈ 0.5). With the full
+GREEN plan the remaining 12.6 GPU-h are exceeded. Pre-committed, before the confirm run:
+**R3 applies (GREEN on G-FUSE only, ≈ 3.4 GPU-h)**, giving confirm ≈ 10.5 and test ≈ 2.1, total
+≈ 20 GPU-h. R1 (drop blur) and R2 (T-own for G1 seed 20261015 only) apply in that order if the
+confirm run's measured progress projects beyond the ceiling. Any further shortfall goes to the user.
