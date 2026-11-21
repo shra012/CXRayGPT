@@ -1,0 +1,95 @@
+{
+ "n_items": 162,
+ "categories": [
+  "language",
+  "prompt_copying",
+  "localization",
+  "visual_neglect",
+  "image_misread",
+  "unclear"
+ ],
+ "reviewers": {
+  "kappa": {
+   "kappa": 0.5089019343662786,
+   "ci_low": 0.4237148697769103,
+   "ci_high": 0.5949070206654936,
+   "n_items": 162,
+   "n_patients": 116,
+   "n_boot": 2000,
+   "accept_threshold": 0.6
+  },
+  "raw_agreement": 0.6111111111111112,
+  "confusion_A_rows_B_cols": {
+   "language": {
+    "language": 35,
+    "prompt_copying": 1,
+    "localization": 0,
+    "visual_neglect": 2,
+    "image_misread": 0,
+    "unclear": 2
+   },
+   "prompt_copying": {
+    "language": 4,
+    "prompt_copying": 18,
+    "localization": 0,
+    "visual_neglect": 4,
+    "image_misread": 0,
+    "unclear": 15
+   },
+   "localization": {
+    "language": 0,
+    "prompt_copying": 0,
+    "localization": 0,
+    "visual_neglect": 0,
+    "image_misread": 0,
+    "unclear": 0
+   },
+   "visual_neglect": {
+    "language": 2,
+    "prompt_copying": 2,
+    "localization": 0,
+    "visual_neglect": 33,
+    "image_misread": 0,
+    "unclear": 1
+   },
+   "image_misread": {
+    "language": 4,
+    "prompt_copying": 0,
+    "localization": 0,
+    "visual_neglect": 20,
+    "image_misread": 13,
+    "unclear": 6
+   },
+   "unclear": {
+    "language": 0,
+    "prompt_copying": 0,
+    "localization": 0,
+    "visual_neglect": 0,
+    "image_misread": 0,
+    "unclear": 0
+   }
+  },
+  "counts_A": {
+   "image_misread": 43,
+   "prompt_copying": 41,
+   "language": 40,
+   "visual_neglect": 38
+  },
+  "counts_B": {
+   "visual_neglect": 59,
+   "language": 45,
+   "unclear": 24,
+   "prompt_copying": 21,
+   "image_misread": 13
+  },
+  "accepted": false,
+  "interpretation": "taxonomy reported as unreliable (kappa < 0.60)"
+ },
+ "automated_counts": {
+  "prompt_copying": 40,
+  "language": 40,
+  "image_misread": 40,
+  "visual_neglect": 40,
+  "localization": 2
+ }
+}

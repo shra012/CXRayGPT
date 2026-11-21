@@ -425,35 +425,42 @@ Localization errors are almost absent because the side extractor (§6.4) was not
 the occlusion set gives few eligible pairs (§12). The counts are automated categories, not
 clinical judgements, and their reliability depends on step 7.2.
 
-## 9. Step 7.2 blinded failure review — PENDING
+## 9. Step 7.2 blinded failure review — agreement scored; adjudication pending
 
-Status: **PENDING.** Packets were exported locally (D-E3-7; `REVIEW_GUIDE.md`). Calibration
-round: 20 val items (5 per category over 4 categories). Blinded test sample: 162 G1 errors
-(40 per automated category, all 2 localization errors). Reviewers: the user and one
-PhysioNet-credentialed colleague. Codebook frozen 2026-10-18 (`README.md`, "Failure review
-(step 7)"). No numbers exist yet; the fields below are placeholders and must be filled from
-`scripts/score_exp3_review.py` output only.
+Both reviewers (the user and one PhysioNet-credentialed colleague) labelled all items
+independently, blinded to the automated category. Scored with `scripts/score_exp3_review.py`
+(patient-cluster bootstrap, B = 2000); outputs `results/experiment3/review_agreement_{calibration_val,blinded_test}.json`.
 
 | Item | Value |
 |---|---|
-| Items scored (blinded test sample) | [PENDING] of 162 |
-| Cohen's κ, reviewer A vs B [patient bootstrap 95% CI] | [PENDING] [[PENDING], [PENDING]] |
-| Acceptance (κ ≥ 0.60) | [PENDING: met / not met; if not met, the taxonomy is reported as unreliable] |
-| κ, adjudicated consensus vs automated category [95% CI] | [PENDING] |
-| Disagreements sent to adjudication | [PENDING] |
+| Items scored (blinded test sample) | 162 of 162 (116 patients) |
+| Cohen's κ, reviewer A vs B [patient bootstrap 95% CI] | 0.509 [0.424, 0.595] |
+| Raw agreement | 0.611 |
+| Acceptance (κ ≥ 0.60) | **Not met.** Per DESIGN §7.2 the human taxonomy is reported as unreliable. |
+| Calibration round (20 val items) | κ 0.567 [0.303, 0.799]; raw agreement 0.65 |
+| Share agreeing with the automated category | reviewer A 0.759; reviewer B 0.623 |
+| Disagreements sent to adjudication | 63 of 162 (calibration: 7 of 20) |
+| κ, adjudicated consensus vs automated category | [PENDING adjudication] |
 
-Confusion matrix, adjudicated consensus (rows) vs automated category (columns): [PENDING]
+Reviewer A vs reviewer B (rows A, columns B; counts):
 
-| Consensus \ Automated | language | prompt_copying | localization | visual_neglect | image_misread |
+| A \ B | language | prompt_copying | visual_neglect | image_misread | unclear |
 |---|---|---|---|---|---|
-| language | | | | | |
-| prompt_copying | | | | | |
-| localization | | | | | |
-| visual_neglect | | | | | |
-| image_misread | | | | | |
-| unclear | | | | | |
+| language (40) | 35 | 1 | 2 | 0 | 2 |
+| prompt_copying (41) | 4 | 18 | 4 | 0 | 15 |
+| visual_neglect (38) | 2 | 2 | 33 | 0 | 1 |
+| image_misread (43) | 4 | 0 | 20 | 13 | 6 |
 
-Calibration notes (from the 20-item calibration round; no report text): [PENDING]
+Neither reviewer used `localization` (2 items in the sample). Reviewer A used no `unclear`.
+
+Where the disagreement sits (descriptive): `language` and `visual_neglect` are labelled
+consistently (35/40 and 33/38 of A's labels matched by B). Two boundaries account for 35 of the
+63 disagreements: `image_misread` vs `visual_neglect` (20 items; A said misread, B said neglect)
+and `prompt_copying` vs `unclear` (15 items; B could not decide). Merging categories after seeing
+the data is not planned and is not done here.
+
+Adjudicated consensus vs automated category: [PENDING; adjudication by discussion of the 63 items,
+both initial labels kept].
 
 ## 10. Interpretation and claims (neutral)
 
@@ -499,7 +506,7 @@ to respond specifically to the relevant image region".
 | 4. Same-coarse-label swaps across patients | Done: SW, 877 eligible studies |
 | 5. Relevant vs matched irrelevant occlusion, one perturbation at a time | Done on the 164 MS-CXR test images (135 included pairs; A-E3-1). Few eligible pairs per generator |
 | 6. Flips, retention, location/severity, false assertions, omissions, text override | Done except location/severity (extractor not built) |
-| 7. Blinded failure categorisation | Automated taxonomy done (G1 frozen; G-ENC exploratory). Two-reviewer blinded review PENDING (§9) |
+| 7. Blinded failure categorisation | Automated taxonomy done (G1 frozen; G-ENC exploratory). Two-reviewer blinded review scored: κ 0.509 [0.424, 0.595], below 0.60, so the human taxonomy is reported as unreliable; adjudication of 63 disagreements pending (§9) |
 | Statistics: paired patient bootstrap, Holm, MDD before test | Done: B = 2000; Holm per family per arm; MDDs committed before test access |
 | One-time test access | Done: G-ACCESS-3 37/37, no extra access |
 | **Gate: "visually grounded" only if relevant image changes produce substantially larger, clinically appropriate effects than irrelevant changes and the model resists contradictory prompts** | **Met procedurally; verdict No for both arms.** Every gate item got a prespecified verdict on test |
