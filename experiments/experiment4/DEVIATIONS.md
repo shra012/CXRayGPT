@@ -35,3 +35,13 @@ job skips generators absent from `valsyn`.
 The first `valsyn` G-FUSE invocation (val only) ran before the teacher-forced batching change of
 A-E4-2; it was repeated with the final code (outputs of the first run kept locally under `gen_v0/`).
 No MS-CXR image is involved.
+
+## D-E4-5 (2026-11-27): G1 seed 20261015 pool-confirm job repeated after the machine shutdown
+
+The pool-confirm queue (one run, user-approved 2026-11-20) was stopped by the planned machine
+shutdown of 2026-11-21 while the G1 seed 20261015 invocation was running (G-FUSE and every earlier job
+had finished). After the restart the main session resumed the queue with the same command; finished
+jobs were skipped and the G1 seed 20261015 invocation started again from the beginning. The
+interrupted invocation wrote no record and no result of it was read. Its access row stays in
+`experiments/exp4_holdout_access_log.csv`, so the confirm ledger shows the 18 planned accesses plus
+this one repeat (19 rows). Infrastructure interruption, not a re-run for a result.
