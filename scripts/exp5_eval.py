@@ -307,6 +307,69 @@ def cmd_robust(a) -> int:
     return 0
 
 
+def cmd_domain_pairs(a) -> int:
+    """Section 7 domain checks on a val set: (own report, its own reference sentence) and, for sentences that
+    assert a pathology (CheXbert positive on the sentence is not available here, so: sentences of abnormal
+    studies), (a random other-patient No-Finding report, the sentence). Seeded; pairs -> runs/judge."""
+    man = pd.read_csv(REPO / "experiments/experiment1/locked_cohort/manifest.csv", usecols=["study_id", "subject_id", "split", "target_original"],
+                      dtype=str, keep_default_na=False).set_index("study_id")
+    st = load_set(a.set)
+    ref0, _ = ref_labels(st["study_id"].tolist())
+    rng = np.random.default_rng(SEED)
+    normal_ids = [s for s, r in zip(st["study_id"], ref0) if r[LABELS.index("No Finding")] == 1]
+    rows = []
+    for s, subj, r in zip(st["study_id"], st["subject_id"], ref0):
+        rep = man.loc[s, "target_original"]
+        sents = [x for x in M.split_sentences(rep) if any(c.isalpha() for c in x)]
+        for x in sents:
+            rows.append({"kind": "own", "premise": rep, "hypothesis": x})
+        if (r & M.PATH12).any() and sents:
+            cand = [n for n in normal_ids if man.loc[n, "subject_id"] != subj]
+            other = man.loc[cand[int(rng.integers(len(cand)))], "target_original"]
+            for x in sents:
+                rows.append({"kind": "other_normal", "premise": other, "hypothesis": x})
+    d = RUNS / "judge"
+    with open(d / f"domain_{a.set}.jsonl", "w") as fh:
+        for r in rows:
+            fh.write(json.dumps(r) + "\n")
+    print(json.dumps({"own": sum(r["kind"] == "own" for r in rows), "other_normal": sum(r["kind"] == "other_normal" for r in rows)}))
+    return 0
+
+
+def cmd_judge_summary(a) -> int:
+    """Domain-check rates and J/J2 agreement (aggregates) -> runs/eval/judge_val_<set>.json."""
+    out = {"set": a.set}
+    rows = [json.loads(l) for l in (RUNS / "judge" / f"domain_{a.set}.jsonl").read_text().splitlines()]
+    kinds = np.array([r["kind"] for r in rows])
+    for tag in ("J", "J2"):
+        f = RUNS / "judge" / f"{tag}_domain_{a.set}.npz"
+        if f.exists():
+            lab = np.load(f)["probs"].argmax(1)
+            out[f"{tag}_domain"] = {k: {c: round(float((lab[kinds == k] == j).mean()), 4) for j, c in enumerate(M.JUDGE_CLASSES)}
+                                    for k in ("own", "other_normal")}
+    if a.run:
+        pj, pj2 = RUNS / "judge" / f"J_{a.run}.npz", RUNS / "judge" / f"J2_{a.run}.npz"
+        if pj.exists() and pj2.exists():
+            x, y = np.load(pj)["probs"].argmax(1), np.load(pj2)["probs"].argmax(1)
+            st = pd.read_csv(RUNS / "judge" / f"sent_{a.run}.csv", dtype={"study_id": str})
+            pair_study = np.repeat(st["study_id"].to_numpy(), st["n_items"].to_numpy())
+            sub = set(load_set(a.set)["study_id"].sample(n=min(500, len(load_set(a.set))), random_state=SEED))
+            m = np.array([s in sub for s in pair_study])
+            def kappa(u, v):
+                po = (u == v).mean()
+                pe = sum((u == c).mean() * (v == c).mean() for c in range(3))
+                return float((po - pe) / (1 - pe)) if pe < 1 else float("nan")
+            ent_u, ent_v = (x == 0), (y == 0)
+            out["agreement_500_report_subset"] = {"n_pairs": int(m.sum()), "kappa_3class": round(kappa(x[m], y[m]), 4),
+                                                  "kappa_supported_decision": round(kappa(ent_u[m].astype(int), ent_v[m].astype(int)), 4),
+                                                  "raw_agreement_supported_decision": round(float((ent_u[m] == ent_v[m]).mean()), 4),
+                                                  "J_class_shares": [round(float((x[m] == c).mean()), 4) for c in range(3)],
+                                                  "J2_class_shares": [round(float((y[m] == c).mean()), 4) for c in range(3)]}
+    (RUNS / "eval" / f"judge_val_{a.set}.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps(out))
+    return 0
+
+
 def cmd_mdd(a) -> int:
     ra, rb = Run(a.a, a.set), Run(a.b, a.set)
     ref0, _ = ref_labels(ra.ids)
@@ -344,6 +407,11 @@ def main(argv=None) -> int:
     rb = sp.add_parser("robust")
     rb.add_argument("--set", required=True)
     rb.add_argument("--tag", required=True)
+    dp = sp.add_parser("domain-pairs")
+    dp.add_argument("--set", required=True)
+    js = sp.add_parser("judge-summary")
+    js.add_argument("--set", required=True)
+    js.add_argument("--run", default=None)
     m = sp.add_parser("mdd")
     m.add_argument("--set", required=True)
     m.add_argument("--a", required=True)
@@ -351,7 +419,8 @@ def main(argv=None) -> int:
     m.add_argument("--target-n", type=int, default=2986)
     m.add_argument("--target-clusters", type=int, default=289)
     a = ap.parse_args(argv)
-    return {"score": cmd_score, "pairs": cmd_pairs, "faith": cmd_faith, "mdd": cmd_mdd, "robust": cmd_robust}[a.cmd](a)
+    return {"score": cmd_score, "pairs": cmd_pairs, "faith": cmd_faith, "mdd": cmd_mdd, "robust": cmd_robust, "domain-pairs": cmd_domain_pairs,
+            "judge-summary": cmd_judge_summary}[a.cmd](a)
 
 
 if __name__ == "__main__":
