@@ -130,11 +130,13 @@ def write_json(path: Path, obj) -> None:
             return int(o)
         if isinstance(o, (np.floating,)):
             v = float(o)
-            return None if math.isnan(v) else v
+            return None if math.isnan(v) else round(v, 6)
         if isinstance(o, np.ndarray):
             return [conv(x) for x in o.tolist()]
         if isinstance(o, float) and (math.isnan(o) or math.isinf(o)):
             return None if math.isnan(o) else ("inf" if o > 0 else "-inf")
+        if isinstance(o, float):
+            return round(o, 6)                   # committed JSON: no long digit runs (pre-push ID hook)
         if isinstance(o, dict):
             return {str(k): conv(v) for k, v in o.items()}
         if isinstance(o, (list, tuple)):

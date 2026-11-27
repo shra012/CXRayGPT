@@ -425,3 +425,8 @@ listed only here and in `DEVIATIONS.md`; the text above is not edited.
   the 10th logged access (D10). Planned total: **10** (T1-T9 + ReXVal).
 - **A-E6-4 (GREEN reference):** E-GREEN uses `target_original` (the E1 reference), IC-E6-12.
 - Implementation choices IC-E6-1 to IC-E6-16: `DEVIATIONS.md`.
+- Infrastructure deviations during the val queue: D-E6-3 (allocator fragmentation OOM, expandable
+  segments, 500-row chunks) and D-E6-4 (that option omitted for the torch 1.12 CheXbert env). Neither
+  changes results.
+- Val results (2026-11-27): `VAL_FINDINGS.md` and `val_results.json`. Frozen-object candidates and
+  their SHA-256s: `ANALYSIS_FREEZE_DRAFT.json`. T9 preflight on D-cal passed (15/15).
