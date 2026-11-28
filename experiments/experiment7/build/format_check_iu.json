@@ -1,0 +1,123 @@
+{
+ "what": "external format check (iu): no metric, no label; outputs deleted after this summary",
+ "generations": {
+  "G-ENC": {
+   "rows": 20,
+   "empty_output_rate": 0.0,
+   "mean_new_tokens": 51.55,
+   "seconds_per_row": 1.174405,
+   "peak_vram": {
+    "allocated_mib": 6474.429688,
+    "reserved_mib": 7396.0
+   }
+  },
+  "G1": {
+   "rows": 20,
+   "empty_output_rate": 0.0,
+   "mean_new_tokens": 59.55,
+   "seconds_per_row": 0.848004,
+   "peak_vram": {
+    "allocated_mib": 5532.390625,
+    "reserved_mib": 6364.0
+   }
+  },
+  "LLaVA-Rad": {
+   "rows": 20,
+   "empty_output_rate": 0.0,
+   "mean_new_tokens": 62.05,
+   "seconds_per_row": 4.764585,
+   "peak_vram": 13920.599121
+  },
+  "Lstar": {
+   "rows": 20,
+   "empty_output_rate": 0.0,
+   "mean_new_tokens": 59.9,
+   "seconds_per_row": 0.793067,
+   "peak_vram": {
+    "allocated_mib": 5096.242676,
+    "reserved_mib": 5676.0
+   }
+  }
+ },
+ "classifiers": {
+  "C1_seed20261015": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": false
+  },
+  "C1_seed20261016": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": false
+  },
+  "C1_seed20261017": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": false
+  },
+  "C2_seed20261015": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": true
+  },
+  "C2_seed20261016": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": false
+  },
+  "C2_seed20261017": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": false
+  },
+  "C4-lab_seed20261015": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": true
+  },
+  "K-ENS3_seeds3": {
+   "rows": 60,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": false
+  },
+  "K-RAD_seed20261015": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": false
+  },
+  "K-RAD_seed20261016": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": false
+  },
+  "K-RAD_seed20261017": {
+   "rows": 20,
+   "probs_finite_in_0_1": true,
+   "has_pred_columns": false
+  }
+ },
+ "caches": {
+  "eva": {
+   "rows": 20,
+   "complete": true,
+   "shapes": {
+    "qformer": [
+     20,
+     32,
+     768
+    ]
+   }
+  },
+  "raddino": {
+   "rows": 20,
+   "complete": true,
+   "shapes": {
+    "raddino": [
+     20,
+     145,
+     768
+    ]
+   }
+  }
+ }
+}

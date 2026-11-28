@@ -126,3 +126,8 @@ composition changes bf16 numerics, as the Exp 3 C0r noise floor showed); not a p
 13,921 MiB allocated, above the 12,288 MiB agent cap but below the 14,848 MiB stop rule its Exp 2 / Exp 8 runs used
 (14.3 GB measured); it cannot run under 12,288 at fp16 batch 1. External LLaVA-Rad runs need the user's go-ahead
 for this cap (or are dropped first under the D9 reductions).
+
+## D-E7-5a (2026-11-21, user decision): LLaVA-Rad allowed above the 12,288 MiB cap
+
+The user approved LLaVA-Rad runs above the 12,288 MiB agent cap (about 14 GB, fp16 batch 1), as in Exp 2 / Exp 8.
+It still runs as the only GPU job (scripts/gpu_lock.sh) with VRAM recorded per run. Affects LLaVA-Rad only.
