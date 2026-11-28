@@ -243,6 +243,8 @@ def cmd_faith(a) -> int:
         if sent_lab is not None:
             cvec = sent_lab.loc[f"{r.study_id}#{r.sent}"].to_numpy()
             refv = ref0[row_of[r.study_id]]
+            cvec = cvec.copy()
+            cvec[LABELS.index("No Finding")] = 0           # the No Finding head is not a sentence-level assertion
             asserted = (cvec == 1) | (cvec == 2)
             if asserted.any():
                 wrong = bool((((cvec == 1) & (refv == 0)) | ((cvec == 2) & (refv == 1))).any())
