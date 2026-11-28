@@ -131,3 +131,10 @@ for this cap (or are dropped first under the D9 reductions).
 
 The user approved LLaVA-Rad runs above the 12,288 MiB agent cap (about 14 GB, fp16 batch 1), as in Exp 2 / Exp 8.
 It still runs as the only GPU job (scripts/gpu_lock.sh) with VRAM recorded per run. Affects LLaVA-Rad only.
+
+## D-E7-6 (2026-11-28, val R-val): G-ENC generation OOM at the 12,288 MiB cap
+
+The R-val G-ENC generation (15,500 rows, batch 24) stopped with CUDA OOM at the 12,288 MiB allocator cap
+(7.1 GiB allocated + 4.9 GiB reserved: fragmentation). `scripts/exp7_pipeline.sh` had not set
+`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, which the Exp 3 runners set for every xrb-llm GPU job. Fixed;
+rerun at the frozen batch 24 (step down to 16 via `GENC_BATCH` only if it fails again). Val only, nothing scored.

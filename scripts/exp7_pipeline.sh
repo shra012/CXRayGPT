@@ -15,7 +15,8 @@ SYSTEMS=${SYSTEMS:-"G-ENC G1 Lstar"}
 CLS_SEEDS=${CLS_SEEDS:-"20261015 20261016 20261017"}
 CACHE=data/cache/exp7/$TAG
 mkdir -p "$RUN"/{classifiers,conditions,generations,chexbert} "$CACHE"
-PY="conda run --no-capture-output -n xrb-llm python"
+# Exp 3 sets this allocator option for every xrb-llm GPU job (not for the xraygpt env, P12)
+PY="env PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True conda run --no-capture-output -n xrb-llm python"
 W=scripts/exp7_worker.py
 gpu() { echo "[exp7] $(date -u +%H:%M:%S) $*" | cut -c1-220; scripts/gpu_lock.sh "$@"; }
 have() { [ -s "$1" ]; }
@@ -51,7 +52,7 @@ for sys in $SYSTEMS; do
     case $sys in
       G-ENC) gpu $PY $W gen-genc "${EXT[@]}" --run-dir experiments/experiment2b/runs/step2/G-ENC_seed20261015 \
                --checkpoint ckpt100 --split val --conditions "$RUN/conditions/G-ENC.csv" --perturbed-cache "$CACHE/raddino" \
-               --batch-size 24 --vram-cap-mib 12288 --out-dir "$RUN/generations" --name G-ENC ;;
+               --batch-size ${GENC_BATCH:-24} --vram-cap-mib 12288 --out-dir "$RUN/generations" --name G-ENC ;;
       G1) gpu $PY $W gen-g1 "${EXT[@]}" --source trained --run-dir experiments/experiment2/runs/G1_seed20261015_20261017T091343Z \
                --checkpoint ckpt50 --split val --conditions "$RUN/conditions/G1.csv" --perturbed-cache "$CACHE/eva" \
                --vram-cap-mib 12288 --out-dir "$RUN/generations" --name G1 ;;
