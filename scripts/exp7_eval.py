@@ -320,6 +320,12 @@ def cmd_robustness(args) -> int:
         clean_cls = {"K-ENS3": S2B / "classifier/K-ENS3_test_seeds3.csv",
                      "C2": S2 / "scoring/test/merged/C2_test_seeds3.csv",
                      "C1": S2 / "scoring/test/merged/C1_test_seeds3.csv"}
+    # preflight: val sweep levels v2/v3/v4 are the frozen SSIM 0.95/0.85/0.70 = test L1/L2/L3
+    vm = {"v2": "L1", "v3": "L2", "v4": "L3"} if args.preflight else {}
+
+    def VMAP(c):
+        f, _, lv = c.partition("|")
+        return f"{f}|{vm.get(lv, lv)}"
     t0 = time.time()
     man = pd.read_csv(REPO / "experiments/experiment1/locked_cohort/manifest.csv", dtype={"study_id": str, "subject_id": str})
     man = man.set_index("study_id")
@@ -340,6 +346,7 @@ def cmd_robustness(args) -> int:
         lab["condition"] = g["condition"].to_numpy()
         lab["empty"] = (g["generated_report"].str.strip() == "").to_numpy()
         lab = lab[lab["condition"] != "C0"]
+        lab["condition"] = lab["condition"].map(lambda c: VMAP(c))
         return lab
 
     def report_fns(name, pop):
@@ -381,7 +388,7 @@ def cmd_robustness(args) -> int:
     # family R: level 3, (G-ENC delta) - (G1 delta)
     R = {}
     for f in fams:
-        c = f"{f}|3"
+        c = f"{f}|L3"
         if f"G-ENC|{c}" in points and f"G1|{c}" in points:
             pa = points[f"G-ENC|{c}"][key] - points["G-ENC|C0"][key]
             pb = points[f"G1|{c}"][key] - points["G1|C0"][key]
@@ -406,7 +413,7 @@ def cmd_robustness(args) -> int:
         out["reports"]["G-ENC@rext"] = {k.split("|", 1)[1]: summ(px[k][key], rx[k][key]) for k in px if k.startswith("G-ENC|")}
         for f in ("R1", "R2", "R4"):
             for L in (2, 3):
-                c = f"{f}|{L}"
+                c = f"{f}|L{L}"
                 if f"G-ENC|{c}" in px and f"LLaVA-Rad|{c}" in px:
                     pa = px[f"G-ENC|{c}"][key] - px["G-ENC|C0"][key]
                     pb = px[f"LLaVA-Rad|{c}"][key] - px["LLaVA-Rad|C0"][key]
@@ -417,7 +424,7 @@ def cmd_robustness(args) -> int:
     # classifiers (descriptive): macro-AUROC-9 per condition, clean = Phase 7 test predictions
     Y = man.loc[studies, list(LABEL_COLUMNS)].to_numpy().astype(int)
     real = pd.read_csv(realised_csv, dtype=str, keep_default_na=False)
-    real["cond"] = [f"{json.loads(p)['family']}|{json.loads(p)[level_key]}" for p in real["params_json"]]
+    real["cond"] = [VMAP(f"{json.loads(p)['family']}|{json.loads(p)[level_key]}") for p in real["params_json"]]
     cf = {}
     for model in ("K-ENS3", "C2", "C1", "K-RAD", "C4-lab"):
         files = [run / "classifiers/K-ENS3_seeds3.csv"] if model == "K-ENS3" else sorted((run / "classifiers").glob(f"{model}_seed*.csv"))
@@ -453,8 +460,8 @@ def cmd_robustness(args) -> int:
         e["clean_reference"] = base.split("|")[1]
     # retained performance (mean over levels of metric / clean), reports
     for name in ("G-ENC", "G1"):
-        out["reports"][name]["retained"] = {f: float(np.mean([rep[name][f"{f}|{L}"]["point"] for L in (1, 2, 3)
-                                                              if f"{f}|{L}" in rep[name]]) / rep[name]["C0"]["point"])
+        out["reports"][name]["retained"] = {f: float(np.mean([rep[name][f"{f}|L{L}"]["point"] for L in (1, 2, 3)
+                                                              if f"{f}|L{L}" in rep[name]]) / rep[name]["C0"]["point"])
                                             for f in fams}
     out["seconds"] = round(time.time() - t0, 1)
     from xraybench.exp7_external import safe_aggregate
