@@ -138,3 +138,17 @@ The R-val G-ENC generation (15,500 rows, batch 24) stopped with CUDA OOM at the 
 (7.1 GiB allocated + 4.9 GiB reserved: fragmentation). `scripts/exp7_pipeline.sh` had not set
 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, which the Exp 3 runners set for every xrb-llm GPU job. Fixed;
 rerun at the frozen batch 24 (step down to 16 via `GENC_BATCH` only if it fails again). Val only, nothing scored.
+
+## Freeze record (2026-12-01, user decisions; written 2026-12-02)
+
+The user decided on 2026-12-01 (asked directly by the main session, AskUserQuestion):
+1. Level-3 robustness settings are kept as designed (no amendment). The report treats L1-L2 as the realistic
+   range and notes that L3 is extreme for blur (sigma 46 px) and resolution (11 px). The R-val results were seen
+   before this decision; no level was changed.
+2. IU-Xray and CheXpert valid are treated as contaminated for LLaVA-Rad (descriptive only on those sets).
+3. Go-ahead for the analysis freeze and all single-use runs: 17 MIMIC test accesses (T1-T17; T16 LLaVA-Rad above
+   the 12,288 MiB cap per D-E7-5a) and 30 external accesses (IU, VinDr test, CheXpert valid), once each, results
+   reported whatever they are.
+The work paused on 2026-12-01 before the freeze was written (no access in between). DESIGN.md is promoted as a
+verbatim copy of DESIGN_DRAFT.md in the same commit. The freeze steps were run by the main session because the
+permission system blocked them for the Exp 7 agent.
