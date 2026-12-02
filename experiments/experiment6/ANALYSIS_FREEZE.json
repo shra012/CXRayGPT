@@ -1,0 +1,396 @@
+{
+ "status": "FROZEN. Primary outcome fixed by the ReXVal gate (design 3.2 fallback); user approval recorded below. Test steps T1-T9 run once each through the xraybench guard.",
+ "experiment": "experiment6",
+ "design": "experiments/experiment6/DESIGN.md (verbatim DESIGN_DRAFT.md + promotion record)",
+ "created_utc": "2026-11-27T22:27:33Z",
+ "git_head_at_draft": "557e59229990fd1e1a42a1342362f9f665b10756",
+ "primary_outcome": {
+  "name": "E1",
+  "wording": "automatically defined error",
+  "gate_G6V": true,
+  "green_scope": "D-cal + test B2 subset (D3 default)",
+  "rule": "design 3.2 fallback, fixed in advance (D9)"
+ },
+ "development": {
+  "D": {
+   "D": 3730,
+   "D_fit": 1925,
+   "D_cal": 1805,
+   "patients_fit": 589,
+   "patients_cal": 589
+  },
+  "prevalence": {
+   "D_fit": 0.670649,
+   "D_cal": 0.623823
+  },
+  "split": "patient 50/50, seed 20261015"
+ },
+ "frozen_objects": {
+  "R": {
+   "features": [
+    "U1_kens3",
+    "U5_disagree"
+   ],
+   "C": 0.01,
+   "coef": [
+    0.820107,
+    0.615809
+   ],
+   "intercept": 1.002385,
+   "scaler_mean": [
+    0.319278,
+    1.095792
+   ],
+   "scaler_sd": [
+    0.166819,
+    0.987658
+   ]
+  },
+  "R_selection_path": [
+   {
+    "step": 1,
+    "added": "U1_kens3",
+    "cv_auroc": 0.859328,
+    "C": 0.01
+   },
+   {
+    "step": 2,
+    "added": "U5_disagree",
+    "cv_auroc": 0.868951,
+    "C": 0.01
+   },
+   {
+    "step": 3,
+    "stopped": true,
+    "best_candidate": "U3a",
+    "cv_auroc": 0.873282,
+    "gain": 0.004331
+   }
+  ],
+  "platt_R": {
+   "method": "platt",
+   "a": -0.004741,
+   "b": 1.419589
+  },
+  "B_best": "U1_kens3",
+  "platt_B_best": {
+   "method": "platt",
+   "a": -2.197751,
+   "b": 10.798912
+  },
+  "platt_H0": {
+   "method": "platt",
+   "a": -4.581766,
+   "b": 10.896395
+  },
+  "thresholds": {
+   "tau_A": 0.563211,
+   "tau_X": 0.970548,
+   "auto_factor": 0.5,
+   "abstain_coverage": 0.9
+  },
+  "nan_fill": {
+   "U4_nll_find": 0.480474
+  },
+  "kens3_thresholds": [
+   0.216865,
+   0.239649,
+   0.102635,
+   0.256376,
+   0.084855,
+   0.032814,
+   0.054109,
+   0.21174,
+   0.60998,
+   0.296573,
+   0.059015,
+   0.146514,
+   0.138418,
+   0.31631
+  ],
+  "label_level": {
+   "C": 0.1,
+   "coef": [
+    0.409657,
+    -0.883434,
+    0.174883,
+    0.185703,
+    0.206554,
+    0.617881,
+    0.491592,
+    -0.299015,
+    0.129757,
+    -0.345306,
+    -0.683497,
+    -0.045402,
+    0.185478,
+    0.49576,
+    -0.24939,
+    -0.591303,
+    0.231964
+   ],
+   "intercept": -2.789938,
+   "scaler_mean": [
+    0.105397,
+    1.869379,
+    0.147403,
+    0.1329,
+    0.181845
+   ],
+   "scaler_sd": [
+    0.16806,
+    1.462381,
+    0.354507,
+    0.339467,
+    0.346128
+   ],
+   "platt": {
+    "method": "platt",
+    "a": 0.057372,
+    "b": 1.031302
+   },
+   "features": [
+    "p_kens3",
+    "margin",
+    "u3a",
+    "u3b",
+    "vote_ent",
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Edema",
+    "Enlarged Cardiomediastinum",
+    "Fracture",
+    "Lung Lesion",
+    "Lung Opacity",
+    "Pleural Effusion",
+    "Pleural Other",
+    "Pneumonia",
+    "Pneumothorax"
+   ]
+  },
+  "isotonic_R": "sensitivity only; knots in runs/val/frozen/risk_model.json (sha256 below)"
+ },
+ "files_sha256": {
+  "experiments/experiment6/runs/val/frozen/risk_model.json": "f217626e9491dc3be550b7ce7351876580386a96866d652a72893801b300fa70",
+  "experiments/experiment6/runs/val/frozen/kens3_thresholds.json": "7bc6cb7d4d67041a4b09b937e7bb4ce774a6cac5bb1aedfc731bf0b842d00106",
+  "experiments/experiment6/runs/val/frozen/u8_ood_fit.npz": "4c252b76f54e605ce6c8c9a02a81637bacf5d2e282cb5fe7c1b38b554ba47f78",
+  "experiments/experiment6/val_results.json": "e0a923da92c031fdde12678a5574714c22fdc23c50ed2baca03866f46eca8390",
+  "experiments/experiment6/DESIGN.md": "0a1e765e4e72d085611d2168901a89000a601bba20492a2dfd4e11a6f5496537",
+  "experiments/experiment6/DEVIATIONS.md": "6ecd479397f74f3fc4e19973addfd65a4907679213c8342b2551e516bdb8524f",
+  "experiments/experiment6/rexval_results.json": "11e166e22313becfd2a05aeaa77df7146d74a33c29376b684363cd5f0945e141"
+ },
+ "code_sha256": {
+  "xraybench/exp6_signals.py": "d1732b6d6fd3b9a7f4166884a52f4975b6b2cd3736ca99fcdd3fd3df167110b7",
+  "xraybench/exp6_metrics.py": "00ccca259f56291d2f7510d39f5f332315cde54d1523ac1ddc407079bbe847d8",
+  "xraybench/exp6_lm.py": "941fc5baaac74009d8dbabc7d128a4cc2a773a029fee3af70ad9cd6cd39ea1cd",
+  "xraybench/exp6_tta.py": "95fec5f48258b669d7ad22845d8ad3776cffaef89380e77a0d3e9fc9204b6c00",
+  "xraybench/exp6_rexval.py": "8df2a8721e115e95f12980be28d01a21d1bb97f60615797008c7e597dd418849",
+  "xraybench/fast_greedy.py": "995245ec19e9d81961b9a27d99c99c0d6cfe88d2b3f0fae78fb8baeafffb8dd6",
+  "scripts/exp6_run.py": "f2afe3ee98b9379a84d48c042a09c5d09007885c67e4f07ad1aa09408d12a4ff",
+  "scripts/exp6_generate.py": "4032b8482bedd4445946977a5c209718b058d8a85f10d41f95578f9e2ece8aff",
+  "scripts/exp6_tta_cache.py": "da8a21d8899a5e039882d67bb7b50d86c91f1e029892085d646bba1676debe6c",
+  "scripts/exp6_rexval.py": "8272bc67782b075add3788524b47f3145b144b39c668e04659f9922099cf6575",
+  "scripts/exp6_g1_rescore.py": "e10d3db3b7d0e46125259d43f5825d08cfc2241735ece90bc97ec6b3d5d94e82",
+  "CXRayGPT/core.py": "8f6a48976fa1b71a828582280b2fbd8107d8b482b82244802b872005e2794382"
+ },
+ "checkpoint": {
+  "G-ENC": "ckpt100",
+  "sha256": "f2d8dc05ff3b4c629ed08742fd8f76597abb6476bbb400d38dbf63082f6086ce"
+ },
+ "decoding": {
+  "greedy": "Exp 2b frozen (batch 24, 160 tokens)",
+  "U5": {
+   "K": 5,
+   "temperature": 0.7,
+   "top_p": 0.95,
+   "seed": 20261015
+  }
+ },
+ "dcal_effects_and_mdd": {
+  "dcal_effective_n": {
+   "n": 1805,
+   "n_patients": 589,
+   "m_star": 9.658172,
+   "icc": 0.876451,
+   "deff": 8.588466,
+   "n_eff": 210.165593
+  },
+  "test_n": 2986,
+  "test_patients": 289,
+  "test_m_star": 22.243804,
+  "test_deff_from_dcal_icc": 19.61916,
+  "test_effective_n": 152.19816,
+  "d_aurc_R_B": {
+   "dcal_effect": -0.000669,
+   "dcal_se": 0.000966,
+   "test_mdd": 0.00318,
+   "underpowered": true
+  },
+  "d_aurc_R_H0": {
+   "dcal_effect": -0.053686,
+   "dcal_se": 0.00749,
+   "test_mdd": 0.024658,
+   "underpowered": false
+  },
+  "d_auroc_R_B": {
+   "dcal_effect": 0.002173,
+   "dcal_se": 0.00212,
+   "test_mdd": 0.00698,
+   "underpowered": true
+  },
+  "d_auroc_R_H0": {
+   "dcal_effect": 0.081007,
+   "dcal_se": 0.011739,
+   "test_mdd": 0.038647,
+   "underpowered": false
+  }
+ },
+ "underpowered_statement": "On D-cal, dAURC R - B-best = -0.0007 [-0.0026, 0.0012] is below the test MDD 0.0032 (and dAUROC 0.0022 below 0.0070): the primary comparison is underpowered on test, stated before the test run (design 9.2). R - H0 effects exceed their MDDs.",
+ "gate_preview_dcal": {
+  "G6-a": false,
+  "G6-b": true,
+  "G6-c": true,
+  "note": "development preview; G6-b uses the cross-fitted D-cal ECE; G6-V needs ReXVal"
+ },
+ "planned_test_accesses": [
+  {
+   "id": "T1",
+   "step": "prep",
+   "what": "test row manifests (manifest ids + C2-lab test prompts) and U8 OOD on the test RAD-DINO cache"
+  },
+  {
+   "id": "T2",
+   "step": "rescore",
+   "what": "U4 teacher-forced rescoring + G-ENC-cls of the Exp 2b G-ENC test outputs"
+  },
+  {
+   "id": "T3",
+   "step": "sample",
+   "what": "U5 sampling K = 5 on test"
+  },
+  {
+   "id": "T4",
+   "step": "none",
+   "what": "U6a NONE-prompt generation on test"
+  },
+  {
+   "id": "T5",
+   "step": "tta",
+   "what": "U6b RAD-DINO re-encode of augmented test images + generation (one access, two processes)"
+  },
+  {
+   "id": "T6",
+   "step": "chexbert",
+   "what": "CheXbert labels of the T3-T5 outputs"
+  },
+  {
+   "id": "T7",
+   "step": "green",
+   "what": "GREEN on the test B2 subset (1,011)"
+  },
+  {
+   "id": "T8",
+   "step": "g1",
+   "what": "G1 signals on test (descriptive, D11)"
+  },
+  {
+   "id": "T9",
+   "step": "evaluate",
+   "what": "single evaluation: frozen R, calibration, thresholds; all metrics, families, gate"
+  },
+  {
+   "id": "ReXVal",
+   "step": "rexval",
+   "what": "ReXVal metric validation (D10), scripts/exp6_rexval.py label/green/radgraph/gate, one logged access",
+   "done": "dbec026024d94c0c86ffed9b2b7dfb54"
+  }
+ ],
+ "planned_test_access_count": 10,
+ "preflight": {
+  "T9_on_Dcal": "passed (15/15 metrics reproduced exactly), runs/val/preflight_T9.json"
+ },
+ "gpu_hours": {
+  "val_used": 15.96,
+  "test_planned": "about 10 from val rates (T2 0.2, T3 4.7, T4 1.1, T5 1.0, T6 0.1, T7 2.9, T8 0.1); projected Exp 6 total about 26 of 30",
+  "ceiling": 30
+ },
+ "frozen_utc": "2026-12-02T12:36:55Z",
+ "git_head_at_freeze": "b56772c2a470c6e30b1594bb53a08e5b1374fb0e",
+ "approval": {
+  "date": "2026-11-27",
+  "by": "user",
+  "record": "user via main session AskUserQuestion 2026-11-27 (Yes, run all)"
+ },
+ "rexval": {
+  "test_access_id": "dbec026024d94c0c86ffed9b2b7dfb54",
+  "n_pairs": 200,
+  "n_studies": 50,
+  "V1": {
+   "tau_b": 0.413969,
+   "ci_low": 0.2856,
+   "ci_high": 0.521617,
+   "n_pairs": 200,
+   "n_clusters": 50,
+   "n_dropped": 0,
+   "pass": true
+  },
+  "V2": {
+   "fa_vs_false_finding": {
+    "tau_b": 0.45288,
+    "ci_low": 0.312405,
+    "ci_high": 0.571456,
+    "n_pairs": 200,
+    "n_clusters": 50,
+    "n_dropped": 0
+   },
+   "om_vs_omitted_finding": {
+    "tau_b": 0.327788,
+    "ci_low": 0.162882,
+    "ci_high": 0.473572,
+    "n_pairs": 200,
+    "n_clusters": 50,
+    "n_dropped": 0
+   }
+  },
+  "V3": {
+   "auroc_e1count_above_median": 0.698346,
+   "n_above": 95
+  },
+  "V4": {
+   "tau_b": 0.743866,
+   "ci_low": 0.66135,
+   "ci_high": 0.809702,
+   "n_pairs": 200,
+   "n_clusters": 50,
+   "n_dropped": 0,
+   "pass": true
+  },
+  "anchors_negated": {
+   "bleu2": {
+    "tau_b": 0.427536,
+    "ci_low": 0.283182,
+    "ci_high": 0.546013,
+    "n_pairs": 200,
+    "n_clusters": 50,
+    "n_dropped": 0
+   },
+   "radgraph_f1": {
+    "tau_b": 0.572009,
+    "ci_low": 0.457156,
+    "ci_high": 0.668375,
+    "n_pairs": 200,
+    "n_clusters": 50,
+    "n_dropped": 0
+   }
+  },
+  "overlap": {
+   "in_test": 48,
+   "test_patients": 39,
+   "in_val": 0,
+   "in_train": 0,
+   "not_in_cohort": 2
+  },
+  "results_file": "experiments/experiment6/rexval_results.json"
+ }
+}

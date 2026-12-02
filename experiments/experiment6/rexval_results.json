@@ -1,0 +1,87 @@
+{
+ "rule": {
+  "tau_min": 0.3,
+  "ci": "95% percentile, cluster bootstrap over studies",
+  "n_boot": 2000,
+  "seed": 20261015
+ },
+ "V1": {
+  "tau_b": 0.413968677161425,
+  "ci_low": 0.2856004329024565,
+  "ci_high": 0.5216167927773888,
+  "n_pairs": 200,
+  "n_clusters": 50,
+  "n_dropped": 0,
+  "pass": true
+ },
+ "V2": {
+  "fa_vs_false_finding": {
+   "tau_b": 0.4528799126001069,
+   "ci_low": 0.3124049608389284,
+   "ci_high": 0.5714559758784247,
+   "n_pairs": 200,
+   "n_clusters": 50,
+   "n_dropped": 0
+  },
+  "om_vs_omitted_finding": {
+   "tau_b": 0.32778788177566887,
+   "ci_low": 0.1628815141738622,
+   "ci_high": 0.4735718574623652,
+   "n_pairs": 200,
+   "n_clusters": 50,
+   "n_dropped": 0
+  }
+ },
+ "V3": {
+  "auroc_e1count_above_median": 0.6983458646616542,
+  "n_above": 95
+ },
+ "V4": {
+  "tau_b": 0.7438664976858406,
+  "ci_low": 0.6613503093013324,
+  "ci_high": 0.8097022316648761,
+  "n_pairs": 200,
+  "n_clusters": 50,
+  "n_dropped": 0,
+  "pass": true
+ },
+ "anchors_negated": {
+  "bleu2": {
+   "tau_b": 0.42753638119884374,
+   "ci_low": 0.28318166243354587,
+   "ci_high": 0.5460132960627058,
+   "n_pairs": 200,
+   "n_clusters": 50,
+   "n_dropped": 0
+  },
+  "radgraph_f1": {
+   "tau_b": 0.5720092194584914,
+   "ci_low": 0.4571561103644541,
+   "ci_high": 0.6683754317937054,
+   "n_pairs": 200,
+   "n_clusters": 50,
+   "n_dropped": 0
+  }
+ },
+ "decision": {
+  "primary_outcome": "E1",
+  "wording": "automatically defined error",
+  "gate_G6V": true,
+  "green_scope": "D-cal + test B2 subset (D3 default)"
+ },
+ "n_pairs": 200,
+ "n_studies": 50,
+ "descriptive": {
+  "rad_sig_mean": 1.1716666666666669,
+  "e1_count_mean": 0.775,
+  "share_e1_ge1": 0.415
+ },
+ "overlap_with_locked_cohort": {
+  "in_test": 48,
+  "test_patients": 39,
+  "in_val": 0,
+  "in_train": 0,
+  "not_in_cohort": 2
+ },
+ "test_access_id": "dbec026024d94c0c86ffed9b2b7dfb54"
+}
