@@ -165,7 +165,7 @@ not compare raw row counts. No step is repeated to change a result. Code: `scrip
 MODE=external, `scripts/exp7_worker.py` (test LLaVA-Rad on corrupted images is written once as lossless PNG under
 the git-ignored `data/cache/exp7/llava_png/` and read by path, so LLaVA-Rad keeps its own preprocessing).
 For IU the evaluation step (10/10) is two invocations: RadGraph scoring of the generated reports against the IU
-reference text (`scripts/exp7_eval.py radgraph`, GPU, xrb-radgraph env, own annotation cache under
+reference text (`scripts/exp7_eval.py radgraph`, GPU, xrb-radgraph venv (/home/shravan/venvs/xrb-radgraph), own annotation cache under
 `data/cache/exp7/`) and the metric evaluation (`scripts/exp7_eval.py external`); both log under 10/10.
 Code written after the freeze implements the frozen analysis without changing any endpoint, label set, level,
 family or system: `scripts/exp7_subgroups_eval.py` (T1-T8), `scripts/exp7_eval.py` (external 10/10 and T17),

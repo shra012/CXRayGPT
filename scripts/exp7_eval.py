@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Experiment 7 single-use evaluations (DESIGN.md sections 6-8; frozen plan), CPU except RadGraph.
 
-``radgraph``   (xrb-radgraph env, GPU via scripts/gpu_lock.sh) RadGraph F1 of each generated report vs the
+``radgraph``   (xrb-radgraph venv /home/shravan/venvs/xrb-radgraph/bin/python, GPU via scripts/gpu_lock.sh) RadGraph F1 of each generated report vs the
                dataset's reference text (IU only). Logged under the evaluation plan number (10/10, D-E7-7).
 ``external``   external evaluation of one dataset (plan 10/10): report label F1 (IU: CheXbert micro-F1-14 vs
                the CheXbert labels of the IU reference text; VinDr / CheXpert valid: generated-report CheXbert
