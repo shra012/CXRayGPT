@@ -45,3 +45,12 @@ jobs were skipped and the G1 seed 20261015 invocation started again from the beg
 interrupted invocation wrote no record and no result of it was read. Its access row stays in
 `experiments/exp4_holdout_access_log.csv`, so the confirm ledger shows the 18 planned accesses plus
 this one repeat (19 rows). Infrastructure interruption, not a re-run for a result.
+
+## D-E4-6 (2026-12-02): test-part queue stopped between jobs by a user pause on 2026-12-01
+
+The single-use test-part queue (`--part test --test-run --no-green`, user-approved 2026-11-20) was
+stopped on 2026-12-01 by a user pause, between jobs: the realise job and the C4-lab seed 20261015 job
+had already finished and written their records, and no job was running at the stop. The main session
+relaunched the same command on 2026-12-02; finished jobs were skipped (idempotent runner). No job was
+interrupted, no job was repeated, and no extra guard-logged test access resulted from the pause.
+Infrastructure pause, not a re-run for a result.

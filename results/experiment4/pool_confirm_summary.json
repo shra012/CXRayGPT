@@ -1,0 +1,4595 @@
+{
+ "part": "confirm",
+ "frozen_settings": true,
+ "thresholds": {
+  "C1": {
+   "t": 0.4
+  },
+  "C2": {
+   "t": 0.2
+  },
+  "C4-lab": {
+   "t": 0.2
+  },
+  "G-FUSE|T-phrase": {
+   "t": 0.2
+  },
+  "G1-cls": {
+   "t": 0.2
+  },
+  "G1|T-phrase": {
+   "t": 0.2
+  },
+  "K-ENS2": {
+   "t": 0.2
+  },
+  "centre|category": {
+   "t": 0.4
+  },
+  "centre|phrase": {
+   "t": 0.4
+  },
+  "prior|category": {
+   "t": 0.4
+  },
+  "prior|phrase": {
+   "t": 0.4
+  },
+  "G-ENC|T-phrase": {
+   "t": 0.2,
+   "rule": "A-E4-5: G-FUSE t"
+  },
+  "K-RAD": {
+   "t": 0.2,
+   "rule": "A-E4-5: K-ENS2 t"
+  },
+  "K-ENS3": {
+   "t": 0.2,
+   "rule": "A-E4-5: K-ENS2 t"
+  }
+ },
+ "prior_maps_sha256": "5e108425dcebcddd77a1251538b60942c1aff249ed381ff776d86903fab4fed5",
+ "prior_n_units": null,
+ "rad_dino_crop_exclusions": {},
+ "localization": {
+  "G-FUSE|T-phrase": {
+   "pg_hit": {
+    "point": 0.159061,
+    "ci_low": 0.13413,
+    "ci_high": 0.187426,
+    "se": 0.013629,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.12118,
+    "ci_low": 0.11276,
+    "ci_high": 0.130095,
+    "se": 0.004377,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 0.563768,
+    "ci_low": 0.533568,
+    "ci_high": 0.595572,
+    "se": 0.015712,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "energy": {
+    "point": 0.038931,
+    "ci_low": 0.033013,
+    "ci_high": 0.044887,
+    "se": 0.002982,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "side_ok": {
+    "point": 0.78481,
+    "ci_low": 0.74264,
+    "ci_high": 0.826876,
+    "se": 0.02142,
+    "n": 395,
+    "p_value": 0.0005,
+    "n_subjects": 303
+   },
+   "stmt_side_ok": {
+    "point": 0.323338,
+    "ci_low": 0.288577,
+    "ci_high": 0.356581,
+    "se": 0.017193,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.323338,
+    "ci_low": 0.28971,
+    "ci_high": 0.356875,
+    "se": 0.01729,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.540484,
+    "ci_low": 0.508994,
+    "ci_high": 0.571113,
+    "se": 0.015869,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.221872,
+    "ci_low": 0.193481,
+    "ci_high": 0.252411,
+    "se": 0.014854,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.02103,
+    "ci_low": 0.011591,
+    "ci_high": 0.03154,
+    "se": 0.005122,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.257143,
+    "Cardiomegaly": 0.276836,
+    "Consolidation": 0.121622,
+    "Edema": 0.166667,
+    "Lung Opacity": 0.105263,
+    "Pleural Effusion": 0.106667,
+    "Pneumonia": 0.160584,
+    "Pneumothorax": 0.079787
+   }
+  },
+  "G1|T-phrase": {
+   "pg_hit": {
+    "point": 0.072577,
+    "ci_low": 0.057234,
+    "ci_high": 0.089065,
+    "se": 0.008093,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.01597,
+    "ci_low": 0.013622,
+    "ci_high": 0.018395,
+    "se": 0.001211,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 0.188997,
+    "ci_low": 0.180329,
+    "ci_high": 0.197979,
+    "se": 0.004542,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "energy": {
+    "point": -0.007032,
+    "ci_low": -0.011503,
+    "ci_high": -0.002423,
+    "se": 0.002343,
+    "n": 767,
+    "p_value": 0.003,
+    "n_subjects": 604
+   },
+   "side_ok": {
+    "point": 0.502954,
+    "ci_low": 0.456047,
+    "ci_high": 0.546809,
+    "se": 0.023039,
+    "n": 395,
+    "p_value": 0.0005,
+    "n_subjects": 303
+   },
+   "stmt_side_ok": {
+    "point": 0.262929,
+    "ci_low": 0.235984,
+    "ci_high": 0.291511,
+    "se": 0.013982,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.301173,
+    "ci_low": 0.272801,
+    "ci_high": 0.328576,
+    "se": 0.01406,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.105853,
+    "ci_low": 0.088612,
+    "ci_high": 0.124204,
+    "se": 0.00909,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.029092,
+    "ci_low": 0.020316,
+    "ci_high": 0.038017,
+    "se": 0.004515,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.004907,
+    "ci_low": 0.001718,
+    "ci_high": 0.009101,
+    "se": 0.001886,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_seed": {
+    "G1_s20261015|T-phrase": 0.0691,
+    "G1_s20261016|T-phrase": 0.070404,
+    "G1_s20261017|T-phrase": 0.078227
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.019048,
+    "Cardiomegaly": 0.12806,
+    "Consolidation": 0.04955,
+    "Edema": 0.083333,
+    "Lung Opacity": 0.05848,
+    "Pleural Effusion": 0.102222,
+    "Pneumonia": 0.075426,
+    "Pneumothorax": 0.028369
+   }
+  },
+  "G-FUSE|T-own": {
+   "pg_hit": {
+    "point": 0.182186,
+    "ci_low": 0.136182,
+    "ci_high": 0.232653,
+    "se": 0.024298,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 218
+   },
+   "iou": {
+    "point": 0.122066,
+    "ci_low": 0.109506,
+    "ci_high": 0.135223,
+    "se": 0.006593,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 218
+   },
+   "cnr": {
+    "point": 0.507515,
+    "ci_low": 0.45138,
+    "ci_high": 0.572308,
+    "se": 0.030786,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 218
+   },
+   "energy": {
+    "point": 0.01777,
+    "ci_low": 0.007626,
+    "ci_high": 0.027442,
+    "se": 0.005193,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 218
+   },
+   "side_ok": {
+    "point": 0.716049,
+    "ci_low": 0.612482,
+    "ci_high": 0.819301,
+    "se": 0.052592,
+    "n": 81,
+    "p_value": 0.0005,
+    "n_subjects": 63
+   },
+   "stmt_side_ok": {
+    "point": 0.299595,
+    "ci_low": 0.242912,
+    "ci_high": 0.355932,
+    "se": 0.02956,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 218
+   },
+   "stmt_zone_ok": {
+    "point": 0.331984,
+    "ci_low": 0.275301,
+    "ci_high": 0.394644,
+    "se": 0.030345,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 218
+   },
+   "recall@0.10": {
+    "point": 0.594502,
+    "ci_low": 0.533091,
+    "ci_high": 0.658453,
+    "se": 0.032114,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 218
+   },
+   "recall@0.25": {
+    "point": 0.219931,
+    "ci_low": 0.173608,
+    "ci_high": 0.27113,
+    "se": 0.024899,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 218
+   },
+   "recall@0.50": {
+    "point": 0.010309,
+    "ci_low": 0.0,
+    "ci_high": 0.022951,
+    "se": 0.005714,
+    "n": 247,
+    "p_value": 0.086,
+    "n_subjects": 218
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.153846,
+    "Cardiomegaly": 0.235772,
+    "Consolidation": 0.333333,
+    "Edema": 0.142857,
+    "Pleural Effusion": 0.134615,
+    "Pneumonia": 0.0,
+    "Pneumothorax": 0.104167
+   }
+  },
+  "G1|T-own": {
+   "pg_hit": {
+    "point": 0.094467,
+    "ci_low": 0.061983,
+    "ci_high": 0.130016,
+    "se": 0.017453,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 232
+   },
+   "iou": {
+    "point": 0.020569,
+    "ci_low": 0.015826,
+    "ci_high": 0.025987,
+    "se": 0.00262,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 232
+   },
+   "cnr": {
+    "point": 0.178297,
+    "ci_low": 0.162584,
+    "ci_high": 0.195607,
+    "se": 0.008455,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 232
+   },
+   "energy": {
+    "point": -0.014514,
+    "ci_low": -0.023854,
+    "ci_high": -0.005245,
+    "se": 0.004794,
+    "n": 247,
+    "p_value": 0.004,
+    "n_subjects": 232
+   },
+   "side_ok": {
+    "point": 0.482456,
+    "ci_low": 0.368421,
+    "ci_high": 0.600094,
+    "se": 0.059838,
+    "n": 57,
+    "p_value": 0.0005,
+    "n_subjects": 53
+   },
+   "stmt_side_ok": {
+    "point": 0.225371,
+    "ci_low": 0.17755,
+    "ci_high": 0.274595,
+    "se": 0.025288,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 232
+   },
+   "stmt_zone_ok": {
+    "point": 0.238866,
+    "ci_low": 0.188282,
+    "ci_high": 0.290999,
+    "se": 0.026478,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 232
+   },
+   "recall@0.10": {
+    "point": 0.111821,
+    "ci_low": 0.076399,
+    "ci_high": 0.151025,
+    "se": 0.019018,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 232
+   },
+   "recall@0.25": {
+    "point": 0.027689,
+    "ci_low": 0.01111,
+    "ci_high": 0.049486,
+    "se": 0.009792,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 232
+   },
+   "recall@0.50": {
+    "point": 0.003195,
+    "ci_low": 0.0,
+    "ci_high": 0.009772,
+    "se": 0.003099,
+    "n": 247,
+    "p_value": 0.71,
+    "n_subjects": 232
+   },
+   "pg_by_seed": {
+    "G1_s20261015|T-own": 0.106061,
+    "G1_s20261016|T-own": 0.131868,
+    "G1_s20261017|T-own": 0.052632
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.047619,
+    "Cardiomegaly": 0.11399,
+    "Consolidation": 0.0,
+    "Edema": 0.2,
+    "Lung Opacity": 0.0,
+    "Pleural Effusion": 0.070588,
+    "Pneumothorax": 0.04
+   }
+  },
+  "K-ENS2": {
+   "pg_hit": {
+    "point": 0.582998,
+    "ci_low": 0.550434,
+    "ci_high": 0.61754,
+    "se": 0.017345,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.290113,
+    "ci_low": 0.275786,
+    "ci_high": 0.304419,
+    "se": 0.007367,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 1.249284,
+    "ci_low": 1.200246,
+    "ci_high": 1.29969,
+    "se": 0.025609,
+    "n": 742,
+    "p_value": 0.0005,
+    "n_subjects": 601
+   },
+   "energy": {
+    "point": 0.241875,
+    "ci_low": 0.22932,
+    "ci_high": 0.255664,
+    "se": 0.006725,
+    "n": 742,
+    "p_value": 0.0005,
+    "n_subjects": 601
+   },
+   "side_ok": {
+    "point": 0.856354,
+    "ci_low": 0.817837,
+    "ci_high": 0.890941,
+    "se": 0.018753,
+    "n": 362,
+    "p_value": 0.0005,
+    "n_subjects": 290
+   },
+   "stmt_side_ok": {
+    "point": 0.589262,
+    "ci_low": 0.553293,
+    "ci_high": 0.625641,
+    "se": 0.018739,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.552573,
+    "ci_low": 0.519581,
+    "ci_high": 0.585369,
+    "se": 0.016847,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.623204,
+    "ci_low": 0.594584,
+    "ci_high": 0.653478,
+    "se": 0.014893,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.403785,
+    "ci_low": 0.372366,
+    "ci_high": 0.435251,
+    "se": 0.016101,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.143708,
+    "ci_low": 0.12456,
+    "ci_high": 0.164103,
+    "se": 0.010097,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_seed": {
+    "K-ENS2_s20261015": 0.58255,
+    "K-ENS2_s20261016": 0.583893,
+    "K-ENS2_s20261017": 0.58255
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.67619,
+    "Cardiomegaly": 0.883239,
+    "Consolidation": 0.63964,
+    "Edema": 0.611111,
+    "Lung Opacity": 0.508772,
+    "Pleural Effusion": 0.577778,
+    "Pneumonia": 0.717742,
+    "Pneumothorax": 0.173184
+   }
+  },
+  "C2": {
+   "pg_hit": {
+    "point": 0.590604,
+    "ci_low": 0.559309,
+    "ci_high": 0.624028,
+    "se": 0.016807,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.285109,
+    "ci_low": 0.271715,
+    "ci_high": 0.298377,
+    "se": 0.00671,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 1.161739,
+    "ci_low": 1.113974,
+    "ci_high": 1.208031,
+    "se": 0.023817,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "energy": {
+    "point": 0.252326,
+    "ci_low": 0.239278,
+    "ci_high": 0.265603,
+    "se": 0.006755,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "side_ok": {
+    "point": 0.86372,
+    "ci_low": 0.829877,
+    "ci_high": 0.895481,
+    "se": 0.017156,
+    "n": 362,
+    "p_value": 0.0005,
+    "n_subjects": 290
+   },
+   "stmt_side_ok": {
+    "point": 0.581655,
+    "ci_low": 0.545705,
+    "ci_high": 0.615691,
+    "se": 0.018119,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.560179,
+    "ci_low": 0.528412,
+    "ci_high": 0.592754,
+    "se": 0.01634,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.71048,
+    "ci_low": 0.681987,
+    "ci_high": 0.739276,
+    "se": 0.014662,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.483701,
+    "ci_low": 0.452923,
+    "ci_high": 0.51604,
+    "se": 0.01612,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.150368,
+    "ci_low": 0.130711,
+    "ci_high": 0.169449,
+    "se": 0.009835,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_seed": {
+    "C2_s20261015": 0.578523,
+    "C2_s20261016": 0.601342,
+    "C2_s20261017": 0.591946
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.647619,
+    "Cardiomegaly": 0.887006,
+    "Consolidation": 0.644144,
+    "Edema": 0.625,
+    "Lung Opacity": 0.51462,
+    "Pleural Effusion": 0.564444,
+    "Pneumonia": 0.731183,
+    "Pneumothorax": 0.197393
+   }
+  },
+  "C1": {
+   "pg_hit": {
+    "point": 0.365548,
+    "ci_low": 0.335071,
+    "ci_high": 0.398603,
+    "se": 0.016126,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.227918,
+    "ci_low": 0.213047,
+    "ci_high": 0.241866,
+    "se": 0.007412,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 1.237361,
+    "ci_low": 1.180662,
+    "ci_high": 1.299679,
+    "se": 0.029973,
+    "n": 634,
+    "p_value": 0.0005,
+    "n_subjects": 525
+   },
+   "energy": {
+    "point": 0.163486,
+    "ci_low": 0.152756,
+    "ci_high": 0.175232,
+    "se": 0.005856,
+    "n": 634,
+    "p_value": 0.0005,
+    "n_subjects": 525
+   },
+   "side_ok": {
+    "point": 0.720994,
+    "ci_low": 0.674134,
+    "ci_high": 0.764411,
+    "se": 0.022766,
+    "n": 362,
+    "p_value": 0.0005,
+    "n_subjects": 290
+   },
+   "stmt_side_ok": {
+    "point": 0.506488,
+    "ci_low": 0.470478,
+    "ci_high": 0.54146,
+    "se": 0.018116,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.436689,
+    "ci_low": 0.404856,
+    "ci_high": 0.46606,
+    "se": 0.015588,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.491062,
+    "ci_low": 0.462787,
+    "ci_high": 0.51944,
+    "se": 0.014243,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.301437,
+    "ci_low": 0.274387,
+    "ci_high": 0.329142,
+    "se": 0.013899,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.093586,
+    "ci_low": 0.078975,
+    "ci_high": 0.109029,
+    "se": 0.007894,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_seed": {
+    "C1_s20261015": 0.401342,
+    "C1_s20261016": 0.34094,
+    "C1_s20261017": 0.354362
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.47619,
+    "Cardiomegaly": 0.736347,
+    "Consolidation": 0.337838,
+    "Edema": 0.458333,
+    "Lung Opacity": 0.239766,
+    "Pleural Effusion": 0.333333,
+    "Pneumonia": 0.274194,
+    "Pneumothorax": 0.09311
+   }
+  },
+  "G1-cls": {
+   "pg_hit": {
+    "point": 0.191499,
+    "ci_low": 0.164243,
+    "ci_high": 0.220446,
+    "se": 0.014276,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.056659,
+    "ci_low": 0.050778,
+    "ci_high": 0.062861,
+    "se": 0.003094,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 0.278841,
+    "ci_low": 0.260544,
+    "ci_high": 0.297779,
+    "se": 0.009705,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "energy": {
+    "point": 0.03941,
+    "ci_low": 0.032484,
+    "ci_high": 0.046694,
+    "se": 0.003694,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "side_ok": {
+    "point": 0.540516,
+    "ci_low": 0.489074,
+    "ci_high": 0.5918,
+    "se": 0.026425,
+    "n": 362,
+    "p_value": 0.0005,
+    "n_subjects": 290
+   },
+   "stmt_side_ok": {
+    "point": 0.240268,
+    "ci_low": 0.210816,
+    "ci_high": 0.272173,
+    "se": 0.015582,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.372707,
+    "ci_low": 0.338182,
+    "ci_high": 0.407564,
+    "se": 0.017334,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.352611,
+    "ci_low": 0.32024,
+    "ci_high": 0.38632,
+    "se": 0.016992,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.162986,
+    "ci_low": 0.139866,
+    "ci_high": 0.18719,
+    "se": 0.012364,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.028041,
+    "ci_low": 0.018402,
+    "ci_high": 0.038504,
+    "se": 0.005206,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_seed": {
+    "G1-cls_s20261015": 0.193289,
+    "G1-cls_s20261016": 0.191946,
+    "G1-cls_s20261017": 0.189262
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.180952,
+    "Cardiomegaly": 0.097928,
+    "Consolidation": 0.288288,
+    "Edema": 0.319444,
+    "Lung Opacity": 0.362573,
+    "Pleural Effusion": 0.142222,
+    "Pneumonia": 0.389785,
+    "Pneumothorax": 0.057728
+   }
+  },
+  "C4-lab": {
+   "pg_hit": {
+    "point": 0.206264,
+    "ci_low": 0.177225,
+    "ci_high": 0.239241,
+    "se": 0.0159,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.060192,
+    "ci_low": 0.053679,
+    "ci_high": 0.066885,
+    "se": 0.003379,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 0.292037,
+    "ci_low": 0.273325,
+    "ci_high": 0.311061,
+    "se": 0.009834,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "energy": {
+    "point": 0.054658,
+    "ci_low": 0.046854,
+    "ci_high": 0.062927,
+    "se": 0.004155,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "side_ok": {
+    "point": 0.55709,
+    "ci_low": 0.503738,
+    "ci_high": 0.606886,
+    "se": 0.026059,
+    "n": 362,
+    "p_value": 0.0005,
+    "n_subjects": 290
+   },
+   "stmt_side_ok": {
+    "point": 0.268009,
+    "ci_low": 0.236993,
+    "ci_high": 0.301064,
+    "se": 0.016281,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.392394,
+    "ci_low": 0.35606,
+    "ci_high": 0.427442,
+    "se": 0.018389,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.36523,
+    "ci_low": 0.330878,
+    "ci_high": 0.403603,
+    "se": 0.018236,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.154224,
+    "ci_low": 0.129886,
+    "ci_high": 0.179118,
+    "se": 0.012573,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.031195,
+    "ci_low": 0.020168,
+    "ci_high": 0.043086,
+    "se": 0.005864,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_seed": {
+    "C4-lab_s20261015": 0.205369,
+    "C4-lab_s20261016": 0.208054,
+    "C4-lab_s20261017": 0.205369
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.2,
+    "Cardiomegaly": 0.105461,
+    "Consolidation": 0.436937,
+    "Edema": 0.25,
+    "Lung Opacity": 0.380117,
+    "Pleural Effusion": 0.08,
+    "Pneumonia": 0.41129,
+    "Pneumothorax": 0.061453
+   }
+  },
+  "prior|phrase": {
+   "pg_hit": {
+    "point": 0.477184,
+    "ci_low": 0.438638,
+    "ci_high": 0.514171,
+    "se": 0.019415,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.284899,
+    "ci_low": 0.26787,
+    "ci_high": 0.301969,
+    "se": 0.008664,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 1.33969,
+    "ci_low": 1.286437,
+    "ci_high": 1.392556,
+    "se": 0.026765,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "energy": {
+    "point": 0.191018,
+    "ci_low": 0.178078,
+    "ci_high": 0.204213,
+    "se": 0.006698,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "side_ok": {
+    "point": 0.506329,
+    "ci_low": 0.445843,
+    "ci_high": 0.56993,
+    "se": 0.032313,
+    "n": 395,
+    "p_value": 0.0005,
+    "n_subjects": 303
+   },
+   "stmt_side_ok": {
+    "point": 0.353325,
+    "ci_low": 0.31491,
+    "ci_high": 0.392107,
+    "se": 0.019728,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.706649,
+    "ci_low": 0.673226,
+    "ci_high": 0.739646,
+    "se": 0.016507,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.842271,
+    "ci_low": 0.816232,
+    "ci_high": 0.867796,
+    "se": 0.013282,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.634069,
+    "ci_low": 0.601261,
+    "ci_high": 0.670874,
+    "se": 0.017677,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.256572,
+    "ci_low": 0.228422,
+    "ci_high": 0.286335,
+    "se": 0.014918,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.371429,
+    "Cardiomegaly": 0.898305,
+    "Consolidation": 0.351351,
+    "Edema": 0.541667,
+    "Lung Opacity": 0.140351,
+    "Pleural Effusion": 0.426667,
+    "Pneumonia": 0.467153,
+    "Pneumothorax": 0.271277
+   }
+  },
+  "prior|category": {
+   "pg_hit": {
+    "point": 0.489933,
+    "ci_low": 0.450978,
+    "ci_high": 0.528783,
+    "se": 0.019539,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.29218,
+    "ci_low": 0.275215,
+    "ci_high": 0.310063,
+    "se": 0.008784,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 1.343129,
+    "ci_low": 1.28999,
+    "ci_high": 1.396966,
+    "se": 0.027461,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "energy": {
+    "point": 0.196575,
+    "ci_low": 0.183545,
+    "ci_high": 0.209978,
+    "se": 0.006759,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "side_ok": {
+    "point": 0.497238,
+    "ci_low": 0.434061,
+    "ci_high": 0.56012,
+    "se": 0.03261,
+    "n": 362,
+    "p_value": 0.0005,
+    "n_subjects": 290
+   },
+   "stmt_side_ok": {
+    "point": 0.37047,
+    "ci_low": 0.33071,
+    "ci_high": 0.410331,
+    "se": 0.020029,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.711409,
+    "ci_low": 0.677142,
+    "ci_high": 0.745481,
+    "se": 0.016825,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.839117,
+    "ci_low": 0.812368,
+    "ci_high": 0.864715,
+    "se": 0.013447,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.633018,
+    "ci_low": 0.600402,
+    "ci_high": 0.669548,
+    "se": 0.017635,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.256572,
+    "ci_low": 0.228422,
+    "ci_high": 0.286335,
+    "se": 0.014918,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.371429,
+    "Cardiomegaly": 0.898305,
+    "Consolidation": 0.351351,
+    "Edema": 0.541667,
+    "Lung Opacity": 0.140351,
+    "Pleural Effusion": 0.426667,
+    "Pneumonia": 0.508065,
+    "Pneumothorax": 0.284916
+   }
+  },
+  "centre|phrase": {
+   "pg_hit": {
+    "point": 0.19296,
+    "ci_low": 0.163338,
+    "ci_high": 0.222695,
+    "se": 0.015065,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.183279,
+    "ci_low": 0.170861,
+    "ci_high": 0.195518,
+    "se": 0.006382,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 0.745872,
+    "ci_low": 0.702124,
+    "ci_high": 0.788284,
+    "se": 0.021892,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "energy": {
+    "point": 0.065707,
+    "ci_low": 0.059967,
+    "ci_high": 0.071454,
+    "se": 0.002952,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "side_ok": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se": 0.0,
+    "n": 395,
+    "p_value": 1.0,
+    "n_subjects": 303
+   },
+   "stmt_side_ok": {
+    "point": 0.230769,
+    "ci_low": 0.200521,
+    "ci_high": 0.26219,
+    "se": 0.015896,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.230769,
+    "ci_low": 0.200521,
+    "ci_high": 0.26219,
+    "se": 0.015896,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.464774,
+    "ci_low": 0.435582,
+    "ci_high": 0.496349,
+    "se": 0.015223,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.203996,
+    "ci_low": 0.178026,
+    "ci_high": 0.230344,
+    "se": 0.013455,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.009464,
+    "ci_low": 0.004128,
+    "ci_high": 0.016307,
+    "se": 0.003183,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.114286,
+    "Cardiomegaly": 0.683616,
+    "Consolidation": 0.054054,
+    "Edema": 0.208333,
+    "Lung Opacity": 0.035088,
+    "Pleural Effusion": 0.013333,
+    "Pneumonia": 0.072993,
+    "Pneumothorax": 0.005319
+   }
+  },
+  "centre|category": {
+   "pg_hit": {
+    "point": 0.198658,
+    "ci_low": 0.168507,
+    "ci_high": 0.229083,
+    "se": 0.015339,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "iou": {
+    "point": 0.188238,
+    "ci_low": 0.17585,
+    "ci_high": 0.200622,
+    "se": 0.006464,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "cnr": {
+    "point": 0.74859,
+    "ci_low": 0.704875,
+    "ci_high": 0.791951,
+    "se": 0.022196,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "energy": {
+    "point": 0.067627,
+    "ci_low": 0.061777,
+    "ci_high": 0.073491,
+    "se": 0.002994,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "side_ok": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se": 0.0,
+    "n": 362,
+    "p_value": 1.0,
+    "n_subjects": 290
+   },
+   "stmt_side_ok": {
+    "point": 0.234899,
+    "ci_low": 0.204102,
+    "ci_high": 0.266409,
+    "se": 0.016156,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "stmt_zone_ok": {
+    "point": 0.234899,
+    "ci_low": 0.204102,
+    "ci_high": 0.266409,
+    "se": 0.016156,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.10": {
+    "point": 0.458465,
+    "ci_low": 0.430061,
+    "ci_high": 0.489453,
+    "se": 0.015009,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.25": {
+    "point": 0.203996,
+    "ci_low": 0.178026,
+    "ci_high": 0.230344,
+    "se": 0.013455,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "recall@0.50": {
+    "point": 0.009464,
+    "ci_low": 0.004128,
+    "ci_high": 0.016307,
+    "se": 0.003183,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "pg_by_category": {
+    "Atelectasis": 0.114286,
+    "Cardiomegaly": 0.683616,
+    "Consolidation": 0.054054,
+    "Edema": 0.208333,
+    "Lung Opacity": 0.035088,
+    "Pleural Effusion": 0.013333,
+    "Pneumonia": 0.080645,
+    "Pneumothorax": 0.005587
+   }
+  }
+ },
+ "border_robust": {
+  "rule": "A-E4-4: map cells in the outer 10% band set to 0 (all models and the prior)",
+  "localization": {
+   "G-FUSE|T-phrase": {
+    "pg_hit": {
+     "point": 0.195567,
+     "ci_low": 0.168691,
+     "ci_high": 0.224838,
+     "se": 0.014537,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.14683,
+     "ci_low": 0.137472,
+     "ci_high": 0.156837,
+     "se": 0.004936,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 0.622813,
+     "ci_low": 0.585161,
+     "ci_high": 0.660617,
+     "se": 0.018735,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "energy": {
+     "point": 0.086981,
+     "ci_low": 0.078856,
+     "ci_high": 0.094723,
+     "se": 0.004101,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "side_ok": {
+     "point": 0.746835,
+     "ci_low": 0.702348,
+     "ci_high": 0.790058,
+     "se": 0.022166,
+     "n": 395,
+     "p_value": 0.0005,
+     "n_subjects": 303
+    },
+    "stmt_side_ok": {
+     "point": 0.323338,
+     "ci_low": 0.288577,
+     "ci_high": 0.356581,
+     "se": 0.017193,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.323338,
+     "ci_low": 0.28971,
+     "ci_high": 0.356875,
+     "se": 0.01729,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.605678,
+     "ci_low": 0.575975,
+     "ci_high": 0.635107,
+     "se": 0.015041,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.301788,
+     "ci_low": 0.270378,
+     "ci_high": 0.333705,
+     "se": 0.01667,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.036803,
+     "ci_low": 0.024054,
+     "ci_high": 0.051393,
+     "se": 0.007145,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.257143,
+     "Cardiomegaly": 0.322034,
+     "Consolidation": 0.175676,
+     "Edema": 0.25,
+     "Lung Opacity": 0.105263,
+     "Pleural Effusion": 0.173333,
+     "Pneumonia": 0.175182,
+     "Pneumothorax": 0.117021
+    }
+   },
+   "G1|T-phrase": {
+    "pg_hit": {
+     "point": 0.153412,
+     "ci_low": 0.130619,
+     "ci_high": 0.175712,
+     "se": 0.011474,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.032046,
+     "ci_low": 0.028539,
+     "ci_high": 0.035753,
+     "se": 0.00187,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 0.231093,
+     "ci_low": 0.219046,
+     "ci_high": 0.244696,
+     "se": 0.006469,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "energy": {
+     "point": 0.064874,
+     "ci_low": 0.057294,
+     "ci_high": 0.07281,
+     "se": 0.004001,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "side_ok": {
+     "point": 0.500422,
+     "ci_low": 0.456135,
+     "ci_high": 0.543504,
+     "se": 0.02273,
+     "n": 395,
+     "p_value": 0.0005,
+     "n_subjects": 303
+    },
+    "stmt_side_ok": {
+     "point": 0.262929,
+     "ci_low": 0.235984,
+     "ci_high": 0.291511,
+     "se": 0.013982,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.301608,
+     "ci_low": 0.27322,
+     "ci_high": 0.329008,
+     "se": 0.014071,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.19313,
+     "ci_low": 0.170447,
+     "ci_high": 0.215961,
+     "se": 0.011685,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.063442,
+     "ci_low": 0.049578,
+     "ci_high": 0.07765,
+     "se": 0.007296,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.008412,
+     "ci_low": 0.004115,
+     "ci_high": 0.013416,
+     "se": 0.00238,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_seed": {
+     "G1_s20261015|T-phrase": 0.152542,
+     "G1_s20261016|T-phrase": 0.149935,
+     "G1_s20261017|T-phrase": 0.157757
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.085714,
+     "Cardiomegaly": 0.242938,
+     "Consolidation": 0.153153,
+     "Edema": 0.319444,
+     "Lung Opacity": 0.134503,
+     "Pleural Effusion": 0.2,
+     "Pneumonia": 0.148418,
+     "Pneumothorax": 0.051418
+    }
+   },
+   "G-FUSE|T-own": {
+    "pg_hit": {
+     "point": 0.210526,
+     "ci_low": 0.163853,
+     "ci_high": 0.261224,
+     "se": 0.025352,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 218
+    },
+    "iou": {
+     "point": 0.147327,
+     "ci_low": 0.133448,
+     "ci_high": 0.161917,
+     "se": 0.007231,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 218
+    },
+    "cnr": {
+     "point": 0.528839,
+     "ci_low": 0.474024,
+     "ci_high": 0.59119,
+     "se": 0.030132,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 218
+    },
+    "energy": {
+     "point": 0.06807,
+     "ci_low": 0.056021,
+     "ci_high": 0.080564,
+     "se": 0.006345,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 218
+    },
+    "side_ok": {
+     "point": 0.654321,
+     "ci_low": 0.542169,
+     "ci_high": 0.757143,
+     "se": 0.05558,
+     "n": 81,
+     "p_value": 0.0005,
+     "n_subjects": 63
+    },
+    "stmt_side_ok": {
+     "point": 0.299595,
+     "ci_low": 0.242912,
+     "ci_high": 0.355932,
+     "se": 0.02956,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 218
+    },
+    "stmt_zone_ok": {
+     "point": 0.331984,
+     "ci_low": 0.275301,
+     "ci_high": 0.394644,
+     "se": 0.030345,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 218
+    },
+    "recall@0.10": {
+     "point": 0.642612,
+     "ci_low": 0.582456,
+     "ci_high": 0.70037,
+     "se": 0.030478,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 218
+    },
+    "recall@0.25": {
+     "point": 0.323024,
+     "ci_low": 0.26132,
+     "ci_high": 0.38676,
+     "se": 0.0318,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 218
+    },
+    "recall@0.50": {
+     "point": 0.027491,
+     "ci_low": 0.010453,
+     "ci_high": 0.047619,
+     "se": 0.009392,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 218
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.153846,
+     "Cardiomegaly": 0.268293,
+     "Consolidation": 0.333333,
+     "Edema": 0.142857,
+     "Pleural Effusion": 0.173077,
+     "Pneumonia": 0.0,
+     "Pneumothorax": 0.125
+    }
+   },
+   "G1|T-own": {
+    "pg_hit": {
+     "point": 0.181511,
+     "ci_low": 0.137616,
+     "ci_high": 0.225812,
+     "se": 0.022322,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 232
+    },
+    "iou": {
+     "point": 0.035053,
+     "ci_low": 0.028711,
+     "ci_high": 0.042144,
+     "se": 0.003413,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 232
+    },
+    "cnr": {
+     "point": 0.216593,
+     "ci_low": 0.196593,
+     "ci_high": 0.23859,
+     "se": 0.010753,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 232
+    },
+    "energy": {
+     "point": 0.067706,
+     "ci_low": 0.054694,
+     "ci_high": 0.08131,
+     "se": 0.006673,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 232
+    },
+    "side_ok": {
+     "point": 0.447368,
+     "ci_low": 0.330189,
+     "ci_high": 0.566038,
+     "se": 0.060012,
+     "n": 57,
+     "p_value": 0.0005,
+     "n_subjects": 53
+    },
+    "stmt_side_ok": {
+     "point": 0.225371,
+     "ci_low": 0.17755,
+     "ci_high": 0.274595,
+     "se": 0.025288,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 232
+    },
+    "stmt_zone_ok": {
+     "point": 0.238866,
+     "ci_low": 0.188282,
+     "ci_high": 0.290999,
+     "se": 0.026478,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 232
+    },
+    "recall@0.10": {
+     "point": 0.195421,
+     "ci_low": 0.149456,
+     "ci_high": 0.243264,
+     "se": 0.024128,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 232
+    },
+    "recall@0.25": {
+     "point": 0.053248,
+     "ci_low": 0.028494,
+     "ci_high": 0.082567,
+     "se": 0.013927,
+     "n": 247,
+     "p_value": 0.0005,
+     "n_subjects": 232
+    },
+    "recall@0.50": {
+     "point": 0.004792,
+     "ci_low": 0.0,
+     "ci_high": 0.012988,
+     "se": 0.003536,
+     "n": 247,
+     "p_value": 0.27,
+     "n_subjects": 232
+    },
+    "pg_by_seed": {
+     "G1_s20261015|T-own": 0.159091,
+     "G1_s20261016|T-own": 0.241758,
+     "G1_s20261017|T-own": 0.150376
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.142857,
+     "Cardiomegaly": 0.196891,
+     "Consolidation": 0.083333,
+     "Edema": 0.266667,
+     "Lung Opacity": 0.0,
+     "Pleural Effusion": 0.176471,
+     "Pneumothorax": 0.08
+    }
+   },
+   "K-ENS2": {
+    "pg_hit": {
+     "point": 0.588367,
+     "ci_low": 0.556417,
+     "ci_high": 0.622552,
+     "se": 0.017165,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.296739,
+     "ci_low": 0.282524,
+     "ci_high": 0.310434,
+     "se": 0.007255,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 1.200473,
+     "ci_low": 1.151879,
+     "ci_high": 1.248657,
+     "se": 0.025123,
+     "n": 742,
+     "p_value": 0.0005,
+     "n_subjects": 601
+    },
+    "energy": {
+     "point": 0.271684,
+     "ci_low": 0.25812,
+     "ci_high": 0.286005,
+     "se": 0.007165,
+     "n": 742,
+     "p_value": 0.0005,
+     "n_subjects": 601
+    },
+    "side_ok": {
+     "point": 0.857274,
+     "ci_low": 0.818859,
+     "ci_high": 0.891844,
+     "se": 0.018828,
+     "n": 362,
+     "p_value": 0.0005,
+     "n_subjects": 290
+    },
+    "stmt_side_ok": {
+     "point": 0.589262,
+     "ci_low": 0.553293,
+     "ci_high": 0.625641,
+     "se": 0.018739,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.552573,
+     "ci_low": 0.519581,
+     "ci_high": 0.585369,
+     "se": 0.016847,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.642482,
+     "ci_low": 0.615062,
+     "ci_high": 0.671331,
+     "se": 0.014293,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.433228,
+     "ci_low": 0.401278,
+     "ci_high": 0.465929,
+     "se": 0.016335,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.152822,
+     "ci_low": 0.133189,
+     "ci_high": 0.172478,
+     "se": 0.010153,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_seed": {
+     "K-ENS2_s20261015": 0.585235,
+     "K-ENS2_s20261016": 0.593289,
+     "K-ENS2_s20261017": 0.586577
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.67619,
+     "Cardiomegaly": 0.888889,
+     "Consolidation": 0.644144,
+     "Edema": 0.611111,
+     "Lung Opacity": 0.508772,
+     "Pleural Effusion": 0.582222,
+     "Pneumonia": 0.717742,
+     "Pneumothorax": 0.18622
+    }
+   },
+   "C2": {
+    "pg_hit": {
+     "point": 0.596421,
+     "ci_low": 0.56535,
+     "ci_high": 0.628768,
+     "se": 0.016527,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.291602,
+     "ci_low": 0.278509,
+     "ci_high": 0.30443,
+     "se": 0.006654,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 1.129701,
+     "ci_low": 1.084476,
+     "ci_high": 1.177067,
+     "se": 0.023567,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "energy": {
+     "point": 0.283369,
+     "ci_low": 0.26999,
+     "ci_high": 0.297208,
+     "se": 0.007096,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "side_ok": {
+     "point": 0.864641,
+     "ci_low": 0.830849,
+     "ci_high": 0.896396,
+     "se": 0.016788,
+     "n": 362,
+     "p_value": 0.0005,
+     "n_subjects": 290
+    },
+    "stmt_side_ok": {
+     "point": 0.581655,
+     "ci_low": 0.545705,
+     "ci_high": 0.615691,
+     "se": 0.018119,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.560179,
+     "ci_low": 0.528412,
+     "ci_high": 0.592754,
+     "se": 0.01634,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.725202,
+     "ci_low": 0.69815,
+     "ci_high": 0.752889,
+     "se": 0.01405,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.514196,
+     "ci_low": 0.482756,
+     "ci_high": 0.54696,
+     "se": 0.016131,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.15177,
+     "ci_low": 0.132798,
+     "ci_high": 0.170691,
+     "se": 0.009636,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_seed": {
+     "C2_s20261015": 0.583893,
+     "C2_s20261016": 0.609396,
+     "C2_s20261017": 0.595973
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.647619,
+     "Cardiomegaly": 0.892655,
+     "Consolidation": 0.644144,
+     "Edema": 0.625,
+     "Lung Opacity": 0.51462,
+     "Pleural Effusion": 0.564444,
+     "Pneumonia": 0.731183,
+     "Pneumothorax": 0.216015
+    }
+   },
+   "C1": {
+    "pg_hit": {
+     "point": 0.374944,
+     "ci_low": 0.344428,
+     "ci_high": 0.407863,
+     "se": 0.016131,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.235221,
+     "ci_low": 0.219717,
+     "ci_high": 0.24943,
+     "se": 0.007524,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 1.191615,
+     "ci_low": 1.134276,
+     "ci_high": 1.254832,
+     "se": 0.030155,
+     "n": 634,
+     "p_value": 0.0005,
+     "n_subjects": 525
+    },
+    "energy": {
+     "point": 0.196616,
+     "ci_low": 0.184711,
+     "ci_high": 0.210226,
+     "se": 0.006626,
+     "n": 634,
+     "p_value": 0.0005,
+     "n_subjects": 525
+    },
+    "side_ok": {
+     "point": 0.720994,
+     "ci_low": 0.674487,
+     "ci_high": 0.763314,
+     "se": 0.022456,
+     "n": 362,
+     "p_value": 0.0005,
+     "n_subjects": 290
+    },
+    "stmt_side_ok": {
+     "point": 0.506488,
+     "ci_low": 0.470478,
+     "ci_high": 0.54146,
+     "se": 0.018116,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.436689,
+     "ci_low": 0.404856,
+     "ci_high": 0.46606,
+     "se": 0.015588,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.507185,
+     "ci_low": 0.479305,
+     "ci_high": 0.534933,
+     "se": 0.014158,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.322818,
+     "ci_low": 0.29542,
+     "ci_high": 0.351467,
+     "se": 0.014232,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.104802,
+     "ci_low": 0.088399,
+     "ci_high": 0.121306,
+     "se": 0.008595,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_seed": {
+     "C1_s20261015": 0.414765,
+     "C1_s20261016": 0.350336,
+     "C1_s20261017": 0.359732
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.504762,
+     "Cardiomegaly": 0.73823,
+     "Consolidation": 0.346847,
+     "Edema": 0.458333,
+     "Lung Opacity": 0.251462,
+     "Pleural Effusion": 0.333333,
+     "Pneumonia": 0.290323,
+     "Pneumothorax": 0.106145
+    }
+   },
+   "G1-cls": {
+    "pg_hit": {
+     "point": 0.266219,
+     "ci_low": 0.236353,
+     "ci_high": 0.299115,
+     "se": 0.016058,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.073284,
+     "ci_low": 0.066791,
+     "ci_high": 0.08016,
+     "se": 0.003443,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 0.361511,
+     "ci_low": 0.340087,
+     "ci_high": 0.382757,
+     "se": 0.011065,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "energy": {
+     "point": 0.123632,
+     "ci_low": 0.113612,
+     "ci_high": 0.134215,
+     "se": 0.005335,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "side_ok": {
+     "point": 0.558932,
+     "ci_low": 0.512326,
+     "ci_high": 0.605625,
+     "se": 0.023557,
+     "n": 362,
+     "p_value": 0.0005,
+     "n_subjects": 290
+    },
+    "stmt_side_ok": {
+     "point": 0.239821,
+     "ci_low": 0.210181,
+     "ci_high": 0.271511,
+     "se": 0.015574,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.372707,
+     "ci_low": 0.338335,
+     "ci_high": 0.407693,
+     "se": 0.017357,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.402734,
+     "ci_low": 0.369932,
+     "ci_high": 0.435764,
+     "se": 0.016821,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.183316,
+     "ci_low": 0.159535,
+     "ci_high": 0.208424,
+     "se": 0.012419,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.030144,
+     "ci_low": 0.019841,
+     "ci_high": 0.040723,
+     "se": 0.005354,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_seed": {
+     "G1-cls_s20261015": 0.272483,
+     "G1-cls_s20261016": 0.269799,
+     "G1-cls_s20261017": 0.256376
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.27619,
+     "Cardiomegaly": 0.193974,
+     "Consolidation": 0.423423,
+     "Edema": 0.555556,
+     "Lung Opacity": 0.397661,
+     "Pleural Effusion": 0.164444,
+     "Pneumonia": 0.430108,
+     "Pneumothorax": 0.119181
+    }
+   },
+   "C4-lab": {
+    "pg_hit": {
+     "point": 0.313647,
+     "ci_low": 0.280724,
+     "ci_high": 0.34817,
+     "se": 0.017585,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.08012,
+     "ci_low": 0.073174,
+     "ci_high": 0.087391,
+     "se": 0.003579,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 0.377935,
+     "ci_low": 0.357834,
+     "ci_high": 0.398959,
+     "se": 0.010584,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "energy": {
+     "point": 0.134181,
+     "ci_low": 0.123492,
+     "ci_high": 0.145952,
+     "se": 0.005615,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "side_ok": {
+     "point": 0.572744,
+     "ci_low": 0.517262,
+     "ci_high": 0.623191,
+     "se": 0.027005,
+     "n": 362,
+     "p_value": 0.0005,
+     "n_subjects": 290
+    },
+    "stmt_side_ok": {
+     "point": 0.268009,
+     "ci_low": 0.236993,
+     "ci_high": 0.301064,
+     "se": 0.016281,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.391499,
+     "ci_low": 0.354571,
+     "ci_high": 0.427409,
+     "se": 0.018388,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.458815,
+     "ci_low": 0.424808,
+     "ci_high": 0.495049,
+     "se": 0.017991,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.187171,
+     "ci_low": 0.161676,
+     "ci_high": 0.213279,
+     "se": 0.013307,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.037855,
+     "ci_low": 0.02519,
+     "ci_high": 0.050703,
+     "se": 0.006389,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_seed": {
+     "C4-lab_s20261015": 0.312752,
+     "C4-lab_s20261016": 0.312752,
+     "C4-lab_s20261017": 0.315436
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.32381,
+     "Cardiomegaly": 0.359699,
+     "Consolidation": 0.540541,
+     "Edema": 0.458333,
+     "Lung Opacity": 0.385965,
+     "Pleural Effusion": 0.137778,
+     "Pneumonia": 0.473118,
+     "Pneumothorax": 0.09311
+    }
+   },
+   "prior|phrase": {
+    "pg_hit": {
+     "point": 0.477184,
+     "ci_low": 0.438638,
+     "ci_high": 0.514171,
+     "se": 0.019415,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.284701,
+     "ci_low": 0.267568,
+     "ci_high": 0.301711,
+     "se": 0.008663,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 1.326468,
+     "ci_low": 1.273812,
+     "ci_high": 1.378746,
+     "se": 0.027121,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "energy": {
+     "point": 0.20416,
+     "ci_low": 0.190581,
+     "ci_high": 0.217981,
+     "se": 0.006969,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "side_ok": {
+     "point": 0.516456,
+     "ci_low": 0.453877,
+     "ci_high": 0.579496,
+     "se": 0.03288,
+     "n": 395,
+     "p_value": 0.0005,
+     "n_subjects": 303
+    },
+    "stmt_side_ok": {
+     "point": 0.353325,
+     "ci_low": 0.31491,
+     "ci_high": 0.392107,
+     "se": 0.019728,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.706649,
+     "ci_low": 0.673226,
+     "ci_high": 0.739646,
+     "se": 0.016507,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.842271,
+     "ci_low": 0.816232,
+     "ci_high": 0.867796,
+     "se": 0.013282,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.633018,
+     "ci_low": 0.599799,
+     "ci_high": 0.670467,
+     "se": 0.017703,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.254469,
+     "ci_low": 0.22574,
+     "ci_high": 0.28511,
+     "se": 0.014957,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.371429,
+     "Cardiomegaly": 0.898305,
+     "Consolidation": 0.351351,
+     "Edema": 0.541667,
+     "Lung Opacity": 0.140351,
+     "Pleural Effusion": 0.426667,
+     "Pneumonia": 0.467153,
+     "Pneumothorax": 0.271277
+    }
+   },
+   "prior|category": {
+    "pg_hit": {
+     "point": 0.489933,
+     "ci_low": 0.450978,
+     "ci_high": 0.528783,
+     "se": 0.019539,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.291973,
+     "ci_low": 0.274829,
+     "ci_high": 0.309802,
+     "se": 0.008784,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 1.330621,
+     "ci_low": 1.276169,
+     "ci_high": 1.385237,
+     "se": 0.02774,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "energy": {
+     "point": 0.210098,
+     "ci_low": 0.196436,
+     "ci_high": 0.224191,
+     "se": 0.007035,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "side_ok": {
+     "point": 0.513812,
+     "ci_low": 0.445651,
+     "ci_high": 0.579107,
+     "se": 0.034792,
+     "n": 362,
+     "p_value": 0.0005,
+     "n_subjects": 290
+    },
+    "stmt_side_ok": {
+     "point": 0.37047,
+     "ci_low": 0.33071,
+     "ci_high": 0.410331,
+     "se": 0.020029,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.711409,
+     "ci_low": 0.677142,
+     "ci_high": 0.745481,
+     "se": 0.016825,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.839117,
+     "ci_low": 0.812368,
+     "ci_high": 0.864715,
+     "se": 0.013447,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.631966,
+     "ci_low": 0.59912,
+     "ci_high": 0.668833,
+     "se": 0.01766,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.254469,
+     "ci_low": 0.22574,
+     "ci_high": 0.28511,
+     "se": 0.014957,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.371429,
+     "Cardiomegaly": 0.898305,
+     "Consolidation": 0.351351,
+     "Edema": 0.541667,
+     "Lung Opacity": 0.140351,
+     "Pleural Effusion": 0.426667,
+     "Pneumonia": 0.508065,
+     "Pneumothorax": 0.284916
+    }
+   },
+   "centre|phrase": {
+    "pg_hit": {
+     "point": 0.19296,
+     "ci_low": 0.163338,
+     "ci_high": 0.222695,
+     "se": 0.015065,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.183279,
+     "ci_low": 0.170861,
+     "ci_high": 0.195518,
+     "se": 0.006382,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 0.760399,
+     "ci_low": 0.716885,
+     "ci_high": 0.803284,
+     "se": 0.021798,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "energy": {
+     "point": 0.082791,
+     "ci_low": 0.075837,
+     "ci_high": 0.08974,
+     "se": 0.00357,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "side_ok": {
+     "point": 0.005063,
+     "ci_low": 0.0,
+     "ci_high": 0.012564,
+     "se": 0.003448,
+     "n": 395,
+     "p_value": 0.288,
+     "n_subjects": 303
+    },
+    "stmt_side_ok": {
+     "point": 0.230769,
+     "ci_low": 0.200521,
+     "ci_high": 0.26219,
+     "se": 0.015896,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.230769,
+     "ci_low": 0.200521,
+     "ci_high": 0.26219,
+     "se": 0.015896,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.464774,
+     "ci_low": 0.435582,
+     "ci_high": 0.496349,
+     "se": 0.015223,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.203996,
+     "ci_low": 0.178026,
+     "ci_high": 0.230344,
+     "se": 0.013455,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.009464,
+     "ci_low": 0.004128,
+     "ci_high": 0.016307,
+     "se": 0.003183,
+     "n": 767,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.114286,
+     "Cardiomegaly": 0.683616,
+     "Consolidation": 0.054054,
+     "Edema": 0.208333,
+     "Lung Opacity": 0.035088,
+     "Pleural Effusion": 0.013333,
+     "Pneumonia": 0.072993,
+     "Pneumothorax": 0.005319
+    }
+   },
+   "centre|category": {
+    "pg_hit": {
+     "point": 0.198658,
+     "ci_low": 0.168507,
+     "ci_high": 0.229083,
+     "se": 0.015339,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "iou": {
+     "point": 0.188238,
+     "ci_low": 0.17585,
+     "ci_high": 0.200622,
+     "se": 0.006464,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "cnr": {
+     "point": 0.763259,
+     "ci_low": 0.719584,
+     "ci_high": 0.807078,
+     "se": 0.022089,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "energy": {
+     "point": 0.08521,
+     "ci_low": 0.078063,
+     "ci_high": 0.092247,
+     "se": 0.00362,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "side_ok": {
+     "point": 0.005525,
+     "ci_low": 0.0,
+     "ci_high": 0.013662,
+     "se": 0.003741,
+     "n": 362,
+     "p_value": 0.24,
+     "n_subjects": 290
+    },
+    "stmt_side_ok": {
+     "point": 0.234899,
+     "ci_low": 0.204102,
+     "ci_high": 0.266409,
+     "se": 0.016156,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "stmt_zone_ok": {
+     "point": 0.234899,
+     "ci_low": 0.204102,
+     "ci_high": 0.266409,
+     "se": 0.016156,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.10": {
+     "point": 0.458465,
+     "ci_low": 0.430061,
+     "ci_high": 0.489453,
+     "se": 0.015009,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.25": {
+     "point": 0.203996,
+     "ci_low": 0.178026,
+     "ci_high": 0.230344,
+     "se": 0.013455,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "recall@0.50": {
+     "point": 0.009464,
+     "ci_low": 0.004128,
+     "ci_high": 0.016307,
+     "se": 0.003183,
+     "n": 745,
+     "p_value": 0.0005,
+     "n_subjects": 604
+    },
+    "pg_by_category": {
+     "Atelectasis": 0.114286,
+     "Cardiomegaly": 0.683616,
+     "Consolidation": 0.054054,
+     "Edema": 0.208333,
+     "Lung Opacity": 0.035088,
+     "Pleural Effusion": 0.013333,
+     "Pneumonia": 0.080645,
+     "Pneumothorax": 0.005587
+    }
+   }
+  },
+  "contrasts": {
+   "dPG G-FUSE|T-phrase": {
+    "point": -0.281617,
+    "ci_low": -0.322937,
+    "ci_high": -0.238381,
+    "se": 0.021805,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "G-FUSE|T-phrase": -0.281617
+    }
+   },
+   "dRecall@0.25 G-FUSE|T-phrase": {
+    "point": -0.33123,
+    "ci_low": -0.373043,
+    "ci_high": -0.290454,
+    "se": 0.020815,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "G-FUSE|T-phrase": -0.33123
+    }
+   },
+   "dPG G1|T-phrase": {
+    "point": -0.323772,
+    "ci_low": -0.364534,
+    "ci_high": -0.283288,
+    "se": 0.020481,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1_s20261015|T-phrase": -0.324641,
+     "G1_s20261016|T-phrase": -0.327249,
+     "G1_s20261017|T-phrase": -0.319426
+    }
+   },
+   "dRecall@0.25 G1|T-phrase": {
+    "point": -0.569576,
+    "ci_low": -0.608105,
+    "ci_high": -0.533818,
+    "se": 0.018996,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1_s20261015|T-phrase": -0.577287,
+     "G1_s20261016|T-phrase": -0.569926,
+     "G1_s20261017|T-phrase": -0.561514
+    }
+   },
+   "dPG K-ENS2": {
+    "point": 0.098434,
+    "ci_low": 0.059425,
+    "ci_high": 0.135888,
+    "se": 0.019839,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "K-ENS2_s20261015": 0.095302,
+     "K-ENS2_s20261016": 0.103356,
+     "K-ENS2_s20261017": 0.096644
+    }
+   },
+   "dRecall@0.25 K-ENS2": {
+    "point": -0.198738,
+    "ci_low": -0.234102,
+    "ci_high": -0.164758,
+    "se": 0.017586,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "K-ENS2_s20261015": -0.197687,
+     "K-ENS2_s20261016": -0.194532,
+     "K-ENS2_s20261017": -0.203996
+    }
+   },
+   "dPG C2": {
+    "point": 0.106488,
+    "ci_low": 0.069459,
+    "ci_high": 0.143257,
+    "se": 0.019065,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "C2_s20261015": 0.09396,
+     "C2_s20261016": 0.119463,
+     "C2_s20261017": 0.10604
+    }
+   },
+   "dRecall@0.25 C2": {
+    "point": -0.117771,
+    "ci_low": -0.151614,
+    "ci_high": -0.083786,
+    "se": 0.017157,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "C2_s20261015": -0.12408,
+     "C2_s20261016": -0.099895,
+     "C2_s20261017": -0.129338
+    }
+   },
+   "dPG C1": {
+    "point": -0.114989,
+    "ci_low": -0.153607,
+    "ci_high": -0.075527,
+    "se": 0.020227,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "C1_s20261015": -0.075168,
+     "C1_s20261016": -0.139597,
+     "C1_s20261017": -0.130201
+    }
+   },
+   "dRecall@0.25 C1": {
+    "point": -0.309148,
+    "ci_low": -0.344195,
+    "ci_high": -0.276197,
+    "se": 0.017795,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "C1_s20261015": -0.288118,
+     "C1_s20261016": -0.32387,
+     "C1_s20261017": -0.315457
+    }
+   },
+   "dPG G1-cls": {
+    "point": -0.223714,
+    "ci_low": -0.272812,
+    "ci_high": -0.172856,
+    "se": 0.025271,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1-cls_s20261015": -0.21745,
+     "G1-cls_s20261016": -0.220134,
+     "G1-cls_s20261017": -0.233557
+    }
+   },
+   "dRecall@0.25 G1-cls": {
+    "point": -0.448651,
+    "ci_low": -0.492488,
+    "ci_high": -0.408461,
+    "se": 0.021523,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1-cls_s20261015": -0.445846,
+     "G1-cls_s20261016": -0.454259,
+     "G1-cls_s20261017": -0.445846
+    }
+   },
+   "dPG C4-lab": {
+    "point": -0.176286,
+    "ci_low": -0.226405,
+    "ci_high": -0.12601,
+    "se": 0.025706,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "C4-lab_s20261015": -0.177181,
+     "C4-lab_s20261016": -0.177181,
+     "C4-lab_s20261017": -0.174497
+    }
+   },
+   "dRecall@0.25 C4-lab": {
+    "point": -0.444795,
+    "ci_low": -0.489789,
+    "ci_high": -0.402776,
+    "se": 0.022289,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "C4-lab_s20261015": -0.445846,
+     "C4-lab_s20261016": -0.444795,
+     "C4-lab_s20261017": -0.443743
+    }
+   },
+   "PG G-FUSE - G1": {
+    "point": 0.042156,
+    "ci_low": 0.00906,
+    "ci_high": 0.07606,
+    "se": 0.016922,
+    "n": 767,
+    "p_value": 0.011,
+    "n_subjects": 604
+   },
+   "PG G-FUSE - C2": {
+    "point": -0.400261,
+    "ci_low": -0.439379,
+    "ci_high": -0.360937,
+    "se": 0.020358,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "PG K-ENS2 - G1-cls": {
+    "point": 0.322148,
+    "ci_low": 0.286036,
+    "ci_high": 0.360038,
+    "se": 0.019054,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   }
+  },
+  "units_gt_inside_band_only": {
+   "category": 0,
+   "phrase": 0
+  }
+ },
+ "masking": {
+  "G-FUSE": {
+   "RE": {
+    "point": 0.052952,
+    "ci_low": 0.046108,
+    "ci_high": 0.060474,
+    "se": 0.003779,
+    "n": 679,
+    "p_value": 0.0005,
+    "n_subjects": 539
+   },
+   "FF": {
+    "point": 0.023021,
+    "ci_low": 0.016968,
+    "ci_high": 0.029172,
+    "se": 0.003135,
+    "n": 679,
+    "p_value": 0.0005,
+    "n_subjects": 539
+   },
+   "FFgap": {
+    "point": -0.033451,
+    "ci_low": -0.039165,
+    "ci_high": -0.027629,
+    "se": 0.002944,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "RE_e2e": {
+    "point": 0.091191,
+    "ci_low": 0.080954,
+    "ci_high": 0.102517,
+    "se": 0.005556,
+    "n": 679,
+    "p_value": 0.0005,
+    "n_subjects": 539
+   },
+   "RE_blur": {
+    "point": 0.044888,
+    "ci_low": 0.038186,
+    "ci_high": 0.05173,
+    "se": 0.003555,
+    "n": 679,
+    "p_value": 0.0005,
+    "n_subjects": 539
+   },
+   "dOR": {
+    "point": 0.053494,
+    "ci_low": 0.04693,
+    "ci_high": 0.060004,
+    "se": 0.003298,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "dOI": {
+    "point": -0.006312,
+    "ci_low": -0.010073,
+    "ci_high": -0.002434,
+    "se": 0.001954,
+    "n": 679,
+    "p_value": 0.001,
+    "n_subjects": 539
+   },
+   "dOP": {
+    "point": 0.020043,
+    "ci_low": 0.015289,
+    "ci_high": 0.024731,
+    "se": 0.002414,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "eva_path_share_mean": 0.093269
+  },
+  "G1": {
+   "RE": {
+    "point": -0.000448,
+    "ci_low": -0.001666,
+    "ci_high": 0.000688,
+    "se": 0.0006,
+    "n": 679,
+    "p_value": 0.437,
+    "n_subjects": 539,
+    "by_seed": {
+     "G1_s20261015": 0.000851,
+     "G1_s20261016": -0.000561,
+     "G1_s20261017": -0.001633
+    }
+   },
+   "FF": {
+    "point": 0.004147,
+    "ci_low": 0.002652,
+    "ci_high": 0.005665,
+    "se": 0.000773,
+    "n": 679,
+    "p_value": 0.0005,
+    "n_subjects": 539,
+    "by_seed": {
+     "G1_s20261015": 0.003048,
+     "G1_s20261016": 0.00452,
+     "G1_s20261017": 0.004875
+    }
+   },
+   "FFgap": {
+    "point": 0.003833,
+    "ci_low": 0.002459,
+    "ci_high": 0.005258,
+    "se": 0.000724,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1_s20261015": 0.0012,
+     "G1_s20261016": 0.004321,
+     "G1_s20261017": 0.005977
+    }
+   },
+   "RE_e2e": {
+    "point": 0.016174,
+    "ci_low": 0.011179,
+    "ci_high": 0.021434,
+    "se": 0.002672,
+    "n": 679,
+    "p_value": 0.0005,
+    "n_subjects": 539,
+    "by_seed": {
+     "G1_s20261015": 0.016106,
+     "G1_s20261016": 0.014717,
+     "G1_s20261017": 0.017698
+    }
+   },
+   "RE_blur": {
+    "point": 0.000438,
+    "ci_low": -0.000977,
+    "ci_high": 0.001728,
+    "se": 0.000699,
+    "n": 679,
+    "p_value": 0.571,
+    "n_subjects": 539
+   },
+   "dOR": {
+    "point": -0.004942,
+    "ci_low": -0.00643,
+    "ci_high": -0.00356,
+    "se": 0.000733,
+    "n": 767,
+    "p_value": 0.0005,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1_s20261015": -0.003645,
+     "G1_s20261016": -0.004076,
+     "G1_s20261017": -0.007106
+    }
+   },
+   "dOI": {
+    "point": -0.004279,
+    "ci_low": -0.005687,
+    "ci_high": -0.002816,
+    "se": 0.000728,
+    "n": 679,
+    "p_value": 0.0005,
+    "n_subjects": 539,
+    "by_seed": {
+     "G1_s20261015": -0.004277,
+     "G1_s20261016": -0.003225,
+     "G1_s20261017": -0.005336
+    }
+   },
+   "dOP": {
+    "point": -0.00111,
+    "ci_low": -0.002661,
+    "ci_high": 0.000424,
+    "se": 0.000791,
+    "n": 767,
+    "p_value": 0.151,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1_s20261015": -0.002444,
+     "G1_s20261016": 0.000245,
+     "G1_s20261017": -0.001129
+    }
+   }
+  },
+  "K-ENS2": {
+   "RE": {
+    "point": 0.134103,
+    "ci_low": 0.120805,
+    "ci_high": 0.148355,
+    "se": 0.006871,
+    "n": 656,
+    "p_value": 0.0005,
+    "n_subjects": 538,
+    "by_seed": {
+     "K-ENS2_s20261015": 0.142067,
+     "K-ENS2_s20261016": 0.127627,
+     "K-ENS2_s20261017": 0.132614
+    }
+   },
+   "FF": {
+    "point": 0.148974,
+    "ci_low": 0.135405,
+    "ci_high": 0.164049,
+    "se": 0.00735,
+    "n": 656,
+    "p_value": 0.0005,
+    "n_subjects": 538,
+    "by_seed": {
+     "K-ENS2_s20261015": 0.160386,
+     "K-ENS2_s20261016": 0.15677,
+     "K-ENS2_s20261017": 0.129766
+    }
+   },
+   "RE_blur": {
+    "point": 0.128022,
+    "ci_low": 0.11457,
+    "ci_high": 0.14253,
+    "se": 0.00714,
+    "n": 656,
+    "p_value": 0.0005,
+    "n_subjects": 538
+   }
+  },
+  "C2": {
+   "RE": {
+    "point": 0.14112,
+    "ci_low": 0.127772,
+    "ci_high": 0.155141,
+    "se": 0.007032,
+    "n": 656,
+    "p_value": 0.0005,
+    "n_subjects": 538,
+    "by_seed": {
+     "C2_s20261015": 0.151887,
+     "C2_s20261016": 0.136879,
+     "C2_s20261017": 0.134594
+    }
+   },
+   "FF": {
+    "point": 0.145675,
+    "ci_low": 0.132386,
+    "ci_high": 0.160514,
+    "se": 0.007143,
+    "n": 656,
+    "p_value": 0.0005,
+    "n_subjects": 538,
+    "by_seed": {
+     "C2_s20261015": 0.153994,
+     "C2_s20261016": 0.147965,
+     "C2_s20261017": 0.135067
+    }
+   }
+  },
+  "C1": {
+   "RE": {
+    "point": 0.126023,
+    "ci_low": 0.113084,
+    "ci_high": 0.140243,
+    "se": 0.00687,
+    "n": 656,
+    "p_value": 0.0005,
+    "n_subjects": 538,
+    "by_seed": {
+     "C1_s20261015": 0.130106,
+     "C1_s20261016": 0.118842,
+     "C1_s20261017": 0.12912
+    }
+   },
+   "FF": {
+    "point": 0.142015,
+    "ci_low": 0.129005,
+    "ci_high": 0.155748,
+    "se": 0.006808,
+    "n": 656,
+    "p_value": 0.0005,
+    "n_subjects": 538,
+    "by_seed": {
+     "C1_s20261015": 0.144404,
+     "C1_s20261016": 0.153924,
+     "C1_s20261017": 0.127718
+    }
+   }
+  }
+ },
+ "report_correctness": {
+  "G-FUSE": {
+   "category_recall": {
+    "point": 0.331544,
+    "ci_low": 0.295425,
+    "ci_high": 0.369276,
+    "se": 0.01834,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "GFR_binary": {
+    "point": 0.014765,
+    "ci_low": 0.006821,
+    "ci_high": 0.023906,
+    "se": 0.004336,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "finding_loss_OR": {
+    "point": 0.449393,
+    "ci_low": 0.38403,
+    "ci_high": 0.511818,
+    "se": 0.03234,
+    "n": 247,
+    "p_value": 0.0005,
+    "n_subjects": 218
+   },
+   "finding_loss_OI": {
+    "point": 0.197115,
+    "ci_low": 0.144842,
+    "ci_high": 0.251208,
+    "se": 0.027482,
+    "n": 208,
+    "p_value": 0.0005,
+    "n_subjects": 185
+   },
+   "GFR_continuous": {
+    "point": 0.040268,
+    "ci_low": 0.026808,
+    "ci_high": 0.054498,
+    "se": 0.007062,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "chexbert_micro_f1_14_vs_official": 0.414234,
+   "n_images_scored": 699,
+   "radgraph_mean": 0.209876,
+   "green_mean": 0.186328
+  },
+  "G1_s20261015": {
+   "category_recall": {
+    "point": 0.177181,
+    "ci_low": 0.149223,
+    "ci_high": 0.205035,
+    "se": 0.014146,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "GFR_binary": {
+    "point": 0.004027,
+    "ci_low": 0.0,
+    "ci_high": 0.009396,
+    "se": 0.002325,
+    "n": 745,
+    "p_value": 0.095,
+    "n_subjects": 604
+   },
+   "finding_loss_OR": {
+    "point": 0.166667,
+    "ci_low": 0.103704,
+    "ci_high": 0.230769,
+    "se": 0.031796,
+    "n": 132,
+    "p_value": 0.0005,
+    "n_subjects": 123
+   },
+   "finding_loss_OI": {
+    "point": 0.145455,
+    "ci_low": 0.081818,
+    "ci_high": 0.218232,
+    "se": 0.03421,
+    "n": 110,
+    "p_value": 0.0005,
+    "n_subjects": 106
+   },
+   "GFR_continuous": {
+    "point": 0.010738,
+    "ci_low": 0.004005,
+    "ci_high": 0.018692,
+    "se": 0.003761,
+    "n": 745,
+    "p_value": 0.004,
+    "n_subjects": 604
+   },
+   "chexbert_micro_f1_14_vs_official": 0.30774,
+   "n_images_scored": 699,
+   "radgraph_mean": 0.125176
+  },
+  "G1_s20261016": {
+   "category_recall": {
+    "point": 0.130201,
+    "ci_low": 0.105125,
+    "ci_high": 0.156729,
+    "se": 0.013024,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "GFR_binary": {
+    "point": 0.001342,
+    "ci_low": 0.0,
+    "ci_high": 0.004138,
+    "se": 0.001318,
+    "n": 745,
+    "p_value": 0.756,
+    "n_subjects": 604
+   },
+   "finding_loss_OR": {
+    "point": 0.175824,
+    "ci_low": 0.098874,
+    "ci_high": 0.255556,
+    "se": 0.040191,
+    "n": 91,
+    "p_value": 0.0005,
+    "n_subjects": 85
+   },
+   "finding_loss_OI": {
+    "point": 0.171429,
+    "ci_low": 0.086957,
+    "ci_high": 0.264706,
+    "se": 0.044332,
+    "n": 70,
+    "p_value": 0.0005,
+    "n_subjects": 68
+   },
+   "GFR_continuous": {
+    "point": 0.002685,
+    "ci_low": 0.0,
+    "ci_high": 0.006849,
+    "se": 0.001892,
+    "n": 745,
+    "p_value": 0.269,
+    "n_subjects": 604
+   },
+   "chexbert_micro_f1_14_vs_official": 0.232254,
+   "n_images_scored": 699,
+   "radgraph_mean": 0.125924
+  },
+  "G1_s20261017": {
+   "category_recall": {
+    "point": 0.178523,
+    "ci_low": 0.150124,
+    "ci_high": 0.206328,
+    "se": 0.014437,
+    "n": 745,
+    "p_value": 0.0005,
+    "n_subjects": 604
+   },
+   "GFR_binary": {
+    "point": 0.001342,
+    "ci_low": 0.0,
+    "ci_high": 0.004162,
+    "se": 0.001357,
+    "n": 745,
+    "p_value": 0.752,
+    "n_subjects": 604
+   },
+   "finding_loss_OR": {
+    "point": 0.150376,
+    "ci_low": 0.096279,
+    "ci_high": 0.214815,
+    "se": 0.031065,
+    "n": 133,
+    "p_value": 0.0005,
+    "n_subjects": 130
+   },
+   "finding_loss_OI": {
+    "point": 0.122642,
+    "ci_low": 0.066038,
+    "ci_high": 0.188679,
+    "se": 0.031553,
+    "n": 106,
+    "p_value": 0.0005,
+    "n_subjects": 104
+   },
+   "GFR_continuous": {
+    "point": 0.002685,
+    "ci_low": 0.0,
+    "ci_high": 0.006775,
+    "se": 0.00187,
+    "n": 745,
+    "p_value": 0.277,
+    "n_subjects": 604
+   },
+   "chexbert_micro_f1_14_vs_official": 0.349491,
+   "n_images_scored": 699,
+   "radgraph_mean": 0.159436
+  }
+ },
+ "contrasts": {
+  "dPG G-FUSE|T-phrase": {
+   "point": -0.318123,
+   "ci_low": -0.358345,
+   "ci_high": -0.276119,
+   "se": 0.021259,
+   "n": 767,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "G-FUSE|T-phrase": -0.318123
+   }
+  },
+  "dRecall@0.25 G-FUSE|T-phrase": {
+   "point": -0.412198,
+   "ci_low": -0.451685,
+   "ci_high": -0.371394,
+   "se": 0.020196,
+   "n": 767,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "G-FUSE|T-phrase": -0.412198
+   }
+  },
+  "dPG G1|T-phrase": {
+   "point": -0.404607,
+   "ci_low": -0.442049,
+   "ci_high": -0.365011,
+   "se": 0.020116,
+   "n": 767,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "G1_s20261015|T-phrase": -0.408083,
+    "G1_s20261016|T-phrase": -0.40678,
+    "G1_s20261017|T-phrase": -0.398957
+   }
+  },
+  "dRecall@0.25 G1|T-phrase": {
+   "point": -0.604977,
+   "ci_low": -0.642632,
+   "ci_high": -0.570182,
+   "se": 0.018601,
+   "n": 767,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "G1_s20261015|T-phrase": -0.607781,
+    "G1_s20261016|T-phrase": -0.603575,
+    "G1_s20261017|T-phrase": -0.603575
+   }
+  },
+  "dPG K-ENS2": {
+   "point": 0.093065,
+   "ci_low": 0.054247,
+   "ci_high": 0.131465,
+   "se": 0.019965,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "K-ENS2_s20261015": 0.092617,
+    "K-ENS2_s20261016": 0.09396,
+    "K-ENS2_s20261017": 0.092617
+   }
+  },
+  "dRecall@0.25 K-ENS2": {
+   "point": -0.229232,
+   "ci_low": -0.263234,
+   "ci_high": -0.196158,
+   "se": 0.017331,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "K-ENS2_s20261015": -0.225026,
+    "K-ENS2_s20261016": -0.226078,
+    "K-ENS2_s20261017": -0.236593
+   }
+  },
+  "dPG C2": {
+   "point": 0.100671,
+   "ci_low": 0.063342,
+   "ci_high": 0.138158,
+   "se": 0.019307,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "C2_s20261015": 0.088591,
+    "C2_s20261016": 0.111409,
+    "C2_s20261017": 0.102013
+   }
+  },
+  "dRecall@0.25 C2": {
+   "point": -0.149317,
+   "ci_low": -0.182479,
+   "ci_high": -0.115846,
+   "se": 0.0171,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "C2_s20261015": -0.15142,
+    "C2_s20261016": -0.133544,
+    "C2_s20261017": -0.162986
+   }
+  },
+  "dPG C1": {
+   "point": -0.124385,
+   "ci_low": -0.162668,
+   "ci_high": -0.085437,
+   "se": 0.020219,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "C1_s20261015": -0.088591,
+    "C1_s20261016": -0.148993,
+    "C1_s20261017": -0.13557
+   }
+  },
+  "dRecall@0.25 C1": {
+   "point": -0.331581,
+   "ci_low": -0.366164,
+   "ci_high": -0.297601,
+   "se": 0.017537,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "C1_s20261015": -0.304942,
+    "C1_s20261016": -0.345952,
+    "C1_s20261017": -0.343849
+   }
+  },
+  "dPG G1-cls": {
+   "point": -0.298434,
+   "ci_low": -0.345514,
+   "ci_high": -0.250111,
+   "se": 0.024176,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "G1-cls_s20261015": -0.296644,
+    "G1-cls_s20261016": -0.297987,
+    "G1-cls_s20261017": -0.300671
+   }
+  },
+  "dRecall@0.25 G1-cls": {
+   "point": -0.470032,
+   "ci_low": -0.513949,
+   "ci_high": -0.430579,
+   "se": 0.02129,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "G1-cls_s20261015": -0.466877,
+    "G1-cls_s20261016": -0.476341,
+    "G1-cls_s20261017": -0.466877
+   }
+  },
+  "dPG C4-lab": {
+   "point": -0.283669,
+   "ci_low": -0.331979,
+   "ci_high": -0.233467,
+   "se": 0.025421,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "C4-lab_s20261015": -0.284564,
+    "C4-lab_s20261016": -0.281879,
+    "C4-lab_s20261017": -0.284564
+   }
+  },
+  "dRecall@0.25 C4-lab": {
+   "point": -0.478794,
+   "ci_low": -0.524511,
+   "ci_high": -0.437655,
+   "se": 0.02183,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604,
+   "by_seed": {
+    "C4-lab_s20261015": -0.476341,
+    "C4-lab_s20261016": -0.477392,
+    "C4-lab_s20261017": -0.48265
+   }
+  },
+  "PG G-FUSE - G1": {
+   "point": 0.086484,
+   "ci_low": 0.057951,
+   "ci_high": 0.116712,
+   "se": 0.015225,
+   "n": 767,
+   "p_value": 0.0005,
+   "n_subjects": 604
+  },
+  "PG G-FUSE - C2": {
+   "point": -0.431117,
+   "ci_low": -0.469784,
+   "ci_high": -0.393628,
+   "se": 0.020003,
+   "n": 767,
+   "p_value": 0.0005,
+   "n_subjects": 604
+  },
+  "PG K-ENS2 - G1-cls": {
+   "point": 0.391499,
+   "ci_low": 0.355691,
+   "ci_high": 0.428255,
+   "se": 0.018508,
+   "n": 745,
+   "p_value": 0.0005,
+   "n_subjects": 604
+  }
+ },
+ "families": {
+  "primary": [
+   {
+    "contrast": "dPG G-FUSE|T-phrase",
+    "point": -0.318123,
+    "ci_low": -0.358345,
+    "ci_high": -0.276119,
+    "p_value": 0.0005,
+    "p_holm": 0.0005,
+    "holm_reject": true,
+    "n": 767,
+    "n_subjects": 604,
+    "by_seed": {
+     "G-FUSE|T-phrase": -0.318123
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": null,
+    "credit": false
+   }
+  ],
+  "L": [
+   {
+    "contrast": "dPG K-ENS2",
+    "point": 0.093065,
+    "ci_low": 0.054247,
+    "ci_high": 0.131465,
+    "p_value": 0.0005,
+    "p_holm": 0.003498,
+    "holm_reject": true,
+    "n": 745,
+    "n_subjects": 604,
+    "by_seed": {
+     "K-ENS2_s20261015": 0.092617,
+     "K-ENS2_s20261016": 0.09396,
+     "K-ENS2_s20261017": 0.092617
+    },
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": true,
+    "credit": true
+   },
+   {
+    "contrast": "dPG C2",
+    "point": 0.100671,
+    "ci_low": 0.063342,
+    "ci_high": 0.138158,
+    "p_value": 0.0005,
+    "p_holm": 0.003498,
+    "holm_reject": true,
+    "n": 745,
+    "n_subjects": 604,
+    "by_seed": {
+     "C2_s20261015": 0.088591,
+     "C2_s20261016": 0.111409,
+     "C2_s20261017": 0.102013
+    },
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": true,
+    "credit": true
+   },
+   {
+    "contrast": "dPG C1",
+    "point": -0.124385,
+    "ci_low": -0.162668,
+    "ci_high": -0.085437,
+    "p_value": 0.0005,
+    "p_holm": 0.003498,
+    "holm_reject": true,
+    "n": 745,
+    "n_subjects": 604,
+    "by_seed": {
+     "C1_s20261015": -0.088591,
+     "C1_s20261016": -0.148993,
+     "C1_s20261017": -0.13557
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": false,
+    "credit": false
+   },
+   {
+    "contrast": "dPG G1|T-phrase",
+    "point": -0.404607,
+    "ci_low": -0.442049,
+    "ci_high": -0.365011,
+    "p_value": 0.0005,
+    "p_holm": 0.003498,
+    "holm_reject": true,
+    "n": 767,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1_s20261015|T-phrase": -0.408083,
+     "G1_s20261016|T-phrase": -0.40678,
+     "G1_s20261017|T-phrase": -0.398957
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": false,
+    "credit": false
+   },
+   {
+    "contrast": "dPG G1-cls",
+    "point": -0.298434,
+    "ci_low": -0.345514,
+    "ci_high": -0.250111,
+    "p_value": 0.0005,
+    "p_holm": 0.003498,
+    "holm_reject": true,
+    "n": 745,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1-cls_s20261015": -0.296644,
+     "G1-cls_s20261016": -0.297987,
+     "G1-cls_s20261017": -0.300671
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": false,
+    "credit": false
+   },
+   {
+    "contrast": "dRecall@0.25 G-FUSE|T-phrase",
+    "point": -0.412198,
+    "ci_low": -0.451685,
+    "ci_high": -0.371394,
+    "p_value": 0.0005,
+    "p_holm": 0.003498,
+    "holm_reject": true,
+    "n": 767,
+    "n_subjects": 604,
+    "by_seed": {
+     "G-FUSE|T-phrase": -0.412198
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": null,
+    "credit": false
+   },
+   {
+    "contrast": "dRecall@0.25 K-ENS2",
+    "point": -0.229232,
+    "ci_low": -0.263234,
+    "ci_high": -0.196158,
+    "p_value": 0.0005,
+    "p_holm": 0.003498,
+    "holm_reject": true,
+    "n": 745,
+    "n_subjects": 604,
+    "by_seed": {
+     "K-ENS2_s20261015": -0.225026,
+     "K-ENS2_s20261016": -0.226078,
+     "K-ENS2_s20261017": -0.236593
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": false,
+    "credit": false
+   }
+  ],
+  "M": [
+   {
+    "contrast": "RE G-FUSE",
+    "point": 0.052952,
+    "ci_low": 0.046108,
+    "ci_high": 0.060474,
+    "p_value": 0.0005,
+    "p_holm": 0.002999,
+    "holm_reject": true,
+    "n": 679,
+    "n_subjects": 539,
+    "by_seed": null,
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": null,
+    "credit": true
+   },
+   {
+    "contrast": "FF G-FUSE",
+    "point": 0.023021,
+    "ci_low": 0.016968,
+    "ci_high": 0.029172,
+    "p_value": 0.0005,
+    "p_holm": 0.002999,
+    "holm_reject": true,
+    "n": 679,
+    "n_subjects": 539,
+    "by_seed": null,
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": null,
+    "credit": true
+   },
+   {
+    "contrast": "RE K-ENS2",
+    "point": 0.134103,
+    "ci_low": 0.120805,
+    "ci_high": 0.148355,
+    "p_value": 0.0005,
+    "p_holm": 0.002999,
+    "holm_reject": true,
+    "n": 656,
+    "n_subjects": 538,
+    "by_seed": {
+     "K-ENS2_s20261015": 0.142067,
+     "K-ENS2_s20261016": 0.127627,
+     "K-ENS2_s20261017": 0.132614
+    },
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": true,
+    "credit": true
+   },
+   {
+    "contrast": "FF K-ENS2",
+    "point": 0.148974,
+    "ci_low": 0.135405,
+    "ci_high": 0.164049,
+    "p_value": 0.0005,
+    "p_holm": 0.002999,
+    "holm_reject": true,
+    "n": 656,
+    "n_subjects": 538,
+    "by_seed": {
+     "K-ENS2_s20261015": 0.160386,
+     "K-ENS2_s20261016": 0.15677,
+     "K-ENS2_s20261017": 0.129766
+    },
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": true,
+    "credit": true
+   },
+   {
+    "contrast": "RE G1",
+    "point": -0.000448,
+    "ci_low": -0.001666,
+    "ci_high": 0.000688,
+    "p_value": 0.437,
+    "p_holm": 0.437,
+    "holm_reject": false,
+    "n": 679,
+    "n_subjects": 539,
+    "by_seed": {
+     "G1_s20261015": 0.000851,
+     "G1_s20261016": -0.000561,
+     "G1_s20261017": -0.001633
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": false,
+    "credit": false
+   },
+   {
+    "contrast": "FF G1",
+    "point": 0.004147,
+    "ci_low": 0.002652,
+    "ci_high": 0.005665,
+    "p_value": 0.0005,
+    "p_holm": 0.002999,
+    "holm_reject": true,
+    "n": 679,
+    "n_subjects": 539,
+    "by_seed": {
+     "G1_s20261015": 0.003048,
+     "G1_s20261016": 0.00452,
+     "G1_s20261017": 0.004875
+    },
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": true,
+    "credit": true
+   }
+  ],
+  "C": [
+   {
+    "contrast": "PG G-FUSE - G1",
+    "point": 0.086484,
+    "ci_low": 0.057951,
+    "ci_high": 0.116712,
+    "p_value": 0.0005,
+    "p_holm": 0.001499,
+    "holm_reject": true,
+    "n": 767,
+    "n_subjects": 604,
+    "by_seed": null,
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": null,
+    "credit": true
+   },
+   {
+    "contrast": "PG G-FUSE - C2",
+    "point": -0.431117,
+    "ci_low": -0.469784,
+    "ci_high": -0.393628,
+    "p_value": 0.0005,
+    "p_holm": 0.001499,
+    "holm_reject": true,
+    "n": 767,
+    "n_subjects": 604,
+    "by_seed": null,
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": null,
+    "credit": false
+   },
+   {
+    "contrast": "PG K-ENS2 - G1-cls",
+    "point": 0.391499,
+    "ci_low": 0.355691,
+    "ci_high": 0.428255,
+    "p_value": 0.0005,
+    "p_holm": 0.001499,
+    "holm_reject": true,
+    "n": 745,
+    "n_subjects": 604,
+    "by_seed": null,
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": null,
+    "credit": true
+   }
+  ],
+  "B (A-E4-4, border-robust, secondary)": [
+   {
+    "contrast": "B:dPG G-FUSE|T-phrase",
+    "point": -0.281617,
+    "ci_low": -0.322937,
+    "ci_high": -0.238381,
+    "p_value": 0.0005,
+    "p_holm": 0.002499,
+    "holm_reject": true,
+    "n": 767,
+    "n_subjects": 604,
+    "by_seed": {
+     "G-FUSE|T-phrase": -0.281617
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": null,
+    "credit": false
+   },
+   {
+    "contrast": "B:dPG G1|T-phrase",
+    "point": -0.323772,
+    "ci_low": -0.364534,
+    "ci_high": -0.283288,
+    "p_value": 0.0005,
+    "p_holm": 0.002499,
+    "holm_reject": true,
+    "n": 767,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1_s20261015|T-phrase": -0.324641,
+     "G1_s20261016|T-phrase": -0.327249,
+     "G1_s20261017|T-phrase": -0.319426
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": false,
+    "credit": false
+   },
+   {
+    "contrast": "B:dPG G1-cls",
+    "point": -0.223714,
+    "ci_low": -0.272812,
+    "ci_high": -0.172856,
+    "p_value": 0.0005,
+    "p_holm": 0.002499,
+    "holm_reject": true,
+    "n": 745,
+    "n_subjects": 604,
+    "by_seed": {
+     "G1-cls_s20261015": -0.21745,
+     "G1-cls_s20261016": -0.220134,
+     "G1-cls_s20261017": -0.233557
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": false,
+    "credit": false
+   },
+   {
+    "contrast": "B:dPG C4-lab",
+    "point": -0.176286,
+    "ci_low": -0.226405,
+    "ci_high": -0.12601,
+    "p_value": 0.0005,
+    "p_holm": 0.002499,
+    "holm_reject": true,
+    "n": 745,
+    "n_subjects": 604,
+    "by_seed": {
+     "C4-lab_s20261015": -0.177181,
+     "C4-lab_s20261016": -0.177181,
+     "C4-lab_s20261017": -0.174497
+    },
+    "ci_excludes_0_positive": false,
+    "all_seeds_positive": false,
+    "credit": false
+   },
+   {
+    "contrast": "B:dPG K-ENS2",
+    "point": 0.098434,
+    "ci_low": 0.059425,
+    "ci_high": 0.135888,
+    "p_value": 0.0005,
+    "p_holm": 0.002499,
+    "holm_reject": true,
+    "n": 745,
+    "n_subjects": 604,
+    "by_seed": {
+     "K-ENS2_s20261015": 0.095302,
+     "K-ENS2_s20261016": 0.103356,
+     "K-ENS2_s20261017": 0.096644
+    },
+    "ci_excludes_0_positive": true,
+    "all_seeds_positive": true,
+    "credit": true
+   }
+  ]
+ },
+ "gate": {
+  "G-FUSE": {
+   "criteria": {
+    "L-a": false,
+    "L-b": false,
+    "L-c": true,
+    "L-d": true
+   },
+   "pass": false,
+   "values": {
+    "dPG": -0.318123,
+    "dRecall@0.25": -0.412198,
+    "RE": 0.052952,
+    "FF": 0.023021
+   }
+  },
+  "K-ENS2": {
+   "criteria": {
+    "L-a": true,
+    "L-b": false,
+    "L-c": true,
+    "L-d": true
+   },
+   "pass": false,
+   "values": {
+    "dPG": 0.093065,
+    "dRecall@0.25": -0.229232,
+    "RE": 0.134103,
+    "FF": 0.148974
+   }
+  },
+  "G1": {
+   "criteria": {
+    "L-a": false,
+    "L-b": false,
+    "L-c": false,
+    "L-d": true
+   },
+   "pass": false,
+   "values": {
+    "dPG": -0.404607,
+    "dRecall@0.25": -0.604977,
+    "RE": -0.000448,
+    "FF": 0.004147
+   }
+  }
+ },
+ "freeze_commit": "afe9b27ada662bed0369b01cbd17c3c689682efd",
+ "checks": {
+  "cnn/record_seed20261015": {
+   "repeat_bit_identical": true,
+   "randomization": {},
+   "peak_vram_mib": 233.838867,
+   "runtime_s": 889.0
+  },
+  "cnn/record_seed20261016": {
+   "repeat_bit_identical": true,
+   "randomization": {},
+   "peak_vram_mib": 209.72168,
+   "runtime_s": 184.1
+  },
+  "cnn/record_seed20261017": {
+   "repeat_bit_identical": true,
+   "randomization": {},
+   "peak_vram_mib": 209.72168,
+   "runtime_s": 177.9
+  },
+  "gen/record_G-FUSE_seed20261015": {
+   "repeat_abs_diff_max": 0.0,
+   "randomization": {},
+   "peak_vram_mib": 10452.479004,
+   "runtime_s": 5743.9,
+   "timings": {
+    "load_s": 40.66231,
+    "c0_generation_s": 1039.825732,
+    "c0_s_per_study": 1.48759,
+    "tphrase_s": 3210.660215,
+    "town_s": 443.760871,
+    "finding_loss_gen_s": 999.473832,
+    "finding_loss_n": 702,
+    "backward_n": 1014,
+    "backward_s_per_pair": 0.708121,
+    "forward_n": 6941,
+    "forward_s_per_image": 0.176187
+   }
+  },
+  "gen/record_G1_seed20261015": {
+   "repeat_abs_diff_max": 0.0,
+   "randomization": {},
+   "peak_vram_mib": 9696.304199,
+   "runtime_s": 5996.1,
+   "timings": {
+    "load_s": 97.616988,
+    "c0_generation_s": 1670.203161,
+    "c0_s_per_study": 2.389418,
+    "tphrase_s": 3332.410212,
+    "town_s": 209.18639,
+    "finding_loss_gen_s": 676.247867,
+    "finding_loss_n": 374,
+    "backward_n": 899,
+    "backward_s_per_pair": 0.650633,
+    "forward_n": 6498,
+    "forward_s_per_image": 0.155067
+   }
+  },
+  "gen/record_G1_seed20261016": {
+   "repeat_abs_diff_max": 0.0,
+   "randomization": {},
+   "peak_vram_mib": 9531.676758,
+   "runtime_s": 3026.5,
+   "timings": {
+    "load_s": 62.082101,
+    "c0_generation_s": 1044.034142,
+    "c0_s_per_study": 1.493611,
+    "tphrase_s": 1410.004495,
+    "town_s": 155.585284,
+    "finding_loss_gen_s": 346.152621,
+    "finding_loss_n": 252,
+    "backward_n": 858,
+    "backward_s_per_pair": 0.728346,
+    "forward_n": 4849,
+    "forward_s_per_image": 0.179869
+   }
+  },
+  "gen/record_G1_seed20261017": {
+   "repeat_abs_diff_max": 0.0,
+   "randomization": {},
+   "peak_vram_mib": 9569.519531,
+   "runtime_s": 2866.3,
+   "timings": {
+    "load_s": 53.919296,
+    "c0_generation_s": 778.004581,
+    "c0_s_per_study": 1.113025,
+    "tphrase_s": 1372.482064,
+    "town_s": 221.794675,
+    "finding_loss_gen_s": 432.200011,
+    "finding_loss_n": 372,
+    "backward_n": 900,
+    "backward_s_per_pair": 0.698137,
+    "forward_n": 5011,
+    "forward_s_per_image": 0.177058
+   }
+  },
+  "qcls/record_C4-lab_seed20261015": {
+   "repeat_bit_identical": true,
+   "randomization": {},
+   "peak_vram_mib": 2526.300781,
+   "runtime_s": 1966.3
+  },
+  "qcls/record_C4-lab_seed20261016": {
+   "repeat_bit_identical": true,
+   "randomization": {},
+   "peak_vram_mib": 2526.300781,
+   "runtime_s": 356.0
+  },
+  "qcls/record_C4-lab_seed20261017": {
+   "repeat_bit_identical": true,
+   "randomization": {},
+   "peak_vram_mib": 2526.300781,
+   "runtime_s": 403.0
+  },
+  "qcls/record_G1-cls_seed20261015": {
+   "repeat_bit_identical": true,
+   "randomization": {},
+   "peak_vram_mib": 2526.300781,
+   "runtime_s": 1856.5
+  },
+  "qcls/record_G1-cls_seed20261016": {
+   "repeat_bit_identical": true,
+   "randomization": {},
+   "peak_vram_mib": 2526.300781,
+   "runtime_s": 235.6
+  },
+  "qcls/record_G1-cls_seed20261017": {
+   "repeat_bit_identical": true,
+   "randomization": {},
+   "peak_vram_mib": 2526.300781,
+   "runtime_s": 243.1
+  },
+  "oi_levels": {
+   "phrase": {
+    "1": 674,
+    "3": 5,
+    "4": 88
+   },
+   "category": {
+    "1": 652,
+    "3": 4,
+    "4": 89
+   }
+  },
+  "geometry_failures": 0
+ },
+ "mdd": {
+  "n_subjects_dev": 604,
+  "n_subjects_confirm": 604,
+  "method": "SE of the dev patient-cluster bootstrap (B = 2000) x sqrt(dev subjects / 604); MDD = (z0.975 + z0.80) x SE",
+  "contrasts": {
+   "dPG G-FUSE|T-phrase": {
+    "se_dev": 0.021259,
+    "se_target": 0.021259,
+    "mdd": 0.059558,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.318123
+   },
+   "dRecall@0.25 G-FUSE|T-phrase": {
+    "se_dev": 0.020196,
+    "se_target": 0.020196,
+    "mdd": 0.05658,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.412198
+   },
+   "dPG G1|T-phrase": {
+    "se_dev": 0.020116,
+    "se_target": 0.020116,
+    "mdd": 0.056358,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.404607
+   },
+   "dRecall@0.25 G1|T-phrase": {
+    "se_dev": 0.018601,
+    "se_target": 0.018601,
+    "mdd": 0.052111,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.604977
+   },
+   "dPG K-ENS2": {
+    "se_dev": 0.019965,
+    "se_target": 0.019965,
+    "mdd": 0.055935,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": 0.093065
+   },
+   "dRecall@0.25 K-ENS2": {
+    "se_dev": 0.017331,
+    "se_target": 0.017331,
+    "mdd": 0.048555,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.229232
+   },
+   "dPG C2": {
+    "se_dev": 0.019307,
+    "se_target": 0.019307,
+    "mdd": 0.054092,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": 0.100671
+   },
+   "dRecall@0.25 C2": {
+    "se_dev": 0.0171,
+    "se_target": 0.0171,
+    "mdd": 0.047907,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.149317
+   },
+   "dPG C1": {
+    "se_dev": 0.020219,
+    "se_target": 0.020219,
+    "mdd": 0.056645,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.124385
+   },
+   "dRecall@0.25 C1": {
+    "se_dev": 0.017537,
+    "se_target": 0.017537,
+    "mdd": 0.04913,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.331581
+   },
+   "dPG G1-cls": {
+    "se_dev": 0.024176,
+    "se_target": 0.024176,
+    "mdd": 0.067731,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.298434
+   },
+   "dRecall@0.25 G1-cls": {
+    "se_dev": 0.02129,
+    "se_target": 0.02129,
+    "mdd": 0.059645,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.470032
+   },
+   "dPG C4-lab": {
+    "se_dev": 0.025421,
+    "se_target": 0.025421,
+    "mdd": 0.07122,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.283669
+   },
+   "dRecall@0.25 C4-lab": {
+    "se_dev": 0.02183,
+    "se_target": 0.02183,
+    "mdd": 0.061159,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.478794
+   },
+   "PG G-FUSE - G1": {
+    "se_dev": 0.015225,
+    "se_target": 0.015225,
+    "mdd": 0.042655,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": 0.086484
+   },
+   "PG G-FUSE - C2": {
+    "se_dev": 0.020003,
+    "se_target": 0.020003,
+    "mdd": 0.056041,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.431117
+   },
+   "PG K-ENS2 - G1-cls": {
+    "se_dev": 0.018508,
+    "se_target": 0.018508,
+    "mdd": 0.051853,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": 0.391499
+   },
+   "RE G-FUSE": {
+    "se_dev": 0.003779,
+    "se_target": 0.00357,
+    "mdd": 0.010002,
+    "n_subjects_dev": 539,
+    "n_subjects_target": 604,
+    "dev_point": 0.052952
+   },
+   "FF G-FUSE": {
+    "se_dev": 0.003135,
+    "se_target": 0.002962,
+    "mdd": 0.008298,
+    "n_subjects_dev": 539,
+    "n_subjects_target": 604,
+    "dev_point": 0.023021
+   },
+   "RE G1": {
+    "se_dev": 0.0006,
+    "se_target": 0.000567,
+    "mdd": 0.001589,
+    "n_subjects_dev": 539,
+    "n_subjects_target": 604,
+    "dev_point": -0.000448
+   },
+   "FF G1": {
+    "se_dev": 0.000773,
+    "se_target": 0.00073,
+    "mdd": 0.002045,
+    "n_subjects_dev": 539,
+    "n_subjects_target": 604,
+    "dev_point": 0.004147
+   },
+   "RE K-ENS2": {
+    "se_dev": 0.006871,
+    "se_target": 0.006484,
+    "mdd": 0.018167,
+    "n_subjects_dev": 538,
+    "n_subjects_target": 604,
+    "dev_point": 0.134103
+   },
+   "FF K-ENS2": {
+    "se_dev": 0.00735,
+    "se_target": 0.006937,
+    "mdd": 0.019433,
+    "n_subjects_dev": 538,
+    "n_subjects_target": 604,
+    "dev_point": 0.148974
+   },
+   "RE C2": {
+    "se_dev": 0.007032,
+    "se_target": 0.006637,
+    "mdd": 0.018594,
+    "n_subjects_dev": 538,
+    "n_subjects_target": 604,
+    "dev_point": 0.14112
+   },
+   "FF C2": {
+    "se_dev": 0.007143,
+    "se_target": 0.006742,
+    "mdd": 0.018888,
+    "n_subjects_dev": 538,
+    "n_subjects_target": 604,
+    "dev_point": 0.145675
+   },
+   "RE C1": {
+    "se_dev": 0.00687,
+    "se_target": 0.006484,
+    "mdd": 0.018164,
+    "n_subjects_dev": 538,
+    "n_subjects_target": 604,
+    "dev_point": 0.126023
+   },
+   "FF C1": {
+    "se_dev": 0.006808,
+    "se_target": 0.006425,
+    "mdd": 0.018001,
+    "n_subjects_dev": 538,
+    "n_subjects_target": 604,
+    "dev_point": 0.142015
+   },
+   "B:dPG G-FUSE|T-phrase": {
+    "se_dev": 0.021805,
+    "se_target": 0.021805,
+    "mdd": 0.06109,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.281617
+   },
+   "B:dPG G1|T-phrase": {
+    "se_dev": 0.020481,
+    "se_target": 0.020481,
+    "mdd": 0.057381,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.323772
+   },
+   "B:dPG K-ENS2": {
+    "se_dev": 0.019839,
+    "se_target": 0.019839,
+    "mdd": 0.05558,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": 0.098434
+   },
+   "B:dPG C2": {
+    "se_dev": 0.019065,
+    "se_target": 0.019065,
+    "mdd": 0.053413,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": 0.106488
+   },
+   "B:dPG C1": {
+    "se_dev": 0.020227,
+    "se_target": 0.020227,
+    "mdd": 0.056666,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.114989
+   },
+   "B:dPG G1-cls": {
+    "se_dev": 0.025271,
+    "se_target": 0.025271,
+    "mdd": 0.070798,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.223714
+   },
+   "B:dPG C4-lab": {
+    "se_dev": 0.025706,
+    "se_target": 0.025706,
+    "mdd": 0.072017,
+    "n_subjects_dev": 604,
+    "n_subjects_target": 604,
+    "dev_point": -0.176286
+   }
+  }
+ },
+ "counts": {
+  "images": 699,
+  "subjects": 604,
+  "phrase_units": 767,
+  "category_units": 745
+ }
+}
