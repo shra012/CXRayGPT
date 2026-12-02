@@ -1,0 +1,401 @@
+{
+ "factor": "S4",
+ "column": "S4_normal",
+ "split": "test",
+ "levels": [
+  "normal",
+  "abnormal"
+ ],
+ "tested_contrast": [
+  "normal",
+  "abnormal"
+ ],
+ "sizes": {
+  "normal": {
+   "studies": 521,
+   "patients": 172
+  },
+  "abnormal": {
+   "studies": 2315,
+   "patients": 277
+  }
+ },
+ "excluded_studies": 150,
+ "n_boot": 2000,
+ "boot_seed": "20,261,015",
+ "auroc_endpoint_labels": [
+  "Support Devices"
+ ],
+ "auroc_rule": "labels of the 9 with >= 30 positives in both tested levels",
+ "per_level": {
+  "normal": {
+   "G-ENC|micro_f1_14": {
+    "point": 0.437052,
+    "ci_low": 0.39325,
+    "ci_high": 0.480816,
+    "se_boot": 0.022874,
+    "n_dropped": 0
+   },
+   "G-ENC|macro_f1_14": {
+    "point": 0.175501,
+    "ci_low": 0.151493,
+    "ci_high": 0.206332,
+    "se_boot": 0.014187,
+    "n_dropped": 309
+   },
+   "G1|micro_f1_14": {
+    "point": 0.369637,
+    "ci_low": 0.327316,
+    "ci_high": 0.412746,
+    "se_boot": 0.021763,
+    "n_dropped": 0
+   },
+   "G1|macro_f1_14": {
+    "point": 0.120218,
+    "ci_low": 0.101256,
+    "ci_high": 0.140508,
+    "se_boot": 0.010198,
+    "n_dropped": 309
+   },
+   "LLaVA-Rad|micro_f1_14": {
+    "point": 0.487744,
+    "ci_low": 0.446462,
+    "ci_high": 0.526538,
+    "se_boot": 0.020452,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|macro_f1_14": {
+    "point": 0.278026,
+    "ci_low": 0.235084,
+    "ci_high": 0.322891,
+    "se_boot": 0.022565,
+    "n_dropped": 309
+   },
+   "L*|micro_f1_14": {
+    "point": 0.432254,
+    "ci_low": 0.379264,
+    "ci_high": 0.485434,
+    "se_boot": 0.027698,
+    "n_dropped": 0
+   },
+   "L*|macro_f1_14": {
+    "point": 0.126838,
+    "ci_low": 0.10968,
+    "ci_high": 0.143988,
+    "se_boot": 0.008723,
+    "n_dropped": 309
+   },
+   "G-ENC|any_pathology_called": {
+    "point": 0.397313,
+    "ci_low": 0.331241,
+    "ci_high": 0.469046,
+    "se_boot": 0.035256,
+    "n_dropped": 0
+   },
+   "G-ENC|any_true_pathology_called": {
+    "point": 0.126679,
+    "ci_low": 0.093633,
+    "ci_high": 0.165199,
+    "se_boot": 0.018638,
+    "n_dropped": 0
+   },
+   "G1|any_pathology_called": {
+    "point": 0.1881,
+    "ci_low": 0.146642,
+    "ci_high": 0.235745,
+    "se_boot": 0.022624,
+    "n_dropped": 0
+   },
+   "G1|any_true_pathology_called": {
+    "point": 0.053743,
+    "ci_low": 0.033667,
+    "ci_high": 0.076775,
+    "se_boot": 0.010966,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|any_pathology_called": {
+    "point": 0.523992,
+    "ci_low": 0.453729,
+    "ci_high": 0.594943,
+    "se_boot": 0.036265,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|any_true_pathology_called": {
+    "point": 0.21881,
+    "ci_low": 0.174274,
+    "ci_high": 0.266423,
+    "se_boot": 0.02441,
+    "n_dropped": 0
+   },
+   "L*|any_pathology_called": {
+    "point": 0.132438,
+    "ci_low": 0.097901,
+    "ci_high": 0.172036,
+    "se_boot": 0.018978,
+    "n_dropped": 0
+   },
+   "L*|any_true_pathology_called": {
+    "point": 0.040307,
+    "ci_low": 0.021824,
+    "ci_high": 0.062152,
+    "se_boot": 0.010114,
+    "n_dropped": 0
+   },
+   "K-ENS3|any_pathology_called": {
+    "point": 0.584773,
+    "ci_low": 0.507927,
+    "ci_high": 0.664819,
+    "se_boot": 0.040352,
+    "n_dropped": 0
+   },
+   "K-ENS3|any_true_pathology_called": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "C2|any_pathology_called": {
+    "point": 0.604607,
+    "ci_low": 0.533047,
+    "ci_high": 0.680727,
+    "se_boot": 0.038137,
+    "n_dropped": 0
+   },
+   "C2|any_true_pathology_called": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "C1|any_pathology_called": {
+    "point": 0.603967,
+    "ci_low": 0.527035,
+    "ci_high": 0.68214,
+    "se_boot": 0.039853,
+    "n_dropped": 0
+   },
+   "C1|any_true_pathology_called": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   }
+  },
+  "abnormal": {
+   "G-ENC|micro_f1_14": {
+    "point": 0.4915,
+    "ci_low": 0.466391,
+    "ci_high": 0.513814,
+    "se_boot": 0.012023,
+    "n_dropped": 0
+   },
+   "G-ENC|macro_f1_14": {
+    "point": 0.25837,
+    "ci_low": 0.242377,
+    "ci_high": 0.271822,
+    "se_boot": 0.007523,
+    "n_dropped": 0
+   },
+   "G1|micro_f1_14": {
+    "point": 0.302033,
+    "ci_low": 0.280277,
+    "ci_high": 0.32222,
+    "se_boot": 0.011047,
+    "n_dropped": 0
+   },
+   "G1|macro_f1_14": {
+    "point": 0.156256,
+    "ci_low": 0.145223,
+    "ci_high": 0.167497,
+    "se_boot": 0.005714,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|micro_f1_14": {
+    "point": 0.576588,
+    "ci_low": 0.559673,
+    "ci_high": 0.591969,
+    "se_boot": 0.008376,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|macro_f1_14": {
+    "point": 0.369017,
+    "ci_low": 0.344322,
+    "ci_high": 0.389035,
+    "se_boot": 0.011447,
+    "n_dropped": 0
+   },
+   "L*|micro_f1_14": {
+    "point": 0.340039,
+    "ci_low": 0.319138,
+    "ci_high": 0.359015,
+    "se_boot": 0.010139,
+    "n_dropped": 0
+   },
+   "L*|macro_f1_14": {
+    "point": 0.173367,
+    "ci_low": 0.162808,
+    "ci_high": 0.182963,
+    "se_boot": 0.005145,
+    "n_dropped": 0
+   },
+   "G-ENC|any_pathology_called": {
+    "point": 0.738229,
+    "ci_low": 0.699177,
+    "ci_high": 0.773926,
+    "se_boot": 0.018823,
+    "n_dropped": 0
+   },
+   "G-ENC|any_true_pathology_called": {
+    "point": 0.559395,
+    "ci_low": 0.513457,
+    "ci_high": 0.603068,
+    "se_boot": 0.022121,
+    "n_dropped": 0
+   },
+   "G1|any_pathology_called": {
+    "point": 0.374082,
+    "ci_low": 0.333468,
+    "ci_high": 0.413081,
+    "se_boot": 0.020117,
+    "n_dropped": 0
+   },
+   "G1|any_true_pathology_called": {
+    "point": 0.268683,
+    "ci_low": 0.234905,
+    "ci_high": 0.301013,
+    "se_boot": 0.017377,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|any_pathology_called": {
+    "point": 0.869114,
+    "ci_low": 0.84721,
+    "ci_high": 0.888931,
+    "se_boot": 0.010862,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|any_true_pathology_called": {
+    "point": 0.716631,
+    "ci_low": 0.683333,
+    "ci_high": 0.747122,
+    "se_boot": 0.01671,
+    "n_dropped": 0
+   },
+   "L*|any_pathology_called": {
+    "point": 0.349892,
+    "ci_low": 0.310059,
+    "ci_high": 0.387586,
+    "se_boot": 0.020288,
+    "n_dropped": 0
+   },
+   "L*|any_true_pathology_called": {
+    "point": 0.274298,
+    "ci_low": 0.238402,
+    "ci_high": 0.310713,
+    "se_boot": 0.018177,
+    "n_dropped": 0
+   },
+   "K-ENS3|any_pathology_called": {
+    "point": 0.928726,
+    "ci_low": 0.91219,
+    "ci_high": 0.943148,
+    "se_boot": 0.00811,
+    "n_dropped": 0
+   },
+   "K-ENS3|any_true_pathology_called": {
+    "point": 0.817999,
+    "ci_low": 0.788188,
+    "ci_high": 0.844297,
+    "se_boot": 0.014359,
+    "n_dropped": 0
+   },
+   "C2|any_pathology_called": {
+    "point": 0.937941,
+    "ci_low": 0.921525,
+    "ci_high": 0.952318,
+    "se_boot": 0.007825,
+    "n_dropped": 0
+   },
+   "C2|any_true_pathology_called": {
+    "point": 0.821598,
+    "ci_low": 0.793419,
+    "ci_high": 0.845599,
+    "se_boot": 0.013309,
+    "n_dropped": 0
+   },
+   "C1|any_pathology_called": {
+    "point": 0.931749,
+    "ci_low": 0.915002,
+    "ci_high": 0.94557,
+    "se_boot": 0.007882,
+    "n_dropped": 0
+   },
+   "C1|any_true_pathology_called": {
+    "point": 0.810943,
+    "ci_low": 0.782123,
+    "ci_high": 0.836571,
+    "se_boot": 0.013721,
+    "n_dropped": 0
+   }
+  }
+ },
+ "interactions": {
+  "S|G-ENC micro_f1_14": {
+   "point": -0.054449,
+   "ci_low": -0.099895,
+   "ci_high": -0.007217,
+   "se_boot": 0.024104,
+   "n_dropped": 0,
+   "p_value": 0.030485,
+   "what": "G-ENC micro-F1-14, level a - level b"
+  },
+  "S-gap|G-ENC - LLaVA-Rad micro_f1_14": {
+   "point": 0.034396,
+   "ci_low": -0.007367,
+   "ci_high": 0.074903,
+   "se_boot": 0.021033,
+   "n_dropped": 0,
+   "p_value": 0.094453,
+   "what": "(G-ENC - LLaVA-Rad)_a - (G-ENC - LLaVA-Rad)_b"
+  },
+  "desc|G-ENC - G1 micro_f1_14": {
+   "point": -0.122052,
+   "ci_low": -0.163475,
+   "ci_high": -0.081675,
+   "se_boot": 0.021358,
+   "n_dropped": 0,
+   "p_value": 0.0005,
+   "what": "descriptive"
+  },
+  "desc|G1 micro_f1_14": {
+   "point": 0.067604,
+   "ci_low": 0.023479,
+   "ci_high": 0.11176,
+   "se_boot": 0.023035,
+   "n_dropped": 0,
+   "p_value": 0.003498,
+   "what": "descriptive"
+  },
+  "desc|LLaVA-Rad micro_f1_14": {
+   "point": -0.088845,
+   "ci_low": -0.131111,
+   "ci_high": -0.048985,
+   "se_boot": 0.021306,
+   "n_dropped": 0,
+   "p_value": 0.0005,
+   "what": "descriptive"
+  },
+  "desc|L* micro_f1_14": {
+   "point": 0.092215,
+   "ci_low": 0.035109,
+   "ci_high": 0.149474,
+   "se_boot": 0.029356,
+   "n_dropped": 0,
+   "p_value": 0.001499,
+   "what": "descriptive"
+  }
+ },
+ "seconds": 14.4
+}

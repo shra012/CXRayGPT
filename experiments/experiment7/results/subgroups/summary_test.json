@@ -1,0 +1,142 @@
+{
+ "split": "test",
+ "factors_present": [
+  "S1",
+  "S2",
+  "S3",
+  "S4",
+  "S5",
+  "S6",
+  "S7",
+  "S8"
+ ],
+ "holm": {
+  "S": {
+   "S1: G-ENC micro_f1_14": {
+    "p": 0.0005,
+    "p_holm": 0.0075,
+    "reject": true
+   },
+   "S1: K-ENS3 macro_auroc_endpoint": {
+    "p": 0.0005,
+    "p_holm": 0.0075,
+    "reject": true
+   },
+   "S2: G-ENC micro_f1_14": {
+    "p": 0.0005,
+    "p_holm": 0.0075,
+    "reject": true
+   },
+   "S2: K-ENS3 macro_auroc_endpoint": {
+    "p": 0.06047,
+    "p_holm": 0.18141,
+    "reject": false
+   },
+   "S3: G-ENC micro_f1_14": {
+    "p": 0.0005,
+    "p_holm": 0.0075,
+    "reject": true
+   },
+   "S3: K-ENS3 macro_auroc_endpoint": {
+    "p": 0.0005,
+    "p_holm": 0.0075,
+    "reject": true
+   },
+   "S4: G-ENC micro_f1_14": {
+    "p": 0.030485,
+    "p_holm": 0.152425,
+    "reject": false
+   },
+   "S5: G-ENC micro_f1_14": {
+    "p": 0.0005,
+    "p_holm": 0.0075,
+    "reject": true
+   },
+   "S5: K-ENS3 macro_auroc_endpoint": {
+    "p": 0.010495,
+    "p_holm": 0.08396,
+    "reject": false
+   },
+   "S6: G-ENC micro_f1_14": {
+    "p": 0.010495,
+    "p_holm": 0.08396,
+    "reject": false
+   },
+   "S6: K-ENS3 macro_auroc_endpoint": {
+    "p": 0.038481,
+    "p_holm": 0.153924,
+    "reject": false
+   },
+   "S7: G-ENC micro_f1_14": {
+    "p": 0.016492,
+    "p_holm": 0.098952,
+    "reject": false
+   },
+   "S7: K-ENS3 macro_auroc_endpoint": {
+    "p": 0.581209,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   "S8: G-ENC micro_f1_14": {
+    "p": 0.762119,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   "S8: K-ENS3 macro_auroc_endpoint": {
+    "p": 0.008496,
+    "p_holm": 0.076464,
+    "reject": false
+   }
+  },
+  "S-gap": {
+   "S1: G-ENC - LLaVA-Rad micro_f1_14": {
+    "p": 0.083458,
+    "p_holm": 0.570213,
+    "reject": false
+   },
+   "S2: G-ENC - LLaVA-Rad micro_f1_14": {
+    "p": 0.943028,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   "S3: G-ENC - LLaVA-Rad micro_f1_14": {
+    "p": 0.183408,
+    "p_holm": 0.570213,
+    "reject": false
+   },
+   "S4: G-ENC - LLaVA-Rad micro_f1_14": {
+    "p": 0.094453,
+    "p_holm": 0.570213,
+    "reject": false
+   },
+   "S5: G-ENC - LLaVA-Rad micro_f1_14": {
+    "p": 0.109445,
+    "p_holm": 0.570213,
+    "reject": false
+   },
+   "S6: G-ENC - LLaVA-Rad micro_f1_14": {
+    "p": 0.081459,
+    "p_holm": 0.570213,
+    "reject": false
+   },
+   "S7: G-ENC - LLaVA-Rad micro_f1_14": {
+    "p": 0.056472,
+    "p_holm": 0.451776,
+    "reject": false
+   },
+   "S8: G-ENC - LLaVA-Rad micro_f1_14": {
+    "p": 0.568216,
+    "p_holm": 1.0,
+    "reject": false
+   }
+  }
+ },
+ "n_tests": {
+  "S": 15,
+  "S-gap": 8
+ },
+ "planned_tests": {
+  "S": 15,
+  "S-gap": 8
+ }
+}

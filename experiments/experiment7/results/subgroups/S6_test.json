@@ -1,0 +1,332 @@
+{
+ "factor": "S6",
+ "column": "S6_target_source",
+ "split": "test",
+ "levels": [
+  "fallback",
+  "sectioned"
+ ],
+ "tested_contrast": [
+  "fallback",
+  "sectioned"
+ ],
+ "sizes": {
+  "fallback": {
+   "studies": 293,
+   "patients": 125
+  },
+  "sectioned": {
+   "studies": 2693,
+   "patients": 289
+  }
+ },
+ "excluded_studies": 0,
+ "n_boot": 2000,
+ "boot_seed": "20,261,015",
+ "auroc_endpoint_labels": [
+  "Atelectasis",
+  "Cardiomegaly",
+  "Consolidation",
+  "Edema",
+  "Lung Opacity",
+  "Pleural Effusion",
+  "Pneumonia",
+  "Support Devices"
+ ],
+ "auroc_rule": "labels of the 9 with >= 30 positives in both tested levels",
+ "per_level": {
+  "fallback": {
+   "G-ENC|micro_f1_14": {
+    "point": 0.523401,
+    "ci_low": 0.490618,
+    "ci_high": 0.556003,
+    "se_boot": 0.016999,
+    "n_dropped": 0
+   },
+   "G-ENC|macro_f1_14": {
+    "point": 0.257639,
+    "ci_low": 0.226524,
+    "ci_high": 0.287663,
+    "se_boot": 0.015774,
+    "n_dropped": 107
+   },
+   "G1|micro_f1_14": {
+    "point": 0.366464,
+    "ci_low": 0.330415,
+    "ci_high": 0.399235,
+    "se_boot": 0.017427,
+    "n_dropped": 0
+   },
+   "G1|macro_f1_14": {
+    "point": 0.169617,
+    "ci_low": 0.147198,
+    "ci_high": 0.188863,
+    "se_boot": 0.010532,
+    "n_dropped": 107
+   },
+   "LLaVA-Rad|micro_f1_14": {
+    "point": 0.579202,
+    "ci_low": 0.545329,
+    "ci_high": 0.610048,
+    "se_boot": 0.016965,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|macro_f1_14": {
+    "point": 0.319781,
+    "ci_low": 0.274781,
+    "ci_high": 0.356809,
+    "se_boot": 0.021366,
+    "n_dropped": 107
+   },
+   "L*|micro_f1_14": {
+    "point": 0.360373,
+    "ci_low": 0.327328,
+    "ci_high": 0.396429,
+    "se_boot": 0.017749,
+    "n_dropped": 0
+   },
+   "L*|macro_f1_14": {
+    "point": 0.14259,
+    "ci_low": 0.120369,
+    "ci_high": 0.163327,
+    "se_boot": 0.011216,
+    "n_dropped": 107
+   },
+   "K-ENS3|macro_auroc_endpoint": {
+    "point": 0.772172,
+    "ci_low": 0.747025,
+    "ci_high": 0.795698,
+    "se_boot": 0.012401,
+    "n_dropped": 0
+   },
+   "K-ENS3|macro_auroc_9": {
+    "point": 0.767698,
+    "ci_low": 0.738692,
+    "ci_high": 0.795001,
+    "se_boot": 0.014512,
+    "n_dropped": 0
+   },
+   "C2|macro_auroc_endpoint": {
+    "point": 0.764158,
+    "ci_low": 0.739756,
+    "ci_high": 0.787999,
+    "se_boot": 0.012407,
+    "n_dropped": 0
+   },
+   "C2|macro_auroc_9": {
+    "point": 0.7605,
+    "ci_low": 0.73246,
+    "ci_high": 0.787441,
+    "se_boot": 0.014172,
+    "n_dropped": 0
+   },
+   "C1|macro_auroc_endpoint": {
+    "point": 0.756574,
+    "ci_low": 0.732703,
+    "ci_high": 0.778598,
+    "se_boot": 0.011876,
+    "n_dropped": 0
+   },
+   "C1|macro_auroc_9": {
+    "point": 0.750562,
+    "ci_low": 0.720021,
+    "ci_high": 0.77745,
+    "se_boot": 0.0149,
+    "n_dropped": 0
+   }
+  },
+  "sectioned": {
+   "G-ENC|micro_f1_14": {
+    "point": 0.475347,
+    "ci_low": 0.448963,
+    "ci_high": 0.498203,
+    "se_boot": 0.012511,
+    "n_dropped": 0
+   },
+   "G-ENC|macro_f1_14": {
+    "point": 0.263198,
+    "ci_low": 0.24753,
+    "ci_high": 0.276232,
+    "se_boot": 0.007244,
+    "n_dropped": 0
+   },
+   "G1|micro_f1_14": {
+    "point": 0.299014,
+    "ci_low": 0.278075,
+    "ci_high": 0.318416,
+    "se_boot": 0.010463,
+    "n_dropped": 0
+   },
+   "G1|macro_f1_14": {
+    "point": 0.156727,
+    "ci_low": 0.145189,
+    "ci_high": 0.167702,
+    "se_boot": 0.005805,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|micro_f1_14": {
+    "point": 0.559943,
+    "ci_low": 0.542688,
+    "ci_high": 0.575767,
+    "se_boot": 0.008497,
+    "n_dropped": 0
+   },
+   "LLaVA-Rad|macro_f1_14": {
+    "point": 0.379695,
+    "ci_low": 0.356572,
+    "ci_high": 0.398523,
+    "se_boot": 0.010574,
+    "n_dropped": 0
+   },
+   "L*|micro_f1_14": {
+    "point": 0.346317,
+    "ci_low": 0.326121,
+    "ci_high": 0.36386,
+    "se_boot": 0.009779,
+    "n_dropped": 0
+   },
+   "L*|macro_f1_14": {
+    "point": 0.180881,
+    "ci_low": 0.169669,
+    "ci_high": 0.190572,
+    "se_boot": 0.005323,
+    "n_dropped": 0
+   },
+   "K-ENS3|macro_auroc_endpoint": {
+    "point": 0.797588,
+    "ci_low": 0.783265,
+    "ci_high": 0.80954,
+    "se_boot": 0.006544,
+    "n_dropped": 0
+   },
+   "K-ENS3|macro_auroc_9": {
+    "point": 0.799436,
+    "ci_low": 0.78552,
+    "ci_high": 0.81139,
+    "se_boot": 0.00656,
+    "n_dropped": 0
+   },
+   "C2|macro_auroc_endpoint": {
+    "point": 0.786518,
+    "ci_low": 0.772496,
+    "ci_high": 0.798995,
+    "se_boot": 0.006696,
+    "n_dropped": 0
+   },
+   "C2|macro_auroc_9": {
+    "point": 0.788595,
+    "ci_low": 0.774822,
+    "ci_high": 0.801203,
+    "se_boot": 0.006774,
+    "n_dropped": 0
+   },
+   "C1|macro_auroc_endpoint": {
+    "point": 0.779169,
+    "ci_low": 0.764897,
+    "ci_high": 0.791682,
+    "se_boot": 0.006655,
+    "n_dropped": 0
+   },
+   "C1|macro_auroc_9": {
+    "point": 0.781518,
+    "ci_low": 0.767322,
+    "ci_high": 0.793802,
+    "se_boot": 0.006675,
+    "n_dropped": 0
+   }
+  }
+ },
+ "interactions": {
+  "S|G-ENC micro_f1_14": {
+   "point": 0.048054,
+   "ci_low": 0.01294,
+   "ci_high": 0.086653,
+   "se_boot": 0.018821,
+   "n_dropped": 0,
+   "p_value": 0.010495,
+   "what": "G-ENC micro-F1-14, level a - level b"
+  },
+  "S|K-ENS3 macro_auroc_endpoint": {
+   "point": -0.025416,
+   "ci_low": -0.051606,
+   "ci_high": -0.001506,
+   "se_boot": 0.012545,
+   "n_dropped": 0,
+   "p_value": 0.038481,
+   "what": "K-ENS3 macro-AUROC (endpoint labels), a - b"
+  },
+  "S-gap|G-ENC - LLaVA-Rad micro_f1_14": {
+   "point": 0.028796,
+   "ci_low": -0.004246,
+   "ci_high": 0.063101,
+   "se_boot": 0.01717,
+   "n_dropped": 0,
+   "p_value": 0.081459,
+   "what": "(G-ENC - LLaVA-Rad)_a - (G-ENC - LLaVA-Rad)_b"
+  },
+  "desc|G-ENC - G1 micro_f1_14": {
+   "point": -0.019395,
+   "ci_low": -0.055593,
+   "ci_high": 0.023293,
+   "se_boot": 0.020364,
+   "n_dropped": 0,
+   "p_value": 0.357321,
+   "what": "descriptive"
+  },
+  "desc|G1 micro_f1_14": {
+   "point": 0.06745,
+   "ci_low": 0.032998,
+   "ci_high": 0.099449,
+   "se_boot": 0.016804,
+   "n_dropped": 0,
+   "p_value": 0.0005,
+   "what": "descriptive"
+  },
+  "desc|LLaVA-Rad micro_f1_14": {
+   "point": 0.019259,
+   "ci_low": -0.012088,
+   "ci_high": 0.051155,
+   "se_boot": 0.016106,
+   "n_dropped": 0,
+   "p_value": 0.236382,
+   "what": "descriptive"
+  },
+  "desc|L* micro_f1_14": {
+   "point": 0.014056,
+   "ci_low": -0.020067,
+   "ci_high": 0.051547,
+   "se_boot": 0.018025,
+   "n_dropped": 0,
+   "p_value": 0.397301,
+   "what": "descriptive"
+  },
+  "desc|K-ENS3 macro_auroc_9": {
+   "point": -0.031737,
+   "ci_low": -0.061564,
+   "ci_high": -0.003867,
+   "se_boot": 0.014501,
+   "n_dropped": 0,
+   "p_value": 0.023488,
+   "what": "descriptive"
+  },
+  "desc|C2 macro_auroc_9": {
+   "point": -0.028095,
+   "ci_low": -0.056631,
+   "ci_high": -0.001552,
+   "se_boot": 0.014036,
+   "n_dropped": 0,
+   "p_value": 0.037481,
+   "what": "descriptive"
+  },
+  "desc|C1 macro_auroc_9": {
+   "point": -0.030956,
+   "ci_low": -0.062797,
+   "ci_high": -0.003881,
+   "se_boot": 0.014839,
+   "n_dropped": 0,
+   "p_value": 0.026487,
+   "what": "descriptive"
+  }
+ },
+ "seconds": 106.9
+}
