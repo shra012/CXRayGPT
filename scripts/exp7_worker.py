@@ -145,6 +145,11 @@ def _external_guard(args, analysis: str, model_id: str, n_items: int):
 
 
 def _passthrough(args, rest: List[str], name: str, analysis: str):
+    # engines with subcommands take --test-run / --reason after the subcommand: move them to the end
+    if "--test-run" in rest:
+        i = rest.index("--reason") if "--reason" in rest else None
+        tail = ["--test-run"] + (["--reason", rest[i + 1]] if i is not None else [])
+        rest = [a for j, a in enumerate(rest) if a != "--test-run" and (i is None or j not in (i, i + 1))] + tail
     if args.external and args.external_kind == "format_check" and "--test-run" in rest:
         raise SystemExit("format checks are val-only")
     n = 0
@@ -152,7 +157,7 @@ def _passthrough(args, rest: List[str], name: str, analysis: str):
         for flag in ("--realised", "--conditions", "--perturbations"):
             if flag in rest:
                 n = len(pd.read_csv(rest[rest.index(flag) + 1]))
-    _external_guard(args, analysis, name, n)
+    _external_guard(args, args.external_analysis or analysis, name, n)
     install_patches()
     if args.cmd == "exp3":
         return load_script("exp3_worker").main(rest)
@@ -233,14 +238,56 @@ def cmd_conditions(args) -> int:
 
 # ------------------------------------------------------------------ LLaVA-Rad
 def cmd_llava(args) -> int:
+    """LLaVA-Rad on kind=file rows (external / val preflight) or kind=corrupt rows (robustness R-ext:
+    the corrupted image is written once as a lossless PNG under data/cache/exp7/llava_png and passed by
+    path, so LLaVA-Rad keeps its own preprocessing). Test rows need --split test --test-run --reason."""
     import time
 
     import torch
 
     real = pd.read_csv(args.realised, dtype=str, keep_default_na=False)
-    if (real["kind"] != "file").any():
-        raise SystemExit("llava: kind=file rows only")
+    kinds = set(real["kind"])
+    if not kinds <= {"file", "corrupt"} or len(kinds) != 1:
+        raise SystemExit("llava: rows must be all kind=file or all kind=corrupt")
+    if args.split != "test" and (args.test_run or args.reason):
+        raise SystemExit("--test-run / --reason are for --split test only")
+    if args.split == "test" and (not args.test_run or not (args.reason or "").strip()):
+        raise SystemExit("--split test needs --test-run and --reason")
+    if args.split == "test" and (kinds != {"corrupt"} or args.external):
+        raise SystemExit("test LLaVA-Rad rows must be MIMIC kind=corrupt")
+    paths = None
+    if kinds == {"corrupt"}:
+        man = pd.read_csv(REPO / "experiments/experiment1/locked_cohort/manifest.csv",
+                          usecols=["study_id", "split", "relative_image_path"], dtype=str).set_index("study_id")
+        bad = set(real["study_id"]) - set(man.index[man["split"] == args.split])
+        if bad:
+            raise SystemExit(f"{len(bad)} corrupt rows are not in split {args.split}")
     _external_guard(args, "generation", "LLaVA-Rad", len(real))
+    if args.split == "test":
+        from xraybench.evaluate import guard_split_access
+
+        guard_split_access("test", args.test_run, args.reason, experiment=EXPERIMENT, analysis="generation",
+                           model_id=PREFIX + "LLaVA-Rad", seeds=(0,))
+    if kinds == {"corrupt"}:
+        import cv2
+
+        from xraybench import exp7_corruptions as C
+        from xraybench import perturbations as pt
+
+        png = REPO / "data/cache/exp7/llava_png" / args.split
+        png.mkdir(parents=True, exist_ok=True)
+        root = REPO / "data/mimic-cxr-jpg/2.1.0"
+        paths = []
+        for r in real.itertuples(index=False):
+            q = png / (r.key.replace("|", "_") + ".png")
+            if not q.exists():
+                p = json.loads(r.params_json)
+                img = pt.load_stored_gray(root / man.loc[r.study_id, "relative_image_path"])
+                cv2.imwrite(str(q), C.corrupt(img, p["family"], float(p["param"]), study_id=r.study_id,
+                                              level=p["level"]))
+            paths.append(q)
+    else:
+        paths = [REPO / json.loads(p)["path"] for p in real["params_json"]]
     from xraybench.external_models import LlavaRadAdapter
 
     torch.cuda.reset_peak_memory_stats()
@@ -248,18 +295,20 @@ def cmd_llava(args) -> int:
     ad = LlavaRadAdapter()
     t1 = time.time()
     res = []
-    for p in real["params_json"]:
-        res += ad.generate([REPO / json.loads(p)["path"]])
+    for q in paths:
+        res += ad.generate([q])
     gen_s = time.time() - t1
+    cond = [f"{json.loads(p)['family']}|{json.loads(p)['level']}" if k == "corrupt" else k
+            for k, p in zip(real["kind"], real["params_json"])]
     df = pd.DataFrame({"study_id": real["study_id"], "model_id": "LLaVA-Rad", "seed": 0, "row_key": real["key"],
-                       "generated_report": [r["text"] for r in res], "n_new_tokens": [r["n_new_tokens"] for r in res],
-                       "stop_reason": [r["stop_reason"] for r in res]})
+                       "condition": cond, "generated_report": [r["text"] for r in res],
+                       "n_new_tokens": [r["n_new_tokens"] for r in res], "stop_reason": [r["stop_reason"] for r in res]})
     args.out.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(args.out, index=False)
     rec = {"rows": len(df), "empty_output_rate": float((df["generated_report"].str.strip() == "").mean()),
            "mean_new_tokens": float(df["n_new_tokens"].mean()), "load_seconds": round(t1 - t0, 1),
            "seconds_per_study": gen_s / max(len(df), 1), "peak_vram_mib": torch.cuda.max_memory_allocated() / 2**20,
-           "settings": ad.record()}
+           "split": args.split, "settings": ad.record()}
     Path(str(args.out) + ".json").write_text(json.dumps(rec, indent=1, default=str))
     print(json.dumps({k: rec[k] for k in ("rows", "empty_output_rate", "seconds_per_study", "peak_vram_mib")}))
     return 0
@@ -273,12 +322,13 @@ def main(argv=None) -> int:
     p.add_argument("--external-manifest", type=Path, default=None)
     p.add_argument("--external-kind", choices=("access", "format_check"), default="format_check")
     p.add_argument("--external-reason", default=None)
+    p.add_argument("--external-analysis", default=None)
     if argv and argv[0] in ("exp3", "armE", "gen-genc", "gen-g1"):
         cmd = argv[0]
         ours, rest = [], []
         it = iter(argv[1:])
         for a in it:
-            if a in ("--external", "--external-manifest", "--external-kind", "--external-reason"):
+            if a in ("--external", "--external-manifest", "--external-kind", "--external-reason", "--external-analysis"):
                 ours += [a, next(it)]
             else:
                 rest.append(a)
@@ -289,7 +339,9 @@ def main(argv=None) -> int:
     p.add_argument("--labels", type=Path)
     p.add_argument("--model", choices=("G-ENC", "G1", "G3"))
     p.add_argument("--seed", type=int, default=20261015)
-    p.add_argument("--split", default="val", choices=("val",))
+    p.add_argument("--split", default="val", choices=("val", "test"))
+    p.add_argument("--test-run", action="store_true")
+    p.add_argument("--reason", default=None)
     p.add_argument("--with-c0", action="store_true")
     p.add_argument("--dataset", default=None)
     p.add_argument("--external-manifest-in", type=Path, default=None)

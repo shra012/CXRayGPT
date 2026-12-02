@@ -152,3 +152,25 @@ The user decided on 2026-12-01 (asked directly by the main session, AskUserQuest
 The work paused on 2026-12-01 before the freeze was written (no access in between). DESIGN.md is promoted as a
 verbatim copy of DESIGN_DRAFT.md in the same commit. The freeze steps were run by the main session because the
 permission system blocked them for the Exp 7 agent.
+
+## D-E7-7 (2026-12-02, before the first single-use access): access logging granularity
+The frozen plan counts logical steps (MIMIC T1-T17; external 10 per dataset). The engines log one row per
+invocation, and several steps need more than one invocation: the feature cache is two (EVA/Q-Former and
+RAD-DINO), each classifier is three seeds, and the K-ENS3 ensemble (which reads only this run's own classifier
+outputs) logs one more test row under T12. Every logged row carries its plan number in the reason
+("Exp7 planned access T<n>/17: ..." in `experiments/test_access_log.csv`, "Exp7 planned external access <n>/10
+(<dataset>): ..." in `external_access_log.csv`). G-ACCESS-7 therefore checks the set of distinct plan numbers
+(17 MIMIC; 10 per external dataset) and that no plan number has a row outside its stated invocations; it does
+not compare raw row counts. No step is repeated to change a result. Code: `scripts/exp7_pipeline.sh` MODE=test /
+MODE=external, `scripts/exp7_worker.py` (test LLaVA-Rad on corrupted images is written once as lossless PNG under
+the git-ignored `data/cache/exp7/llava_png/` and read by path, so LLaVA-Rad keeps its own preprocessing).
+For IU the evaluation step (10/10) is two invocations: RadGraph scoring of the generated reports against the IU
+reference text (`scripts/exp7_eval.py radgraph`, GPU, xrb-radgraph env, own annotation cache under
+`data/cache/exp7/`) and the metric evaluation (`scripts/exp7_eval.py external`); both log under 10/10.
+Code written after the freeze implements the frozen analysis without changing any endpoint, label set, level,
+family or system: `scripts/exp7_subgroups_eval.py` (T1-T8), `scripts/exp7_eval.py` (external 10/10 and T17),
+the MODE switch in the pipeline and the LLaVA-Rad corrupt-image path in the worker. The frozen code hashes in
+ANALYSIS_FREEZE.json stay as the record of the pre-access state; the post-freeze commit is cited in the results.
+Preflight on val only: argument order checked by an expected refusal (`--test-run` on val), LLaVA-Rad on 3
+corrupted `audit_val` images, subgroup evaluation S1-S8 on the official-validate stratum, external evaluation
+and RadGraph on the 16-study MIMIC val preflight run, robustness evaluation on the R-val outputs.
