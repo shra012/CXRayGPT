@@ -92,6 +92,19 @@ previous arg-max. Checks run before commit (CPU, tiny random LLaMA, 2026-11-18):
   the label one-hot. C is chosen from {0.01, 0.1, 1, 10} by 5-fold patient-grouped CV on D-fit;
   Platt calibration on D-cal. The baseline is the negated K-ENS3 margin.
 
+- **IC-E6-17 Freeze and test plumbing (2026-12-02, before any test access).** `exp6_run.py freeze`
+  writes `ANALYSIS_FREEZE.json` once from the draft plus `rexval_results.json`. It records the
+  design 3.2 decision, the user approval and fresh SHA-256s, and it writes `REXVAL_RESULTS.md`
+  (aggregates). The fallback branches are wired in advance:
+  - E-GREEN primary: T7 scores the full test split, and T9 adds the count-AURC family on E-GREEN
+    (same frozen risks, bootstrap and Holm).
+  - "Label disagreement": wording only, and G6-V fails.
+  T8 (D11) runs `exp6_g1_rescore.py` on test, which logs its own access. T9 reads the G1 test
+  signals (`g1_descriptive(split="test")`; C4-lab test probabilities come from the Exp 3
+  original-image rows) and checks the frozen-object SHA-256s before evaluating. The T9 val
+  preflight tolerance is 1e-6 because `val_results.json` stores 6 decimals. All 15 checks pass,
+  and the val G1 descriptive output reproduces to 5e-7. No numbers changed.
+
 ## Run log (infrastructure)
 
 - **2026-11-19, smoke (48 rows per job, val):** all jobs passed. Rescoring at batch 16 peaked at

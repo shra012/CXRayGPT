@@ -79,6 +79,15 @@ G1_GEN_VAL = E2 / "runs" / "generations" / "G1_seed20261015_valfull_ckpt50.csv"
 G1_GEN_LAB_VAL = E2 / "runs" / "scoring" / "chexbert" / "G1_seed20261015_valfull_ckpt50.csv"
 G1_PROBS_VAL = {"C4-lab": E2 / "predictions" / "C4-lab_val_seeds3.csv", "G1-cls": E2 / "predictions" / "G1-cls_val_seeds3.csv"}
 FREEZE = E6 / "ANALYSIS_FREEZE.json"
+FREEZE_DRAFT = E6 / "ANALYSIS_FREEZE_DRAFT.json"
+REXVAL_RESULTS = E6 / "rexval_results.json"
+E3 = REPO / "experiments" / "experiment3"
+# D11 on test (T8 rescoring + the T9 descriptive read): the Exp 2 / Exp 3 G1-side test artefacts (seed 20261015)
+G1_TEST = {"gen": E2 / "runs" / "generations_test" / "G1_seed20261015_test_ckpt50.csv",
+           "gen_labels": E2 / "runs" / "scoring" / "test" / "chexbert" / "G1_seed20261015_test_ckpt50.csv",
+           "labels_dir": E2 / "runs" / "c4lab_labels_seed20261015_test",
+           "c4lab": E3 / "runs" / "classifiers" / "test" / "C4-lab_seed20261015.csv",
+           "g1cls": E2 / "runs" / "test_predictions" / "G1-cls_seed20261015_test.csv"}
 PATHS = {
     "val": {"run": RUN, "gens": [GEN_DIR / f"{n}.csv" for n in GEN_NAMES.values()],
             "gen_labels": [GEN_LAB_DIR / f"{n}.csv" for n in GEN_NAMES.values()], "ref": REF_LABELS,
@@ -745,46 +754,92 @@ def _oof(X, y, folds, C):
     return oof
 
 
-def g1_descriptive(d: pd.DataFrame, frozen: Path) -> Optional[Dict[str, object]]:
-    """D11: G1 (Exp 2, seed 20261015, ckpt50) signals U1, U3a, U3b, U4, U7 and H0 on the same D studies; single
-    signal AUROC / AURC for G1's own E1 (no fitting, no family, no gate)."""
+def _c4lab_probs_orig(path: Path, ids) -> tuple:
+    """Exp 3 classifier file (original-image rows ``orig|<study>``): probabilities of the covered ``ids``."""
+    df = pd.read_csv(path, dtype={"study_id": str, "key": str})
+    if "key" in df.columns:
+        df = df[df["key"].str.startswith("orig|")]
+    if "seed" in df.columns:
+        df = df[df["seed"].astype(int) == SEED]
+    df = df.drop_duplicates("study_id").set_index("study_id")
+    cov = np.array([s_ in df.index for s_ in ids])
+    return df.loc[[s_ for s_, c in zip(ids, cov) if c], list(PROB_COLUMNS)].to_numpy(np.float64), cov
+
+
+def g1_descriptive(d: pd.DataFrame, frozen: Path, split: str = "val", run: Optional[Path] = None,
+                   n_boot: int = 0) -> Optional[Dict[str, object]]:
+    """D11: G1 (Exp 2, seed 20261015, ckpt50) signals U1, U3a, U3b, U4, U7 and H0 on the same studies; single
+    signal AUROC / AURC for G1's own E1 (no fitting, no family, no gate). ``split="test"`` is read only inside
+    the logged T9 access, after T8 wrote the G1 test rescoring."""
     from xraybench.metrics import CalibrationMap
 
-    resc_p = RUN / "g1" / "g1_rescore.csv"
+    run = run or (RUN if split == "val" else TEST_RUN)
+    resc_p = run / "g1" / "g1_rescore.csv"
     if not resc_p.exists():
         return None
     ids = d["study_id"].tolist()
-    ref = pd.read_csv(REF_LABELS, dtype={"study_id": str}).set_index("study_id")
-    gl = pd.read_csv(G1_GEN_LAB_VAL, dtype={"study_id": str})
+    if split == "val":
+        src = {"ref": REF_LABELS, "gen_labels": G1_GEN_LAB_VAL, "gen": G1_GEN_VAL, "kens3": KENS3_VAL,
+               "prompt": G1_LABELS / "val_labels.csv", "g1cls": G1_PROBS_VAL["G1-cls"]}
+    else:
+        src = {"ref": PATHS["test"]["ref"], "gen_labels": G1_TEST["gen_labels"], "gen": G1_TEST["gen"],
+               "kens3": PATHS["test"]["kens3"], "prompt": G1_TEST["labels_dir"] / "test_labels.csv",
+               "g1cls": G1_TEST["g1cls"]}
+    ref = pd.read_csv(src["ref"], dtype={"study_id": str}).set_index("study_id")
+    gl = pd.read_csv(src["gen_labels"], dtype={"study_id": str})
     gl = gl[gl["seed"] == SEED].set_index("study_id") if "seed" in gl.columns else gl.set_index("study_id")
     gen_bin = S.binarize_codes(gl.loc[ids, list(CHEXBERT_COLUMNS)].to_numpy())
     y = S.outcomes(gen_bin, S.binarize_codes(ref.loc[ids, list(CHEXBERT_COLUMNS)].to_numpy()))["E1"]
-    sig = {}
-    c4 = _probs(G1_PROBS_VAL["C4-lab"], ids)
+    sig, masks = {}, {}
     par = json.loads((E2 / "predictions" / "C4-lab_params_val.json").read_text())
-    c4 = CalibrationMap.from_dict(par["seeds"][str(SEED)]["calibration"]).apply(c4)
-    g1c = _probs(G1_PROBS_VAL["G1-cls"], ids)
-    sig["U1_c4lab"], sig["U1_g1cls"] = S.u1_entropy(c4), S.u1_entropy(g1c)
+    cmap = CalibrationMap.from_dict(par["seeds"][str(SEED)]["calibration"])
+    if split == "val":
+        c4, cov = _probs(G1_PROBS_VAL["C4-lab"], ids), np.ones(len(ids), bool)
+    else:
+        c4, cov = _c4lab_probs_orig(G1_TEST["c4lab"], ids)
+    u1c4 = np.full(len(ids), np.nan)
+    if cov.any():
+        u1c4[cov] = S.u1_entropy(cmap.apply(c4))
+    sig["U1_c4lab"], masks["U1_c4lab"] = u1c4, cov
+    sig["U1_g1cls"] = S.u1_entropy(_probs(src["g1cls"], ids))
+    g1c = _probs(src["g1cls"], ids)
     thr_k = np.asarray(json.loads((frozen / "kens3_thresholds.json").read_text())["thresholds"])
-    sig["U3a_vs_kens3"] = S.disagreement(gen_bin, (_probs(KENS3_VAL, ids) >= thr_k[None, :]).astype(np.int8))
-    pr = pd.read_csv(G1_LABELS / "val_labels.csv", dtype={"study_id": str}).set_index("study_id")
+    sig["U3a_vs_kens3"] = S.disagreement(gen_bin, (_probs(src["kens3"], ids) >= thr_k[None, :]).astype(np.int8))
+    pr = pd.read_csv(src["prompt"], dtype={"study_id": str}).set_index("study_id")
     sig["U3b"] = S.disagreement(gen_bin, pr.loc[ids, [f"pred_{c[5:]}" for c in PROB_COLUMNS]].to_numpy().astype(np.int8))
     r = pd.read_csv(resc_p, dtype={"study_id": str}).set_index("study_id").loc[ids]
     sig["U4_nll_mean"], sig["U4_nll_max"], sig["U4_ent_mean"] = (r[c].to_numpy(float) for c in
                                                                   ("tok_nll_mean", "tok_nll_max", "tok_ent_mean"))
-    g = pd.read_csv(G1_GEN_VAL, dtype={"study_id": str}, keep_default_na=False).set_index("study_id").loc[ids]
+    g = pd.read_csv(src["gen"], dtype={"study_id": str}, keep_default_na=False)
+    g = (g[g["seed"] == SEED] if "seed" in g.columns else g).set_index("study_id").loc[ids]
     sig.update(S.style_signals(g["generated_report"].tolist(), g["n_new_tokens"].tolist(), g["stop_reason"].tolist()))
     sys.path.insert(0, str(REPO / "CXRayGPT"))
     import core  # noqa: E402
 
     sig["H0"] = S.h0_scores(g["generated_report"].tolist(), g1c, core)["H0"]
-    cal = d["dfit"].to_numpy() == 0
-    return {"n": len(ids), "E1_rate": float(y.mean()), "E1_rate_dcal": float(y[cal].mean()),
-            "signals": {k: {"auroc_D": M.auroc(y, v), "auroc_Dcal": M.auroc(y[cal], v[cal]), "aurc_Dcal": M.aurc(y[cal], v[cal])}
-                        for k, v in sig.items()},
-            "aurc_random_dcal": float(y[cal].mean()), "aurc_oracle_dcal": M.aurc_oracle(y[cal]),
-            "note": "descriptive (D11); U3a uses K-ENS3 thresholds (G1 has no separate best classifier); U1 C4-lab "
-                    "through its val temperature map"}
+    note = ("descriptive (D11); U3a uses K-ENS3 thresholds (G1 has no separate best classifier); U1 C4-lab "
+            "through its val temperature map")
+    if split == "val":
+        cal = d["dfit"].to_numpy() == 0
+        return {"n": len(ids), "E1_rate": float(y.mean()), "E1_rate_dcal": float(y[cal].mean()),
+                "signals": {k: {"auroc_D": M.auroc(y, v), "auroc_Dcal": M.auroc(y[cal], v[cal]),
+                                "aurc_Dcal": M.aurc(y[cal], v[cal])} for k, v in sig.items()},
+                "aurc_random_dcal": float(y[cal].mean()), "aurc_oracle_dcal": M.aurc_oracle(y[cal]), "note": note}
+    out = {"n": len(ids), "patients": int(d["subject_id"].nunique()), "E1_rate": float(y.mean()), "signals": {},
+           "aurc_random": float(y.mean()), "aurc_oracle": M.aurc_oracle(y),
+           "note": note + "; test: C4-lab probabilities from the Exp 3 test classifier file (original-image rows), "
+                          "U1_c4lab on the covered studies only"}
+    sub = d["subject_id"].to_numpy()
+    for k, v in sig.items():
+        m = masks.get(k, np.ones(len(ids), bool)) & ~np.isnan(v)
+        e = {"n": int(m.sum()), "auroc": M.auroc(y[m], v[m]), "aurc": M.aurc(y[m], v[m])}
+        if n_boot and m.sum() > 10:
+            rs = M.ClusterResampler(sub[m], n_boot=n_boot, seed=SEED)
+            ym, vm = y[m], v[m]
+            reps = M.bootstrap_metrics(lambda idx: {"a": M.auroc(ym[idx], vm[idx])}, rs)
+            e["auroc_ci"] = M.summarise_reps(e["auroc"], reps["a"])
+        out["signals"][k] = e
+    return out
 
 
 def cmd_analyze(args) -> int:
@@ -826,7 +881,8 @@ def _sha(p: Path) -> str:
 
 # ------------------------------------------------------------------ frozen evaluation (T9; val preflight)
 def evaluate_frozen(tab: pd.DataFrame, lab: Dict[str, np.ndarray], frozen: Dict[str, object], *, n_boot: int = 2000,
-                    s1_codes: Optional[np.ndarray] = None, rexval: Optional[Dict[str, object]] = None) -> Dict[str, object]:
+                    s1_codes: Optional[np.ndarray] = None, rexval: Optional[Dict[str, object]] = None,
+                    primary: str = "E1") -> Dict[str, object]:
     """Apply the frozen R, maps and thresholds to an assembled table (no fitting). Used once on test (T9) and
     on D-cal as the preflight (must reproduce the D-cal numbers of ``val_results.json``)."""
     from xraybench.stats import holm
@@ -913,6 +969,26 @@ def evaluate_frozen(tab: pd.DataFrame, lab: Dict[str, np.ndarray], frozen: Dict[
          "G6-c": bool(b["drop80_R"]["ci_low"] > 0 and pt["mono_R"] >= 0.9)}
     G["validated_risk_model"] = bool(G["G6-V"] and G["G6-a"] and G["G6-b"] and G["G6-c"])
     res["gate"] = G
+    res["primary_outcome"] = primary
+    if primary == "E-GREEN":
+        # design 3.2 fallback (V1 failed, V4 passed): E-GREEN count is the primary loss (count-AURC, never
+        # dichotomised), GREEN on the full test split; same frozen risks, same bootstrap and Holm structure
+        if "E_GREEN" not in tab.columns or tab["E_GREEN"].isna().any():
+            raise SystemExit("E-GREEN primary needs GREEN on every test study (D3 alternative scope)")
+        gl = tab["E_GREEN"].to_numpy(float)
+
+        def fng(idx):
+            o = {f"aurc_{k}": M.aurc(gl[idx], v[idx]) for k, v in risk.items()}
+            o["d_aurc_R_B"] = o["aurc_R"] - o["aurc_B_best"]
+            o["d_aurc_R_H0"] = o["aurc_R"] - o["aurc_H0"]
+            return o
+
+        ptg, repg = fng(np.arange(len(gl))), M.bootstrap_metrics(fng, rs)
+        bg = {k: M.summarise_reps(ptg[k], repg[k]) for k in ptg}
+        res["primary_E_GREEN"] = {"n": int(len(gl)), "mean": float(gl.mean()), "share_ge1": float((gl >= 1).mean()),
+                                  "aurc_oracle": M.aurc_oracle(gl), "aurc_random": float(gl.mean()), "bootstrap": bg,
+                                  "F1_E_GREEN": holm({"R-B_best": bg["d_aurc_R_B"]["p_value"],
+                                                      "R-H0": bg["d_aurc_R_H0"]["p_value"]})}
     # secondary outcomes
     if "E_GREEN" in tab.columns and tab["E_GREEN"].notna().any():
         m = tab["E_GREEN"].notna().to_numpy()
@@ -948,6 +1024,8 @@ def cmd_test(args) -> int:
     step = args.step
     if step in ("T2", "T3", "T4", "T5"):
         return _test_gpu(args)
+    if step == "T8":
+        return _test_g1(args)
     access = _require_test(args, step)
     TEST_RUN.mkdir(parents=True, exist_ok=True)
     frozen_dir = RUN / "frozen"
@@ -965,19 +1043,28 @@ def cmd_test(args) -> int:
                 return rc
     elif step == "T7":
         out = TEST_RUN / "green" / "green_test.csv"
+        full = "full test" in str(json.loads(FREEZE.read_text())["primary_outcome"].get("green_scope", ""))
+        preds = TEST_RUN / ("greedy_D.csv" if full else "greedy_green.csv")      # design 3.2 / D3
         return run_gpu_job({"id": "test_green", "argv": [PY["xrb-llm"], EVAL, "green-score", "--predictions",
-                                                          rel(TEST_RUN / "greedy_green.csv"), "--split", "test",
+                                                          rel(preds), "--split", "test",
                                                           "--reference-column", "target_original", "--out", rel(out),
                                                           "--cache", rel(TEST_RUN / "green" / "cache.json.gz"),
                                                           "--vram-cap-mib", "12288"]})
     elif step == "T9":
+        fz = json.loads(FREEZE.read_text())
+        bad = [k for k, v in fz["files_sha256"].items() if "/runs/val/frozen/" in k and _sha(REPO / k) != v]
+        if bad:
+            raise SystemExit(f"frozen objects changed since the freeze: {bad}")
         assemble("test", TEST_RUN, frozen_dir)
         tab = pd.read_csv(TEST_RUN / "signals_D.csv", dtype={"study_id": str, "subject_id": str})
         lab = dict(np.load(TEST_RUN / "label_level_D.npz"))
         frozen = json.loads((frozen_dir / "risk_model.json").read_text())
-        rex = E6 / "rexval_results.json"
         res = evaluate_frozen(tab, lab, frozen, s1_codes=s1_codes(tab["study_id"].tolist()),
-                              rexval=json.loads(rex.read_text()) if rex.exists() else None)
+                              rexval=json.loads(REXVAL_RESULTS.read_text()),
+                              primary=fz["primary_outcome"]["name"])
+        res["wording"] = fz["primary_outcome"]["wording"]
+        res["g1_descriptive"] = g1_descriptive(pd.read_csv(TEST_RUN / "studies_D.csv", dtype=str), frozen_dir,
+                                               split="test", n_boot=2000)
         res["test_access_id"] = access
         write_json(E6 / "test_results.json", res)
     else:
@@ -1029,6 +1116,103 @@ def _test_gpu(args) -> int:
     return run_gpu_job({"id": f"test_{args.step}", "argv": argv})
 
 
+def _test_g1(args) -> int:
+    """T8 (D11, descriptive): U4 rescoring of the Exp 2 G1 test outputs; ``scripts/exp6_g1_rescore.py`` logs the
+    access itself (experiment6, analysis T8). The G1 signal metrics are read inside T9."""
+    if not FREEZE.exists() or not args.test_run or not (args.reason or "").strip():
+        raise SystemExit("T8 needs the freeze, --test-run and --reason")
+    if not (TEST_RUN / "studies_D.csv").exists():
+        raise SystemExit("T8 needs the T1 study list")
+    out = TEST_RUN / "g1" / "g1_rescore.csv"
+    return run_gpu_job({"id": "test_g1_rescore", "argv": [PY["xrb-llm"], "scripts/exp6_g1_rescore.py", "--run-dir",
+                                                           rel(G1_RUN), "--checkpoint", "ckpt50", "--labels-dir",
+                                                           rel(G1_TEST["labels_dir"]), "--texts", rel(G1_TEST["gen"]),
+                                                           "--studies", rel(TEST_RUN / "studies_D.csv"), "--split", "test",
+                                                           "--test-run", "--reason", args.reason, "--out", rel(out)]})
+
+
+def _fmt_tau(t: Dict[str, object]) -> str:
+    return f"{t['tau_b']:.3f} [{t['ci_low']:.3f}, {t['ci_high']:.3f}]"
+
+
+def rexval_markdown(rx: Dict[str, object], decision: Dict[str, object]) -> str:
+    """REXVAL_RESULTS.md (design 13.3): aggregates only."""
+    ov = rx.get("overlap_with_locked_cohort", {})
+    L = ["# Experiment 6: ReXVal metric validation (gate V)", "",
+         f"One guarded access (D10), test_access_id `{rx.get('test_access_id')}`. Local scorers only (CheXbert, GREEN, "
+         "RadGraph); nothing tuned on ReXVal. Aggregates only.", "",
+         f"Pairs: {rx['n_pairs']:,} ({rx['n_studies']:,} studies x 4 candidates); 95% CIs: cluster bootstrap over studies, "
+         f"B = {rx['rule']['n_boot']:,}.", "",
+         "| Check | Kendall tau_b [95% CI] | Rule | Result |", "|---|---|---|---|",
+         f"| V1: E1-count vs radiologist mean significant errors | {_fmt_tau(rx['V1'])} | >= {rx['rule']['tau_min']} and CI > 0 "
+         f"| {'pass' if rx['V1']['pass'] else 'fail'} |",
+         f"| V2: FA count vs false finding | {_fmt_tau(rx['V2']['fa_vs_false_finding'])} | reported | |",
+         f"| V2: OM count vs omitted finding | {_fmt_tau(rx['V2']['om_vs_omitted_finding'])} | reported | |"]
+    if rx.get("V4"):
+        L.append(f"| V4: GREEN significant count | {_fmt_tau(rx['V4'])} | >= {rx['rule']['tau_min']} and CI > 0 "
+                 f"| {'pass' if rx['V4']['pass'] else 'fail'} |")
+    for k, v in (rx.get("anchors_negated") or {}).items():
+        L.append(f"| anchor: {k} (negated) | {_fmt_tau(v)} | no rule | |")
+    L += ["", f"V3: AUROC of E1-count for 'radiologist mean above the ReXVal median' = "
+              f"{rx['V3']['auroc_e1count_above_median']:.3f} ({rx['V3']['n_above']:,} pairs above).", "",
+          f"Descriptive: radiologist mean significant errors {rx['descriptive']['rad_sig_mean']:.2f} per pair; "
+          f"E1-count mean {rx['descriptive']['e1_count_mean']:.2f}; share E1 >= 1 {rx['descriptive']['share_e1_ge1']:.3f}.", "",
+          "Overlap with the locked cohort (aggregate counts of ReXVal studies): " +
+          ", ".join(f"{k} {int(v):,}" for k, v in ov.items()) + ".", "",
+          "## Decision (design 3.2 fallback, fixed in advance)", "",
+          f"- Primary outcome: **{decision['name']}**", f"- Wording: {decision['wording']}",
+          f"- GREEN scope: {decision['green_scope']}", f"- G6-V: {'pass' if decision['gate_G6V'] else 'fail'}", ""]
+    return "\n".join(L)
+
+
+def build_freeze(draft: Dict[str, object], rx: Dict[str, object], approval: Dict[str, object],
+                 git_head: str) -> Dict[str, object]:
+    """ANALYSIS_FREEZE.json from the draft + the ReXVal outcome (design 3.2) + the recorded user approval."""
+    if not rx.get("test_access_id"):
+        raise SystemExit("rexval_results.json has no logged access id")
+    dec = rx["decision"]
+    fz = json.loads(json.dumps(draft))
+    fz["status"] = ("FROZEN. Primary outcome fixed by the ReXVal gate (design 3.2 fallback); user approval recorded "
+                    "below. Test steps T1-T9 run once each through the xraybench guard.")
+    fz["frozen_utc"] = utc()
+    fz["git_head_at_freeze"] = git_head
+    fz["approval"] = approval
+    fz["primary_outcome"] = {"name": dec["primary_outcome"], "wording": dec["wording"], "gate_G6V": bool(dec["gate_G6V"]),
+                             "green_scope": dec["green_scope"], "rule": "design 3.2 fallback, fixed in advance (D9)"}
+    fz["rexval"] = {"test_access_id": rx["test_access_id"], "n_pairs": rx["n_pairs"], "n_studies": rx["n_studies"],
+                    "V1": rx["V1"], "V2": rx["V2"], "V3": rx["V3"], "V4": rx.get("V4"),
+                    "anchors_negated": rx.get("anchors_negated"), "overlap": rx.get("overlap_with_locked_cohort"),
+                    "results_file": "experiments/experiment6/rexval_results.json"}
+    full = "full test" in dec["green_scope"]
+    for a in fz["planned_test_accesses"]:
+        if a["id"] == "ReXVal":
+            a["done"] = rx["test_access_id"]
+        if a["id"] == "T7" and full:
+            a["what"] = "GREEN on the full test split (2,986; D3 alternative, E-GREEN primary by design 3.2)"
+    if full:
+        fz["gpu_hours"]["test_planned"] = ("about 16 from val rates (T7 GREEN on full test about 8.6); projected Exp 6 "
+                                           "total above the 30 h ceiling: the fallback is fixed in advance, overrun logged")
+    fz["files_sha256"] = {k: (_sha(REPO / k) if (REPO / k).exists() else None)
+                          for k in list(draft["files_sha256"]) + ["experiments/experiment6/rexval_results.json"]}
+    fz["code_sha256"] = {k: _sha(REPO / k) for k in draft["code_sha256"]}
+    return fz
+
+
+def cmd_freeze(args) -> int:
+    """Write ANALYSIS_FREEZE.json (+ REXVAL_RESULTS.md) once, after the ReXVal gate. CPU, no data access."""
+    if FREEZE.exists():
+        raise SystemExit("ANALYSIS_FREEZE.json exists: the freeze is written once")
+    rx = json.loads(REXVAL_RESULTS.read_text())
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    approval = {"date": args.approved_on, "by": "user", "record": args.approval}
+    fz = build_freeze(json.loads(FREEZE_DRAFT.read_text()), rx, approval, head)
+    (E6 / "REXVAL_RESULTS.md").write_text(rexval_markdown(rx, fz["primary_outcome"]))
+    write_json(FREEZE, fz)
+    print(json.dumps({"primary_outcome": fz["primary_outcome"]["name"], "gate_G6V": fz["primary_outcome"]["gate_G6V"],
+                      "green_scope": fz["primary_outcome"]["green_scope"]}))
+    return 0
+
+
 def cmd_preflight(args) -> int:
     """Val preflight of T9: the frozen evaluation on D-cal must reproduce val_results.json (no test access)."""
     tab = pd.read_csv(RUN / "signals_D.csv", dtype={"study_id": str, "subject_id": str})
@@ -1042,7 +1226,7 @@ def cmd_preflight(args) -> int:
     for k in ("R", "B_best", "H0"):
         for m in ("auroc", "aurc", "ece", "slope", "risk_at_80"):
             a, b = res["metrics"][k][m], val["dcal_metrics"][k][m]
-            checks[f"{k}.{m}"] = bool(abs(a - b) < 1e-9)
+            checks[f"{k}.{m}"] = bool(abs(a - b) <= 1e-6)    # val_results.json stores 6 decimals (write_json)
     ok = all(checks.values())
     write_json(RUN / "preflight_T9.json", {"ok": ok, "checks": checks, "bands": res["bands"], "gate_dcal": res["gate"],
                                            "false_reassurance_auto_band": res["false_reassurance_auto_band"]})
@@ -1064,6 +1248,9 @@ def parse_args(argv=None):
     t.add_argument("step", choices=[x for x, _, _ in TEST_PLAN])
     t.add_argument("--test-run", action="store_true")
     t.add_argument("--reason", default=None)
+    fr = sub.add_parser("freeze", help="write ANALYSIS_FREEZE.json once, after the ReXVal gate")
+    fr.add_argument("--approved-on", required=True)
+    fr.add_argument("--approval", required=True, help="the user approval record (who, what, scope)")
     pf = sub.add_parser("preflight")
     pf.add_argument("--n-boot", type=int, default=200)
     a = sub.add_parser("analyze")
@@ -1075,7 +1262,8 @@ def parse_args(argv=None):
 def main(argv=None) -> int:
     args = parse_args(argv)
     return {"build": cmd_build, "queue": cmd_queue, "status": cmd_status, "assemble": cmd_assemble,
-            "analyze": cmd_analyze, "test": cmd_test, "preflight": cmd_preflight}[args.cmd](args)
+            "analyze": cmd_analyze, "test": cmd_test, "preflight": cmd_preflight,
+            "freeze": cmd_freeze}[args.cmd](args)
 
 
 if __name__ == "__main__":

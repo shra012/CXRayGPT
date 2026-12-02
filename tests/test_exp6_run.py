@@ -91,10 +91,6 @@ class TestAnalyze(unittest.TestCase):
         self.assertEqual([t for t, _, _ in R.TEST_PLAN], [f"T{i}" for i in range(1, 10)])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestRexvalScript(unittest.TestCase):
     """scripts/exp6_rexval.py end to end on a synthetic ReXVal-shaped directory (no real ReXVal text)."""
 
@@ -181,3 +177,78 @@ class TestRexvalScript(unittest.TestCase):
     def test_synthetic_flag_refused_on_real_dir(self):
         with self.assertRaises(SystemExit):
             self.X.main(["label", "--synthetic"], labeller=self.labeller)
+
+
+class TestFreezeBranches(unittest.TestCase):
+    """ANALYSIS_FREEZE construction for the design 3.2 fallback branches (synthetic gate results, no data)."""
+
+    def rx(self, v1, v4):
+        from xraybench import exp6_rexval as V
+
+        t = lambda p: {"tau_b": 0.4 if p else 0.1, "ci_low": 0.2 if p else -0.05, "ci_high": 0.5, "n_pairs": 200,  # noqa
+                       "n_clusters": 50, "n_dropped": 0, "pass": p}
+        return {"rule": {"tau_min": 0.3, "n_boot": 2000}, "V1": t(v1), "V2": {"fa_vs_false_finding": t(True),
+                "om_vs_omitted_finding": t(False)}, "V3": {"auroc_e1count_above_median": 0.7, "n_above": 90},
+                "V4": t(v4), "anchors_negated": {"bleu2": t(True)}, "decision": V.decide(v1, v4), "n_pairs": 200,
+                "n_studies": 50, "descriptive": {"rad_sig_mean": 1.2, "e1_count_mean": 0.8, "share_e1_ge1": 0.5},
+                "overlap_with_locked_cohort": {"in_test": 40, "test_patients": 38, "in_val": 0, "in_train": 0,
+                                               "not_in_cohort": 10}, "test_access_id": "abc"}
+
+    def draft(self):
+        d = json.loads(R.FREEZE_DRAFT.read_text()) if R.FREEZE_DRAFT.exists() else None
+        if d is None:
+            self.skipTest("no freeze draft")
+        return d
+
+    def test_branches(self):
+        d = self.draft()
+        appr = {"date": "2026-11-27", "by": "user", "record": "x"}
+        for v1, v4, name, full, g6v in ((True, True, "E1", False, True), (False, True, "E-GREEN", True, False),
+                                        (False, False, "E1", False, False)):
+            fz = R.build_freeze(d, self.rx(v1, v4), appr, "deadbeef")
+            self.assertEqual(fz["primary_outcome"]["name"], name)
+            self.assertEqual(fz["primary_outcome"]["gate_G6V"], g6v)
+            self.assertEqual("full test" in fz["primary_outcome"]["green_scope"], full)
+            t7 = [a for a in fz["planned_test_accesses"] if a["id"] == "T7"][0]
+            self.assertEqual("full test" in t7["what"], full)
+            self.assertEqual([a for a in fz["planned_test_accesses"] if a["id"] == "ReXVal"][0]["done"], "abc")
+            self.assertEqual(fz["planned_test_access_count"], 10)
+            self.assertIn("experiments/experiment6/rexval_results.json", fz["files_sha256"])
+            md = R.rexval_markdown(self.rx(v1, v4), fz["primary_outcome"])
+            self.assertIn("V1", md)
+            if not v1 and not v4:
+                self.assertIn("label disagreement", md)
+        with self.assertRaises(SystemExit):
+            R.build_freeze(d, {**self.rx(True, True), "test_access_id": None}, appr, "x")
+
+    def test_egreen_primary_evaluation(self):
+        tab, lab = synth(n_pat=120)
+        res = R.analyze(tab, lab, n_boot=20, n_opt=3, test_structure=pd.Series(np.repeat(np.arange(30), 10).astype(str)))
+        objs = res.pop("_model_objects")
+        frozen = {"R": objs["R"].to_dict(), "platt_R": objs["platt_R"].to_dict(), "platt_B_best": objs["platt_B"].to_dict(),
+                  "B_best": res["B_best"]["name"], "platt_H0": objs["platt_H0"].to_dict(), "thresholds": res["thresholds"],
+                  "nan_fill": res["nan_fill_dfit_median"]}
+        t = tab.copy()
+        rng = np.random.default_rng(3)
+        t["E_GREEN"] = t["E1_count"] + rng.integers(0, 2, size=len(t))
+        rex = {"decision": {"gate_G6V": False}}
+        ev = R.evaluate_frozen(t, lab, frozen, n_boot=20, rexval=rex, primary="E-GREEN")
+        self.assertEqual(ev["primary_outcome"], "E-GREEN")
+        self.assertIn("F1_E_GREEN", ev["primary_E_GREEN"])
+        self.assertFalse(ev["gate"]["validated_risk_model"])
+        e1 = R.evaluate_frozen(t, lab, frozen, n_boot=20, rexval=rex)
+        self.assertNotIn("primary_E_GREEN", e1)
+        self.assertAlmostEqual(e1["metrics"]["R"]["aurc"], ev["metrics"]["R"]["aurc"], places=12)
+        t.loc[0, "E_GREEN"] = np.nan
+        with self.assertRaises(SystemExit):
+            R.evaluate_frozen(t, lab, frozen, n_boot=5, rexval=rex, primary="E-GREEN")
+
+    def test_t8_refused_without_freeze(self):
+        if R.FREEZE.exists():
+            self.skipTest("analysis freeze exists")
+        with self.assertRaises(SystemExit):
+            R.main(["test", "T8", "--test-run", "--reason", "x"])
+
+
+if __name__ == "__main__":
+    unittest.main()
