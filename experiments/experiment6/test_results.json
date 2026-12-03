@@ -1,0 +1,1457 @@
+{
+ "n": 2986,
+ "patients": 289,
+ "prevalence": 0.841259,
+ "metrics": {
+  "R": {
+   "n": 2986,
+   "prevalence": 0.841259,
+   "auroc": 0.784364,
+   "auprc": 0.940515,
+   "aurc": 0.689977,
+   "aurc_oracle": 0.54924,
+   "aurc_random": 0.841259,
+   "e_aurc": 0.140737,
+   "ece": 0.037189,
+   "brier": 0.11399,
+   "monotonicity_share": 1.0,
+   "intercept": 0.234914,
+   "slope": 0.743894,
+   "risk_at_90": 0.826945,
+   "risk_at_80": 0.810799,
+   "risk_at_70": 0.792344,
+   "risk_at_50": 0.736102,
+   "risk_at_100": 0.841259,
+   "risk_drop_80": 0.03046,
+   "aurc_count": 1.249664,
+   "e_aurc_count": 0.431456
+  },
+  "B_best": {
+   "n": 2986,
+   "prevalence": 0.841259,
+   "auroc": 0.778167,
+   "auprc": 0.939561,
+   "aurc": 0.692509,
+   "aurc_oracle": 0.54924,
+   "aurc_random": 0.841259,
+   "e_aurc": 0.143268,
+   "ece": 0.036332,
+   "brier": 0.114442,
+   "monotonicity_share": 1.0,
+   "intercept": 0.230728,
+   "slope": 0.776735,
+   "risk_at_90": 0.827689,
+   "risk_at_80": 0.813311,
+   "risk_at_70": 0.792344,
+   "risk_at_50": 0.738111,
+   "risk_at_100": 0.841259,
+   "risk_drop_80": 0.027948,
+   "aurc_count": 1.272972,
+   "e_aurc_count": 0.454764
+  },
+  "H0": {
+   "n": 2986,
+   "prevalence": 0.841259,
+   "auroc": 0.648247,
+   "auprc": 0.895297,
+   "aurc": 0.762378,
+   "aurc_oracle": 0.54924,
+   "aurc_random": 0.841259,
+   "e_aurc": 0.213137,
+   "ece": 0.123343,
+   "brier": 0.153854,
+   "monotonicity_share": 0.888889,
+   "intercept": 0.767066,
+   "slope": 0.459316,
+   "risk_at_90": 0.831224,
+   "risk_at_80": 0.820846,
+   "risk_at_70": 0.81244,
+   "risk_at_50": 0.790355,
+   "risk_at_100": 0.841259,
+   "risk_drop_80": 0.020414,
+   "aurc_count": 1.550334,
+   "e_aurc_count": 0.732126
+  },
+  "R_isotonic": {
+   "n": 2986,
+   "prevalence": 0.841259,
+   "auroc": 0.778645,
+   "auprc": 0.933183,
+   "aurc": 0.69282,
+   "aurc_oracle": 0.54924,
+   "aurc_random": 0.841259,
+   "e_aurc": 0.14358,
+   "ece": 0.031963,
+   "brier": 0.112915,
+   "monotonicity_share": 1.0,
+   "intercept": 0.189009,
+   "slope": 0.630286,
+   "risk_at_90": 0.827697,
+   "risk_at_80": 0.811718,
+   "risk_at_70": 0.792164,
+   "risk_at_50": 0.738097,
+   "risk_at_100": 0.841259,
+   "risk_drop_80": 0.029542,
+   "aurc_count": 1.259166,
+   "e_aurc_count": 0.440958
+  }
+ },
+ "risk_coverage": {
+  "R": [
+   {
+    "coverage": 0.05,
+    "selective_risk": 0.355705
+   },
+   {
+    "coverage": 0.1,
+    "selective_risk": 0.461538
+   },
+   {
+    "coverage": 0.15,
+    "selective_risk": 0.546875
+   },
+   {
+    "coverage": 0.2,
+    "selective_risk": 0.586265
+   },
+   {
+    "coverage": 0.25,
+    "selective_risk": 0.620643
+   },
+   {
+    "coverage": 0.3,
+    "selective_risk": 0.646205
+   },
+   {
+    "coverage": 0.35,
+    "selective_risk": 0.669856
+   },
+   {
+    "coverage": 0.4,
+    "selective_risk": 0.693467
+   },
+   {
+    "coverage": 0.45,
+    "selective_risk": 0.71503
+   },
+   {
+    "coverage": 0.5,
+    "selective_risk": 0.736102
+   },
+   {
+    "coverage": 0.55,
+    "selective_risk": 0.752132
+   },
+   {
+    "coverage": 0.6,
+    "selective_risk": 0.766741
+   },
+   {
+    "coverage": 0.65,
+    "selective_risk": 0.781556
+   },
+   {
+    "coverage": 0.7,
+    "selective_risk": 0.792344
+   },
+   {
+    "coverage": 0.75,
+    "selective_risk": 0.802232
+   },
+   {
+    "coverage": 0.8,
+    "selective_risk": 0.810799
+   },
+   {
+    "coverage": 0.85,
+    "selective_risk": 0.820725
+   },
+   {
+    "coverage": 0.9,
+    "selective_risk": 0.826945
+   },
+   {
+    "coverage": 0.95,
+    "selective_risk": 0.834685
+   },
+   {
+    "coverage": 1.0,
+    "selective_risk": 0.841259
+   }
+  ],
+  "B_best": [
+   {
+    "coverage": 0.05,
+    "selective_risk": 0.362416
+   },
+   {
+    "coverage": 0.1,
+    "selective_risk": 0.481605
+   },
+   {
+    "coverage": 0.15,
+    "selective_risk": 0.558036
+   },
+   {
+    "coverage": 0.2,
+    "selective_risk": 0.589615
+   },
+   {
+    "coverage": 0.25,
+    "selective_risk": 0.621984
+   },
+   {
+    "coverage": 0.3,
+    "selective_risk": 0.652902
+   },
+   {
+    "coverage": 0.35,
+    "selective_risk": 0.674641
+   },
+   {
+    "coverage": 0.4,
+    "selective_risk": 0.694305
+   },
+   {
+    "coverage": 0.45,
+    "selective_risk": 0.717262
+   },
+   {
+    "coverage": 0.5,
+    "selective_risk": 0.738111
+   },
+   {
+    "coverage": 0.55,
+    "selective_risk": 0.755177
+   },
+   {
+    "coverage": 0.6,
+    "selective_risk": 0.770089
+   },
+   {
+    "coverage": 0.65,
+    "selective_risk": 0.782586
+   },
+   {
+    "coverage": 0.7,
+    "selective_risk": 0.792344
+   },
+   {
+    "coverage": 0.75,
+    "selective_risk": 0.803125
+   },
+   {
+    "coverage": 0.8,
+    "selective_risk": 0.813311
+   },
+   {
+    "coverage": 0.85,
+    "selective_risk": 0.819543
+   },
+   {
+    "coverage": 0.9,
+    "selective_risk": 0.827689
+   },
+   {
+    "coverage": 0.95,
+    "selective_risk": 0.834685
+   },
+   {
+    "coverage": 1.0,
+    "selective_risk": 0.841259
+   }
+  ],
+  "H0": [
+   {
+    "coverage": 0.05,
+    "selective_risk": 0.557047
+   },
+   {
+    "coverage": 0.1,
+    "selective_risk": 0.735786
+   },
+   {
+    "coverage": 0.15,
+    "selective_risk": 0.728795
+   },
+   {
+    "coverage": 0.2,
+    "selective_risk": 0.711893
+   },
+   {
+    "coverage": 0.25,
+    "selective_risk": 0.731903
+   },
+   {
+    "coverage": 0.3,
+    "selective_risk": 0.735491
+   },
+   {
+    "coverage": 0.35,
+    "selective_risk": 0.747368
+   },
+   {
+    "coverage": 0.4,
+    "selective_risk": 0.757956
+   },
+   {
+    "coverage": 0.45,
+    "selective_risk": 0.77753
+   },
+   {
+    "coverage": 0.5,
+    "selective_risk": 0.790355
+   },
+   {
+    "coverage": 0.55,
+    "selective_risk": 0.799635
+   },
+   {
+    "coverage": 0.6,
+    "selective_risk": 0.80692
+   },
+   {
+    "coverage": 0.65,
+    "selective_risk": 0.807316
+   },
+   {
+    "coverage": 0.7,
+    "selective_risk": 0.81244
+   },
+   {
+    "coverage": 0.75,
+    "selective_risk": 0.816071
+   },
+   {
+    "coverage": 0.8,
+    "selective_risk": 0.820846
+   },
+   {
+    "coverage": 0.85,
+    "selective_risk": 0.825453
+   },
+   {
+    "coverage": 0.9,
+    "selective_risk": 0.831224
+   },
+   {
+    "coverage": 0.95,
+    "selective_risk": 0.837152
+   },
+   {
+    "coverage": 1.0,
+    "selective_risk": 0.841259
+   }
+  ]
+ },
+ "reliability": {
+  "R": [
+   {
+    "n": 200,
+    "mean_p": 0.274126,
+    "mean_y": 0.38
+   },
+   {
+    "n": 199,
+    "mean_p": 0.460233,
+    "mean_y": 0.673367
+   },
+   {
+    "n": 199,
+    "mean_p": 0.61146,
+    "mean_y": 0.708543
+   },
+   {
+    "n": 199,
+    "mean_p": 0.724155,
+    "mean_y": 0.753769
+   },
+   {
+    "n": 199,
+    "mean_p": 0.800353,
+    "mean_y": 0.79397
+   },
+   {
+    "n": 199,
+    "mean_p": 0.854991,
+    "mean_y": 0.854271
+   },
+   {
+    "n": 199,
+    "mean_p": 0.891542,
+    "mean_y": 0.894472
+   },
+   {
+    "n": 199,
+    "mean_p": 0.915559,
+    "mean_y": 0.904523
+   },
+   {
+    "n": 199,
+    "mean_p": 0.931709,
+    "mean_y": 0.939698
+   },
+   {
+    "n": 199,
+    "mean_p": 0.944056,
+    "mean_y": 0.944724
+   },
+   {
+    "n": 199,
+    "mean_p": 0.954259,
+    "mean_y": 0.939698
+   },
+   {
+    "n": 199,
+    "mean_p": 0.962836,
+    "mean_y": 0.944724
+   },
+   {
+    "n": 199,
+    "mean_p": 0.97148,
+    "mean_y": 0.954774
+   },
+   {
+    "n": 199,
+    "mean_p": 0.979306,
+    "mean_y": 0.969849
+   },
+   {
+    "n": 199,
+    "mean_p": 0.988047,
+    "mean_y": 0.964824
+   }
+  ],
+  "B_best": [
+   {
+    "n": 200,
+    "mean_p": 0.263616,
+    "mean_y": 0.385
+   },
+   {
+    "n": 199,
+    "mean_p": 0.478672,
+    "mean_y": 0.673367
+   },
+   {
+    "n": 199,
+    "mean_p": 0.638291,
+    "mean_y": 0.708543
+   },
+   {
+    "n": 199,
+    "mean_p": 0.745379,
+    "mean_y": 0.768844
+   },
+   {
+    "n": 199,
+    "mean_p": 0.814194,
+    "mean_y": 0.798995
+   },
+   {
+    "n": 199,
+    "mean_p": 0.862191,
+    "mean_y": 0.834171
+   },
+   {
+    "n": 199,
+    "mean_p": 0.89273,
+    "mean_y": 0.904523
+   },
+   {
+    "n": 199,
+    "mean_p": 0.91161,
+    "mean_y": 0.919598
+   },
+   {
+    "n": 199,
+    "mean_p": 0.925451,
+    "mean_y": 0.939698
+   },
+   {
+    "n": 199,
+    "mean_p": 0.936344,
+    "mean_y": 0.934673
+   },
+   {
+    "n": 199,
+    "mean_p": 0.945601,
+    "mean_y": 0.934673
+   },
+   {
+    "n": 199,
+    "mean_p": 0.952943,
+    "mean_y": 0.959799
+   },
+   {
+    "n": 199,
+    "mean_p": 0.959155,
+    "mean_y": 0.924623
+   },
+   {
+    "n": 199,
+    "mean_p": 0.965002,
+    "mean_y": 0.964824
+   },
+   {
+    "n": 199,
+    "mean_p": 0.973198,
+    "mean_y": 0.969849
+   }
+  ],
+  "H0": [
+   {
+    "n": 200,
+    "mean_p": 0.326999,
+    "mean_y": 0.65
+   },
+   {
+    "n": 199,
+    "mean_p": 0.440923,
+    "mean_y": 0.859296
+   },
+   {
+    "n": 199,
+    "mean_p": 0.552034,
+    "mean_y": 0.628141
+   },
+   {
+    "n": 199,
+    "mean_p": 0.594932,
+    "mean_y": 0.79397
+   },
+   {
+    "n": 199,
+    "mean_p": 0.629036,
+    "mean_y": 0.773869
+   },
+   {
+    "n": 199,
+    "mean_p": 0.678542,
+    "mean_y": 0.844221
+   },
+   {
+    "n": 199,
+    "mean_p": 0.729405,
+    "mean_y": 0.924623
+   },
+   {
+    "n": 199,
+    "mean_p": 0.780042,
+    "mean_y": 0.894472
+   },
+   {
+    "n": 199,
+    "mean_p": 0.826982,
+    "mean_y": 0.894472
+   },
+   {
+    "n": 199,
+    "mean_p": 0.86274,
+    "mean_y": 0.819095
+   },
+   {
+    "n": 199,
+    "mean_p": 0.883973,
+    "mean_y": 0.874372
+   },
+   {
+    "n": 199,
+    "mean_p": 0.904184,
+    "mean_y": 0.894472
+   },
+   {
+    "n": 199,
+    "mean_p": 0.921403,
+    "mean_y": 0.894472
+   },
+   {
+    "n": 199,
+    "mean_p": 0.9373,
+    "mean_y": 0.949749
+   },
+   {
+    "n": 199,
+    "mean_p": 0.96725,
+    "mean_y": 0.924623
+   }
+  ]
+ },
+ "bootstrap": {
+  "design": {
+   "method": "patient-level cluster bootstrap",
+   "n_boot": 2000,
+   "seed": 20261015,
+   "n_patients": 289,
+   "n_studies": 2986,
+   "draws": "np.random.default_rng(seed).integers(0, n_patients, size=(n_boot, n_patients)); patients = sorted unique subject_id",
+   "ci": "percentile, two-sided 95%",
+   "realisation": "index expansion (studies of each drawn patient, with multiplicity)"
+  },
+  "aurc_R": {
+   "point": 0.689977,
+   "ci_low": 0.643148,
+   "ci_high": 0.732313,
+   "se_boot": 0.023292,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc_R": {
+   "point": 0.784364,
+   "ci_low": 0.753687,
+   "ci_high": 0.812885,
+   "se_boot": 0.01511,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "aurc_B_best": {
+   "point": 0.692509,
+   "ci_low": 0.645678,
+   "ci_high": 0.735005,
+   "se_boot": 0.023406,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc_B_best": {
+   "point": 0.778167,
+   "ci_low": 0.746347,
+   "ci_high": 0.807781,
+   "se_boot": 0.015553,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "aurc_H0": {
+   "point": 0.762378,
+   "ci_low": 0.7162,
+   "ci_high": 0.802813,
+   "se_boot": 0.022262,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc_H0": {
+   "point": 0.648247,
+   "ci_low": 0.608081,
+   "ci_high": 0.685838,
+   "se_boot": 0.020294,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "d_aurc_R_B": {
+   "point": -0.002532,
+   "ci_low": -0.005502,
+   "ci_high": 0.000272,
+   "se_boot": 0.00148,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.076462
+  },
+  "d_aurc_R_H0": {
+   "point": -0.072401,
+   "ci_low": -0.086844,
+   "ci_high": -0.058448,
+   "se_boot": 0.007302,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "d_auroc_R_B": {
+   "point": 0.006197,
+   "ci_low": -0.001981,
+   "ci_high": 0.014411,
+   "se_boot": 0.004246,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.132434
+  },
+  "d_auroc_R_H0": {
+   "point": 0.136117,
+   "ci_low": 0.109798,
+   "ci_high": 0.163558,
+   "se_boot": 0.014261,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "ece_R": {
+   "point": 0.037189,
+   "ci_low": 0.033216,
+   "ci_high": 0.058033,
+   "se_boot": 0.006282,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "slope_R": {
+   "point": 0.743894,
+   "ci_low": 0.660038,
+   "ci_high": 0.832116,
+   "se_boot": 0.044377,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "drop80_R": {
+   "point": 0.03046,
+   "ci_low": 0.023412,
+   "ci_high": 0.036587,
+   "se_boot": 0.00336,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "mono_R": {
+   "point": 1.0,
+   "ci_low": 1.0,
+   "ci_high": 1.0,
+   "se_boot": 0.0,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U1_kens3": {
+   "point": 0.278167,
+   "ci_low": 0.246347,
+   "ci_high": 0.307781,
+   "se_boot": 0.015553,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U1_c2": {
+   "point": 0.269128,
+   "ci_low": 0.236459,
+   "ci_high": 0.299362,
+   "se_boot": 0.015934,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U1_gcls": {
+   "point": 0.263325,
+   "ci_low": 0.229523,
+   "ci_high": 0.29333,
+   "se_boot": 0.016604,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U2_margin": {
+   "point": 0.150853,
+   "ci_low": 0.109387,
+   "ci_high": 0.1871,
+   "se_boot": 0.019808,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U2_near": {
+   "point": 0.208112,
+   "ci_low": 0.171386,
+   "ci_high": 0.240081,
+   "se_boot": 0.017676,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U3a": {
+   "point": 0.262894,
+   "ci_low": 0.232074,
+   "ci_high": 0.290422,
+   "se_boot": 0.01487,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U3b": {
+   "point": 0.254974,
+   "ci_low": 0.225456,
+   "ci_high": 0.282467,
+   "se_boot": 0.014446,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U3c": {
+   "point": -0.140037,
+   "ci_low": -0.173733,
+   "ci_high": -0.103004,
+   "se_boot": 0.018252,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U4_nll_mean": {
+   "point": 0.196618,
+   "ci_low": 0.157318,
+   "ci_high": 0.231702,
+   "se_boot": 0.019051,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U4_nll_max": {
+   "point": 0.210173,
+   "ci_low": 0.171774,
+   "ci_high": 0.244428,
+   "se_boot": 0.018516,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U4_ent_mean": {
+   "point": 0.203071,
+   "ci_low": 0.164003,
+   "ci_high": 0.237806,
+   "se_boot": 0.018961,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U5_vote_ent": {
+   "point": 0.246081,
+   "ci_low": 0.213608,
+   "ci_high": 0.276439,
+   "se_boot": 0.01623,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U5_disagree": {
+   "point": 0.262978,
+   "ci_low": 0.232061,
+   "ci_high": 0.291339,
+   "se_boot": 0.015453,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U6a_flips": {
+   "point": 0.154718,
+   "ci_low": 0.121392,
+   "ci_high": 0.183064,
+   "se_boot": 0.015692,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U6b_flips": {
+   "point": 0.068021,
+   "ci_low": 0.050391,
+   "ci_high": 0.083777,
+   "se_boot": 0.008441,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U7_len": {
+   "point": 0.102362,
+   "ci_low": 0.06396,
+   "ci_high": 0.139922,
+   "se_boot": 0.019754,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U7_maxlen": {
+   "point": 0.011586,
+   "ci_low": 0.000674,
+   "ci_high": 0.02167,
+   "se_boot": 0.005281,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.041479
+  },
+  "auroc05_U7_repeat": {
+   "point": 0.047257,
+   "ci_low": 0.031221,
+   "ci_high": 0.06289,
+   "se_boot": 0.008283,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "auroc05_U8_ood": {
+   "point": 0.056406,
+   "ci_low": 0.013368,
+   "ci_high": 0.095977,
+   "se_boot": 0.020997,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.009495
+  },
+  "auroc05_U4_nll_find": {
+   "point": 0.017354,
+   "ci_low": -0.014318,
+   "ci_high": 0.04952,
+   "se_boot": 0.016969,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.312344
+  },
+  "auroc05_H0": {
+   "point": 0.148247,
+   "ci_low": 0.108081,
+   "ci_high": 0.185838,
+   "se_boot": 0.020294,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  }
+ },
+ "families": {
+  "F1": {
+   "R-B_best": {
+    "p": 0.076462,
+    "p_holm": 0.076462,
+    "reject": false
+   },
+   "R-H0": {
+    "p": 0.0005,
+    "p_holm": 0.001,
+    "reject": true
+   }
+  },
+  "F2": {
+   "R-B_best": {
+    "p": 0.132434,
+    "p_holm": 0.132434,
+    "reject": false
+   },
+   "R-H0": {
+    "p": 0.0005,
+    "p_holm": 0.001,
+    "reject": true
+   }
+  },
+  "F3": {
+   "U1_kens3": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U1_c2": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U1_gcls": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U2_margin": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U2_near": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U3a": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U3b": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U3c": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U4_nll_mean": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U4_nll_max": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U4_ent_mean": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U5_vote_ent": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U5_disagree": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U6a_flips": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U6b_flips": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U7_len": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U7_maxlen": {
+    "p": 0.041479,
+    "p_holm": 0.082959,
+    "reject": false
+   },
+   "U7_repeat": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   },
+   "U8_ood": {
+    "p": 0.009495,
+    "p_holm": 0.028486,
+    "reject": true
+   },
+   "U4_nll_find": {
+    "p": 0.312344,
+    "p_holm": 0.312344,
+    "reject": false
+   },
+   "H0": {
+    "p": 0.0005,
+    "p_holm": 0.010495,
+    "reject": true
+   }
+  }
+ },
+ "bands": {
+  "auto_draft": {
+   "n": 420,
+   "coverage": 0.140656,
+   "e1_rate": 0.533333
+  },
+  "review": {
+   "n": 2044,
+   "coverage": 0.684528,
+   "e1_rate": 0.874755
+  },
+  "abstain": {
+   "n": 522,
+   "coverage": 0.174816,
+   "e1_rate": 0.957854
+  }
+ },
+ "false_reassurance_auto_band": {
+  "n_errors": 317,
+  "n_reports": 224,
+  "primary": {
+   "language": 1,
+   "prompt_copying": 282,
+   "visual_neglect": 30,
+   "image_misread": 4
+  },
+  "primary_share": {
+   "language": 0.003155,
+   "prompt_copying": 0.88959,
+   "visual_neglect": 0.094637,
+   "image_misread": 0.012618
+  },
+  "any": {
+   "language": 1,
+   "prompt_copying": 283,
+   "visual_neglect": 30,
+   "image_misread": 4
+  },
+  "prompt_copy_confirmed_tta": 280
+ },
+ "false_reassurance_all_errors": {
+  "n_errors": 5552,
+  "n_reports": 2512,
+  "primary": {
+   "language": 1300,
+   "prompt_copying": 2466,
+   "visual_neglect": 1409,
+   "image_misread": 377
+  },
+  "primary_share": {
+   "language": 0.23415,
+   "prompt_copying": 0.444164,
+   "visual_neglect": 0.253782,
+   "image_misread": 0.067903
+  },
+  "any": {
+   "language": 1300,
+   "prompt_copying": 3074,
+   "visual_neglect": 1927,
+   "image_misread": 377
+  },
+  "prompt_copy_confirmed_tta": 2871
+ },
+ "label_level": {
+  "macro_auroc_model": {
+   "macro": 0.764434,
+   "per_label": {
+    "Atelectasis": 0.706754,
+    "Cardiomegaly": 0.753344,
+    "Consolidation": 0.798963,
+    "Edema": 0.807558,
+    "Enlarged Cardiomediastinum": 0.61063,
+    "Fracture": 0.728852,
+    "Lung Lesion": 0.758795,
+    "Lung Opacity": 0.648628,
+    "Pleural Effusion": 0.786818,
+    "Pleural Other": 0.861971,
+    "Pneumonia": 0.802569,
+    "Pneumothorax": 0.908319
+   },
+   "n_defined": 12
+  },
+  "macro_auroc_margin": {
+   "macro": 0.676233,
+   "per_label": {
+    "Atelectasis": 0.589283,
+    "Cardiomegaly": 0.661407,
+    "Consolidation": 0.753906,
+    "Edema": 0.711286,
+    "Enlarged Cardiomediastinum": 0.540983,
+    "Fracture": 0.659538,
+    "Lung Lesion": 0.694266,
+    "Lung Opacity": 0.452787,
+    "Pleural Effusion": 0.730843,
+    "Pleural Other": 0.860402,
+    "Pneumonia": 0.728064,
+    "Pneumothorax": 0.73203
+   },
+   "n_defined": 12
+  },
+  "F4": {
+   "point": 0.088201,
+   "ci_low": 0.077479,
+   "ci_high": 0.09843,
+   "se_boot": 0.00542,
+   "n_boot": 2000,
+   "n_dropped": 0,
+   "drop_fraction": 0.0,
+   "drop_flag": false,
+   "p_value": 0.0005
+  },
+  "pooled": {
+   "n": 35832,
+   "prevalence": 0.154945,
+   "auroc": 0.832321,
+   "auprc": 0.425748,
+   "aurc": 0.045668,
+   "aurc_oracle": 0.012679,
+   "aurc_random": 0.154945,
+   "e_aurc": 0.032989,
+   "ece": 0.01707,
+   "brier": 0.104683,
+   "monotonicity_share": 1.0,
+   "intercept": 0.061322,
+   "slope": 0.921403,
+   "risk_at_90": 0.116748,
+   "risk_at_80": 0.083514,
+   "risk_at_70": 0.056893,
+   "risk_at_50": 0.029024,
+   "risk_at_100": 0.154945,
+   "risk_drop_80": 0.071432
+  }
+ },
+ "gate": {
+  "G6-V": true,
+  "G6-a": false,
+  "G6-b": false,
+  "G6-c": true,
+  "validated_risk_model": false
+ },
+ "primary_outcome": "E1",
+ "E_GREEN": {
+  "n": 1011,
+  "aurc_R": 4.230518,
+  "aurc_B_best": 4.197082,
+  "aurc_H0": 4.624639,
+  "aurc_oracle": 3.256243,
+  "aurc_random": 5.178042
+ },
+ "S1_reference": {
+  "n": 589,
+  "prevalence": 0.837012,
+  "auroc_R": 0.740006,
+  "auroc_B_best": 0.703114,
+  "auroc_H0": 0.634994,
+  "aurc_R": 0.702406,
+  "aurc_B_best": 0.713638,
+  "aurc_H0": 0.760546
+ },
+ "wording": "automatically defined error",
+ "g1_descriptive": {
+  "n": 2986,
+  "patients": 289,
+  "E1_rate": 0.87073,
+  "signals": {
+   "U1_c4lab": {
+    "n": 1655,
+    "auroc": 0.747403,
+    "aurc": 0.757257,
+    "auroc_ci": {
+     "point": 0.747403,
+     "ci_low": 0.711224,
+     "ci_high": 0.783028,
+     "se_boot": 0.018102,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "U1_g1cls": {
+    "n": 2986,
+    "auroc": 0.731292,
+    "aurc": 0.761909,
+    "auroc_ci": {
+     "point": 0.731292,
+     "ci_low": 0.694271,
+     "ci_high": 0.763073,
+     "se_boot": 0.017819,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "U3a_vs_kens3": {
+    "n": 2986,
+    "auroc": 0.78081,
+    "aurc": 0.744214,
+    "auroc_ci": {
+     "point": 0.78081,
+     "ci_low": 0.742485,
+     "ci_high": 0.812455,
+     "se_boot": 0.018197,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "U3b": {
+    "n": 2986,
+    "auroc": 0.73876,
+    "aurc": 0.770211,
+    "auroc_ci": {
+     "point": 0.73876,
+     "ci_low": 0.703452,
+     "ci_high": 0.770006,
+     "se_boot": 0.017538,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "U4_nll_mean": {
+    "n": 2986,
+    "auroc": 0.720109,
+    "aurc": 0.766647,
+    "auroc_ci": {
+     "point": 0.720109,
+     "ci_low": 0.678668,
+     "ci_high": 0.753641,
+     "se_boot": 0.01887,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "U4_nll_max": {
+    "n": 2986,
+    "auroc": 0.691016,
+    "aurc": 0.774705,
+    "auroc_ci": {
+     "point": 0.691016,
+     "ci_low": 0.644792,
+     "ci_high": 0.72952,
+     "se_boot": 0.021683,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "U4_ent_mean": {
+    "n": 2986,
+    "auroc": 0.726375,
+    "aurc": 0.764221,
+    "auroc_ci": {
+     "point": 0.726375,
+     "ci_low": 0.685848,
+     "ci_high": 0.759179,
+     "se_boot": 0.018466,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "U7_len": {
+    "n": 2986,
+    "auroc": 0.670624,
+    "aurc": 0.819615,
+    "auroc_ci": {
+     "point": 0.670624,
+     "ci_low": 0.632006,
+     "ci_high": 0.702713,
+     "se_boot": 0.01815,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "U7_maxlen": {
+    "n": 2986,
+    "auroc": 0.507896,
+    "aurc": 0.868931,
+    "auroc_ci": {
+     "point": 0.507896,
+     "ci_low": 0.500967,
+     "ci_high": 0.514248,
+     "se_boot": 0.003384,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "U7_repeat": {
+    "n": 2986,
+    "auroc": 0.570604,
+    "aurc": 0.851443,
+    "auroc_ci": {
+     "point": 0.570604,
+     "ci_low": 0.539186,
+     "ci_high": 0.596844,
+     "se_boot": 0.014801,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   },
+   "H0": {
+    "n": 2986,
+    "auroc": 0.676637,
+    "aurc": 0.801575,
+    "auroc_ci": {
+     "point": 0.676637,
+     "ci_low": 0.634884,
+     "ci_high": 0.712866,
+     "se_boot": 0.020149,
+     "n_boot": 2000,
+     "n_dropped": 0,
+     "drop_fraction": 0.0,
+     "drop_flag": false,
+     "p_value": 0.0005
+    }
+   }
+  },
+  "aurc_random": 0.87073,
+  "aurc_oracle": 0.606409,
+  "note": "descriptive (D11); U3a uses K-ENS3 thresholds (G1 has no separate best classifier); U1 C4-lab through its val temperature map; test: C4-lab probabilities from the Exp 3 test classifier file (original-image rows), U1_c4lab on the covered studies only"
+ },
+ "test_access_id": "6e1905ef778a4fa792e480befd834a09"
+}

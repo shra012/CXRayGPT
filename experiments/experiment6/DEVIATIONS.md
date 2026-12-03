@@ -128,3 +128,8 @@ xraygpt env (torch 1.12.1, used by CheXbert) rejects `PYTORCH_CUDA_ALLOC_CONF=ex
 set only for jobs not run with the xraygpt interpreter, so the xrb-llm generation and scoring jobs
 keep it. CheXbert labelling is unchanged and the results are unaffected. The queue was resumed:
 completed jobs (`gen_U6a`, `gen_U6b`, `gen_U5`) are skipped by their done-markers, not rerun.
+
+**Test run (2026-12-02).** The ReXVal gate ran first (label, green, radgraph, gate; all rc 0;
+one access). Then came the freeze (9755822) and T1-T9 once each, all rc 0. In total: 10 logged
+accesses, as planned (T5 is logged under `feature_cache` by the TTA cache step) and 10.2 test GPU-h.
+No deviation from the frozen plan.
