@@ -48,6 +48,7 @@ S2 = REPO / "experiments" / "experiment2b" / "runs" / "step2"
 A0_FILES = {"val_dev": "G-ENC_seed20261015_valsel_ckpt100", "val_hold": "G-ENC_seed20261015_offrem_ckpt100"}
 REF_VAL = REPO / "experiments" / "experiment2" / "runs" / "scoring" / "chexbert" / "ref_target_original_val.csv"
 CHEX_COLS = [f"chexbert_{l.lower().replace(' ', '_')}" for l in LABELS]
+SPLIT_NAME = "val"  # set to "test" by scripts/exp5_test.py
 MASK5 = np.array([l in CHEXBERT5_LABELS for l in LABELS])
 
 
@@ -203,7 +204,7 @@ def cmd_pairs(a) -> int:
                     n_pairs += 1
     st = pd.DataFrame(sent_rows)
     st.to_csv(d / f"sent_{a.run}.csv", index=False)
-    pd.DataFrame({"study_id": [f"{r['study_id']}#{r['sent']}" for r in sent_rows], "split": "val", "model_id": a.run,
+    pd.DataFrame({"study_id": [f"{r['study_id']}#{r['sent']}" for r in sent_rows], "split": SPLIT_NAME, "model_id": a.run,
                   "seed": SEED, "generated_report": [r["sentence"] for r in sent_rows]}).to_csv(d / f"sentgen_{a.run}.csv", index=False)
     print(json.dumps({"run": a.run, "sentences": len(st), "pairs": n_pairs}))
     return 0

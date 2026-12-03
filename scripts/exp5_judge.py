@@ -11,6 +11,11 @@ Subcommands
 ``radnli-dev --family {xenc,gemma}``  every candidate (and prompt) of the family on RadNLI **dev** only;
     per-pair predictions -> ``experiments/experiment5/runs/judge/`` (git-ignored), aggregates ->
     ``experiments/experiment5/runs/judge/dev_<family>.json``. The RadNLI test file is never opened here.
+``radnli-test --family {xenc,gemma} --access-file F --out-dir D``  the selected judge of the family (J = Gemma
+    P2, J2 = DeBERTa-v3-base; A-E5-7, user-accepted 2026-12-01) on RadNLI **test**, once (D9). Needs the access
+    record written by ``scripts/exp5_test.py access --step RADNLI`` (one guarded access covers both judges);
+    in a preflight record (mode ``preflight``) the dev file's first 16 pairs are used instead and the test file
+    is not opened. Per-pair probabilities (.npz) and aggregates (.json) -> D.
 ``pairs --family ... --model ... [--prompt ...] --pairs in.jsonl --out out.npz``  judge (premise,
     hypothesis) pairs (val faithfulness runs); class probabilities saved, nothing printed.
 
@@ -32,6 +37,8 @@ sys.path.insert(0, str(REPO))
 
 CLASSES = ("entailment", "neutral", "contradiction")
 RADNLI_DEV = REPO / "data" / "external" / "radnli-report-inference-1.0.0" / "radnli_dev_v1.jsonl"
+RADNLI_TEST = REPO / "data" / "external" / "radnli-report-inference-1.0.0" / "radnli_test_v1.jsonl"
+SELECTED = {"gemma": ("J", "gemma-4-E4B-it|P2"), "xenc": ("J2", "deberta-v3-base")}  # A-E5-7, accepted 2026-12-01
 XENC = {"deberta-v3-base": REPO / "models_external/exp5/cross-encoder__nli-deberta-v3-base",
         "deberta-v3-large": REPO / "models_external/exp5/cross-encoder__nli-deberta-v3-large"}
 GEMMA = "google/gemma-4-E4B-it"
@@ -199,6 +206,40 @@ def cmd_radnli_dev(a) -> int:
     return 0
 
 
+def cmd_radnli_test(a) -> int:
+    rec = json.loads(Path(a.access_file).read_text())
+    if rec.get("step") != "RADNLI" or not rec.get("access_id"):
+        raise SystemExit("no RADNLI access record; run scripts/exp5_test.py access --step RADNLI first")
+    preflight = rec.get("mode") == "preflight"
+    slot, name = SELECTED[a.family]
+    out = Path(a.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    if (out / f"radnli_{slot}.json").exists():
+        raise SystemExit(f"radnli_{slot}.json exists: the RadNLI test run is single-use")
+    path = RADNLI_DEV if preflight else RADNLI_TEST
+    cap_vram()
+    pairs, gold, pid = read_radnli(path)
+    if preflight:
+        pairs, gold, pid = pairs[:16], gold[:16], pid[:16]
+    t0 = time.time()
+    if a.family == "xenc":
+        pr = XEnc(XENC["deberta-v3-base"]).probs(pairs)
+    else:
+        pr = GemmaJudge().probs(pairs, PROMPTS["P2"])
+    pred = [CLASSES[i] for i in pr.argmax(1)]
+    np.savez(out / f"radnli_{slot}.npz", pair_id=np.array(pid), probs=pr)
+    m = nli_metrics(gold, pred)
+    m["acceptance"] = m.pop("acceptance_dev_estimate")
+    import torch
+
+    res = {"slot": slot, "judge": name, "file": "preflight: RadNLI dev first 16 pairs" if preflight else "RadNLI test",
+           "access_id": rec["access_id"], **m, "seconds": round(time.time() - t0, 1),
+           "peak_vram_mib": round(torch.cuda.max_memory_allocated() / 2**20, 1)}
+    (out / f"radnli_{slot}.json").write_text(json.dumps(res, indent=1) + "\n")
+    print(json.dumps({"slot": slot, "n": m["n"], "accuracy": m["accuracy"], "macro_f1": m["macro_f1"]}))
+    return 0
+
+
 def cmd_pairs(a) -> int:
     cap_vram()
     rows = [json.loads(l) for l in Path(a.pairs).read_text().splitlines() if l.strip()]
@@ -219,6 +260,10 @@ def main(argv=None) -> int:
     d = sp.add_parser("radnli-dev")
     d.add_argument("--family", choices=("xenc", "gemma"), required=True)
     d.add_argument("--radnli", type=Path, default=RADNLI_DEV)
+    t = sp.add_parser("radnli-test")
+    t.add_argument("--family", choices=("xenc", "gemma"), required=True)
+    t.add_argument("--access-file", type=Path, required=True)
+    t.add_argument("--out-dir", type=Path, required=True)
     p = sp.add_parser("pairs")
     p.add_argument("--family", choices=("xenc", "gemma"), required=True)
     p.add_argument("--model", default=None)
@@ -226,7 +271,7 @@ def main(argv=None) -> int:
     p.add_argument("--pairs", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
-    return {"radnli-dev": cmd_radnli_dev, "pairs": cmd_pairs}[a.cmd](a)
+    return {"radnli-dev": cmd_radnli_dev, "radnli-test": cmd_radnli_test, "pairs": cmd_pairs}[a.cmd](a)
 
 
 if __name__ == "__main__":

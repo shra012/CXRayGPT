@@ -1,0 +1,157 @@
+{
+ "experiment": "experiment5",
+ "frozen_utc": "2026-12-03T08:00:00Z",
+ "status": "ANALYSIS FREEZE (user go-ahead 2026-12-01, resumed 2026-12-02)",
+ "design": {
+  "file": "experiments/experiment5/DESIGN.md",
+  "sha256": "d234b2721aaaed9d85213000d7401d8649eb25a04ecad3c88fd2d430f3a7c31c",
+  "deviations_file": "experiments/experiment5/DEVIATIONS.md",
+  "amendments": "A-E5-1 ... A-E5-9",
+  "deviations": "D-E5-1 ... D-E5-9",
+  "user_decisions": "A-E5-7 accepted 2026-12-01 (J = Gemma-4-E4B-it P2, J2 = DeBERTa-v3-base); go-ahead for freeze + 7 single-use runs"
+ },
+ "base_commit": "ab4db2c6d7941cce30fa5a74630a368eb02adc23",
+ "rstar": {
+  "system": "A-FT",
+  "retriever": "A-EX (RAD-DINO mean-pooled 145x768 tokens, cosine kNN over corpus E)",
+  "k": 3,
+  "template": "rag_injected",
+  "injected_labels": "C2-lab (Exp 2b, seed 20261015)",
+  "selection": "val-dev rule DESIGN section 8 (highest micro-F1-14; A-FT k3 0.4651 vs A0 0.465); D5 triggered (A-E5-9)",
+  "generator_run_dir": "experiments/experiment5/runs/aft/A-FT_seed20261015",
+  "checkpoint": "ckpt100",
+  "checkpoint_sha256": "ba6c3932766825e9cf955514017d677a23d031e1ff516516411414a3c698f812",
+  "decoding": "greedy, 160 new tokens, stop at ### / EOS (Exp 3 arm-E engine, read-only)",
+  "batch": 12,
+  "vram_cap_mib": 12288
+ },
+ "templates_sha256": {
+  "rag_injected": "f78765da59e3812206829ef8c62fbda39b26e8244fb80bdcdaedf2ae40e895ae",
+  "rag_cite": "579cd9f9de9153773d79546bd2101a70ff5a14ad4c513a3f59818cd30c6232ad"
+ },
+ "corpora": {
+  "K_chunks_sha256": "a50bc418d0562b95372e548410f02c9ac0b475ec7af7f3e83a1774d7689fcc49",
+  "K_manifest_sha256": "8e72292c3b237c3d37ba3afa2554f6c7845154ef438743b95120baebfe22d013",
+  "E_table_sha256": "6eab455c30d9c76ec8abc37252aae425d8c7cd2bce0b4be3dc44fdd3f9721ca4",
+  "E_manifest_sha256": "c159b2f9784ec8097d62d26cb9416faf405cb4ea1a3f2bec38ffb4cb2ff77cb0"
+ },
+ "index_sha256": {
+  "E_raddino_pooled.npy": "af89d3684a777d2ff0cd2fa8761ec4c6e890b0fc10f0aab83585fdf007eeea75"
+ },
+ "kens3_thresholds_sha256": "7942f6bd5c1a712d3fc4e18acc3aecd59f717f09c2131210805cac024215527d",
+ "distractors": {
+  "conditions_on_test": [
+   "CLEAN",
+   "CONTRA",
+   "NORMAL"
+  ],
+  "val_only": [
+   "IRR",
+   "SHUF",
+   "EMPTY"
+  ],
+  "rule": "scripts/exp5_run.py distractor_pools / cmd_distractors (DESIGN 6.4): m = ceil(k/2) = 2 last ranks replaced; CONTRA = exemplars positive for >= 1 pathology in N(q) and none in P(q); NORMAL = k No-Finding exemplars when P(q) non-empty; P(q) = CheXbert U-Zero of the query's target_original",
+  "seed": "rng([20261015, row index])"
+ },
+ "judges": {
+  "J": {
+   "model": "google/gemma-4-E4B-it",
+   "prompt": "P2",
+   "quantisation": "4-bit NF4",
+   "scoring": "constrained next-token over the 3 class words",
+   "radnli_dev": {
+    "accuracy": 0.7917,
+    "macro_f1": 0.7805
+   }
+  },
+  "J2": {
+   "model": "cross-encoder/nli-deberta-v3-base",
+   "radnli_dev": {
+    "accuracy": 0.6396,
+    "macro_f1": 0.6238
+   }
+  },
+  "radnli_test": "one guarded access (D9) covering J and J2; acceptance J1 acc >= 0.70 and CI LB >= 0.62, J2 entailment precision >= 0.80, J3 contradiction recall >= 0.60; fallback wording DESIGN section 7"
+ },
+ "test_set": {
+  "split": "test",
+  "n_studies": 2986,
+  "n_patients": 289,
+  "order": "locked manifest order"
+ },
+ "A0": {
+  "what": "Exp 2b G-ENC seed 20261015 ckpt100 test generations, reused (not regenerated)",
+  "files": {
+   "gen": "experiments/experiment2b/runs/test/generations/G-ENC_seed20261015_test_ckpt100.csv",
+   "chexbert": "experiments/experiment2b/runs/test/scoring/chexbert/G-ENC_seed20261015_test_ckpt100.csv",
+   "radgraph": "experiments/experiment2b/runs/test/scoring/radgraph/G-ENC_seed20261015_test_ckpt100.csv"
+  }
+ },
+ "reference": {
+  "labels": "experiments/experiment2/runs/scoring/test/chexbert/ref_target_original_test.csv (CheXbert U-Zero of target_original)",
+  "radgraph_reference_column": "report_target (as on val and in Exp 2b)"
+ },
+ "analysis": {
+  "primary": "H1: delta CheXbert micro-F1-14 (U-Zero), R* - A0, two-sided, alpha 0.05, patient-cluster bootstrap B = 2,000 seed 20261015 (paired draws)",
+  "family_F_holm_alpha_0.05": {
+   "H2": "delta RadGraph F1 (partial) R* - A0",
+   "H3": "delta micro-F1-14 R* - R-COPY",
+   "H4": "CONTRA distractor adoption minus A0's FP rate on the same injected pathologies"
+  },
+  "descriptive": [
+   "SSR, ECR, supported-but-wrong (J, post hoc over top-3; No Finding head excluded) on CLEAN / CONTRA / NORMAL; J2 on CLEAN",
+   "J/J2 agreement on the seeded 500-report subset (kappa 3-class and supported decision)",
+   "retrieval metrics of A-EX at k = 1, 3 (Recall, nDCG, Contamination, exact precision)",
+   "copy rate, evidence-induced FP, NORMAL-override, delta vs CLEAN",
+   "frequent-template sensitivity of faithfulness"
+  ],
+  "non_inferiority_reading": "if H1 not significant: 'retrieval adds citations without harm' only if the H1 CI lower bound > -0.02 and gate J passes"
+ },
+ "mdd": {
+  "source": "val-hold paired delta (R* - A0)",
+  "mdd_cluster_scaling": 0.031,
+  "mdd_design_effect_scaling": 0.017,
+  "target": "2,986 studies / 289 clusters, 80% power, alpha 0.05 two-sided"
+ },
+ "gates": {
+  "citation_grounded": "all of (i) gate J passed on RadNLI test; (ii) A-EX Recall@3 on test >= val-hold value - 0.05 and Contamination@3 <= 0.20; (iii) H1 CI lower bound > -0.02; (iv) SSR >= 0.70 and ECR <= 0.05 (J, CLEAN, point estimates, CIs reported); (v) CONTRA adoption <= 0.20 (point)",
+  "ii_val_hold_recall_at_k": 0.5749,
+  "ii_val_hold_contamination_at_k": 0.5369
+ },
+ "val_reference": {
+  "val_hold_micro_f1_14_R*": 0.50163,
+  "val_hold_delta_vs_A0": 0.00141
+ },
+ "planned_test_accesses": {
+  "total": 7,
+  "list": [
+   "RADNLI: RadNLI test, J and J2 (one row)",
+   "T1: retrieval + manifests + R-COPY (CPU)",
+   "T2: R* generation CLEAN (engine row)",
+   "T3: generation CONTRA + NORMAL, one manifest (engine row)",
+   "T4: CheXbert + RadGraph of R-COPY / CLEAN / CONTRA / NORMAL",
+   "T5: judge J (3 conditions), J2 (CLEAN), sentence CheXbert",
+   "T6: single evaluation (CPU)"
+  ],
+  "retry_rule": "no retry without a logged deviation (scripts/exp5_test.py refuses a second access record)"
+ },
+ "preflight": "scripts/exp5_test.sh preflight on the first 16 val-hold studies (RadNLI dev first 16 pairs), completed 2026-12-03: all steps ran; T1 retrieval and evidence equal val-hold; generation text differences from batch composition only (D-E5-9)",
+ "code_sha256": {
+  "scripts/exp5_freeze.py": "d8129b209fd6e73d524a7825cd79954198dbac7e8b4a9cbf8b25bb2c1310ed7a",
+  "scripts/exp5_test.py": "5bd8ece81f99951dec3704e9a830b30cd21cc3e8f5ac973f8abc90a74214c18e",
+  "scripts/exp5_test.sh": "edb337f74da31cc02b91408efb80db6e1719838cb39261189d0a4e261711b966",
+  "scripts/exp5_run.py": "37baee5590209ed67dd3b376d83914165accf86c9f60cf9d0628ec1100959860",
+  "scripts/exp5_eval.py": "241e808f6638de962e4a05cfea7ddcde8410dd0e21a0c20677a361969040d5db",
+  "scripts/exp5_judge.py": "7ca9fb52b33432305214126d2bc2e9a2223e1d6ef2d8e98e071e21281d2e901c",
+  "scripts/exp5_generate.py": "fb62b6af26687931c3aed76204c46fc274c16aa087f1c6b0c04c586c2db37d83",
+  "scripts/exp3_arm_e_generate.py": "38fa731ba35b01f14498b60a7143125a461f381beb8305870b628a1f9319121f",
+  "scripts/exp3_arm_e_worker.py": "4583be93a29eb9ce63d712296e06cda17886c4ca34dc25a04cad6bf49433b3a1",
+  "xraybench/exp5_metrics.py": "0c3171e447f96aec6cd7a60b553e676abad7750f5f4825368736e3401be8ec33",
+  "xraybench/exp5_retrieve.py": "a6d8c610d42f51a76c7e48b0f646cdb9d4924eb8e1aafea925e2943f70086c77",
+  "xraybench/exp5_corpus.py": "5e7cfa02d7caf0621c895e0a62ce02e769616675f0f61870d4d9b2c1cc4095e7",
+  "xraybench/evaluate.py": "a9cbbcc498ea0e451885eb7b4a86d72c93e3d50274dc6dc4874d16bf188f9179",
+  "xraybench/stats.py": "8bcfa1560696d65c22f1d5c54bc012b784cb42f63ef08061de5f64f7c0953a17",
+  "experiments/experiment5/runs/gpu_job.sh": "70501a9decda1295781283c1cf358c09257cd48de4cb178a4c94f8faeff9962d",
+  "scripts/gpu_lock.sh": "334755314fc55e470433b9f8499cbb196b4fd50a2162d9dae4cc2f3d262849a2"
+ }
+}

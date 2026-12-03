@@ -52,6 +52,7 @@ GENC_RUN = REPO / "experiments" / "experiment2b" / "runs" / "step2" / "G-ENC_see
 K_CHUNKS = DATA / "corpus_K" / "chunks.jsonl"
 E_TABLE = DATA / "corpus_E" / "E.csv.gz"
 SETS = ("val_dev", "val_hold")
+SPLIT_NAME = "val"  # split label written into manifests; the Exp 5 test driver (exp5_test.py) sets "test"
 ARMS = ("A-BM25", "A-DENSE", "A-EX", "A-EX-TXT")
 ARM_CORPUS = {"A-BM25": "K", "A-DENSE": "K", "A-EX": "E", "A-EX-TXT": "E"}
 K_MAX = 5
@@ -259,7 +260,7 @@ def write_conditions(path: Path, st: pd.DataFrame, template: str, evidence: List
     c2 = _c2lab_val()
     ids = st["study_id"].tolist()
     df = pd.DataFrame({"row_key": [f"{condition}|{s}" for s in ids], "condition": condition, "study_id": ids,
-                       "subject_id": st["subject_id"].tolist(), "split": "val", "model": "G-ENC", "seed": str(SEED),
+                       "subject_id": st["subject_id"].tolist(), "split": SPLIT_NAME, "model": "G-ENC", "seed": str(SEED),
                        "template": template, "labels_json": [json.dumps(c2[s]) for s in ids],
                        "image_source": [f"orig:{s}" for s in ids], "evidence": evidence})
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -373,7 +374,7 @@ def cmd_rcopy(a) -> int:
     txt = E["text"].to_numpy()[ret["A-EX"][:, 0]]
     out = RUNS / "generations" / f"{a.set}__R-COPY.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame({"study_id": st["study_id"], "subject_id": st["subject_id"], "split": "val", "model_id": "R-COPY",
+    pd.DataFrame({"study_id": st["study_id"], "subject_id": st["subject_id"], "split": SPLIT_NAME, "model_id": "R-COPY",
                   "seed": SEED, "generated_report": txt, "n_new_tokens": 0, "stop_reason": "copy",
                   "row_key": [f"R-COPY|{s}" for s in st["study_id"]], "condition": "R-COPY"}).to_csv(out, index=False)
     print(json.dumps({"rows": len(st)}))
