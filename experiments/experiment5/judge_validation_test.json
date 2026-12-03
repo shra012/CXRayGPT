@@ -1,0 +1,144 @@
+{
+ "note": "RadNLI test, single guarded access (D9) covering J and J2; bootstrap over pairs (B = 2,000, seed 20261015); aggregates only",
+ "J": {
+  "slot": "J",
+  "judge": "gemma-4-E4B-it|P2",
+  "file": "RadNLI test",
+  "n": 480,
+  "accuracy": 0.7729,
+  "macro_f1": 0.7685,
+  "per_class": {
+   "entailment": {
+    "precision": 0.5776,
+    "recall": 0.9118,
+    "f1": 0.7072
+   },
+   "neutral": {
+    "precision": 0.8826,
+    "recall": 0.725,
+    "f1": 0.7961
+   },
+   "contradiction": {
+    "precision": 0.8427,
+    "recall": 0.7653,
+    "f1": 0.8021
+   }
+  },
+  "confusion_rows_gold_cols_pred": [
+   [
+    93,
+    8,
+    1
+   ],
+   [
+    64,
+    203,
+    13
+   ],
+   [
+    4,
+    19,
+    75
+   ]
+  ],
+  "ci95_pairs_bootstrap": {
+   "accuracy": [
+    0.7354,
+    0.8125
+   ],
+   "macro_f1": [
+    0.7296,
+    0.8091
+   ],
+   "entail_precision": [
+    0.5,
+    0.6543
+   ],
+   "contra_recall": [
+    0.6842,
+    0.8462
+   ]
+  },
+  "acceptance": {
+   "J1_acc>=0.70_and_LB>=0.62": true,
+   "J2_entailP>=0.80": false,
+   "J3_contraR>=0.60": true
+  },
+  "seconds": 63.0,
+  "peak_vram_mib": 9367.7
+ },
+ "J2": {
+  "slot": "J2",
+  "judge": "deberta-v3-base",
+  "file": "RadNLI test",
+  "n": 480,
+  "accuracy": 0.6562,
+  "macro_f1": 0.639,
+  "per_class": {
+   "entailment": {
+    "precision": 0.558,
+    "recall": 0.7549,
+    "f1": 0.6417
+   },
+   "neutral": {
+    "precision": 0.7521,
+    "recall": 0.6393,
+    "f1": 0.6911
+   },
+   "contradiction": {
+    "precision": 0.5673,
+    "recall": 0.602,
+    "f1": 0.5842
+   }
+  },
+  "confusion_rows_gold_cols_pred": [
+   [
+    77,
+    24,
+    1
+   ],
+   [
+    57,
+    179,
+    44
+   ],
+   [
+    4,
+    35,
+    59
+   ]
+  ],
+  "ci95_pairs_bootstrap": {
+   "accuracy": [
+    0.6146,
+    0.6979
+   ],
+   "macro_f1": [
+    0.5945,
+    0.6842
+   ],
+   "entail_precision": [
+    0.4792,
+    0.6397
+   ],
+   "contra_recall": [
+    0.5094,
+    0.6957
+   ]
+  },
+  "acceptance": {
+   "J1_acc>=0.70_and_LB>=0.62": false,
+   "J2_entailP>=0.80": false,
+   "J3_contraR>=0.60": true
+  },
+  "seconds": 3.1,
+  "peak_vram_mib": 1131.8
+ },
+ "gate_J": {
+  "J1": true,
+  "J2": false,
+  "J3": true,
+  "passed": false,
+  "wording": "judge-estimated (no gate claim)"
+ }
+}
