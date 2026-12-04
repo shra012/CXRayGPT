@@ -1,0 +1,831 @@
+{
+ "dataset": "iu",
+ "n_studies": 3666,
+ "bootstrap": "study level (no patient ids), B=2000, seed 20261015",
+ "report_metric": "CheXbert micro-F1-14 vs reference CheXbert",
+ "f1_labels": [
+  "Atelectasis",
+  "Cardiomegaly",
+  "Consolidation",
+  "Edema",
+  "Enlarged Cardiomediastinum",
+  "Fracture",
+  "Lung Lesion",
+  "Lung Opacity",
+  "No Finding",
+  "Pleural Effusion",
+  "Pleural Other",
+  "Pneumonia",
+  "Pneumothorax",
+  "Support Devices"
+ ],
+ "auroc_labels": [
+  "Atelectasis",
+  "Cardiomegaly",
+  "Consolidation",
+  "Edema",
+  "Enlarged Cardiomediastinum",
+  "Fracture",
+  "Lung Lesion",
+  "Lung Opacity",
+  "No Finding",
+  "Pleural Effusion",
+  "Pleural Other",
+  "Pneumonia",
+  "Support Devices"
+ ],
+ "contaminated": [
+  "LLaVA-Rad"
+ ],
+ "reports": {
+  "G-ENC": {
+   "micro_f1": {
+    "point": 0.481292,
+    "ci_low": 0.465215,
+    "ci_high": 0.497528,
+    "se_boot": 0.008034,
+    "n_dropped": 0
+   },
+   "macro_f1": {
+    "point": 0.195298,
+    "ci_low": 0.176552,
+    "ci_high": 0.214602,
+    "se_boot": 0.009793,
+    "n_dropped": 0
+   },
+   "micro_precision": {
+    "point": 0.45748,
+    "ci_low": 0.441608,
+    "ci_high": 0.47374,
+    "se_boot": 0.008119,
+    "n_dropped": 0
+   },
+   "micro_recall": {
+    "point": 0.507719,
+    "ci_low": 0.490153,
+    "ci_high": 0.526995,
+    "se_boot": 0.00918,
+    "n_dropped": 0
+   },
+   "f1/Atelectasis": {
+    "point": 0.125461,
+    "ci_low": 0.071997,
+    "ci_high": 0.181834,
+    "se_boot": 0.027558,
+    "n_dropped": 0
+   },
+   "f1/Cardiomegaly": {
+    "point": 0.482335,
+    "ci_low": 0.435321,
+    "ci_high": 0.528308,
+    "se_boot": 0.023613,
+    "n_dropped": 0
+   },
+   "f1/Consolidation": {
+    "point": 0.108108,
+    "ci_low": 0.0,
+    "ci_high": 0.255346,
+    "se_boot": 0.069808,
+    "n_dropped": 0
+   },
+   "f1/Edema": {
+    "point": 0.090909,
+    "ci_low": 0.0,
+    "ci_high": 0.193548,
+    "se_boot": 0.048836,
+    "n_dropped": 0
+   },
+   "f1/Enlarged Cardiomediastinum": {
+    "point": 0.027778,
+    "ci_low": 0.0,
+    "ci_high": 0.086957,
+    "se_boot": 0.026723,
+    "n_dropped": 0
+   },
+   "f1/Fracture": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Lung Lesion": {
+    "point": 0.103627,
+    "ci_low": 0.045198,
+    "ci_high": 0.163747,
+    "se_boot": 0.030605,
+    "n_dropped": 0
+   },
+   "f1/Lung Opacity": {
+    "point": 0.066543,
+    "ci_low": 0.038909,
+    "ci_high": 0.097902,
+    "se_boot": 0.01487,
+    "n_dropped": 0
+   },
+   "f1/No Finding": {
+    "point": 0.610818,
+    "ci_low": 0.593846,
+    "ci_high": 0.62828,
+    "se_boot": 0.008525,
+    "n_dropped": 0
+   },
+   "f1/Pleural Effusion": {
+    "point": 0.524476,
+    "ci_low": 0.450358,
+    "ci_high": 0.593111,
+    "se_boot": 0.03619,
+    "n_dropped": 0
+   },
+   "f1/Pleural Other": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Pneumonia": {
+    "point": 0.051948,
+    "ci_low": 0.0,
+    "ci_high": 0.12987,
+    "se_boot": 0.035524,
+    "n_dropped": 0
+   },
+   "f1/Pneumothorax": {
+    "point": 0.047619,
+    "ci_low": 0.0,
+    "ci_high": 0.16,
+    "se_boot": 0.047229,
+    "n_dropped": 0
+   },
+   "f1/Support Devices": {
+    "point": 0.494545,
+    "ci_low": 0.417314,
+    "ci_high": 0.562506,
+    "se_boot": 0.037174,
+    "n_dropped": 0
+   },
+   "empty_output_rate": 0.0,
+   "radgraph_f1_partial": {
+    "point": 0.292649,
+    "ci_low": 0.288095,
+    "ci_high": 0.296873,
+    "se_boot": 0.002207,
+    "n_dropped": 0
+   }
+  },
+  "G1": {
+   "micro_f1": {
+    "point": 0.41401,
+    "ci_low": 0.397639,
+    "ci_high": 0.430056,
+    "se_boot": 0.008271,
+    "n_dropped": 0
+   },
+   "macro_f1": {
+    "point": 0.106297,
+    "ci_low": 0.08913,
+    "ci_high": 0.124046,
+    "se_boot": 0.009146,
+    "n_dropped": 0
+   },
+   "micro_precision": {
+    "point": 0.390351,
+    "ci_low": 0.374481,
+    "ci_high": 0.406162,
+    "se_boot": 0.007966,
+    "n_dropped": 0
+   },
+   "micro_recall": {
+    "point": 0.440722,
+    "ci_low": 0.422596,
+    "ci_high": 0.459733,
+    "se_boot": 0.009583,
+    "n_dropped": 0
+   },
+   "f1/Atelectasis": {
+    "point": 0.108527,
+    "ci_low": 0.05555,
+    "ci_high": 0.164392,
+    "se_boot": 0.02747,
+    "n_dropped": 0
+   },
+   "f1/Cardiomegaly": {
+    "point": 0.185455,
+    "ci_low": 0.142574,
+    "ci_high": 0.229344,
+    "se_boot": 0.022135,
+    "n_dropped": 0
+   },
+   "f1/Consolidation": {
+    "point": 0.052632,
+    "ci_low": 0.0,
+    "ci_high": 0.171429,
+    "se_boot": 0.050738,
+    "n_dropped": 0
+   },
+   "f1/Edema": {
+    "point": 0.108696,
+    "ci_low": 0.023523,
+    "ci_high": 0.194444,
+    "se_boot": 0.043821,
+    "n_dropped": 0
+   },
+   "f1/Enlarged Cardiomediastinum": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Fracture": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Lung Lesion": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Lung Opacity": {
+    "point": 0.003868,
+    "ci_low": 0.0,
+    "ci_high": 0.012323,
+    "se_boot": 0.003848,
+    "n_dropped": 0
+   },
+   "f1/No Finding": {
+    "point": 0.569739,
+    "ci_low": 0.55298,
+    "ci_high": 0.586194,
+    "se_boot": 0.008432,
+    "n_dropped": 0
+   },
+   "f1/Pleural Effusion": {
+    "point": 0.289474,
+    "ci_low": 0.208531,
+    "ci_high": 0.365166,
+    "se_boot": 0.039674,
+    "n_dropped": 0
+   },
+   "f1/Pleural Other": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Pneumonia": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Pneumothorax": {
+    "point": 0.074074,
+    "ci_low": 0.0,
+    "ci_high": 0.230769,
+    "se_boot": 0.070087,
+    "n_dropped": 0
+   },
+   "f1/Support Devices": {
+    "point": 0.095694,
+    "ci_low": 0.043232,
+    "ci_high": 0.15574,
+    "se_boot": 0.02874,
+    "n_dropped": 0
+   },
+   "empty_output_rate": 0.0,
+   "radgraph_f1_partial": {
+    "point": 0.284372,
+    "ci_low": 0.279694,
+    "ci_high": 0.288751,
+    "se_boot": 0.002313,
+    "n_dropped": 0
+   }
+  },
+  "LLaVA-Rad": {
+   "micro_f1": {
+    "point": 0.529378,
+    "ci_low": 0.514453,
+    "ci_high": 0.544423,
+    "se_boot": 0.007709,
+    "n_dropped": 0
+   },
+   "macro_f1": {
+    "point": 0.364032,
+    "ci_low": 0.334579,
+    "ci_high": 0.389045,
+    "se_boot": 0.014074,
+    "n_dropped": 0
+   },
+   "micro_precision": {
+    "point": 0.518581,
+    "ci_low": 0.502395,
+    "ci_high": 0.534647,
+    "se_boot": 0.008182,
+    "n_dropped": 0
+   },
+   "micro_recall": {
+    "point": 0.540635,
+    "ci_low": 0.52404,
+    "ci_high": 0.557965,
+    "se_boot": 0.008741,
+    "n_dropped": 0
+   },
+   "f1/Atelectasis": {
+    "point": 0.310185,
+    "ci_low": 0.253521,
+    "ci_high": 0.364898,
+    "se_boot": 0.028437,
+    "n_dropped": 0
+   },
+   "f1/Cardiomegaly": {
+    "point": 0.449761,
+    "ci_low": 0.402114,
+    "ci_high": 0.496486,
+    "se_boot": 0.024501,
+    "n_dropped": 0
+   },
+   "f1/Consolidation": {
+    "point": 0.315789,
+    "ci_low": 0.153846,
+    "ci_high": 0.461585,
+    "se_boot": 0.07858,
+    "n_dropped": 0
+   },
+   "f1/Edema": {
+    "point": 0.337662,
+    "ci_low": 0.196721,
+    "ci_high": 0.470621,
+    "se_boot": 0.070476,
+    "n_dropped": 0
+   },
+   "f1/Enlarged Cardiomediastinum": {
+    "point": 0.071942,
+    "ci_low": 0.015504,
+    "ci_high": 0.135338,
+    "se_boot": 0.03085,
+    "n_dropped": 0
+   },
+   "f1/Fracture": {
+    "point": 0.183007,
+    "ci_low": 0.102941,
+    "ci_high": 0.261545,
+    "se_boot": 0.041,
+    "n_dropped": 0
+   },
+   "f1/Lung Lesion": {
+    "point": 0.237705,
+    "ci_low": 0.167347,
+    "ci_high": 0.304968,
+    "se_boot": 0.035726,
+    "n_dropped": 0
+   },
+   "f1/Lung Opacity": {
+    "point": 0.318681,
+    "ci_low": 0.275247,
+    "ci_high": 0.363642,
+    "se_boot": 0.022694,
+    "n_dropped": 0
+   },
+   "f1/No Finding": {
+    "point": 0.674068,
+    "ci_low": 0.655506,
+    "ci_high": 0.690928,
+    "se_boot": 0.008813,
+    "n_dropped": 0
+   },
+   "f1/Pleural Effusion": {
+    "point": 0.585938,
+    "ci_low": 0.507899,
+    "ci_high": 0.654875,
+    "se_boot": 0.037786,
+    "n_dropped": 0
+   },
+   "f1/Pleural Other": {
+    "point": 0.153846,
+    "ci_low": 0.051948,
+    "ci_high": 0.254902,
+    "se_boot": 0.051509,
+    "n_dropped": 0
+   },
+   "f1/Pneumonia": {
+    "point": 0.359375,
+    "ci_low": 0.251806,
+    "ci_high": 0.461538,
+    "se_boot": 0.054992,
+    "n_dropped": 0
+   },
+   "f1/Pneumothorax": {
+    "point": 0.545455,
+    "ci_low": 0.32,
+    "ci_high": 0.733333,
+    "se_boot": 0.105754,
+    "n_dropped": 0
+   },
+   "f1/Support Devices": {
+    "point": 0.55303,
+    "ci_low": 0.478072,
+    "ci_high": 0.622052,
+    "se_boot": 0.036852,
+    "n_dropped": 0
+   },
+   "empty_output_rate": 0.0,
+   "radgraph_f1_partial": {
+    "point": 0.213183,
+    "ci_low": 0.209226,
+    "ci_high": 0.217039,
+    "se_boot": 0.001993,
+    "n_dropped": 0
+   }
+  },
+  "Lstar": {
+   "micro_f1": {
+    "point": 0.436458,
+    "ci_low": 0.420496,
+    "ci_high": 0.452082,
+    "se_boot": 0.008041,
+    "n_dropped": 0
+   },
+   "macro_f1": {
+    "point": 0.152128,
+    "ci_low": 0.134666,
+    "ci_high": 0.168146,
+    "se_boot": 0.008548,
+    "n_dropped": 0
+   },
+   "micro_precision": {
+    "point": 0.411068,
+    "ci_low": 0.395661,
+    "ci_high": 0.426185,
+    "se_boot": 0.007812,
+    "n_dropped": 0
+   },
+   "micro_recall": {
+    "point": 0.465191,
+    "ci_low": 0.447482,
+    "ci_high": 0.483776,
+    "se_boot": 0.00933,
+    "n_dropped": 0
+   },
+   "f1/Atelectasis": {
+    "point": 0.101562,
+    "ci_low": 0.05303,
+    "ci_high": 0.153227,
+    "se_boot": 0.025889,
+    "n_dropped": 0
+   },
+   "f1/Cardiomegaly": {
+    "point": 0.254335,
+    "ci_low": 0.203844,
+    "ci_high": 0.300752,
+    "se_boot": 0.025131,
+    "n_dropped": 0
+   },
+   "f1/Consolidation": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Edema": {
+    "point": 0.269663,
+    "ci_low": 0.144293,
+    "ci_high": 0.386382,
+    "se_boot": 0.061974,
+    "n_dropped": 0
+   },
+   "f1/Enlarged Cardiomediastinum": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Fracture": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Lung Lesion": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Lung Opacity": {
+    "point": 0.026667,
+    "ci_low": 0.00833,
+    "ci_high": 0.046612,
+    "se_boot": 0.009625,
+    "n_dropped": 0
+   },
+   "f1/No Finding": {
+    "point": 0.572592,
+    "ci_low": 0.555601,
+    "ci_high": 0.588905,
+    "se_boot": 0.008401,
+    "n_dropped": 0
+   },
+   "f1/Pleural Effusion": {
+    "point": 0.459459,
+    "ci_low": 0.372454,
+    "ci_high": 0.535088,
+    "se_boot": 0.041041,
+    "n_dropped": 0
+   },
+   "f1/Pleural Other": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Pneumonia": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "se_boot": 0.0,
+    "n_dropped": 0
+   },
+   "f1/Pneumothorax": {
+    "point": 0.117647,
+    "ci_low": 0.0,
+    "ci_high": 0.277778,
+    "se_boot": 0.076898,
+    "n_dropped": 0
+   },
+   "f1/Support Devices": {
+    "point": 0.327869,
+    "ci_low": 0.248732,
+    "ci_high": 0.403292,
+    "se_boot": 0.040032,
+    "n_dropped": 0
+   },
+   "empty_output_rate": 0.0,
+   "radgraph_f1_partial": {
+    "point": 0.287354,
+    "ci_low": 0.282808,
+    "ci_high": 0.291733,
+    "se_boot": 0.002299,
+    "n_dropped": 0
+   }
+  }
+ },
+ "classifiers": {
+  "K-ENS3": {
+   "macro_auroc": {
+    "point": 0.838801,
+    "ci_low": 0.827435,
+    "ci_high": 0.849964,
+    "se_boot": 0.005694,
+    "n_dropped": 0
+   },
+   "seeds": [
+    "20,261,015",
+    "20,261,016",
+    "20,261,017"
+   ]
+  },
+  "C2": {
+   "macro_auroc": {
+    "point": 0.819526,
+    "ci_low": 0.807663,
+    "ci_high": 0.831422,
+    "se_boot": 0.005998,
+    "n_dropped": 0
+   },
+   "seeds": [
+    "20,261,015",
+    "20,261,016",
+    "20,261,017"
+   ]
+  },
+  "C1": {
+   "macro_auroc": {
+    "point": 0.803532,
+    "ci_low": 0.791608,
+    "ci_high": 0.815819,
+    "se_boot": 0.006053,
+    "n_dropped": 0
+   },
+   "seeds": [
+    "20,261,015",
+    "20,261,016",
+    "20,261,017"
+   ]
+  },
+  "K-RAD": {
+   "macro_auroc": {
+    "point": 0.827836,
+    "ci_low": 0.815966,
+    "ci_high": 0.839447,
+    "se_boot": 0.006001,
+    "n_dropped": 0
+   },
+   "seeds": [
+    "20,261,015",
+    "20,261,016",
+    "20,261,017"
+   ]
+  },
+  "C4-lab": {
+   "macro_auroc": {
+    "point": 0.725386,
+    "ci_low": 0.710489,
+    "ci_high": 0.740068,
+    "se_boot": 0.007598,
+    "n_dropped": 0
+   },
+   "seeds": [
+    "20,261,015"
+   ]
+  }
+ },
+ "families": {
+  "P-E7": {
+   "G-ENC - G1 micro_f1_14": {
+    "point": 0.067282,
+    "ci_low": 0.057374,
+    "ci_high": 0.077267,
+    "se_boot": 0.005019,
+    "n_dropped": 0,
+    "p_value": 0.0005
+   },
+   "success": true
+  },
+  "X-sec": {
+   "G-ENC - G1 radgraph_f1_partial": {
+    "point": 0.008277,
+    "ci_low": 0.005197,
+    "ci_high": 0.011449,
+    "se_boot": 0.0016,
+    "n_dropped": 0,
+    "p_value": 0.0005
+   }
+  }
+ },
+ "descriptive_deltas": {
+  "G-ENC - LLaVA-Rad micro_f1": {
+   "point": -0.048086,
+   "ci_low": -0.060066,
+   "ci_high": -0.036036,
+   "se_boot": 0.006252,
+   "n_dropped": 0,
+   "p_value": 0.0005
+  },
+  "G-ENC - G1 micro_f1": {
+   "point": 0.067282,
+   "ci_low": 0.057374,
+   "ci_high": 0.077267,
+   "se_boot": 0.005019,
+   "n_dropped": 0,
+   "p_value": 0.0005
+  },
+  "G-ENC - Lstar micro_f1": {
+   "point": 0.044834,
+   "ci_low": 0.036526,
+   "ci_high": 0.05358,
+   "se_boot": 0.004245,
+   "n_dropped": 0,
+   "p_value": 0.0005
+  },
+  "G1 - Lstar micro_f1": {
+   "point": -0.022448,
+   "ci_low": -0.030068,
+   "ci_high": -0.014928,
+   "se_boot": 0.003947,
+   "n_dropped": 0,
+   "p_value": 0.0005
+  },
+  "K-ENS3 - C2 macro_auroc": {
+   "point": 0.019275,
+   "ci_low": 0.014198,
+   "ci_high": 0.024405,
+   "se_boot": 0.002617,
+   "n_dropped": 0,
+   "p_value": 0.0005
+  },
+  "K-ENS3 - C1 macro_auroc": {
+   "point": 0.035269,
+   "ci_low": 0.030231,
+   "ci_high": 0.040279,
+   "se_boot": 0.002609,
+   "n_dropped": 0,
+   "p_value": 0.0005
+  },
+  "K-ENS3 - K-RAD macro_auroc": {
+   "point": 0.010965,
+   "ci_low": 0.00495,
+   "ci_high": 0.016736,
+   "se_boot": 0.003001,
+   "n_dropped": 0,
+   "p_value": 0.0005
+  }
+ },
+ "calibration": {
+  "K-ENS3": {
+   "ece15_macro": 0.031598,
+   "brier_macro": 0.047893,
+   "calibration_in_the_large_macro": -0.011063
+  },
+  "C2": {
+   "ece15_macro": 0.034666,
+   "brier_macro": 0.050702,
+   "calibration_in_the_large_macro": -0.012262
+  },
+  "C1": {
+   "ece15_macro": 0.035345,
+   "brier_macro": 0.051428,
+   "calibration_in_the_large_macro": -0.017791
+  },
+  "K-RAD": {
+   "ece15_macro": 0.028876,
+   "brier_macro": 0.04831,
+   "calibration_in_the_large_macro": -0.01671
+  },
+  "C4-lab": {
+   "ece15_macro": 0.035454,
+   "brier_macro": 0.054867,
+   "calibration_in_the_large_macro": -0.023464
+  }
+ },
+ "report_assertion_minus_prevalence": {
+  "G-ENC": {
+   "Atelectasis": -0.043917,
+   "Cardiomegaly": -0.048827,
+   "Consolidation": -0.006819,
+   "Edema": -0.008729,
+   "Enlarged Cardiomediastinum": -0.018549,
+   "Fracture": -0.03437,
+   "Lung Lesion": -0.03737,
+   "Lung Opacity": -0.133933,
+   "No Finding": 0.47245,
+   "Pleural Effusion": 0.007638,
+   "Pleural Other": -0.015276,
+   "Pneumonia": -0.016094,
+   "Pneumothorax": 0.000546,
+   "Support Devices": -0.013912
+  },
+  "G1": {
+   "Atelectasis": -0.047463,
+   "Cardiomegaly": -0.076378,
+   "Consolidation": -0.006547,
+   "Edema": -0.001637,
+   "Enlarged Cardiomediastinum": -0.019094,
+   "Fracture": -0.034643,
+   "Lung Lesion": -0.045008,
+   "Lung Opacity": -0.14048,
+   "No Finding": 0.569558,
+   "Pleural Effusion": -0.008183,
+   "Pleural Other": -0.015276,
+   "Pneumonia": -0.018549,
+   "Pneumothorax": -0.003546,
+   "Support Devices": -0.031915
+  },
+  "LLaVA-Rad": {
+   "Atelectasis": 0.0,
+   "Cardiomegaly": -0.055374,
+   "Consolidation": -0.001364,
+   "Edema": -0.005728,
+   "Enlarged Cardiomediastinum": -0.000273,
+   "Fracture": -0.02755,
+   "Lung Lesion": -0.023459,
+   "Lung Opacity": -0.082924,
+   "No Finding": 0.263775,
+   "Pleural Effusion": -0.000546,
+   "Pleural Other": -0.005728,
+   "Pneumonia": -0.002182,
+   "Pneumothorax": -0.001909,
+   "Support Devices": -0.016912
+  },
+  "Lstar": {
+   "Atelectasis": -0.048009,
+   "Cardiomegaly": -0.084834,
+   "Consolidation": -0.008456,
+   "Edema": -0.002455,
+   "Enlarged Cardiomediastinum": -0.018822,
+   "Fracture": -0.034643,
+   "Lung Lesion": -0.045008,
+   "Lung Opacity": -0.138298,
+   "No Finding": 0.571468,
+   "Pleural Effusion": -0.00982,
+   "Pleural Other": -0.015276,
+   "Pneumonia": -0.018549,
+   "Pneumothorax": -0.001637,
+   "Support Devices": -0.022368
+  }
+ },
+ "seconds": 50.2
+}

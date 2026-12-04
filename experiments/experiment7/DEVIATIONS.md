@@ -174,3 +174,12 @@ ANALYSIS_FREEZE.json stay as the record of the pre-access state; the post-freeze
 Preflight on val only: argument order checked by an expected refusal (`--test-run` on val), LLaVA-Rad on 3
 corrupted `audit_val` images, subgroup evaluation S1-S8 on the official-validate stratum, external evaluation
 and RadGraph on the 16-study MIMIC val preflight run, robustness evaluation on the R-val outputs.
+
+## D-E7-8 (2026-12-04, after the single-use runs): CheXpert valid reference not usable
+All classifiers score macro-AUROC-5 of 0.53-0.54 on CheXpert valid, close to chance, including K-RAD whose
+encoder saw CheXpert. A structural check of the reference that uses no score shows why: the CheXpert Plus
+`report_fixed.json` labels (A-E7-9), which should be identical across the images of one study, differ inside
+27 of the 31 multi-image studies. Image-to-label alignment of that file is therefore not trustworthy. CheXpert
+valid was descriptive only (no hypothesis test), so no frozen family is affected. It is reported as unusable,
+with no rerun and no re-mapping; using it would need a radiologist-label source (original CheXpert `valid.csv`)
+and a new, documented access.
