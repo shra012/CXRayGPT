@@ -12,11 +12,13 @@ and MS-CXR box occlusion, all on frozen Experiment 2 checkpoints.
 | `dry_run_estimate.json` | GPU-hour estimate of the dry-run plan (aggregates only) |
 | `irrelevant_fallback_eval.json` | A-E3-1 evaluation: fallback level and exclusion by size class on val synthetic boxes (aggregates only) |
 
-Status (2026-10-19): code built and tested on the CPU. Only the audit sets exist. No perturbed
-image, condition manifest or model output exists yet, and nothing has run on the GPU. GPU work
-starts after Experiment 2: first `audit_val`, then `audit_test` once, after Experiment 2 gate
-G-ACCESS. Rules are inherited from the frozen Experiment 1 protocol and from Experiment 2
-`DESIGN.md` / `PROTOCOL_AMENDMENTS.md`.
+Status (2026-12-04): **complete.** Validation audit, analysis freeze, the single test audit (37 of 37
+planned accesses, G-ACCESS-3 passed), an exploratory arm E for G-ENC / L*, and the two-reviewer
+failure review (blinded test κ 0.509 [0.424, 0.595], below 0.60, so the taxonomy is reported as
+unreliable) are done. Results: [`EXPERIMENT3_REPORT.md`](EXPERIMENT3_REPORT.md) and
+[`TEST_RESULTS.md`](TEST_RESULTS.md). The status notes below describe the build as of 2026-10-19 and
+are kept for the record. Rules are inherited from the frozen Experiment 1 protocol and from
+Experiment 2 `DESIGN.md` / `PROTOCOL_AMENDMENTS.md`.
 
 Data rule: generated reports, condition manifests (study IDs), perturbed-feature caches and
 review packets are MIMIC-derived. They stay local and git-ignored, and are read with local
