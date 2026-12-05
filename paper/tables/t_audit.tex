@@ -1,0 +1,13 @@
+\begin{table}[t]\centering\caption{Image-use audit on MIMIC test (Experiment 3; 1,000 studies). Each image model is compared with its labels-only twin. Source: Experiment 3 test results.}\label{tab:audit}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.45cm}ll@{}}\toprule
+Endpoint & G1 vs G3 & \GENC{} vs L*\\\midrule
+False label followed (OVR-FP) & 0.179 vs 0.188 & 0.106 vs 0.240\\
+\quad $\Delta$ [95\% CI] & $-$0.009 [$-$0.025, 0.006] & $-$0.134 [$-$0.163, $-$0.105]\\
+``Normal'' instruction obeyed & 0.96 vs 1.00 & 0.52 vs 1.00\\
+Image dependence (IDI) & $-$0.003 [$-$0.012, 0.007] & 0.159 [0.135, 0.181]\\\midrule
+Gate a: relevance (RE $\ge$ 0.10) & fail & fail\\
+Gate b: region-appropriate effect & pass & pass\\
+Gate c: image dependence (IDI $>$ 0) & fail & pass\\
+Gate d: prompt resistance ($\le$ 0.20) & fail & fail\\
+Visually grounded (all four) & no & no\\\bottomrule
+\end{tabular}\end{table}

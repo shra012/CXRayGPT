@@ -1,0 +1,13 @@
+\begin{table*}[t]\centering
+\caption{Localization on MS-CXR (Experiment 4). $\Delta$PG: pointing-game hit rate minus that of an anatomical category prior. RE: drop in the finding when the annotated region is masked, minus the drop for a matched irrelevant region. Pool-confirm (699 images, 604 subjects) is pre-registered; the 164-image test part is descriptive.}\label{tab:loc}
+\begin{tabular}{lccccc}\toprule
+& \multicolumn{3}{c}{Pool-confirm (primary)} & \multicolumn{2}{c}{Test part (descriptive)}\\\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+System & $\Delta$PG [95\% CI] & RE & Gate & $\Delta$PG & RE\\\midrule
+G-FUSE & $-$0.318 [$-$0.358, $-$0.276] & 0.053 & fail & $-$0.460 & 0.092\\
+G1 & $-$0.405 [$-$0.442, $-$0.365] & 0.000 & fail & $-$0.570 & $-$0.001\\
+\GENC & -- & -- & -- & $-$0.508 & $-$0.006\\
+K-ENS2 & +0.093 [0.054, 0.131] & 0.134 & fail & +0.080 & 0.162\\
+K-ENS3 & -- & -- & -- & +0.110 & 0.122\\
+C2 & +0.101 [0.063, 0.138] & 0.141 & -- & +0.076 & 0.169\\
+C1 & $-$0.124 [$-$0.163, $-$0.085] & 0.126 & -- & $-$0.073 & 0.153\\
+\bottomrule\end{tabular}\end{table*}

@@ -1,0 +1,11 @@
+\begin{table}[t]\centering\caption{Operational cost (Experiment 8; validation studies, one RTX 3080 Ti Laptop GPU, 16 GB).}\label{tab:ops}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}l@{}}\toprule
+Measure & Value\\\midrule
+Classifier stack (K-ENS3), batch 1, median & 114 ms\\
+\GENC{} generation, batch 1, median & 8.3 s\\
+Full pipeline, batch 1, median / 95th percentile & 8.4 s / 20.2 s\\
+Full pipeline, batched throughput & 0.64 studies/s\\
+Peak GPU memory, full pipeline & 11.6 GB\\
+Same report text as stored outputs & 78.5\% (b24), 74.5\% (b1)\\
+Blank image & still produces a report\\\bottomrule
+\end{tabular}\end{table}

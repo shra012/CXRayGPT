@@ -1,0 +1,13 @@
+\begin{table*}[t]\centering
+\caption{Report generation on MIMIC test (Experiment 2; 2,986 studies, 289 patients). CheXbert labels over 14 findings, uncertain as negative; 95\% patient-cluster bootstrap CI.}\label{tab:main}
+\begin{tabular}{lccccc}\toprule
+System & Micro-F1 [95\% CI] & Macro-F1 & Precision & Recall & RadGraph F1\\\midrule
+LLaVA-Rad (external) & 0.562 [0.545, 0.578] & 0.375 & 0.583 & 0.543 & 0.197\\
+\textbf{\GENC{} (ours)} & 0.481 [0.457, 0.502] & 0.264 & 0.544 & 0.431 & 0.219\\
+G0a: released XrayGPT & 0.377 [0.353, 0.400] & 0.190 & 0.429 & 0.336 & 0.199\\
+G1 with C2 labels & 0.364 [0.346, 0.380] & 0.159 & 0.530 & 0.278 & 0.172\\
+L*: labels only, no image & 0.348 [0.329, 0.365] & 0.177 & 0.417 & 0.298 & 0.147\\
+G1 (3-seed mean) & 0.322 [0.302, 0.339] & 0.155 & 0.387 & 0.275 & 0.158\\
+G1 (seed matched to \GENC) & 0.307 [0.286, 0.326] & 0.160 & 0.366 & 0.264 & 0.142\\
+G0b: XrayGPT recipe, retrained & 0.259 [0.241, 0.277] & 0.114 & 0.342 & 0.209 & 0.143\\
+\bottomrule\end{tabular}\end{table*}

@@ -1,0 +1,13 @@
+\begin{table*}[t]\centering
+\caption{External validity (Experiment 7). Micro-F1 of report labels against each dataset's reference: MIMIC and IU use CheXbert labels of the reference report (14 findings); VinDr uses radiologist image labels (10 findings). $^\dagger$LLaVA-Rad was trained on IU data, so this value is descriptive only. $^\ddagger$Over 9 findings on MIMIC and 7 on VinDr.}\label{tab:ext}
+\begin{tabular}{lccc}\toprule
+System & MIMIC test (2,986) & IU X-ray (3,666) & VinDr-CXR test (3,000)\\\midrule
+G1 & 0.307 [0.286, 0.326] & 0.414 [0.398, 0.430] & 0.579 [0.559, 0.598]\\
+\GENC & 0.481 [0.457, 0.502] & 0.481 [0.465, 0.498] & 0.652 [0.634, 0.669]\\
+L* (labels only) & 0.348 [0.329, 0.365] & 0.436 [0.420, 0.452] & 0.613 [0.595, 0.631]\\
+LLaVA-Rad & 0.562 [0.545, 0.578] & 0.529 [0.514, 0.544]$^\dagger$ & 0.702 [0.686, 0.716]\\
+\midrule
+\GENC{} $-$ G1 & $+$0.174 [0.156, 0.192] & +0.067 [0.057, 0.077] (primary) & +0.073 [0.065, 0.082]\\
+\GENC{} $-$ LLaVA-Rad & $-$0.081 [$-$0.097, $-$0.067] & descriptive & $-$0.050 [$-$0.062, $-$0.038]\\
+Classifier macro-AUROC$^\ddagger$, K-ENS3 / K-RAD / C2 / C1 & 0.799 / -- / 0.788 / 0.781 & -- & 0.930 / 0.914 / 0.908 / 0.901\\
+\bottomrule\end{tabular}\end{table*}
