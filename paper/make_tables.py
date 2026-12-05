@@ -40,7 +40,7 @@ def t_main():
     m = J("experiments/experiment2b/test_results.json")["report"]["models"]
     rows = [("LLaVA-Rad (external)", "EXT"), ("\\textbf{\\GENC{} (ours)}", "G-ENC"), ("G0a: released XrayGPT", "G0a"),
             ("G1 with C2 labels", "G1-C2lab"), ("L*: labels only, no image", "G3-C2lab"),
-            ("G1 (3-seed mean)", "G1"), ("G1 (seed matched to \\GENC)", "G1-s20261015"), ("G0b: XrayGPT recipe, retrained", "G0b")]
+            ("G1 (3-seed mean)", "G1"), ("G1 (seed matched to \\GENC)", "G1-s20261015"), ("G0b: retrained XrayGPT (3-seed mean)", "G0b")]
     lines = []
     for lab, k in rows:
         x = m[k]
@@ -49,7 +49,7 @@ def t_main():
                      f"{f(x['radgraph_f1']['point'])}\\\\")
     write("t_main", r"""
 \begin{table*}[t]\centering
-\caption{Report generation on MIMIC test (Experiment 2; 2,986 studies, 289 patients). CheXbert labels over 14 findings, uncertain as negative; 95\% patient-cluster bootstrap CI.}\label{tab:main}
+\caption{Report generation on the MIMIC test set (Experiment 2, 2,986 studies from 289 patients). We report 3-seed means for G1 and retrained G0b. \GENC{}, its seed-matched G1 comparator, G1 with C2 labels, and L* use the same training seed. G0a and LLaVA-Rad each use a released checkpoint. CheXbert scores cover 14 findings with uncertain labels counted as negative. The 95\% CIs resample patients with checkpoints held fixed.}\label{tab:main}
 \begin{tabular}{lccccc}\toprule
 System & Micro-F1 [95\% CI] & Macro-F1 & Precision & Recall & RadGraph F1\\\midrule
 """ + "\n".join(lines) + r"""
@@ -62,7 +62,7 @@ def t_cls():
              "G1-cls": "G1 head (EVA trunk)"}
     lines = [f"{names[k]} & {ci(c[k])}\\\\" for k in ("K-ENS3", "C2", "C1", "G1-cls")]
     write("t_cls", r"""
-\begin{table}[t]\centering\caption{Classification on MIMIC test (macro-AUROC over 9 findings, 3 seeds).}\label{tab:cls}
+\begin{table}[t]\centering\caption{Classification on MIMIC test (3-seed mean of macro-AUROC over 9 findings).}\label{tab:cls}
 \begin{tabular}{lc}\toprule Classifier & Macro-AUROC [95\% CI]\\\midrule
 """ + "\n".join(lines) + r"""
 \bottomrule\end{tabular}\end{table}""")
@@ -71,7 +71,7 @@ def t_cls():
 # ------------------------------------------------------------------ E3: audit (experiments/experiment3/TEST_RESULTS.md)
 def t_audit():
     write("t_audit", r"""
-\begin{table}[t]\centering\caption{Image-use audit on MIMIC test (Experiment 3; 1,000 studies). Each image model is compared with its labels-only twin. Source: Experiment 3 test results.}\label{tab:audit}
+\begin{table}[t]\centering\caption{Image-use audit on MIMIC test (Experiment 3; 1,000 studies). G1 and its labels-only twin G3 are compared across three matched seeds. We average the three within-seed differences. The \GENC{} and L* comparison uses a single matched training seed.}\label{tab:audit}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.45cm}ll@{}}\toprule
 Endpoint & G1 vs G3 & \GENC{} vs L*\\\midrule
 False label followed (OVR-FP) & 0.179 vs 0.188 & 0.106 vs 0.240\\
@@ -105,7 +105,7 @@ def t_loc():
     n = pc["counts"]
     write("t_loc", r"""
 \begin{table*}[t]\centering
-\caption{Localization on MS-CXR (Experiment 4). $\Delta$PG: pointing-game hit rate minus that of an anatomical category prior. RE: drop in the finding when the annotated region is masked, minus the drop for a matched irrelevant region. Pool-confirm (""" + f"{n['images']:,} images, {n['subjects']:,} subjects" + r""") is pre-registered; the 164-image test part is descriptive.}\label{tab:loc}
+\caption{Localization on MS-CXR (Experiment 4). G1, K-ENS2, K-ENS3, C2 and C1 scores are three-seed means. Credit requires agreement in sign across seeds. G-FUSE and \GENC{} each use a single seed for this evaluation. $\Delta$PG: pointing-game hit rate minus that of an anatomical category prior. RE: drop in the finding when the annotated region is masked, minus the drop for a matched irrelevant region. Pool-confirm (""" + f"{n['images']:,} images, {n['subjects']:,} subjects" + r""") is pre-registered; the 164-image test part is descriptive.}\label{tab:loc}
 \begin{tabular}{lccccc}\toprule
 & \multicolumn{3}{c}{Pool-confirm (primary)} & \multicolumn{2}{c}{Test part (descriptive)}\\\cmidrule(lr){2-4}\cmidrule(lr){5-6}
 System & $\Delta$PG [95\% CI] & RE & Gate & $\Delta$PG & RE\\\midrule
@@ -121,7 +121,7 @@ def t_rag():
     rt = e["retrieval"]["k3"]
     jd = e["radnli"]["J"]
     write("t_rag", r"""
-\begin{table}[t]\centering\caption{Retrieval and citation grounding on MIMIC test (Experiment 5). R*: \GENC{} fine-tuned with three image-retrieved exemplars. A0: \GENC{} without retrieval.}\label{tab:rag}
+\begin{table}[t]\centering\caption{Retrieval and citation grounding on MIMIC test (Experiment 5). R*: \GENC{} fine-tuned with three image-retrieved exemplars. R* is fine-tuned once from the \GENC{} checkpoint (one seed). A0 is that checkpoint without retrieval.}\label{tab:rag}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}l@{}}\toprule
 Quantity & Value [95\% CI]\\\midrule
 Micro-F1: A0 / R* / copy exemplar & """ + f"{f(h['H1']['a'])} / {f(h['H1']['b'])} / {f(h['H3']['a'])}" + r"""\\
@@ -129,7 +129,7 @@ H1: R* $-$ A0 (micro-F1) & """ + f"{f(h['H1']['delta'], sign=True)} [{f(h['H1'][
 H2: R* $-$ A0 (RadGraph F1) & """ + f"{f(h['H2']['delta'], sign=True)} [{f(h['H2']['ci_low'])}, {f(h['H2']['ci_high'])}]" + r"""\\
 H3: R* $-$ copy exemplar & """ + f"{f(h['H3']['delta'], sign=True)} [{f(h['H3']['ci_low'])}, {f(h['H3']['ci_high'])}]" + r"""\\
 H4: contradiction adopted (A0 false pos.) & """ + f"{f(h['H4']['b'])} ({f(h['H4']['a'])})" + r"""\\\midrule
-Recall@3 / Contamination@3 (limit 0.20) & """ + f"{f(rt['recall']['point'])} / {f(rt['contamination']['point'])}" + r"""\\
+Recall@3 / Contamination@3 (limit 0.20 for Contam.) & """ + f"{f(rt['recall']['point'])} / {f(rt['contamination']['point'])}" + r"""\\
 Judge on RadNLI: accuracy / entail.\ precision & """ + f"{f(jd['accuracy'])} / {f(jd['per_class']['entailment']['precision'])}" + r"""\\
 Sentences supported by evidence (SSR) & """ + ci(fa['SSR']) + r"""\\
 Sentences contradicting evidence (ECR) & """ + ci(fa['ECR']) + r"""\\
@@ -151,7 +151,7 @@ def t_sel():
                      f"\\multicolumn{{2}}{{c}}{{{bd[k]['e1_rate']:.3f}}}\\\\"
                      for lab, k in (("Auto-draft", "auto_draft"), ("Mandatory review", "review"), ("Abstain", "abstain")))
     write("t_sel", r"""
-\begin{table}[t]\centering\caption{Selective reporting on MIMIC test (Experiment 6; error rate """ + f(d["prevalence"]) + r"""). Lower AURC is better; a calibration slope of 1 is ideal. Bands use thresholds frozen on calibration data (error rate 0.624).}\label{tab:sel}
+\begin{table}[t]\centering\caption{Selective reporting on MIMIC test (Experiment 6; error rate """ + f(d["prevalence"]) + r"""). \GENC{} and the K-ENS3 members use seed 20261015. Lower AURC is better; a calibration slope of 1 is ideal. Bands use thresholds frozen on calibration data (error rate 0.624).}\label{tab:sel}
 \begin{tabular}{@{}lcccc@{}}\toprule
 Risk score & AUROC [95\% CI] & AURC & ECE & Slope\\\midrule
 """ + "\n".join(lines) + r"""
@@ -176,7 +176,7 @@ def t_ext():
     cls = " / ".join(f(vd["classifiers"][k]["macro_auroc"]["point"]) for k in ("K-ENS3", "K-RAD", "C2", "C1"))
     write("t_ext", r"""
 \begin{table*}[t]\centering
-\caption{External validity (Experiment 7). Micro-F1 of report labels against each dataset's reference: MIMIC and IU use CheXbert labels of the reference report (14 findings); VinDr uses radiologist image labels (10 findings). $^\dagger$LLaVA-Rad was trained on IU data, so this value is descriptive only. $^\ddagger$Over 9 findings on MIMIC and 7 on VinDr.}\label{tab:ext}
+\caption{External validity (Experiment 7). The MIMIC G1 report score uses the seed matched to \GENC{} in \cref{tab:main}. G1 report scores on IU and VinDr use the same seed. Classifier AUROCs on MIMIC and VinDr average three seeds. Micro-F1 of report labels against each dataset's reference: MIMIC and IU use CheXbert labels of the reference report (14 findings); VinDr uses radiologist image labels (10 findings). $^\dagger$LLaVA-Rad was trained on IU data, so this value is descriptive only. $^\ddagger$Over 9 findings on MIMIC and 7 on VinDr.}\label{tab:ext}
 \begin{tabular}{lccc}\toprule
 System & MIMIC test (2,986) & IU X-ray (3,666) & VinDr-CXR test (3,000)\\\midrule
 """ + "\n".join(lines) + r"""
@@ -190,7 +190,7 @@ Classifier macro-AUROC$^\ddagger$, K-ENS3 / K-RAD / C2 / C1 & 0.799 / -- / 0.788
 # ------------------------------------------------------------------ E7: subgroups (experiments/experiment7/EXPERIMENT7.md)
 def t_sub():
     write("t_sub", r"""
-\begin{table}[t]\centering\caption{Subgroup interactions on MIMIC test (Experiment 7). \GENC{} micro-F1 in each group and the difference (a $-$ b); K-ENS3 macro-AUROC difference. Bold: rejected by Holm across the 15 tests.}\label{tab:sub}
+\begin{table}[t]\centering\caption{Subgroup interactions on MIMIC test (Experiment 7). \GENC{} (seed 20261015) micro-F1 in each group and the difference (a $-$ b); K-ENS3 macro-AUROC difference. Fallback: reference text taken from the full report because it had no findings or impression section. Bold: rejected by Holm across the 15 tests.}\label{tab:sub}
 \begin{tabular}{@{}lccc@{}}\toprule
 Factor (a $-$ b) & \GENC{} a / b & \GENC{} $\Delta$ & K-ENS3 $\Delta$\\\midrule
 PA $-$ AP & 0.395 / 0.507 & \textbf{$-$0.112} & \textbf{$+$0.058}\\
@@ -198,6 +198,7 @@ Portable $-$ non-portable AP & 0.520 / 0.405 & \textbf{$+$0.115} & $-$0.033\\
 Lateral image $-$ none & 0.396 / 0.519 & \textbf{$-$0.123} & \textbf{$+$0.059}\\
 Normal $-$ abnormal & 0.437 / 0.491 & $-$0.054 & n/a\\
 MS-CXR subject $-$ other & 0.516 / 0.421 & \textbf{$+$0.095} & $-$0.032\\
+Fallback $-$ sectioned report & 0.523 / 0.475 & $+$0.048 & $-$0.025\\
 Female $-$ male & 0.514 / 0.458 & $+$0.055 & $+$0.008\\
 Age $\ge$75 $-$ $<$60 & 0.489 / 0.478 & $+$0.011 & $-$0.041\\\bottomrule
 \end{tabular}\end{table}""")
@@ -206,7 +207,7 @@ Age $\ge$75 $-$ $<$60 & 0.489 / 0.478 & $+$0.011 & $-$0.041\\\bottomrule
 # ------------------------------------------------------------------ E8: operational (experiments/experiment8/OPERATIONAL_RESULTS.md)
 def t_ops():
     write("t_ops", r"""
-\begin{table}[t]\centering\caption{Operational cost (Experiment 8; validation studies, one RTX 3080 Ti Laptop GPU, 16 GB).}\label{tab:ops}
+\begin{table}[t]\centering\caption{Operational cost (Experiment 8; validation studies, one RTX 3080 Ti Laptop GPU, 16 GB). Measurements use the seed-20261015 \GENC{} checkpoint and K-ENS3 members.}\label{tab:ops}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}l@{}}\toprule
 Measure & Value\\\midrule
 Classifier stack (K-ENS3), batch 1, median & 114 ms\\

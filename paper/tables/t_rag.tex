@@ -1,4 +1,4 @@
-\begin{table}[t]\centering\caption{Retrieval and citation grounding on MIMIC test (Experiment 5). R*: \GENC{} fine-tuned with three image-retrieved exemplars. A0: \GENC{} without retrieval.}\label{tab:rag}
+\begin{table}[t]\centering\caption{Retrieval and citation grounding on MIMIC test (Experiment 5). R*: \GENC{} fine-tuned with three image-retrieved exemplars. R* is fine-tuned once from the \GENC{} checkpoint (one seed). A0 is that checkpoint without retrieval.}\label{tab:rag}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}l@{}}\toprule
 Quantity & Value [95\% CI]\\\midrule
 Micro-F1: A0 / R* / copy exemplar & 0.481 / 0.473 / 0.407\\
@@ -6,7 +6,7 @@ H1: R* $-$ A0 (micro-F1) & $-$0.008 [$-$0.018, 0.002]\\
 H2: R* $-$ A0 (RadGraph F1) & +0.000 [$-$0.005, 0.004]\\
 H3: R* $-$ copy exemplar & +0.066 [0.049, 0.081]\\
 H4: contradiction adopted (A0 false pos.) & 0.097 (0.101)\\\midrule
-Recall@3 / Contamination@3 (limit 0.20) & 0.628 / 0.645\\
+Recall@3 / Contamination@3 (limit 0.20 for Contam.) & 0.628 / 0.645\\
 Judge on RadNLI: accuracy / entail.\ precision & 0.773 / 0.578\\
 Sentences supported by evidence (SSR) & 0.482 [0.463, 0.502]\\
 Sentences contradicting evidence (ECR) & 0.090 [0.082, 0.099]\\

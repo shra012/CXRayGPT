@@ -1,4 +1,4 @@
-\begin{table}[t]\centering\caption{Image-use audit on MIMIC test (Experiment 3; 1,000 studies). Each image model is compared with its labels-only twin. Source: Experiment 3 test results.}\label{tab:audit}
+\begin{table}[t]\centering\caption{Image-use audit on MIMIC test (Experiment 3; 1,000 studies). G1 and its labels-only twin G3 are compared across three matched seeds. We average the three within-seed differences. The \GENC{} and L* comparison uses a single matched training seed.}\label{tab:audit}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.45cm}ll@{}}\toprule
 Endpoint & G1 vs G3 & \GENC{} vs L*\\\midrule
 False label followed (OVR-FP) & 0.179 vs 0.188 & 0.106 vs 0.240\\

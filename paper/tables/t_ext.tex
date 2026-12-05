@@ -1,5 +1,5 @@
 \begin{table*}[t]\centering
-\caption{External validity (Experiment 7). Micro-F1 of report labels against each dataset's reference: MIMIC and IU use CheXbert labels of the reference report (14 findings); VinDr uses radiologist image labels (10 findings). $^\dagger$LLaVA-Rad was trained on IU data, so this value is descriptive only. $^\ddagger$Over 9 findings on MIMIC and 7 on VinDr.}\label{tab:ext}
+\caption{External validity (Experiment 7). The MIMIC G1 report score uses the seed matched to \GENC{} in \cref{tab:main}. G1 report scores on IU and VinDr use the same seed. Classifier AUROCs on MIMIC and VinDr average three seeds. Micro-F1 of report labels against each dataset's reference: MIMIC and IU use CheXbert labels of the reference report (14 findings); VinDr uses radiologist image labels (10 findings). $^\dagger$LLaVA-Rad was trained on IU data, so this value is descriptive only. $^\ddagger$Over 9 findings on MIMIC and 7 on VinDr.}\label{tab:ext}
 \begin{tabular}{lccc}\toprule
 System & MIMIC test (2,986) & IU X-ray (3,666) & VinDr-CXR test (3,000)\\\midrule
 G1 & 0.307 [0.286, 0.326] & 0.414 [0.398, 0.430] & 0.579 [0.559, 0.598]\\
