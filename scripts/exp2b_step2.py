@@ -60,7 +60,7 @@ E2B = REPO / "experiments" / "experiment2b"
 RUNS = E2B / "runs"
 S2 = RUNS / "step2"
 LOGS = E2B / "logs"
-STATUS = LOGS / "step2_queue.status"
+STATUS = LOGS / f"step2_queue{S1.SFX}.status"
 DESIGN = E2B / "STEP2_DESIGN.md"
 RESULTS_JSON = E2B / "step2_results.json"
 SUB2B = E2B / "subsets"
@@ -72,8 +72,9 @@ E2_SUMS = P2.SUBSETS / "checksums.sha256"
 GEN_CSV = P2.SUBSETS / "generator_train_40pct.csv"
 REF_PRIMARY, REF_SENS = P2.REF_PRIMARY, P2.REF_SENS
 
-SEED = 20261015
+SEED = S1.SEED                                 # XRB_SEED (confirmation seeds); default 20261015
 ARMS = ("G-ENC", "G-FUSE")
+ONLY_ARMS = tuple(a for a in os.environ.get("XRB_ARMS", "").split(",") if a)   # confirmation: G-ENC only
 LABELS = S1.LABELS_DIR                        # C2-lab (step 1 GO)
 GSTAR = {"model": "G1-C2lab", "run": S1.GEN_RUN, "selection": S1.SEL_JSON}
 LSTAR = "G3-C2lab"
@@ -180,6 +181,8 @@ def active_arms() -> Tuple[List[str], Dict[str, str]]:
         why["G-FUSE"] = f"C2-comp sanity check failed (full-val macro-AUROC-9 {san.get('value'):.4f} < {C2COMP_SANITY_MIN}); user decision"
     else:
         arms.append("G-FUSE")
+    if ONLY_ARMS:
+        arms = [a for a in arms if a in ONLY_ARMS]
     return arms, why
 
 
@@ -192,7 +195,7 @@ def chosen_ckpt(model: str) -> Optional[str]:
     if model == GSTAR["model"]:
         sel = load(GSTAR["selection"])
     else:
-        sel = load(SEL_DIR / f"selection_{model}.json")
+        sel = load(SEL_DIR / f"selection_{model}{S1.SFX}.json")
     return sel.get("chosen") if sel else None
 
 
@@ -356,7 +359,7 @@ def stage_generate(_ctx) -> List[Job]:
 
 def stage_select(_ctx) -> List[Job]:
     arms, _ = active_arms()
-    return [Job(f"select_{arm}", "cpu", "base", [SELF, "select", "--model", arm], [SEL_DIR / f"selection_{arm}.json"],
+    return [Job(f"select_{arm}", "cpu", "base", [SELF, "select", "--model", arm], [SEL_DIR / f"selection_{arm}{S1.SFX}.json"],
                 f"A13 for {arm}: higher val-subset CheXbert micro-F1-14, ties -> ckpt100", require_finished=True)
             for arm in arms]
 
@@ -408,7 +411,7 @@ def stage_lstar(_ctx) -> List[Job]:
         name = gname(LSTAR, "valsel", ck)
         jobs += [_gen_e2_job(LSTAR, d, ck, "valsel"), _labels_job(name), _eval_sel_job(name)]
     jobs.append(Job(f"select_{LSTAR}", "cpu", "base", [SELF, "select", "--model", LSTAR],
-                    [SEL_DIR / f"selection_{LSTAR}.json"], "A13 for G3-C2lab", require_finished=True))
+                    [SEL_DIR / f"selection_{LSTAR}{S1.SFX}.json"], "A13 for G3-C2lab", require_finished=True))
     ck = chosen_ckpt(LSTAR)
     if ck:
         name = gname(LSTAR, "offrem", ck)
@@ -630,7 +633,7 @@ def cmd_select(args) -> int:
            "chexbert_micro_f1_14": pts, "chosen": ch, "run_dir": rel(rdir),
            "checkpoint_sha256": ck_info.get(ch, {}).get("sha256"), "finished_utc": utc()}
     SEL_DIR.mkdir(parents=True, exist_ok=True)
-    (SEL_DIR / f"selection_{model}.json").write_text(json.dumps(out, indent=1))
+    (SEL_DIR / f"selection_{model}{S1.SFX}.json").write_text(json.dumps(out, indent=1))
     print(json.dumps({"model": model, "chosen": ch}))
     return 0
 

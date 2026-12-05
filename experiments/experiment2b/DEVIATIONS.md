@@ -61,3 +61,11 @@ edited. Changes and incidents are recorded here.
 - **Action taken.** No code change. Created the missing output folders for all remaining jobs (`runs/test/{caches,generations,classifier,eval,scoring/chexbert,scoring/radgraph}`). Resumed with user approval: `run --resume-approved D-2b-6 --rerun-access 2`. The cache writer finds every row done, so no test image is re-encoded; it writes the record only. The guard logs one extra access-2 row, accounted as an approved rerun.
 - **Effect.** None on any result. No test metric existed or was read. Frozen settings, checkpoints and planned accesses unchanged.
 - **Addendum (19:05Z).** The `--rerun-access 2` resume logged a second access-2 row (`f3c90284…`) from the guard, then the cache writer refused because the cache was already complete (no image read). The run record was then written from the finalized cache `meta.json` (same fields the worker writes, original access id `879a2983…`; no test image read, no guard call), and the run resumed without `--rerun-access`. The access log therefore holds access 2 twice; G-ACCESS-2B will report it as "logged more than once: [2]". Both rows are explained here; only the first produced data.
+
+## D-2b-7 (2026-12-04): seeds 20261016 and 20261017 added for G-ENC and L* (amends D-2b-2)
+
+- **What changes.** D-2b-2 kept Exp 2b at one seed. On 2026-12-04 the user decided to add seeds 20261016 and
+  20261017 of G-ENC and L* with the identical recipe, as a post-test sensitivity analysis.
+- **What does not change.** Seed-20261015 results, checkpoints, freeze and reported numbers stay as they are
+  and remain the pre-registered primary results.
+- **Plan.** `AMENDMENT_SEEDS_2026-12-04.md`, committed before any GPU job of the amendment.

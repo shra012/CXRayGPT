@@ -31,6 +31,7 @@ Usage (base env)::
 """
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import subprocess
@@ -59,9 +60,10 @@ SEL_JSON = SCORING / "selection.json"
 RG_CACHE = RUNS / "scorer_cache" / "radgraph_radgraph_annotations.json.gz"
 HARNESS_JSONL = SCORING / "harness_runs.jsonl"
 RESULTS_JSON = E2B / "step1_results.json"
-STATUS = LOGS / "step1_queue.status"
+SEED = int(os.environ.get("XRB_SEED", "20261015"))   # confirmation seeds (AMENDMENT_SEEDS_2026-12-04.md); default = screen seed
+SFX = "" if SEED == 20261015 else f"_seed{SEED}"     # keeps every seed-20261015 path unchanged
+STATUS = LOGS / f"step1_queue{SFX}.status"
 
-SEED = 20261015
 K = 5
 VARIANT = "G1-C2lab"
 FOLD_RUN = "c2lab_seed{s}_fold{k}"
@@ -123,7 +125,7 @@ def stage_labels(_ctx) -> List[Job]:
     argv = [CROSSFIT, "assemble-labels", "--seed", str(SEED), "--full-run", rel(C2_FULL), "--labels-dir", rel(LABELS_DIR)]
     for k in range(1, K + 1):
         argv += ["--fold-run", f"{k}={rel(RUNS / FOLD_RUN.format(s=SEED, k=k))}"]
-    lq = DIAG_DIR / "label_quality.json"
+    lq = DIAG_DIR / f"label_quality{SFX}.json"
     return [Job("assemble_labels", "cpu", "base", argv, [LABELS_DIR / "label_manifest.json"],
                 "C2-lab label set (C4-lab format): 5 OOF folds + full C2 val labels at its frozen P1 params"),
             Job("label_quality", "cpu", "base",
