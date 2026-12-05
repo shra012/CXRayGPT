@@ -69,3 +69,12 @@ edited. Changes and incidents are recorded here.
 - **What does not change.** Seed-20261015 results, checkpoints, freeze and reported numbers stay as they are
   and remain the pre-registered primary results.
 - **Plan.** `AMENDMENT_SEEDS_2026-12-04.md`, committed before any GPU job of the amendment.
+
+## D-2b-8 (2026-12-05): seed-queue log names fixed after a 1-minute false start
+
+- The first seed-20261016 queue start wrote its status lines and fold-1 job log under the seed-20261015
+  names (`step1_queue.status`, `step1_fold1.log`, `gpu_monitor_step1_fold1.log`). It was stopped after about
+  one minute of fold-1 training. The three status lines were removed from the seed-20261015 status file; the
+  seed-20261015 fold-1 job log and GPU monitor log (git-ignored) were overwritten. The partial fold-1 run
+  directory was moved aside as `.incomplete-`.
+- Fix: the step-1/step-2 runner names carry the seed suffix (`step1_seed{s}`, `step2_seed{s}`). No recipe change.

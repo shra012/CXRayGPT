@@ -306,8 +306,8 @@ class Step1Runner(P2.Runner):
 # ------------------------------------------------------------------ commands
 def cmd_run(args) -> int:
     ctx = P2.Ctx(runs={}, reductions=())
-    runner = Step1Runner("step1", ctx, args.dry_run, logs=LOGS, phase4_busy=lambda: False, idle_wait_s=IDLE_WAIT_S,
-                         vram_limit=P2.VRAM_LIMIT_MIB)
+    runner = Step1Runner(f"step1{SFX}", ctx, args.dry_run, logs=LOGS, phase4_busy=lambda: False, idle_wait_s=IDLE_WAIT_S,
+                         vram_limit=P2.VRAM_LIMIT_MIB, monitor_prefix=f"step1{SFX}")
     stages = [s for s in STAGES if not args.stages or s[0] in args.stages]
     return runner.run(stages)
 

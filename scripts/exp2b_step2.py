@@ -476,8 +476,8 @@ def cmd_run(args) -> int:
     if not args.dry_run:
         check_frozen_design()
     ctx = P2.Ctx(runs={}, reductions=())
-    runner = Step2Runner("step2", ctx, args.dry_run, logs=LOGS, phase4_busy=lambda: False, idle_wait_s=S1.IDLE_WAIT_S,
-                         vram_limit=P2.VRAM_LIMIT_MIB, monitor_prefix="step2")
+    runner = Step2Runner(f"step2{S1.SFX}", ctx, args.dry_run, logs=LOGS, phase4_busy=lambda: False, idle_wait_s=S1.IDLE_WAIT_S,
+                         vram_limit=P2.VRAM_LIMIT_MIB, monitor_prefix=f"step2{S1.SFX}")
     stages = [s for s in STAGES if not args.stages or s[0] in args.stages]
     return runner.run(stages)
 
