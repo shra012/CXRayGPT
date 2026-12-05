@@ -181,6 +181,8 @@ The Experiment 2 phases run through the queue wrappers in `scripts/run_phase*.sh
 | `experiments/experiment4/` … `experiment8/` | Localization, retrieval faithfulness, selective reporting, external / subgroup / robustness, operational cost: design, analysis freeze, deviations, aggregate results, report |
 | `experiments/test_access_log.csv` | Guard log of every test access |
 | `docs/` | Professor status report and paper v2 outline |
+| `paper/` | Paper v2 (LaTeX: `main.tex`, `refs.bib`), figure script `make_figures.py` (aggregates only), figures and demo screenshots |
+| `demo/` | Gradio research demo of the frozen G-ENC pipeline on public IU X-ray images (see `demo/README.md`) |
 | `experiments/PROGRESS.md` | Progress across all eight planned experiments |
 | `results/experiment2/` | Minimum-detectable-difference records computed before test access |
 | `Experimental_Revision_Plan.docx` | The revision plan these experiments follow |
@@ -206,7 +208,7 @@ tracked. Report text is processed with local models only, never with online LLM 
 | 7. External validity, subgroups, robustness | Done 2026-12-04 | [`EXPERIMENT7.md`](experiments/experiment7/EXPERIMENT7.md) |
 | 8. Operational cost | Done 2026-11-18 | [`OPERATIONAL_RESULTS.md`](experiments/experiment8/OPERATIONAL_RESULTS.md) |
 
-Next: paper and slides v2 ([`docs/paper_v2_outline.md`](docs/paper_v2_outline.md)). Running
+Paper v2 (LaTeX) is in [`paper/`](paper/); the research demo is in [`demo/`](demo/). Running
 log: [`experiments/PROGRESS.md`](experiments/PROGRESS.md).
 
 ## Acknowledgements

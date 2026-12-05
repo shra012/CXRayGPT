@@ -1,0 +1,224 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{cite}
+
+\definecolor{genc}{HTML}{257DE0}
+\definecolor{gone}{HTML}{F47230}
+\definecolor{ink2}{HTML}{666666}
+\newcommand{\GENC}{G-ENC}
+\newcommand{\ci}[2]{\,[#1,\,#2]}
+
+\begin{document}
+
+\title{CXRayGPT Revisited: Gains That Hold, Claims That Don't.\\
+A Pre-Registered Evaluation of a Label-Conditioned Chest X-Ray Report Generator}
+
+\author{Shreyas~Durairajalu, Yuktaa~Sri~Addanki, and~Shravankumar~Nagarajan% <-- advisor / author list to be confirmed
+\thanks{Department of Applied Data Science, San Jos\'e State University, San Jos\'e, CA, USA.}}
+
+\markboth{Draft for internal review}{Durairajalu \MakeLowercase{\textit{et al.}}: CXRayGPT Revisited}
+
+\maketitle
+
+\begin{abstract}
+Chest X-ray report generators can produce fluent, label-accurate text without using the image. We re-evaluate CXRayGPT, an XrayGPT-style generator whose prompt contains labels predicted by an image classifier, under a leakage-free MIMIC-CXR-JPG protocol: patient-disjoint splits, selection on validation data only, an analysis plan frozen before every test analysis, and a guard that logs each of the 165 test accesses. A three-seed factorial ablation shows that the original system's gain came from the injected labels, not from its image tokens ($+0.005$ micro-F1, n.s.), and that retrieval lowered accuracy ($-0.066$). The revised system, \GENC{} (RAD-DINO encoder, ConvNeXt labels), raises test CheXbert micro-F1 from 0.307 to 0.481 and depends on the image, but it fails a pre-registered grounding gate: a ``normal'' instruction overrides the image 52\% of the time. Five further pre-registered tests are mostly negative. The generators localize findings worse than an anatomical prior ($\Delta$PG $-0.32$). Retrieval of image-matched exemplars does not change accuracy ($-0.008$, n.s.), and an LLM judge of evidence support fails validation. An uncertainty score flags erroneous reports (AUROC 0.784), but no better than classifier entropy alone, and 89\% of the errors in its lowest-risk band are copied injected labels. Two results hold up: the gain over the original system transfers to IU X-ray ($+0.067$) and VinDr-CXR ($+0.073$), and \GENC{} is far more robust than LLaVA-Rad to moderate blur and resolution loss ($+0.21$), although it trails LLaVA-Rad on clean images. Report-level accuracy overstates what a label-conditioned generator sees; we release the protocol, audit and a demo.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Chest X-ray, radiology report generation, vision-language models, shortcut learning, pre-registration, external validation, selective prediction, robustness.
+\end{IEEEkeywords}
+
+% ======================================================================
+\section{Introduction}
+\IEEEPARstart{R}{adiology} report generation is a common showcase for medical vision-language models~\cite{thawakar2024xraygpt,chen2024chexagent,li2023llavamed,zambrano2025llavarad}. Most systems are compared on report-level metrics such as CheXbert label F1~\cite{smit2020chexbert} or RadGraph F1~\cite{jain2021radgraph}. A high score, however, does not show that the model looked at the image. Many practical pipelines condition the language model on findings predicted by a separate classifier, and such a generator can reach a high label F1 by restating its prompt.
+
+Our class-project system, CXRayGPT, followed this design: an XrayGPT-style generator~\cite{thawakar2024xraygpt} with classifier labels injected into the prompt, retrieval augmentation~\cite{xia2024mmedrag}, and a hallucination-risk score~\cite{kapadia2026agentic}. Its original evaluation used a small project split and did not isolate the source of its gains. Following a revision roadmap, we replaced that evaluation with eight pre-registered experiments on a leakage-free benchmark. We ask what the system actually uses, which of its claims survive, and where it fails.
+
+\textbf{Contributions.}
+(1)~A leakage-free MIMIC-CXR-JPG benchmark with frozen analysis plans and logged, single-use test access, applied to eight experiments.
+(2)~A factorial ablation showing that the original gains come from injected labels, and a revised system (\GENC) built on that finding.
+(3)~A causal image-use audit that separates image use from label copying, plus tests of localization, retrieval grounding and selective reporting. The tests are mostly negative, and each comes with a pre-registered gate.
+(4)~External validation on IU X-ray and VinDr-CXR, and a robustness study against LLaVA-Rad.
+(5)~An interactive demo that exposes the label-copying failure mode on public images.
+
+% ======================================================================
+\section{Related Work}
+\textbf{Report generation.} XrayGPT aligns a medical image encoder with Vicuna~\cite{thawakar2024xraygpt}. CheXagent~\cite{chen2024chexagent} and LLaVA-Med~\cite{li2023llavamed} add instruction tuning, and LLaVA-Rad~\cite{zambrano2025llavarad} is a lightweight open model trained on about 697k image--text pairs. RAD-DINO~\cite{perezgarcia2025raddino} is a self-supervised chest X-ray encoder trained without text.
+
+\textbf{Evaluation.} CheXbert~\cite{smit2020chexbert}, RadGraph~\cite{jain2021radgraph} and GREEN~\cite{ostmeier2024green} score clinical content. ReXVal~\cite{yu2023rexval} provides radiologist error counts for checking such metrics.
+
+\textbf{Shortcuts and grounding.} Neural networks often solve benchmarks through shortcuts~\cite{geirhos2020shortcut}. MS-CXR~\cite{boecking2022mscxr} provides phrase-level boxes for testing grounding.
+
+\textbf{Retrieval and selective prediction.} Domain-aware retrieval can improve factuality~\cite{xia2024mmedrag}, and uncertainty can be used to withhold risky outputs~\cite{geifman2017selective,kapadia2026agentic}. We test both ideas under controlled ablation.
+
+% ======================================================================
+\section{Benchmark, Protocol and Systems}
+\subsection{Leakage-Free Benchmark (Experiment 1)}
+We rebuilt the cohort from MIMIC-CXR-JPG v2.1.0~\cite{johnson2019mimic} with the official split and CheXpert~\cite{irvin2019chexpert} labels. Each study contributes one frontal image (PA preferred over AP). Splits are patient-disjoint (\cref{tab:cohort}). The 851 MS-CXR subjects are removed from training and validation and reserved for localization. Labels are 13 CheXpert observations plus No Finding, with uncertain mapped to negative. The build passed 20 of 20 gate checks and was reproduced byte-identically.
+
+\begin{table}[t]\centering\caption{Locked cohort (MIMIC-CXR-JPG, one frontal image per study).}\label{tab:cohort}
+\begin{tabular}{lrrr}\toprule
+Split & Patients & Studies & PA share\\\midrule
+Train & 27,380 & 87,765 & 40.8\%\\
+Validation & 3,596 & 11,218 & 40.9\%\\
+Test (official) & 289 & 2,986 & 29.1\%\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Protocol}
+All checkpoints, thresholds, calibration and retrieval settings are chosen on validation data. Before an experiment touches the test split, its analysis plan is frozen in a committed file. Each test analysis then runs once through an access guard that logs it. All 165 logged MIMIC test accesses match their plans: Experiment~2 53, 2b 12, 3 37, 4 21, 5 7, 6 10 and 7 25. Deviations are logged with dates; none changed a frozen analysis. Report accuracy is CheXbert micro-F1 over 14 labels. Confidence intervals use a paired patient-cluster bootstrap ($B=2000$), with Holm correction within each pre-registered family.
+
+\subsection{Systems}
+\Cref{fig:pipeline} contrasts the two systems.
+\textbf{G1}, the original CXRayGPT, follows XrayGPT: a frozen EVA ViT-g/14 at 224\,px and a BLIP-2 Q-Former (32 tokens), projected into Vicuna-7B (4-bit NF4) with LoRA~\cite{hu2021lora} ($r=16$). Its injected labels come from a classifier on the same frozen features.
+\textbf{\GENC} keeps Vicuna-7B with QLoRA, but replaces the image path with a frozen RAD-DINO encoder at 518\,px (145 tokens) and an MLP projector. It takes its injected labels from a ConvNeXt-T classifier (C2)~\cite{liu2022convnext} with frozen validation thresholds.
+\textbf{K-ENS3}, the reported classifier, averages the logits of C2, a DenseNet-121 (C1)~\cite{huang2017densenet} and a RAD-DINO head.
+\GENC{} was chosen over a feature-fusion variant (G-FUSE) on validation data before any test access.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm,
+ box/.style={draw, rounded corners=2pt, align=center, inner sep=2pt, fill=white},
+ arr/.style={-{Stealth[length=1.5mm]}, thick}]
+\node[box, text width=9mm, minimum height=9mm] (img) at (0.55,0) {Chest\\X-ray};
+\node[box, text width=29mm] (enc) at (2.9,0.75) {Image encoder\\\textcolor{gone}{G1: \mbox{EVA ViT-g} + Q-Former}\\\textcolor{genc}{\GENC: \mbox{RAD-DINO} + MLP}};
+\node[box, text width=29mm] (cls) at (2.85,-0.75) {Label classifier\\\textcolor{gone}{G1: head on EVA features}\\\textcolor{genc}{\GENC: \mbox{ConvNeXt-T} (C2)}};
+\node[box, text width=11mm] (prm) at (5.25,-0.75) {Prompt with\\labels};
+\node[box, dashed, draw=ink2, text width=11mm] (rag) at (5.25,0.05) {\textcolor{gone}{G1 only}: RAG};
+\node[box, text width=11mm] (llm) at (6.85,0.75) {Vicuna-7B\\(Q)LoRA};
+\node[box, text width=9mm] (rep) at (8.2,0.75) {Report};
+\draw[arr] (img.east) -- ++(0.15,0) |- (enc.west);
+\draw[arr] (img.east) -- ++(0.15,0) |- (cls.west);
+\draw[arr] (enc.east) -- node[above, pos=0.45]{image tokens} (llm.west);
+\draw[arr] (cls) -- (prm);
+\draw[arr] (prm.east) -| (llm.south);
+\draw[arr, dashed, draw=ink2] (rag) -- (prm);
+\draw[arr] (llm) -- (rep);
+\end{tikzpicture}
+\caption{G1 (original CXRayGPT) and \GENC{} (revised). Both inject classifier labels into the prompt. \GENC{} uses a radiology image encoder and a stronger label source, and drops retrieval; image tokens go to the language model in both systems.}\label{fig:pipeline}
+\end{figure}
+
+% ======================================================================
+\section{Results}
+\subsection{What Drives the Gains (Experiment 2)}
+\Cref{tab:ablation} isolates G1's components on test, with three seeds each. Only injected labels earn credit. With the same labels, image tokens add nothing detectable, and retrieval lowers accuracy. The classifier head of the language-model trunk is far below a CNN on the same images (macro-AUROC 0.666 vs 0.781).
+
+\begin{table}[t]\centering\caption{Report-generation ablation on MIMIC test (CheXbert micro-F1-14, 3 seeds).}\label{tab:ablation}
+\begin{tabular}{llc}\toprule
+Contrast & Isolates & $\Delta$ [95\% CI]\\\midrule
+G1 $-$ no labels & Label injection & $+0.065$\ci{0.055}{0.076}\\
+G1 $-$ labels only & Image tokens & $+0.005$\ci{-0.004}{0.013}\\
+G1 $-$ no LoRA & LoRA & $+0.030$\ci{0.020}{0.039}$^\dagger$\\
+G1 + RAG $-$ G1 & Retrieval & $-0.066$\ci{-0.077}{-0.055}\\\bottomrule
+\multicolumn{3}{l}{\footnotesize $^\dagger$not credited: seeds disagree in sign.}
+\end{tabular}\end{table}
+
+\subsection{Revised System (Experiment 2b)}
+\GENC{} improves on the seed-matched G1 by $+0.174$\ci{0.156}{0.192} micro-F1-14 (0.481 vs 0.307) and by $+0.077$ RadGraph F1 (0.219). It trails LLaVA-Rad on micro-F1 (0.562; $-0.081$\ci{-0.097}{-0.067}) but exceeds it on RadGraph F1 ($+0.022$). \GENC{} beats its labels-only twin L* by $+0.133$, so its image path now matters.
+
+\subsection{Does the Model Use the Image? (Experiment 3)}
+On 1,000 test studies we change one input at a time: we swap in another patient's image, inject false labels, add a ``normal'' instruction, or occlude regions (\cref{fig:audit}). G1 ignores the image: the image-swap index (IDI) is $-0.003$, and G1 follows false labels as often as its no-image twin. \GENC{} depends on the image (IDI 0.159\ci{0.135}{0.181}) and follows injected false labels far less than L* (0.106 vs 0.240). Two gates still fail. A ``normal'' instruction yields a normal report in 52\% of cases, against a threshold of 20\%. Occluding the relevant MS-CXR region removes findings no more than occluding an irrelevant region does. Two reviewers classified the failures. Their agreement was $\kappa=0.509$\ci{0.424}{0.595}, below the pre-set 0.60, so we report the taxonomy as unreliable.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig_audit.pdf}
+\caption{Causal image-use audit (MIMIC test, 1,000 studies). Open bars are the labels-only twins. Dashed lines mark the pre-registered 0.20 thresholds. \GENC{} uses the image and resists false labels, but obeys a ``normal'' instruction in 52\% of cases.}\label{fig:audit}
+\end{figure*}
+
+\subsection{Localization (Experiment 4)}
+We score pointing-game hits on MS-CXR boxes (PG) relative to an anatomical category prior (\cref{fig:localization}). On the pre-registered pool, the generator G-FUSE points worse than the prior: $\Delta$PG $-0.318$\ci{-0.358}{-0.276}, so the primary hypothesis is not supported. Classifier ensembles beat the prior (K-ENS2 $+0.093$) but still fail the gate on recall. On the 164-image test part (descriptive), \GENC{} has $\Delta$PG $-0.508$. Masking the annotated region does not change \GENC's reports ($-0.006$, n.s.), so its image use is not specific to the finding's region.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/fig_localization.pdf}
+\caption{Localization against an anatomical category prior on MS-CXR ($\Delta$PG, 95\% CI). Generators fall below the prior; classifiers sit just above it.}\label{fig:localization}
+\end{figure}
+
+\subsection{Retrieval and Citation Grounding (Experiment 5)}
+The final retrieval system R* retrieves three image-matched training exemplars and is fine-tuned to use them. Its micro-F1-14 is 0.008 below \GENC{} alone (0.473 vs 0.481; $-0.008$\ci{-0.018}{0.002}, n.s.). It beats copying the nearest exemplar by $+0.066$. When we inject contradicting exemplars, R* adopts them at 0.097, no more than its false-positive rate without evidence (0.101). We also checked a local NLI judge (Gemma) on RadNLI~\cite{miura2021radnli}. Its entailment precision was 0.578, below the required 0.80, so all faithfulness numbers are judge estimates. By that estimate, 48\% of generated sentences are supported by the evidence, and 21\% of supported sentences are wrong for the patient. Retrieval finds relevant cases (Recall@3 0.628), but 64.5\% of the three retrieved exemplars assert a pathology the query study does not have (Contamination@3), against a pre-registered limit of 0.20.
+
+\subsection{Selective Reporting (Experiment 6)}
+First we validated the error metric (count of clinically significant errors) against ReXVal radiologist ratings~\cite{yu2023rexval}: Kendall $\tau_b=0.414$, above the 0.30 rule. On test, the frozen risk score R combines classifier entropy with the disagreement among five sampled reports (\cref{fig:risk}). R reaches AUROC 0.784 and is well calibrated in expectation (ECE 0.037). However, it is not better than classifier entropy alone ($\Delta$AURC $-0.0025$\ci{-0.0055}{0.0003}). R clearly beats the original hallucination score ($+0.136$ AUROC). The error rate rose from 0.62 on calibration data to 0.84 on test, so the frozen bands shifted: the auto-draft band covers 14.1\% of reports and still has an error rate of 0.533. Of the 317 errors in that band, 89\% are prompt copying. The generator repeats a wrong injected label, and uncertainty misses it because generator and classifier agree.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/fig_risk_coverage.pdf}
+\caption{Risk--coverage on MIMIC test. The combined score R and classifier entropy alone overlap; both improve on the original score.}\label{fig:risk}
+\end{figure}
+
+\subsection{External Validity, Subgroups and Robustness (Experiment 7)}
+The pre-registered primary comparison succeeds. On IU X-ray~\cite{demner2016iu} (3,666 studies), \GENC{} beats G1 by $+0.067$\ci{0.057}{0.077}. On VinDr-CXR~\cite{nguyen2022vindr} (3,000 images, radiologist labels), \GENC{} beats G1 by $+0.073$ and trails LLaVA-Rad by $-0.050$; both differences survive Holm correction (\cref{fig:transfer}). LLaVA-Rad's IU training overlap makes its IU result descriptive only. We excluded CheXpert validation: every classifier scored near chance (0.53), and its reference labels differ between images of the same study in 27 of 31 multi-image studies.
+
+Subgroup tests found six Holm-significant interactions. \GENC{} is weaker on PA views ($-0.112$) and on studies with a lateral image ($-0.123$), and stronger on portable AP ($+0.115$). Its gap to LLaVA-Rad does not differ across subgroups.
+
+Six corruptions at three severities are calibrated to SSIM 0.95/0.85/0.70 (\cref{fig:robust}). \GENC{} is stable at levels~1--2. At level~3 it drops more than G1 under blur, JPEG and resolution loss. LLaVA-Rad, however, collapses already at level~2 of blur and resolution loss (0.563 to 0.35). There \GENC{} leads by $+0.15$ to $+0.32$ on all four Holm-significant tests.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/fig_transfer.pdf}
+\caption{Report accuracy across datasets (95\% CI). Hatched: LLaVA-Rad on IU, where its training data overlap (descriptive only). VinDr uses radiologist labels over 10 findings.}\label{fig:transfer}
+\end{figure}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig_robustness.pdf}
+\caption{Robustness to image corruptions (micro-F1-14, 95\% CI). Top: \GENC{} vs G1. Bottom: \GENC{} vs LLaVA-Rad on the 304-study subset run with LLaVA-Rad. Noise, gamma and rotation leave every system flat (noise shown).}\label{fig:robust}
+\end{figure*}
+
+\subsection{Operational Cost (Experiment 8)}
+On one 16\,GB laptop GPU, the full pipeline needs 8.4\,s per study (median, batch~1) and processes 0.64 studies/s when batched, with peak memory of 11.6\,GB. Greedy output is byte-identical for 78.5\% of studies across batch compositions. The system has no abstention mechanism of its own: a blank image still yields a report.
+
+\Cref{tab:summary} summarizes all pre-registered gates.
+
+\begin{table}[t]\centering\caption{Pre-registered claims and outcomes.}\label{tab:summary}
+\begin{tabular}{@{}lll@{}}\toprule
+Exp. & Claim & Outcome\\\midrule
+2 & Image tokens improve G1 & Not supported\\
+2b & \GENC{} beats G1 & Supported ($+0.174$)\\
+3 & \GENC{} visually grounded & Not supported (1 of 4 gates)\\
+4 & Generators localize findings & Not supported\\
+5 & Retrieval is citation-grounded & Not supported\\
+6 & Risk score beats best baseline & Not supported\\
+7 & Gain transfers externally & Supported ($+0.067$, $+0.073$)\\
+7 & Robust vs LLaVA-Rad (L2 blur/res.) & Supported ($+0.15$ to $+0.32$)\\\bottomrule
+\end{tabular}\end{table}
+
+% ======================================================================
+\section{Interactive Demo}
+We built a research demo that runs the frozen pipeline end to end on public IU X-ray images (\cref{fig:demo}). It shows K-ENS3 probabilities (independent sigmoids), the labels injected into the prompt, the generated report, and the Experiment~6 risk band. The band depends on five seeded samples, so it can change near a threshold. A second tab edits the injected labels and regenerates on the same image (\cref{fig:inject}).
+
+The two examples in \cref{fig:inject} show the asymmetry measured in Experiment~3. On a normal study, injecting two false findings leaves the report normal: \GENC{} resists false positives. On a study with a small left pleural effusion, which \GENC{} reports correctly by default, injecting only ``No Finding'' produces a clean normal report and the effusion disappears. These are single illustrative cases, not evidence; the rates are in \cref{fig:audit}. The demo is not an evaluation and writes no test-access records.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/demo/report_effusion_crop.png}
+\caption{Demo, report tab, on a public IU X-ray study with a pleural effusion. Shown: K-ENS3 probabilities, the labels injected into the prompt, the \GENC{} report, the Experiment~6 risk band and the reference report.}\label{fig:demo}
+\end{figure*}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig_injection.pdf}
+\caption{Label-injection test in the demo: the same image, regenerated with edited labels (outputs from the demo screenshots, verbatim). (a)~A normal study with two false findings injected: the report stays normal. (b)~A study with a small left pleural effusion, injected with ``No Finding'' only: the effusion is dropped. \GENC{} resists false positives but obeys a ``normal'' prompt, as Experiment~3 measured.}\label{fig:inject}
+\end{figure*}
+
+% ======================================================================
+\section{Discussion}
+\textbf{Labels buy accuracy, not grounding.} Injecting classifier labels explains the original system's gain. Replacing the encoder and the label source made the image matter, and \GENC{} transfers better than G1. It is still image-dependent rather than grounded, and it does not use the region containing a finding.
+
+\textbf{Prompt copying is the main failure, and uncertainty cannot see it.} \GENC{} rarely adds a false finding it is told about, but it often drops a real finding when told the study is normal (\cref{fig:audit,fig:inject}). Most errors that pass as low-risk are copied injected labels. When the generator and the classifier agree on a wrong label, entropy and sampling disagreement both stay low. Safety layers therefore need a signal independent of the label source.
+
+\textbf{Validate the tools before the claims.} The LLM evidence judge failed validation, the reviewer taxonomy fell short of the agreement threshold, and one external reference set was unusable. Pre-registered gates kept each of these from becoming a positive claim.
+
+\textbf{What transfers.} \GENC's gain over G1 holds on two external datasets, and it is markedly more robust than LLaVA-Rad to moderate blur and low resolution. This matters for portable and archived images.
+
+\section{Limitations}
+Training data come from a single institution. \GENC{} was trained with one seed. Apart from the ReXVal metric check and the two-reviewer taxonomy, all scoring is automated, so no clinical-accuracy claim is made. LLaVA-Rad's IU results are contaminated. Robustness corruptions are synthetic. The demo shows public images and is not a clinical tool.
+
+\section{Conclusion}
+A leakage-free, pre-registered evaluation turned a promising class project into a clearer picture. The revised generator is more accurate, transfers to external data and is robust to degraded images. It is not grounded, does not localize, gains nothing from retrieval, and its errors are hardest to catch exactly where it copies its prompt. Report-level accuracy alone overstates what such systems see.
+
+\section*{Data, Code and Ethics}
+MIMIC-CXR, MIMIC-CXR-JPG, MS-CXR and ReXVal were used under PhysioNet credentialed access. Report text was processed with local models only. IU X-ray and VinDr-CXR were used under their licenses. Code, frozen analysis plans, deviation logs and aggregate results are available at \url{https://github.com/shra012/CXRayGPT} (currently private).
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
