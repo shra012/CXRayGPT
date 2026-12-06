@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -59,6 +60,15 @@ SELF = "scripts/run_experiment3_arm_e.py"
 WORKER_E = "scripts/exp3_arm_e_worker.py"
 GEN_E = "scripts/exp3_arm_e_generate.py"
 REASON_PREFIX = "Exp3 arm E planned access"
+# A-2b-SEEDS step 8: XRB_ARME_SEED=<s> runs the unchanged recipe for G-ENC / L* seed s into its own run, log and
+# result directories; the arm-E caches and classifier outputs (all three seeds) are read from the shared run root.
+ARME_SEED = os.environ.get("XRB_ARME_SEED")
+E3E_RUN = E3 / f"runs_armE_seed{ARME_SEED}" if ARME_SEED else E3E
+if ARME_SEED:
+    LOGS_E = E3 / f"logs_armE_seed{ARME_SEED}"
+    RESULTS_E = X.RESULTS / "armE" / f"seed{ARME_SEED}"
+    REASON_PREFIX = f"Exp3 arm E seed {ARME_SEED} planned access"
+ACCESS_N = {"generate": (1, 2), "metrics": 3} if ARME_SEED else {"generate": (9, 10), "metrics": 11}
 
 
 def _E():
@@ -73,11 +83,11 @@ def rel(p) -> str:
 
 # ------------------------------------------------------------------ paths
 def base_dir_e(split: str) -> Path:
-    return E3E / "conditions" / split / "base"
+    return E3E_RUN / "conditions" / split / "base"
 
 
 def cond_dir_e(split: str) -> Path:
-    return E3E / "conditions" / split
+    return E3E_RUN / "conditions" / split
 
 
 def cond_csv_e(split: str, model: str) -> Path:
@@ -103,15 +113,15 @@ def gen_name_e(model: str, split: str) -> str:
 
 
 def gen_dir_e(split: str) -> Path:
-    return E3E / "generations" / split
+    return E3E_RUN / "generations" / split
 
 
 def lab_dir_e(split: str) -> Path:
-    return E3E / "scoring" / "chexbert" / split
+    return E3E_RUN / "scoring" / "chexbert" / split
 
 
 def rg_dir_e(split: str) -> Path:
-    return E3E / "scoring" / "radgraph" / split
+    return E3E_RUN / "scoring" / "radgraph" / split
 
 
 def metrics_json_e(split: str) -> Path:
@@ -313,7 +323,7 @@ def stage_generate(ctx: Ctx) -> List[P2.Job]:
         blocked = None if cpath.exists() else "condition manifest not built yet (conditions-final)"
         common = ["--run-dir", run_dir, "--checkpoint", ck, "--split", s, "--conditions", rel(cpath), *_pin(s, m),
                   "--batch-size", str(E.GEN_BATCH[m]), "--vram-cap-mib", str(E.GEN_VRAM_CAP_MIB),
-                  "--out-dir", rel(gen_dir_e(s)), "--name", name, *_access_args(ctx, 9 + i, f"generation {m}")]
+                  "--out-dir", rel(gen_dir_e(s)), "--name", name, *_access_args(ctx, ACCESS_N["generate"][i], f"generation {m}")]
         if m == E.GENC:
             argv = [GEN_E, *common, *(["--expect-checkpoint-sha256", sha] if sha else []), *_pert_caches_e(s)]
         else:     # L* = G3-C2lab: the Exp 2 engine, unchanged (labels only, no image rows)
@@ -359,7 +369,7 @@ def stage_radgraph(ctx: Ctx) -> List[P2.Job]:
 
 def stage_metrics(ctx: Ctx) -> List[P2.Job]:
     s = ctx.split
-    return [_cpu(f"armE_metrics_{s}", "self", [SELF, "metrics", "--split", s, *_access_args(ctx, 11, "arm-E metrics")],
+    return [_cpu(f"armE_metrics_{s}", "self", [SELF, "metrics", "--split", s, *_access_args(ctx, ACCESS_N["metrics"], "arm-E metrics")],
                  [metrics_json_e(s)], "arm-E endpoints (paired patient bootstrap, own Holm families, gate)",
                  None if lab_dir_e(s).exists() else "labels pending", require_finished=True)]
 
@@ -367,6 +377,8 @@ def stage_metrics(ctx: Ctx) -> List[P2.Job]:
 STAGES = [("conditions-base", stage_base), ("cache", stage_cache), ("classify", stage_classify),
           ("conditions-final", stage_final), ("generate", stage_generate), ("label", stage_label),
           ("radgraph", stage_radgraph), ("metrics", stage_metrics)]
+if ARME_SEED:     # caches and classifier outputs are shared (already made for all three seeds): not re-run
+    STAGES = [st for st in STAGES if st[0] not in ("cache", "classify")]
 
 
 # ------------------------------------------------------------------ GPU estimate
@@ -764,7 +776,7 @@ def cmd_run(args) -> int:
             print(f"[dry-run] test preconditions: {'all met' if not problems else '; '.join(problems)}")
     runner = P2.Runner(f"exp3E_{split}", ctx, args.dry_run, logs=LOGS_E, phase4_busy=lambda: queue_busy() is not None,
                        no_retry=split == "test", resume_approved=args.resume_approved,
-                       failure_path=E3E / f"{split}_failure.json")
+                       failure_path=E3E_RUN / f"{split}_failure.json")
     rc = runner.run(STAGES)
     if args.dry_run:
         by_stage = {name: fn(Ctx(split, args.test_run, args.reason)) for name, fn in STAGES}

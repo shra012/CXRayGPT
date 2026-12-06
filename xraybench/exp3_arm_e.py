@@ -283,3 +283,64 @@ def check_raddino_bit_identity(paths: Sequence, directory=None) -> Dict[str, obj
         else:
             max_abs = max(max_abs, float((a - b).abs().max()) if a.shape == b.shape else float("inf"))
     return {"n": len(paths), "bit_identical": n_equal, "max_abs_diff": max_abs, "ok": n_equal == len(paths) > 0}
+
+
+# ------------------------------------------------------------------ A-2b-SEEDS (seeds 20261016 / 20261017)
+def _apply_seed_override() -> None:
+    """``XRB_ARME_SEED=<s>`` runs the unchanged arm-E recipe for G-ENC / L* seed s (amendment A-2b-SEEDS step 8):
+    seed-s checkpoints at their A13 choice (``seeds/TEST_FREEZE_SEED<s>.json``), seed-s C2-lab labels, seed-s
+    draws, the seed-s Exp 2b C0 outputs. The arm-E caches and classifier outputs (all three seeds) are shared.
+    Accesses are logged with model ids ``armE-seed<s>:*`` and a seed-specific reason prefix, so the seed-20261015
+    arm-E access count is unchanged. Unset: nothing here runs."""
+    import os
+
+    s = os.environ.get("XRB_ARME_SEED")
+    if not s:
+        return
+    s = int(s)
+    if s not in (20261016, 20261017):
+        raise ValueError(f"XRB_ARME_SEED={s} is not an amendment seed")
+    g = globals()
+    fz_path = E2B / "seeds" / f"TEST_FREEZE_SEED{s}.json"
+    fz = json.loads(fz_path.read_text())
+    ck = {GENC: fz["systems"]["G-ENC"]["checkpoint"], LSTAR: fz["systems"]["G3-C2lab"]["checkpoint"]}
+    params = E2 / "runs" / f"c2_convnext_tiny_224_seed{s}" / "params_val.json"
+    from .run_records import sha256_file
+
+    psha = sha256_file(params)
+    seed_test = E2B / "runs" / "test_seeds" / f"seed{s}"
+    g.update({
+        "SEED": s, "SEEDS_E": (s,), "TEST_FREEZE_2B": fz_path, "CHECKPOINT": ck,
+        "SHA_PREFIX": {GENC: fz["systems"]["G-ENC"]["sha256"][:8], LSTAR: fz["systems"]["G3-C2lab"]["sha256"][:8]},
+        "C2_PARAMS_SHA_PREFIX": psha[:8],
+        "C2LAB_DIR": {"val": E2B / "runs" / f"c2lab_labels_seed{s}", "test": seed_test / "c2lab_labels_test"},
+        "RUN_DIR": {GENC: E2B / "runs" / "step2" / f"G-ENC_seed{s}", LSTAR: E2B / "runs" / "step2" / f"G3-C2lab_seed{s}"},
+        "C0_NAME": {("val", GENC): f"G-ENC_seed{s}_valsel_{ck[GENC]}", ("val", LSTAR): f"G3-C2lab_seed{s}_valsel_{ck[LSTAR]}",
+                    ("test", GENC): f"G-ENC_seed{s}_test_{ck[GENC]}", ("test", LSTAR): f"G3-C2lab_seed{s}_test_{ck[LSTAR]}"},
+        "C0_DIRS": {"val": C0_DIRS["val"], "test": (seed_test / "generations", seed_test / "chexbert")},
+        "ACCESS_PREFIX": f"armE-seed{s}:", "PLANNED_TEST_ACCESSES_E": 3,
+    })
+    _base_frozen = frozen_systems
+
+    def frozen_systems_seed(path: Path = fz_path) -> Dict[str, Dict[str, str]]:
+        rec = json.loads(Path(path).read_text())
+        rec = {**rec, "labels": {**rec["labels"], "params": {"path": str(params.relative_to(REPO_ROOT)), "sha256": psha}}}
+        import tempfile
+
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as tmp:
+            tmp.write(json.dumps(rec))
+            tmp.flush()
+            return _base_frozen(Path(tmp.name))
+
+    def test_access_plan_seed() -> List[Dict[str, str]]:
+        return [{"n": "1", "kind": "generation", "model": f"armE-seed{s}:G-ENC", "seed": str(s),
+                 "what": "all G-ENC test conditions of the seed-s arm-E manifest (Exp 2b engine)"},
+                {"n": "2", "kind": "generation", "model": f"armE-seed{s}:L*", "seed": str(s),
+                 "what": "all L* test conditions of the seed-s arm-E manifest (Exp 2 engine)"},
+                {"n": "3", "kind": "evaluation", "model": f"armE-seed{s}:metrics", "seed": "all",
+                 "what": "run_experiment3_arm_e.py metrics --split test (seed s)"}]
+
+    g["frozen_systems"], g["test_access_plan_e"] = frozen_systems_seed, test_access_plan_seed
+
+
+_apply_seed_override()

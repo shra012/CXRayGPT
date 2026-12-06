@@ -31,6 +31,7 @@ import argparse
 import contextlib
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
@@ -47,7 +48,7 @@ from xraybench import PROB_COLUMNS  # noqa: E402
 from xraybench import run_records as rr  # noqa: E402
 from xraybench.data import DEFAULT_MANIFEST, load_manifest  # noqa: E402
 
-EXPERIMENT = "experiment2b"
+EXPERIMENT = os.environ.get("XRB_TEST_EXPERIMENT", "experiment2b")   # A-2b-SEEDS runs log as experiment2b_seeds
 REASON_PREFIX = "Exp2b test planned access"
 TEST_CACHE_ROOT_2B = REPO_ROOT / "data" / "cache" / "exp2b_visual_test"
 SEED = 20261015

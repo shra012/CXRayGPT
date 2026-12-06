@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 from typing import List
@@ -141,7 +142,9 @@ def _external_guard(args, analysis: str, model_id: str, n_items: int):
 
     _EXT["dataset"], _EXT["manifest"] = args.external, args.external_manifest
     X.guard_external_access(args.external, manifest_path=args.external_manifest, analysis=analysis,
-                            model_id=model_id, reason=args.external_reason, kind=args.external_kind, n_items=n_items)
+                            model_id=model_id, reason=args.external_reason, kind=args.external_kind, n_items=n_items,
+                            **({"log_path": Path(os.environ["XRB_EXT_ACCESS_LOG"])} if os.environ.get("XRB_EXT_ACCESS_LOG")
+                               else {}))    # A-2b-SEEDS runs log to their own file (Exp 7 G-ACCESS stays verifiable)
 
 
 def _passthrough(args, rest: List[str], name: str, analysis: str):

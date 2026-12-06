@@ -78,3 +78,33 @@ edited. Changes and incidents are recorded here.
   seed-20261015 fold-1 job log and GPU monitor log (git-ignored) were overwritten. The partial fold-1 run
   directory was moved aside as `.incomplete-`.
 - Fix: the step-1/step-2 runner names carry the seed suffix (`step1_seed{s}`, `step2_seed{s}`). No recipe change.
+
+## D-2b-9 (2026-12-06): seed queue paused and resumed; test, external and audit runners for steps 6-8
+
+- **Pause.** At the user's request the seed queue was stopped on 2026-12-05 at 17:25Z, after
+  `gen_G-ENC_seed20261016_valsel_ckpt50` finished and recorded `finished_utc`. It resumed on 2026-12-06 at 20:04Z.
+  The runner skipped every finished job. No job was cut off and nothing was repeated.
+- **Runners (code only, written before any test access of the amendment).**
+  - Step 6: `scripts/exp2b_seeds_test.py`. It writes per-seed freezes
+    (`seeds/TEST_FREEZE_SEED{s}.json`, from the A13 selections) and commits them before any access. It runs the
+    unchanged Exp 2b test workers: C2-lab labels from C2 seed s, then the G-ENC and L* generations. Next come CheXbert
+    and RadGraph, then one 3-seed analysis. The seed-20261015 values must reproduce `test_results.json`.
+  - Step 7: `scripts/exp7_seeds_external.sh` and `exp7_seeds_eval.py`. These run the same Exp 7 workers, caches
+    and realised files. The G1_s labels are C4-lab seed s, and the G-ENC_s labels are the existing C2 seed-s output.
+    The seed-20261015 values must reproduce the frozen Exp 7 results.
+  - Step 8: `XRB_ARME_SEED` in `xraybench/exp3_arm_e.py` and `scripts/run_experiment3_arm_e.py`. It runs the
+    unchanged arm-E recipe with seed-s labels, draws and checkpoints, and seed-s C0 outputs from step 6. The
+    arm-E caches and classifier outputs are shared; they already cover all three seeds.
+  - Chain: `scripts/exp2b_seeds_chain.sh`.
+- **Access accounting.** Kept apart from the frozen gates:
+  - MIMIC worker rows log as `experiment2b_seeds` (env `XRB_TEST_EXPERIMENT` in `exp2b_test_workers.py`), so
+    G-ACCESS-2B stays verifiable.
+  - Exp 7 external rows go to `experiments/experiment7/external_access_log_seeds.csv` (env `XRB_EXT_ACCESS_LOG`
+    in `exp7_worker.py`).
+  - Arm-E rows use the model ids `armE-seed{s}:*` and the reason prefix `Exp3 arm E seed {s} planned access`.
+    The seed-20261015 arm-E count stays 11. All arm-E rows still log as `experiment3`, as they do for seed
+    20261015, so the raw `experiment3` row count rises by 6 (3 per seed).
+  - Planned new MIMIC test accesses: 3 per seed (labels, G-ENC, L*), 1 for the MIMIC analysis and 3 per seed for
+    arm E. All are added to the paper's access total.
+  - With every variable unset, the frozen pipelines behave exactly as before. This was checked for the default
+    arm-E paths and the plan of 11 accesses.
