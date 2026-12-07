@@ -1,0 +1,77 @@
+{
+ "gate": "A-2b-SEEDS test freeze (sensitivity; seed 20261015 stays primary)",
+ "experiment": "experiment2b_seeds",
+ "seed": 20261017,
+ "created_utc": "2026-12-07T22:27:08Z",
+ "commit": "e857cb27fa551afbf4e9ea4c0f0851bdc99b7e4e",
+ "amendment": "experiments/experiment2b/AMENDMENT_SEEDS_2026-12-04.md",
+ "systems": {
+  "G-ENC": {
+   "run_dir": "experiments/experiment2b/runs/step2/G-ENC_seed20261017",
+   "checkpoint": "ckpt100",
+   "path": "experiments/experiment2b/runs/step2/G-ENC_seed20261017/ckpt100.pt",
+   "sha256": "bdc1b888cf04a74f538a3594a1a3f9061c946022f4d891534b8cdc2c551719a1",
+   "engine": "exp2b",
+   "gen_batch": 24,
+   "a13_val_micro_f1": {
+    "ckpt50": 0.46963375057950857,
+    "ckpt100": 0.47466120031887027
+   }
+  },
+  "G3-C2lab": {
+   "run_dir": "experiments/experiment2b/runs/step2/G3-C2lab_seed20261017",
+   "checkpoint": "ckpt100",
+   "path": "experiments/experiment2b/runs/step2/G3-C2lab_seed20261017/ckpt100.pt",
+   "sha256": "b0707294f644136330110f6fbcb628d6a68a0702f9f40794761e2ae648adaa7b",
+   "engine": "exp2",
+   "gen_batch": 40,
+   "a13_val_micro_f1": {
+    "ckpt50": 0.40406484393902736,
+    "ckpt100": 0.42367087115407287
+   }
+  }
+ },
+ "labels": {
+  "c2_run": "experiments/experiment2/runs/c2_convnext_tiny_224_seed20261017",
+  "predictions": {
+   "path": "experiments/experiment2/runs/test_predictions/C2_seed20261017_test.csv",
+   "sha256": "a455bbf72cd50531a8928156da18671812d4af9934ef63d55e89deafdc1dc1f6",
+   "what": "Exp 2 C2 seed-20261017 test probabilities"
+  },
+  "step1_labels_dir": "experiments/experiment2b/runs/c2lab_labels_seed20261017"
+ },
+ "references": {
+  "primary": {
+   "path": "experiments/experiment2/runs/scoring/test/chexbert/ref_target_original_test.csv",
+   "sha256": "a3e8e7a7ff954f915a894afdc3c66967bbf2e1716f6c1050abcf61ba07101c1f",
+   "what": "CheXbert labels of test target_original (primary reference)"
+  },
+  "sensitivity": {
+   "path": "experiments/experiment2/runs/scoring/test/chexbert/ref_report_target_test.csv",
+   "sha256": "d0048a2a11f20669d82650cf70d42364ba810e3856a660fbfa833e875a376d1a",
+   "what": "CheXbert labels of test report_target (sensitivity)"
+  }
+ },
+ "decoding": "frozen Exp 2b test decoding (TEST_FREEZE.json engines and batches)",
+ "planned_test_accesses": [
+  {
+   "n": "1",
+   "kind": "labels",
+   "model": "C2-lab",
+   "seed": "20261017"
+  },
+  {
+   "n": "2",
+   "kind": "generation",
+   "model": "G-ENC",
+   "seed": "20261017"
+  },
+  {
+   "n": "3",
+   "kind": "generation",
+   "model": "G3-C2lab",
+   "seed": "20261017"
+  }
+ ],
+ "planned_test_access_count": 3
+}
