@@ -108,3 +108,13 @@ edited. Changes and incidents are recorded here.
     arm E. All are added to the paper's access total.
   - With every variable unset, the frozen pipelines behave exactly as before. This was checked for the default
     arm-E paths and the plan of 11 accesses.
+
+## D-2b-10 (2026-12-07): seed queue stopped at `extend_G3-C2lab_blocked`; lstar stage re-planned
+
+The seed-20261016 queue stopped at 2026-12-07T02:52Z with reason `extend_G3-C2lab_blocked`, right after
+`select_G3-C2lab` succeeded (selection file written, finished). Cause: `stage_lstar` builds its job list before
+the stage runs, when `selection_G3-C2lab_seed20261016.json` does not exist yet, so the follow-on job is a
+placeholder marked blocked. No job failed and nothing was lost. Fix (infrastructure only): `scripts/exp2b_seeds_queue.sh`
+re-runs `--stages lstar` once when, and only when, the stop reason is exactly `extend_G3-C2lab_blocked`; finished
+jobs are skipped. The remaining L* jobs (official-validate remainder generation, CheXbert labels, RadGraph) are the
+planned ones; no selection, setting or test access changes. The queue and the step 6-8 chain were restarted.
