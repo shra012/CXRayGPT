@@ -99,6 +99,27 @@ def cls_csv_e(split: str, model: str, seed) -> Path:
     return E3E / "classifiers" / split / f"{model}_seed{seed}.csv"
 
 
+def c2_e2e_csv(split: str) -> Path:
+    """C2 file whose pred_* are the end-to-end labels of the arm's seed. The shared C2 run wrote pred_* only for
+    seed 20261015; seed mode derives C2-lab seed s from the shared probabilities into its own run (D-2b-12)."""
+    if ARME_SEED:
+        return E3E_RUN / "classifiers" / split / f"C2-lab_seed{ARME_SEED}.csv"
+    return cls_csv_e(split, "C2", _E().SEED)
+
+
+def stage_c2lab(ctx: Ctx) -> List[P2.Job]:
+    # the test run also needs the val file (blank-image end-to-end labels come from the val run)
+    jobs = []
+    for sp in (["val", "test"] if ctx.split == "test" else ["val"]):
+        jobs.append(_cpu(f"armE_c2lab_seed{ARME_SEED}_{sp}", "self",
+                         ["scripts/exp7_c2lab_seed.py", "--src", rel(cls_csv_e(sp, "C2", ARME_SEED)),
+                          "--ref", rel(cls_csv_e(sp, "C2", 20261015)), "--seed", str(ARME_SEED),
+                          "--out", rel(c2_e2e_csv(sp))], [c2_e2e_csv(sp)],
+                         f"C2-lab seed {ARME_SEED} ({sp}) from the shared C2 probabilities and C2 seed {ARME_SEED} "
+                         "frozen params; reads model outputs only (D-2b-12)"))
+    return jobs
+
+
 def kens3_csv(split: str) -> Path:
     return E3E / "classifiers" / split / "K-ENS3_seeds3.csv"
 
@@ -287,7 +308,7 @@ def stage_classify(ctx: Ctx) -> List[P2.Job]:
 def stage_final(ctx: Ctx) -> List[P2.Job]:
     E = _E()
     s = ctx.split
-    need = [cls_csv_e(s, "C2", E.SEED), base_dir_e(s) / "base_summary_armE.json", cache_record(s)]
+    need = [c2_e2e_csv(s), base_dir_e(s) / "base_summary_armE.json", cache_record(s)]
     out = cond_dir_e(s) / "conditions_summary_armE.json"
     return [_cpu(f"armE_build_final_{s}", "self", [SELF, "build-final", "--split", s, *_cpu_test_args(ctx)], [out],
                  "condition manifests G-ENC and L* (seed 20261015) incl. end-to-end rows; hashes",
@@ -379,6 +400,7 @@ STAGES = [("conditions-base", stage_base), ("cache", stage_cache), ("classify", 
           ("radgraph", stage_radgraph), ("metrics", stage_metrics)]
 if ARME_SEED:     # caches and classifier outputs are shared (already made for all three seeds): not re-run
     STAGES = [st for st in STAGES if st[0] not in ("cache", "classify")]
+    STAGES.insert(1, ("c2lab", stage_c2lab))
 
 
 # ------------------------------------------------------------------ GPU estimate
@@ -561,10 +583,10 @@ def cmd_build_final(args) -> int:
         if vm.get("complete") and "B" in set(pd.read_csv(PERT_E["val"] / "index.csv", dtype=str)["study_id"]):
             ok.add("B")
     labels = {E.SEED: _labels_table(split)}
-    c = pd.read_csv(cls_csv_e(split, "C2", E.SEED), dtype={"key": str, "study_id": str})
+    c = pd.read_csv(c2_e2e_csv(split), dtype={"key": str, "study_id": str})
     e2e = {E.SEED: E.label_lists(c[~c["key"].str.startswith("orig|")], key_col="key")}
     if split == "test":           # the blank image's end-to-end labels come from the val run
-        cv = pd.read_csv(cls_csv_e("val", "C2", E.SEED), dtype={"key": str})
+        cv = pd.read_csv(c2_e2e_csv("val"), dtype={"key": str})
         e2e[E.SEED].update(E.label_lists(cv[cv["key"] == "B"], key_col="key"))
     occ = real[real["kind"] == "occlusion"]
     levels: Dict[Tuple[str, str], str] = {}

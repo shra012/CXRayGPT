@@ -129,3 +129,21 @@ now set only for steps outside the `xraygpt` environment. Planned accesses 1/3 (
 seed 20261016 had completed and are not repeated (their outputs exist and the runner skips finished steps); the
 CheXbert step reads generated reports and the existing reference cache and is not a test access. The chain was
 restarted without the training-queue wait (training finished 2026-12-07T22:26Z).
+
+## D-2b-12 (2026-12-08): C2-lab labels of seeds 20261016/17 for Exp 7 external and Exp 3 arm E derived from stored C2 probabilities
+
+The chain stopped at 2026-12-08T02:55Z in step 7 (seed 20261016, IU X-ray) when building the G-ENC_s condition
+manifest: `scripts/exp7_seeds_external.sh` pointed at Exp 7's `C2_seed20261016.csv`, which holds probabilities only.
+Exp 7 and Exp 3 arm E ran C2 for all three seeds but wrote the C2-lab binarisation (`pred_*`) only for seed
+20261015, the seed whose G-ENC they evaluated. Step 8 (arm E) had the same gap for its end-to-end labels.
+
+Fix: `scripts/exp7_c2lab_seed.py` applies `binarize_with_params` with C2 seed s's frozen `params_val.json` (the same
+parameter files the MIMIC seed test labels and the arm-E seed override already use: seed 20261016 `eab54a1a...`,
+seed 20261017 `7d3e9b94...`) to the stored C2 seed s probabilities and writes a copy with `pred_*` added. Before
+writing it checks that the same function reproduces the stored seed-20261015 `pred_*` exactly from the stored
+seed-20261015 probabilities; this held on IU, VinDr-CXR test and arm-E val and test. It reads model outputs only (no
+images, no labels) and is not a test or external access; no shared Exp 7 or arm-E file is changed (outputs go to the
+seed run directories). `scripts/exp7_seeds_external.sh` now uses `C2-lab_seed$S.csv` for G-ENC_s conditions;
+`scripts/run_experiment3_arm_e.py` seed mode adds a CPU `c2lab` stage (val and test) and reads the end-to-end labels
+from it. Default (seed 20261015) arm-E behaviour is unchanged (dry run: every job skips as complete). External access
+1/3 of seed 20261016 on IU (C4-lab seed 20261016) had completed and is not repeated.

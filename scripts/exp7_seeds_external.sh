@@ -3,8 +3,8 @@
 # Seed 20261015 results stay the frozen Exp 7 results; this adds seeds 20261016/17 as a sensitivity analysis.
 # Same Exp 7 workers, caches, realised files and decoding as scripts/exp7_pipeline.sh (MODE=external); only the
 # checkpoints and their seed-s label sources change:
-#   G-ENC_s: experiments/experiment2b/runs/step2/G-ENC_seed$s at its A13 checkpoint, labels = C2 seed s (existing
-#            Exp 7 classifier output, C2-lab = C2 at its frozen P1 params, as for seed 20261015)
+#   G-ENC_s: experiments/experiment2b/runs/step2/G-ENC_seed$s at its A13 checkpoint, labels = C2-lab seed s (existing
+#            Exp 7 C2 seed s probabilities binarised with C2 seed s frozen params; scripts/exp7_c2lab_seed.py, D-2b-12)
 #   G1_s:    Exp 2 G1 seed s (ckpt50), labels = C4-lab seed s (new inference with c4lab_seed${s}_full)
 # Outputs: experiments/experiment7/runs/external/$ds/seeds/seed$s/ (git-ignored). Accesses are logged by the
 # external guard to experiments/experiment7/external_access_log_seeds.csv (3 per seed and dataset).
@@ -34,7 +34,10 @@ for ds in $DATASETS; do
   have "$RUN/classifiers/C4-lab_seed$S.csv" || gpu $PY $W exp3 "${A[@]}" classify --split val --model C4-lab --seed "$S" \
       --run-dir "experiments/experiment2/runs/c4lab_seed${S}_full" --realised "$REAL" --studies "$STUDIES" \
       --perturbed-cache "$CACHE/eva" --out "$RUN/classifiers/C4-lab_seed$S.csv"
-  have "$RUN/conditions/G-ENC.csv" || cpu $PY $W conditions --realised "$REAL" --labels "$BASE/classifiers/C2_seed$S.csv" \
+  # Exp 7 stored C2-lab pred_* only for seed 20261015; derive seed S's from its stored C2 probabilities (D-2b-12)
+  have "$RUN/classifiers/C2-lab_seed$S.csv" || cpu /home/shravan/anaconda3/bin/python3 scripts/exp7_c2lab_seed.py \
+      --base-run "$BASE" --seed "$S" --out "$RUN/classifiers/C2-lab_seed$S.csv"
+  have "$RUN/conditions/G-ENC.csv" || cpu $PY $W conditions --realised "$REAL" --labels "$RUN/classifiers/C2-lab_seed$S.csv" \
       --model G-ENC --seed "$S" --split val "${C0[@]}" --out "$RUN/conditions/G-ENC.csv"
   have "$RUN/conditions/G1.csv" || cpu $PY $W conditions --realised "$REAL" --labels "$RUN/classifiers/C4-lab_seed$S.csv" \
       --model G1 --seed "$S" --split val "${C0[@]}" --out "$RUN/conditions/G1.csv"
