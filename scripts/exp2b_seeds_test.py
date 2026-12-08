@@ -178,7 +178,7 @@ def cmd_run(args) -> int:
     tracked = subprocess.run(["git", "-C", str(REPO), "ls-files", "--error-unmatch", rel(fp)], capture_output=True)
     if tracked.returncode != 0 and not args.dry_run:
         raise SystemExit(f"{rel(fp)} is not committed; commit the freeze before any test access")
-    env = dict(os.environ, XRB_TEST_EXPERIMENT=TAG, PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
+    env = dict(os.environ, XRB_TEST_EXPERIMENT=TAG)
     logs = T.LOGS / f"test_seeds{args.seed}"
     if not args.dry_run:
         logs.mkdir(parents=True, exist_ok=True)
@@ -195,7 +195,9 @@ def cmd_run(args) -> int:
             continue
         print(f"START {st['id']} {utc()}", flush=True)
         with open(logs / f"{st['id']}.log", "a") as lf:
-            rc = subprocess.run(cmd, cwd=REPO, env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
+            # expandable_segments is a torch>=2 allocator option; torch 1.12 (xraygpt env) rejects it (P12, D-2b-11)
+            st_env = env if st["env"] == "xraygpt" else dict(env, PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
+            rc = subprocess.run(cmd, cwd=REPO, env=st_env, stdout=lf, stderr=subprocess.STDOUT).returncode
         print(f"EXIT {st['id']} code={rc} {utc()}", flush=True)
         if rc != 0 or not _done(st):
             print(f"STOPPED at {st['id']} (no automatic retry; log {rel(logs / (st['id'] + '.log'))})", flush=True)

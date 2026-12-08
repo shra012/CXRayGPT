@@ -118,3 +118,14 @@ placeholder marked blocked. No job failed and nothing was lost. Fix (infrastruct
 re-runs `--stages lstar` once when, and only when, the stop reason is exactly `extend_G3-C2lab_blocked`; finished
 jobs are skipped. The remaining L* jobs (official-validate remainder generation, CheXbert labels, RadGraph) are the
 planned ones; no selection, setting or test access changes. The queue and the step 6-8 chain were restarted.
+
+## D-2b-11 (2026-12-08): seed MIMIC test stopped at CheXbert scoring; allocator option set per environment
+
+The step 6-8 chain stopped at 2026-12-07T23:34Z at `chexbert_G-ENC` of the seed-20261016 MIMIC test run. Cause:
+`scripts/exp2b_seeds_test.py` set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` for every step, and the CheXbert
+labeler runs in the `xraygpt` environment (torch 1.12), which rejects that option at import (known issue P12,
+already handled in `scripts/run_experiment3_arm_e.py`). Nothing was scored. Fix (infrastructure only): the option is
+now set only for steps outside the `xraygpt` environment. Planned accesses 1/3 (labels) and 2/3 (G-ENC generation) of
+seed 20261016 had completed and are not repeated (their outputs exist and the runner skips finished steps); the
+CheXbert step reads generated reports and the existing reference cache and is not a test access. The chain was
+restarted without the training-queue wait (training finished 2026-12-07T22:26Z).
