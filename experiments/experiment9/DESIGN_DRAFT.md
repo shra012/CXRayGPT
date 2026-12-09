@@ -33,7 +33,7 @@ blank/noise conditions and MedGemma results are replication and extension, not n
 | CHX1 | CheXOne, Instruct mode | StanfordAIMI/CheXOne | 3B (Qwen2.5-VL) | indication sentence in the user turn | CC-BY-NC-4.0 |
 | MGEM | MedGemma 1.5 4B | google/medgemma-1.5-4b-it | 4B (Gemma 3) | indication sentence in the user turn | HAI-DEF (gated) |
 | MAI2 | MAIRA-2, non-grounded | microsoft/maira-2 | 7B | native `indication` field (technique, comparison, lateral, prior = N/A) | MSRLA (gated) |
-| UNRG | UniRG-CXR (added 2026-12-09) | microsoft/UniRG-CXR | 8B (Qwen3-VL), 8- or 4-bit | indication sentence in the user turn | Apache-2.0 |
+| UNRG | UniRG-CXR (added 2026-12-09) | microsoft/UniRG-CXR | 8B (Qwen3-VL), 8-bit; patch embedding as the equivalent linear map (see note) | indication sentence in the user turn | Apache-2.0 |
 
 Each model runs from its released checkpoint at a pinned Hugging Face revision (sha recorded at freeze), with
 its own processor and chat template, greedy decoding, frontal image only. Prompt templates are fixed in
@@ -43,6 +43,12 @@ keeps its existing env (`ENV.md`). No fine-tuning.
 
 G-ENC is **not** re-run: its prompt has no indication slot. Its Experiment 3 results are shown next to the public
 models descriptively, with the note that its text conflict came through injected labels, not an indication.
+
+**UniRG-CXR engine note (2026-12-10).** Under torch 2.9 its Conv3d patch embedding ran ~8 s per image. The adapter
+replaces it with the mathematically identical linear map (`UNIRG_PATCH_EMBED_LINEAR = True`). On public IU
+images the outputs differ only by GPU accumulation rounding (patch-embedding max abs diff 2e-3 fp32 / 1.6e-2 bf16;
+3e-6 on CPU fp32), and 6 of 8 greedy reports are identical. This patched 8-bit engine is the single engine for the
+pilot and the test (recorded in each run record as `patch_embed`); it is not changed after the pilot.
 
 ## 2. Audit sets (reused, not resampled)
 
