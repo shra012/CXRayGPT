@@ -1,0 +1,11 @@
+source commit: 1770b1b
+files: 512
+text files rewritten: 69
+binary files (unchanged, scanned): 28
+excluded:
+  .claude/agents/worker.md
+  CLAUDE.md
+  Experimental_Revision_Plan.docx
+  docs/CXRayGPT_Revision_Status_Report_2026-12-04.docx
+  docs/CXRayGPT_Revision_Status_Report_2026-12-09.docx
+  scripts/make_anonymous_artifact.py
