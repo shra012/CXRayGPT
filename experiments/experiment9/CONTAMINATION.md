@@ -200,3 +200,28 @@ Exp 9 test access, so these subsets are fixed without looking at outcomes.
 6. UniRG-CXR: confirm which checkpoint was released (main model trained on IU, or the IU-excluded
    variant); the model card does not say. Could be asked of the authors or checked in the repo.
 7. VinDr-CXR: no developer releases a per-image training list; we rely on the official-split statements.
+
+## Update 2026-12-09: ID-level checks with the downloaded split files
+
+Files (PhysioNet AWS access points, checksums verified, kept in git-ignored `data/downloads/exp9_splits/`): the
+LLaVA-Rad MIMIC-CXR Annotations v1.0.0 train/dev/test files and the Chest ImaGenome v1.0.0 silver split CSVs.
+Counts only.
+
+**LLaVA-Rad: clean (confirmed).** Its train (613,240 entries) and dev files contain none of our 2,986 test studies,
+289 test patients, 1,000 audit studies or 164 MS-CXR test images; its test file contains 2,983 of our test
+studies (all 289 patients, 998 audit studies, all 164 MS-CXR images).
+
+**Chest ImaGenome uses its own patient split** that places part of the official MIMIC test split in its train fold:
+
+| Our set | ImaGenome train | ImaGenome valid | ImaGenome test |
+|---|---|---|---|
+| Test split, 2,986 studies / 289 patients | 1,964 / 192 | 284 / 29 | 697 / 62 |
+| Audit set, 1,000 studies | 666 | 99 | 214 |
+| MS-CXR test images, 164 | 107 | 15 | 39 |
+
+Audit studies whose patient is not in the ImaGenome train fold: **334 studies / 96 patients**.
+
+**Consequence for MedGemma 1.5** (trained on Chest ImaGenome; fold not stated): the confirmatory MIMIC population
+becomes the 334 patient-disjoint audit studies (all 1,000 and the 684 Findings-present studies as sensitivity);
+MS-CXR masking has 54 clean images, below the 30-pair-per-category rule, so it is descriptive. CheXOne's
+MIMIC-derived training tasks (if any use ImaGenome) carry the same residual risk; not stated by its authors.
