@@ -43,13 +43,18 @@ def fig_transfer():
     m = J("experiments/experiment2b/test_results.json")["report"]["models"]
     iu = J("experiments/experiment7/results/external_iu.json")["reports"]
     vd = J("experiments/experiment7/results/external_vindr_test.json")["reports"]
+    s3 = J("experiments/experiment2b/seeds/seeds_test_results.json")["seeds3_mean"]        # A-2b-SEEDS: 3-seed means
+    x3 = J("experiments/experiment7/results/seeds3_external.json")["datasets"]
     pt = lambda d: (d["point"], d["ci_low"], d["ci_high"])  # noqa: E731
     data = {
-        "MIMIC-CXR test\n(n = 2,986)": {"G1": pt(m["G1-s20261015"]["chexbert_micro_f1_14"]),
-                                         "G-ENC": pt(m["G-ENC"]["chexbert_micro_f1_14"]),
+        "MIMIC-CXR test\n(n = 2,986)": {"G1": pt(s3["G1"]["chexbert_micro_f1_14"]),
+                                         "G-ENC": pt(s3["G-ENC"]["chexbert_micro_f1_14"]),
                                          "LLaVA-Rad": pt(m["EXT"]["chexbert_micro_f1_14"])},
-        "IU X-ray\n(n = 3,666)": {k: pt(iu[k]["micro_f1"]) for k in ("G1", "G-ENC", "LLaVA-Rad")},
-        "VinDr-CXR test\n(n = 3,000)": {k: pt(vd[k]["micro_f1"]) for k in ("G1", "G-ENC", "LLaVA-Rad")},
+        "IU X-ray\n(n = 3,666)": {"G1": pt(x3["iu"]["seeds3_mean"]["G1"]), "G-ENC": pt(x3["iu"]["seeds3_mean"]["G-ENC"]),
+                                   "LLaVA-Rad": pt(iu["LLaVA-Rad"]["micro_f1"])},
+        "VinDr-CXR test\n(n = 3,000)": {"G1": pt(x3["vindr_test"]["seeds3_mean"]["G1"]),
+                                         "G-ENC": pt(x3["vindr_test"]["seeds3_mean"]["G-ENC"]),
+                                         "LLaVA-Rad": pt(vd["LLaVA-Rad"]["micro_f1"])},
     }
     fig, ax = plt.subplots(figsize=(COL, 2.15))
     w = 0.25
@@ -175,9 +180,10 @@ def fig_localization():
 
 # ------------------------------------------------------------------ 5. image-use audit (Exp 3; values from TEST_RESULTS.md)
 def fig_audit():
-    panels = [("False label followed (OVR-FP)", {"G1": 0.179, "G3 (no image)": 0.188, "G-ENC": 0.106, "L* (no image)": 0.240}),
-              ("“Normal” instruction obeyed", {"G1": 0.96, "G3 (no image)": 1.00, "G-ENC": 0.52, "L* (no image)": 1.00}),
-              ("Image dependence (IDI)", {"G1": -0.003, "G-ENC": 0.159})]
+    # G1/G3: Exp 3 G1 arm (3 seeds). G-ENC/L*: 3-seed means of the arm-E results (seed 20261015 + A-2b-SEEDS 16/17)
+    panels = [("False label followed (OVR-FP)", {"G1": 0.179, "G3 (no image)": 0.188, "G-ENC": 0.134, "L* (no image)": 0.277}),
+              ("“Normal” instruction obeyed", {"G1": 0.96, "G3 (no image)": 1.00, "G-ENC": 0.49, "L* (no image)": 1.00}),
+              ("Image dependence (IDI)", {"G1": -0.003, "G-ENC": 0.136})]
     fig, axes = plt.subplots(1, 3, figsize=(FULL, 1.45), sharex=False)
     for ax, (title, v) in zip(axes, panels):
         names = list(v)[::-1]

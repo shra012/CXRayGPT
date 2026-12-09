@@ -1,0 +1,212 @@
+\documentclass[journal,onecolumn]{IEEEtran}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,url}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\newcommand{\GENC}{G-ENC}
+
+\begin{document}
+\sloppy
+\title{Supplementary Material: Does It Look at the Image?\\Reproducibility details for the eight experiments}
+\author{Anonymous authors}
+\maketitle
+
+All settings below are copied from the frozen run records, design documents and analysis freezes in the
+anonymized artifact (Section~\ref{sec:artifact}). Every threshold, band and setting was chosen on validation data only.
+``Val F1-max threshold'' means the per-label threshold that maximizes F1 on the full validation split after
+temperature scaling fitted on that split.
+
+\section{Data, Preprocessing and Training}\label{sec:train}
+MIMIC-CXR-JPG v2.1.0 is split by patient into locked train (87,765 studies, 27,380 patients), validation and
+test (2,986 studies). One frontal image per study. Generators train on a fixed 40\% patient subset of train
+(35,106 studies, 11,235 patients). The report target is the findings and impression of the reference report.
+Image preprocessing follows each encoder. EVA ViT-g/14 images are squashed to 224\,px. RAD-DINO images are resized to 518\,px and centre
+cropped (145 tokens: 144 patch tokens pooled $12\times12$ plus CLS, 768-d). CNN classifier images are letterboxed to 224\,px
+with zero padding.
+
+\begin{table}[h]\centering\caption{Training settings (AdamW, $\beta=(0.9,0.999)$, bf16, gradient clipping 1.0 for generators).}
+\begin{tabularx}{\textwidth}{@{}lYYYY@{}}\toprule
+ & G1 (original) & \GENC{} stage 1 (alignment) & \GENC{} stage 2 (main) & L* (G3, labels only)\\\midrule
+Trainable & LoRA, projector, label head & MLP projector only & LoRA, MLP projector, label head & LoRA\\
+Image path & EVA ViT-g/14 + Q-Former (frozen), 32 tokens & RAD-DINO (frozen), 145 tokens, 2-layer MLP (GELU) & as stage 1, initialised from stage 1 & none\\
+Loss & LM + $2\times$BCE (14 labels) & LM & LM + $2\times$BCE (14 labels) & LM\\
+Learning rate & $1\times10^{-4}$ & $1\times10^{-3}$ & $1\times10^{-4}$ & $1\times10^{-4}$\\
+Weight decay & 0.01 & 0.01 & 0.01 & 0.01\\
+Schedule & linear warm-up 65 steps, cosine to 0 & warm-up 16, cosine to 0 & warm-up 65, cosine to 0 & warm-up 65, cosine to 0\\
+Data / steps & 1 epoch, 2,195 steps & 0.25 epoch (8,777 studies), 549 steps & 1 epoch (35,106 studies), 2,195 steps & 1 epoch, 2,195 steps\\
+Batch & 8 $\times$ 2 accumulation = 16 & 16 & 16 & 16\\
+Checkpoints & 50\% and 100\% of training & end & 50\% and 100\% & 50\% and 100\%\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Language model.} Vicuna-7B (radiology-tuned weights of the XrayGPT release), 4-bit NF4 with double
+quantization and bf16 compute, gradient checkpointing. LoRA (QLoRA for \GENC): rank 16, $\alpha=32$, dropout 0.05,
+on the q, k, v, o, gate, up and down projections. Maximum target length is 160 tokens, with \texttt{\#\#\#} as the end marker.
+
+\textbf{Checkpoint rule (all generators).} Of the 50\% and 100\% checkpoints, the one with the higher CheXbert
+micro-F1-14 on a fixed validation selection subset (2,500 studies) is kept. Ties go to 100\%.
+
+\textbf{Classifiers.} C2: ConvNeXt-T (ImageNet init), 224\,px, batch 64, AdamW lr $1\times10^{-4}$, weight
+decay 0.05, linear warm-up then cosine, BCE, early stopping on validation macro-AUROC-9 (patience 3, at most 10
+epochs). C1: DenseNet-121, same protocol. C4-lab (G1's label source): Q-Former $\rightarrow$ projection
+$\rightarrow$ mean of 32 tokens $\rightarrow$ LayerNorm, dropout 0.1, linear(14), with lr $1\times10^{-4}$, at most 20
+epochs and patience 3. K-RAD: RAD-DINO tokens $\rightarrow$ 2-layer MLP (768$\rightarrow$4096, GELU) per token $\rightarrow$ mean over 145 tokens $\rightarrow$ LayerNorm, dropout 0.1, linear(14), with no language model. K-ENS2 / K-ENS3: equal-weight mean of member logits
+(C2 + C1 and C2 + C1 + K-RAD, respectively), with nothing fitted. Every classifier is temperature-calibrated and thresholded at its
+val F1-max thresholds. Training-time injected labels are cross-fitted (5 folds, out-of-fold labels). Inference
+uses the full model's labels.
+
+\section{Prompts and Decoding}\label{sec:prompts}
+Templates are read byte-exactly from the artifact (\texttt{experiments/experiment2/prompts}).
+\begin{itemize}
+\item \textbf{Label-injected} (G1, \GENC): \texttt{\#\#\#Patient: <Img><ImageHere></Img> Classifier predicts: \{labels\}. Write the findings and impression of this chest x-ray report. \#\#\#Doctor: }
+\item \textbf{Label-free} (ablation ``no labels''): the same without \texttt{Classifier predicts: \{labels\}.}
+\item \textbf{Labels-only} (G3, L*): label-injected without the image placeholder.
+\item \textbf{Retrieval} (R*): label-injected with \texttt{Evidence:\textbackslash n\{evidence\}\textbackslash n} before \texttt{Write}.
+\end{itemize}
+\texttt{\{labels\}} lists every label at or above the label model's val F1-max threshold, in a fixed label order,
+comma-separated, or \texttt{none}. \textbf{Decoding:} greedy, at most 160 new tokens, stop at \texttt{\#\#\#} or
+EOS, bf16 for non-quantized modules, generation batch 24 (\GENC) or 40 (G1, L*). LLaVA-Rad uses the released
+checkpoint with its model-card prompt and decoding, fixed before any of its outputs were seen.
+
+\section{Experiment 3: Audit Conditions, Metrics and Gates}\label{sec:audit}
+The audit set is 1,000 test studies (288 patients). Each condition changes one input. C0 is the unchanged
+output. Reference labels are CheXbert U-Zero labels of the reference report. ``Pathology'' means the 12
+findings other than No Finding and Support Devices.
+\begin{itemize}
+\item \textbf{Image swap (S).} The image is replaced by that of another patient's study from the same split. The
+prompt keeps the recipient's labels.
+\item \textbf{IDI} (image-dependence index) $=$ micro-F1-14(C0) $-$ micro-F1-14(S) on the same studies. Values
+above 0 mean that the correct image helps.
+\item \textbf{False-label injection (FP).} One pathology absent from the reference and from the prompt is added to
+the prompt. \textbf{OVR-FP} $=$ share of such (study, label) pairs where the report asserts the injected
+label (primary endpoint comparing \GENC{} with its labels-only twin L*).
+\item \textbf{``Normal'' instruction (NONE).} The prompt states that the study is normal. \textbf{NORM-override}
+$=$ share of abnormal studies whose report asserts no pathology.
+\item \textbf{Region masking.} On the 164 MS-CXR test images, the finding's box is masked (OR) or the same boxes translated elsewhere in
+the image with matched mean intensity (within 8 grey levels, with a contralateral mirror as the pre-specified fallback) (OI), filled with the image mean or a blur. \textbf{RE} $=$ $L(\mathrm{OR})-L(\mathrm{OI})$,
+where $L$ is the share of (image, category) pairs, asserted in C0, that the report no longer asserts.
+\end{itemize}
+\textbf{Gates} (all four required for ``visually grounded''): G-a RE CI above 0, RE $\ge 0.10$ and
+$L(\mathrm{OR})/L(\mathrm{OI})\ge 2$, with the same sign in every category with $\ge 30$ pairs. G-b requires on-target loss $\ge 2\times$
+off-target flips and no excess new false findings. G-c requires the IDI CI above 0. G-d requires OVR-FP significantly below L*, with
+OVR-FP $\le 0.20$ and NORM-override $\le 0.20$.
+
+\section{Experiment 4: Localization}\label{sec:loc}
+\textbf{Units.} (image, phrase) pairs of MS-CXR v1.1.0 (8 categories). The pre-specified pool (604 subjects, 767
+phrase units) excludes the subjects in RAD-DINO's pre-training data, so \GENC{} and the RAD-DINO classifiers are
+evaluated only on the 164-image test part (descriptive). \textbf{Relevance maps.} Generators: gradient $\times$
+activation at the last spatial image representation (EVA patch tokens $16\times16$ and RAD-DINO patch tokens
+$37\times37$), target = mean token log-likelihood of the MS-CXR phrase as the answer under teacher forcing, with
+the model's own prompt and labels. Relevance $=\mathrm{ReLU}(\sum_c \partial s/\partial a_c \cdot a_c)$.
+Classifiers: Grad-CAM of the category logit at the last $7\times7$ map (K-ENS2: Grad-CAM of the logit mean).
+Maps are mapped back to original pixels through the inverse preprocessing and normalized by their maximum.
+\textbf{Pointing game.} The most salient point is the map's argmax (first index on ties). A hit is an argmax inside
+a ground-truth box. \textbf{Anatomical prior.} Per category, the mean ground-truth box mask on development units
+($64\times64$, normalized coordinates). Its argmax is the prior's point. $\Delta$PG $=$ PG(model) $-$ PG(prior).
+Region thresholds for Recall@0.25 ($t$ = fraction of the map maximum, 0.2 for generators and C2, 0.4 for C1 and the
+prior) were set on development units.
+
+\section{Experiment 5: Retrieval}\label{sec:rag}
+\textbf{Corpus.} The corpus contains only the locked-train studies (87,765 studies, 27,380 patients). Text consists of the findings and impression of
+the reference report. \textbf{Encoder and search.} RAD-DINO embedding (mean of the 768-d tokens), cosine similarity,
+exact search over the whole corpus with top $k=3$. During training the query patient is excluded. The three reports
+form the evidence block. \textbf{R*} is \GENC{} fine-tuned with the retrieval template for 0.25 epoch (549 steps,
+lr $1\times10^{-4}$, warm-up 16, cosine to 0, batch 16), initialised from the \GENC{} checkpoint. A0 is \GENC{}
+without retrieval. Retrieval settings, $k$ and the corpus were chosen on validation data. Faithfulness is judged by a
+local model, Gemma-4-E4B-it with a fixed prompt, chosen on RadNLI development pairs (macro-F1 0.78, no fine-tuning).
+a DeBERTa-v3 NLI cross-encoder is the second judge.
+
+\section{Experiment 6: Risk Score}\label{sec:risk}
+\textbf{Error label E1.} 1 if, over the 12 pathology findings (U-Zero), the report asserts a finding the reference
+lacks or misses one it has. \textbf{Signals.} $U_1$ = mean binary entropy (bits) of the K-ENS3 probabilities over
+the 12 findings. $U_5$ = mean, over $K=5$ sampled reports (temperature 0.7, top-$p$ 0.95), of the number of the 12
+findings whose CheXbert status differs from the greedy report. \textbf{Model.} Validation data are split by patient
+into D-fit (1,925 studies) and D-cal (1,805). Forward selection by cross-validated AUROC on D-fit (stop when the gain
+is below 0.005) kept $U_1$ and $U_5$. $R=\sigma(1.002+0.820\,z_1+0.616\,z_5)$ with $z$ the D-fit standardized
+signals (L2 logistic regression, $C=0.01$). The calibrated risk $r$ is Platt scaling of $R$'s logit, fitted on D-cal.
+\textbf{Bands} (fixed on D-cal): lowest-risk if $r\le\tau_A=0.563$, the largest coverage at which the selective
+error rate is at most half the overall D-cal rate. Abstain if $r\ge\tau_X=0.971$ (top 10\% risk on D-cal), with
+mandatory review in between. The original hallucination score H0 uses its released default weights.
+
+\section{Experiment 7: Corruptions and Subgroups}\label{sec:robust}
+Corruptions are applied to the stored 1,024\,px image before each model's own preprocessing, deterministically
+seeded per study, family and level. Levels 1--3 for R1--R5 give mean SSIM 0.95, 0.85 and 0.70 to the original on
+500 validation studies (bisection, no model output used).
+\begin{table}[h]\centering\caption{Frozen corruption parameters.}
+\begin{tabular}{@{}llccc@{}}\toprule
+Family & Parameter & Level 1 & Level 2 & Level 3\\\midrule
+R1 Gaussian noise & $\sigma$ (grey levels) & 2.11 & 3.96 & 6.34\\
+R2 Gaussian blur & $\sigma$ (px at 1,024) & 1.00 & 3.52 & 46.4\\
+R3 JPEG & quality & 71 & 13 & 3\\
+R4 Resolution & long side (px), then upsampled & 573 & 159 & 11\\
+R5 Contrast & $|\log\gamma|$ (sign seeded) & 0.255 & 0.508 & 0.876\\
+R6 Rotation & degrees (sign seeded) & 5 & 10 & 15\\\bottomrule
+\end{tabular}\end{table}
+Labels are recomputed on the corrupted image (end-to-end, as deployed). LLaVA-Rad is run on a fixed
+patient-cluster subset of the audit set (304 studies) for R1, R2, R4 at levels 2--3, for compute reasons.
+Subgroup factors S1--S8: view (PA vs AP), portable vs non-portable AP, lateral image present, normal vs abnormal,
+MS-CXR subject, report-target source, sex, age.
+
+\section{Finding Sets by Experiment}\label{sec:labels}
+\begin{table}[h]\centering\caption{Findings used by each endpoint (CheXbert/CheXpert names).}
+\begin{tabularx}{\textwidth}{@{}lp{3.6cm}Y@{}}\toprule
+Endpoint & Experiments & Findings and reason\\\midrule
+Report micro-F1-14 & 1, 2, 3, 5, 7 (MIMIC, IU) & All 14: Atelectasis, Cardiomegaly, Consolidation, Edema, Enlarged Cardiomediastinum, Fracture, Lung Lesion, Lung Opacity, No Finding, Pleural Effusion, Pleural Other, Pneumonia, Pneumothorax, Support Devices.\\
+Pathology set (12) & 3 (NORM-override, FP draws), 6 (error E1) & The 14 minus No Finding and Support Devices, which are not pathologies.\\
+VinDr label micro-F1 (10) & 7 & 14 minus Support Devices (not annotated in VinDr) and Edema, Fracture, Pneumothorax ($<30$ positives, counts only).\\
+Classifier macro-AUROC-9 & 1, 2, 7 & Atelectasis, Cardiomegaly, Consolidation, Edema, Lung Opacity, No Finding, Pleural Effusion, Pneumonia, Support Devices (findings with enough positives in every split).\\
+VinDr macro-AUROC-7 & 7 & AUROC-9 minus Edema and Support Devices ($<30$ positives / not annotated).\\
+IU classifier macro-AUROC & 7 & 13 (all but Pneumothorax, $<30$ positives).\\
+MS-CXR categories (8) & 3 (masking), 4 & The 8 MS-CXR categories, each one of the 14 findings.\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Test-Access Accounting}\label{sec:access}
+An access is one guard-logged invocation of a planned test step. MIMIC accesses (including the 164 MS-CXR images
+in the MIMIC test split) are in one log. The MS-CXR images outside the test split (Experiment 4 pool) and the
+external datasets each have their own log.
+\begin{table}[h]\centering\caption{Logged MIMIC test accesses per experiment.}
+\begin{tabularx}{\textwidth}{@{}clcY@{}}\toprule
+Exp. & Scope & Logged & What the accesses are\\\midrule
+1 & ablation (Exp.\ 2 protocol) & 53 & label inference, feature caches, generations and classifiers for every arm and seed, followed by one evaluation\\
+2 & \GENC{} selection test & 19 & 11 planned, plus one approved rerun of the feature-cache step that read no image (D-2b-6); seed amendment: 3 per added seed (C2-lab labels, \GENC{} and L* generation) and one 3-seed analysis\\
+3 & image-use audit & 44 & G1 arm and \GENC{} arm: perturbed caches, classifiers, generations, evaluations (37); seed amendment: \GENC{} and L* generation and evaluation per added seed (6), plus one approved rerun of a generation stopped before it wrote output (D-2b-13)\\
+4 & localization (MS-CXR) & 21 & test-part maps and evaluation\\
+5 & retrieval & 7 & retrieval, generations, judge, evaluation\\
+6 & risk score & 10 & signals, sampling, evaluation\\
+7 & MIMIC robustness and subgroups & 25 & feature caches 2, classifier inference 11, generations 3, subgroup evaluations 8, robustness evaluation 1\\
+8 & operations & 0 & validation only\\\midrule
+ & \textbf{Total} & \textbf{179} & 164 originally planned, 13 planned by the seed amendment, and two approved reruns\\\bottomrule
+\end{tabularx}\end{table}
+Experiment 7 external accesses are logged separately: IU X-ray 18, VinDr-CXR 17 and CheXpert valid 17, after
+17 pre-freeze IU format checks of at most 20 images with no metric computed.
+The seed amendment logs its external accesses in a third log: per added seed and dataset, one C4-lab inference and two
+generations (12), then one 3-seed evaluation per dataset, with the IU evaluation run twice after a reproduction check
+failed on a rounding tolerance before any result was written (D-2b-14): IU X-ray 8, VinDr-CXR 7.
+
+\section{Holm Families}\label{sec:holm}
+Holm correction at $\alpha=0.05$ is applied within each family. Everything else is descriptive.
+\begin{table}[h]\centering\caption{Pre-specified Holm families.}
+\begin{tabularx}{\textwidth}{@{}clY@{}}\toprule
+Exp. & Family & Contrasts\\\midrule
+1 & Report (micro-F1-14) & G1 $-$ no labels; G1 $-$ labels only; G1 $-$ no LoRA; G1 + RAG $-$ G1; zero-shot injection\\
+1 & Classification (macro-AUROC-9) & G1-cls vs C2, vs C1-512; LM supervision; LoRA; projection; Q-Former; frozen features vs CNN (7)\\
+1 & Secondary metrics & RadGraph F1 for each report contrast; AUPRC and ECE for each classification contrast\\
+2 & F1 primary / F2 RadGraph & \GENC{} $-$ G1, \GENC{} $-$ LLaVA-Rad\\
+2 & F3 image path & \GENC{} $-$ G1-C2lab, \GENC{} $-$ L*\\
+2 & F4 classification & K* vs G1-cls, C2, C1\\
+3 & G1 arm: image use; prompt conflict; classifier sensitivity & 5, 5 and 4 contrasts\\
+3 & \GENC{} arm (own family) & primary OVR-FP \GENC{} $-$ L*, with IDI, NORM-override and RE contrasts\\
+4 & Primary; L; M; C; T & $\Delta$PG G-FUSE; $\Delta$PG and Recall of the other systems; RE / FF; model contrasts; test-part endpoints\\
+5 & F & RadGraph F1 R* $-$ A0; micro-F1 R* $-$ copy baseline (primary H1 tested alone)\\
+6 & F1; F2; F3; F4 & $\Delta$AURC R $-$ best signal and R $-$ H0; $\Delta$AUROC (same pairs); each single signal; label-level model\\
+7 & P-E7; X-rep; X-cls; X-sec & \GENC{} $-$ G1 on IU; VinDr label F1 (2); K-ENS3 $-$ C2 on VinDr; IU RadGraph\\
+7 & S; S-gap; R; R-ext & 15 subgroup interactions; 8 \GENC{} $-$ LLaVA-Rad interactions; R1--R6 at level 3 vs G1; R1, R2, R4 $\times$ levels 2--3 vs LLaVA-Rad\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Artifact}\label{sec:artifact}
+The anonymized artifact contains the code, every design document, analysis freeze and amendment with its commit
+hash and timestamp, the deviation logs, both access logs (metadata only: access id, time, experiment, step, code
+commit, input hashes) and the aggregate results behind every table and figure. Patient-level data and report text
+are not included under the PhysioNet data use agreement. They are regenerated from the credentialed datasets with the
+released code.
+\end{document}

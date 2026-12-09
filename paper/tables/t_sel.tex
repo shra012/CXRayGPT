@@ -1,4 +1,4 @@
-\begin{table}[t]\centering\caption{Selective reporting on MIMIC test (Experiment 6; error rate 0.841). \GENC{} and the K-ENS3 members use seed 20261015. Lower AURC is better; a calibration slope of 1 is ideal. Bands use thresholds frozen on calibration data (error rate 0.624).}\label{tab:sel}
+\begin{table}[t]\centering\caption{Selective reporting on MIMIC test (Experiment 6, error rate 0.841). \GENC{} and the K-ENS3 members use seed 20261015. Lower AURC is better, and a calibration slope of 1 is ideal. Bands use thresholds frozen on calibration data (error rate 0.624).}\label{tab:sel}
 \begin{tabular}{@{}lcccc@{}}\toprule
 Risk score & AUROC [95\% CI] & AURC & ECE & Slope\\\midrule
 R (entropy + sampling) & 0.784 [0.754, 0.813] & 0.690 & 0.037 & 0.74\\
@@ -6,7 +6,7 @@ K-ENS3 entropy alone & 0.778 [0.746, 0.808] & 0.693 & 0.036 & 0.78\\
 Original risk score (H0) & 0.648 [0.608, 0.686] & 0.762 & 0.123 & 0.46\\
 \midrule
 Band & \multicolumn{2}{c}{Share of reports} & \multicolumn{2}{c}{Error rate}\\\midrule
-Auto-draft & \multicolumn{2}{c}{14.1\%} & \multicolumn{2}{c}{0.533}\\
-Mandatory review & \multicolumn{2}{c}{68.5\%} & \multicolumn{2}{c}{0.875}\\
-Abstain & \multicolumn{2}{c}{17.5\%} & \multicolumn{2}{c}{0.958}\\
+Lowest-risk band & \multicolumn{2}{c}{14.1\%} & \multicolumn{2}{c}{0.533}\\
+Middle band & \multicolumn{2}{c}{68.5\%} & \multicolumn{2}{c}{0.875}\\
+Highest-risk band & \multicolumn{2}{c}{17.5\%} & \multicolumn{2}{c}{0.958}\\
 \bottomrule\end{tabular}\end{table}

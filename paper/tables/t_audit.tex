@@ -1,10 +1,10 @@
-\begin{table}[t]\centering\caption{Image-use audit on MIMIC test (Experiment 3; 1,000 studies). G1 and its labels-only twin G3 are compared across three matched seeds. We average the three within-seed differences. The \GENC{} and L* comparison uses a single matched training seed.}\label{tab:audit}
+\begin{table}[t]\centering\caption{Image-use audit on MIMIC test (Experiment 3, 1,000 studies). Means over three matched seeds (\GENC{}/L* seeds 20261016/17 from the seed amendment); \GENC{}--L* seed range in parentheses. Pre-specified seed 20261015: $\Delta$ $-$0.134 [$-$0.163, $-$0.105], IDI 0.159. Gates agree across seeds.}\label{tab:audit}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.45cm}ll@{}}\toprule
 Endpoint & G1 vs G3 & \GENC{} vs L*\\\midrule
-False label followed (OVR-FP) & 0.179 vs 0.188 & 0.106 vs 0.240\\
-\quad $\Delta$ [95\% CI] & $-$0.009 [$-$0.025, 0.006] & $-$0.134 [$-$0.163, $-$0.105]\\
-``Normal'' instruction obeyed & 0.96 vs 1.00 & 0.52 vs 1.00\\
-Image dependence (IDI) & $-$0.003 [$-$0.012, 0.007] & 0.159 [0.135, 0.181]\\\midrule
+False label followed (OVR-FP) & 0.179 vs 0.188 & 0.134 vs 0.277\\
+\quad $\Delta$ [95\% CI] (range) & $-$0.009 [$-$0.025, 0.006] & $-$0.143 ($-$0.175, $-$0.120)\\
+``Normal'' instruction obeyed & 0.96 vs 1.00 & 0.49 vs 1.00\\
+Image dependence (IDI) & $-$0.003 [$-$0.012, 0.007] & 0.136 (0.113, 0.159)\\\midrule
 Gate a: relevance (RE $\ge$ 0.10) & fail & fail\\
 Gate b: region-appropriate effect & pass & pass\\
 Gate c: image dependence (IDI $>$ 0) & fail & pass\\
