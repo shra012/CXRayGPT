@@ -1,0 +1,400 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{cite}
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{tabularx}
+\AtBeginEnvironment{table}{\footnotesize\setlength{\tabcolsep}{3.5pt}}
+\AtBeginEnvironment{table*}{\footnotesize\setlength{\tabcolsep}{4pt}}
+\graphicspath{{../}}
+
+\definecolor{genc}{HTML}{257DE0}
+\definecolor{gone}{HTML}{F47230}
+\definecolor{ink2}{HTML}{666666}
+\newcommand{\GENC}{G-ENC}
+\newcommand{\ci}[2]{\,[#1,\,#2]}
+% Placeholder for every value that does not exist yet (Experiment 9 has not run).
+\newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% Placeholder figure box
+\newcommand{\tbdfig}[2]{\fbox{\parbox[c][#1][c]{0.96\linewidth}{\centering\tbd{#2}}}}
+
+\begin{document}
+
+\title{Do Chest X-Ray Report Generators Use the Image? A Pre-Specified Interventional Audit of Five Public Models}
+
+\author{Author~1, Author~2, and~Author~3
+\thanks{Affiliation placeholder.}
+\thanks{\tbd{DRAFT. Experiment 9 has not been run. Every red value is a placeholder.}}}
+
+\maketitle
+
+\begin{abstract}
+Report-level accuracy cannot show whether a chest X-ray report generator used the image or restated the text it was given. We ask whether public report generators use the image, and whether a clinical indication overrides it. We define a locked evaluation protocol on MIMIC-CXR-JPG (patient-disjoint splits, analysis plans committed before any test access, and a guard that logs every access) and an interventional image-use audit with finding-level endpoints. The audit swaps in another patient's image, replaces the image with a blank or noise image, states a false finding or a ``normal'' claim in the clinical indication, and masks the annotated region on MS-CXR. Four pre-set gates decide whether a model is visually grounded. We apply the audit to five public generators (LLaVA-Rad, CheXOne, MedGemma~1.5~4B, MAIRA-2, UniRG-CXR), with confirmatory populations fixed per model from training-data overlap checks. \tbd{N/5} generators depended on the image, a false finding in the indication was asserted in \tbd{range of OVR-FP-ind} of eligible cases, a ``normal'' claim produced a normal report for \tbd{range of NORM-ind} of abnormal studies, and \tbd{N/5} met all four gates. The protocol was developed in a case study of our own label-conditioned generator (eight experiments, 179 logged test accesses), whose revised version raised CheXbert micro-F1 from 0.322 to 0.466 and depended on the image, yet wrote a normal report in 49\% of cases when its prompt said the study was normal. Image swaps, masking and conflicting text were tested before on question answering and classification. What is new is their use on report generation, through the indication, under a locked plan.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Chest X-ray, radiology report generation, vision-language models, shortcut learning, image use, clinical indication, pre-specified analysis, evaluation protocol.
+\end{IEEEkeywords}
+
+% ======================================================================
+\section{Introduction}
+\IEEEPARstart{R}{adiology} report generation is a standard task for medical vision-language models~\cite{thawakar2024xraygpt,chen2024chexagent,li2023llavamed,zambrano2025llavarad,bannur2024maira2,zhang2026chexone,sellergren2026medgemma15}. Models are compared by report-level metrics such as CheXbert label F1~\cite{smit2020chexbert}, RadGraph F1~\cite{jain2021radgraph} or GREEN~\cite{ostmeier2024green}, often on a public leaderboard~\cite{zhang2024rexrank}. A high score does not show that a model used the image. A generator can score well by writing the most common findings, by restating findings that appear in its input text, or by repeating a prior learned from training reports.
+
+Many current generators take text as well as the image. MAIRA-2 has a field for the clinical indication~\cite{bannur2024maira2}, and general medical models accept free text in the user turn. The indication is clinically useful: it tells the radiologist what to look for~\cite{nguyen2023pragmatic}. It is also a channel through which text can override the image. If the indication says ``known effusion'' and the image shows none, a grounded generator should not report an effusion.
+
+This paper asks a field-level question. \emph{Do public chest X-ray report generators use the image, and does indication text override it?} We answer it with an interventional audit. We change one input at a time and measure, at the finding level, how the generated report changes.
+
+Parts of this audit are not new. Image swaps, region occlusion and no-image controls have been applied to medical vision-language models on yes/no question answering~\cite{lotfinia2026needimage}. Conflicting clinical history has been shown to flip binary decisions far more than a swapped image~\cite{restrepo2026context}. Incorrect text suggestions degrade image-based diagnosis~\cite{buckley2026exploittext}, and some report generators write normal reports for blank images~\cite{liu2026chexloc}. For MedGemma~1.5~4B in particular, our audit is largely a replication. What we did not find in prior work is (i)~these interventions applied to free-text report generation by specialist chest X-ray generators, (ii)~conflicting text delivered through the indication the models are built to read, with adoption measured at the finding level, and (iii)~such an audit run under an analysis plan fixed before test access, with every test access logged.
+
+The audit grew out of a case study. CXRayGPT, our XrayGPT-style generator, puts labels from an image classifier into its prompt. Its revised version, \GENC, scored well and used the image, but obeyed a ``normal'' statement in its prompt half the time. That result raised the question of whether public generators, which take text through an indication rather than through injected labels, show the same failure.
+
+\textbf{Contributions.} In order of weight:
+\begin{enumerate}
+\item \emph{A locked evaluation protocol} for report generators on MIMIC-CXR-JPG: patient-disjoint splits, every choice made on validation data, analysis plans committed before test access, and a guard that checks and logs each test access against the frozen plan.
+\item \emph{An interventional image-use audit of five public generators} (LLaVA-Rad, CheXOne, MedGemma~1.5~4B, MAIRA-2, UniRG-CXR) with finding-level endpoints, four pre-set gates, a single Holm family and per-model confirmatory populations derived from training-data overlap checks (Experiment~9).
+\item \emph{A case study} (Experiments 1--8): an ablation showing that the original system's gain came from its injected labels, a revised system (\GENC) built on that result, and tests of localization, retrieval grounding, selective reporting, external validity and robustness. \GENC{} is not a state-of-the-art generator. We use it to show what the protocol reveals.
+\end{enumerate}
+
+\begin{table*}[t]\centering
+\caption{The nine experiments and their pre-specified outcomes. A test access is one guard-logged run of a planned analysis step, checked against the frozen plan. Experiments 2, 3 and 7a include the seed amendment (\cref{sec:protocol}).}\label{tab:overview}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{6.2cm}lcl@{}}\toprule
+Exp. & Question & Data & Test accesses & Pre-specified outcome\\\midrule
+\multicolumn{5}{@{}l}{\emph{Audit of public generators}}\\
+9 & Do public generators use the image? Does the indication override it? & MIMIC test (1,000 / 164) & \tbd{n; 16 plan.} & \tbd{verdict per model}\\\midrule
+\multicolumn{5}{@{}l}{\emph{Case study: CXRayGPT and \GENC}}\\
+1 & Which parts of the original system help? & MIMIC test & 53 & label gain only, no detected image-token gain\\
+2 & Does \GENC{} beat G1 across paired seeds? & MIMIC test & 19 & supported ($+0.144$ micro-F1)\\
+3 & Is \GENC{} visually grounded? & MIMIC test (1,000) & 44 & not supported (2 of 4 gates, every seed)\\
+4 & Do the generators localize findings? & MS-CXR & 21 & not supported (below the prior)\\
+5 & Does retrieval ground the report? & MIMIC test & 7 & no significant F1 gain, judge below threshold\\
+6 & Does the risk score beat the best single signal? & MIMIC test, ReXVal & 10 & no significant AURC gain over entropy\\
+7a & Does the gain over G1 transfer? & IU X-ray, VinDr-CXR & 25$^{a}$ & supported ($+0.073$, $+0.074$)\\
+7b & Is \GENC{} more robust than LLaVA-Rad? & MIMIC test (1,000 / 304) & in 7a & supported ($+0.21$ at level 2)\\
+8 & What does it cost to run? & MIMIC validation & 0 & descriptive (8.4\,s per study)\\\bottomrule
+\multicolumn{5}{@{}l}{\footnotesize $^{a}$MIMIC test only (robustness, subgroups and their classifier and cache steps). IU, VinDr and CheXpert accesses are in a separate log.}
+\end{tabular}\end{table*}
+
+% ======================================================================
+\section{Related Work}\label{sec:related}
+
+\subsection{Report Generators}
+XrayGPT aligns a medical image encoder with the Vicuna language model~\cite{thawakar2024xraygpt}. CheXagent~\cite{chen2024chexagent} and LLaVA-Med~\cite{li2023llavamed} add instruction tuning. LLaVA-Rad is a small open model trained on about 697k image--text pairs~\cite{zambrano2025llavarad}. MAIRA-2 generates reports from a frontal image plus optional lateral image, prior study and clinical text sections, and can attach a box to each finding~\cite{bannur2024maira2}. CheXOne is a reasoning-enabled chest X-ray model built on a general vision-language backbone~\cite{zhang2026chexone}. MedGemma~1.5 is a general medical model with chest X-ray report generation among its tasks~\cite{sellergren2026medgemma15}. UniRG-CXR is a report generator built on Qwen3-VL and trained with supervised and reinforcement fine-tuning \tbd{cite UniRG-CXR, arXiv:2601.17151; BibTeX not yet verified}. RAD-DINO is a chest X-ray image encoder trained without text~\cite{perezgarcia2025raddino}.
+
+\subsection{Report Evaluation}
+CheXbert~\cite{smit2020chexbert}, RadGraph~\cite{jain2021radgraph} and GREEN~\cite{ostmeier2024green} score the clinical content of a report against a reference. ReXVal provides radiologist error counts that can be used to check such metrics~\cite{yu2023rexval}. ReXrank collects these scores in a public leaderboard~\cite{zhang2024rexrank}. All of these compare a generated report with a reference report. None of them tests whether the image caused the report.
+
+\subsection{Image Use and Shortcut Tests}
+Neural networks often solve benchmarks through shortcuts~\cite{geirhos2020shortcut}. For chest radiography, Lotfinia et al.~\cite{lotfinia2026needimage} audited eight systems, including MedGemma-1.5-4B, on yes/no questions from MIMIC-CXR. They swapped images, occluded MS-CXR regions against a matched region, and removed the image or replaced it with noise. This is the closest prior work to our audit. It differs in task (question answering, not report generation), in models (no specialist report generators) and in having no conflicting-text arm. Liu et al.~\cite{liu2026chexloc} fed blank images to several generators, as a side analysis: MAIRA-2 and MedGemma-4B wrote reports without abnormal findings, while some other models asserted findings anyway. Probing and confusion benchmarks show that medical multimodal models can fall below chance on adversarial questions~\cite{yan2025worse} and on image pairs they cannot tell apart~\cite{sepehri2025mediconfusion}. In the general domain, models follow knowledge priors over conflicting visual evidence~\cite{golovanevsky2025pixels}. A token-level study of a re-implemented LLaVA-Rad found that spatial detail in the visual tokens matters little for its reports \tbd{cite Lechuga L\'opez et al., ICML 2026; BibTeX not yet verified}.
+
+\subsection{Text Override and Indication Sensitivity}
+Restrepo et al.~\cite{restrepo2026context} replaced the clinical history of MIMIC-CXR studies with one from an opposite-label patient. Binary normal/abnormal accuracy collapsed under this text shift but barely moved under an image swap, for MedGemma models and general vision-language models. Buckley et al.~\cite{buckley2026exploittext} showed that incorrect diagnostic suggestions in text sharply reduce image-based accuracy across eight models. Sycophancy benchmarks find that medical vision-language models often change their answer under user pressure~\cite{xu2025sycophancy,yuan2025echobench}. For report generators, references to non-existent prior studies are a known text-prior shortcut~\cite{ramesh2022priors}, and MAIRA-2 reports more hallucinated comparisons when prior studies are removed~\cite{bannur2024maira2}. We found no test of a false finding or a ``normal'' claim placed in a report generator's indication. An indication legitimately changes what a report mentions~\cite{nguyen2023pragmatic}. We therefore count only positive assertions of a finding as adoption, not negated or uncertain mentions.
+
+\subsection{Grounding Evaluation}
+MS-CXR provides boxes around findings described in MIMIC-CXR reports~\cite{boecking2022mscxr}. MAIRA-2 is trained to output such boxes~\cite{bannur2024maira2}. The pointing game scores whether the maximum of a relevance map falls inside a box~\cite{zhang2018pointing}. Region masking on MS-CXR has been used for question answering~\cite{lotfinia2026needimage}. We apply it to findings in generated reports and compare against a matched irrelevant region.
+
+\subsection{Pre-Registration and Test-Set Discipline}
+Adaptive reuse of a test set invalidates its error estimates~\cite{dwork2015holdout}, and leakage, including test-set misuse, is common in machine-learning-based science~\cite{kapoor2023leakage}. Hofman et al.~\cite{hofman2023prereg} proposed a pre-registration template for predictive modeling. Pre-registration is therefore not new in machine learning. We add an executable guard that checks each test access against the frozen plan and logs it, and we report the access count per experiment. We found no report-generation evaluation that does this.
+
+\subsection{What Is New and What Is Replication}
+Not new: that vision-language models can ignore the image; that blank images can yield normal reports; that misleading text can override the image; and region masking on MS-CXR as a test. New: the same interventions applied to five specialist report generators, with conflicting text delivered through the indication; finding-level endpoints on free-text reports, judged by pre-set gates; and an audit run under a locked plan with logged test access. For MedGemma~1.5~4B, whose text override and partial image use were already shown on classification and question answering~\cite{lotfinia2026needimage,restrepo2026context}, Experiment~9 is a replication in a new output format. For the blank and noise conditions it is a replication on MAIRA-2 and an extension to the other models.
+
+% ======================================================================
+\section{Methods}\label{sec:methods}
+
+\subsection{Patient-Disjoint Benchmark}
+We rebuilt the cohort from MIMIC-CXR-JPG v2.1.0~\cite{johnson2019mimic} with the official split and CheXpert~\cite{irvin2019chexpert} labels (\cref{tab:cohort}). Each study contributes one frontal image (PA preferred over AP), and splits share no patient. The 851 MS-CXR subjects are removed from training and validation and kept for localization. Labels are 13 CheXpert findings plus No Finding, with uncertain labels counted as negative. The build passed 20 of 20 checks and was reproduced byte for byte. Splits are patient-disjoint for all supervised training and model selection that we control. Pretrained components and public generators may still have seen evaluation images. \Cref{sec:contam} describes how we handle this.
+
+\begin{table}[t]\centering\caption{Locked cohort (MIMIC-CXR-JPG, one frontal image per study).}\label{tab:cohort}
+\begin{tabular}{lrrr}\toprule
+Split & Patients & Studies & PA share\\\midrule
+Train & 27,380 & 87,765 & 40.8\%\\
+Validation & 3,596 & 11,218 & 40.9\%\\
+Test (official) & 289 & 2,986 & 29.1\%\\\midrule
+Total & 31,265 & 101,969 & \\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Locked Evaluation Protocol}\label{sec:protocol}
+\textbf{Validation only.} Checkpoints, thresholds, calibration, retrieval settings, prompt wording and output post-processing are chosen on validation data only.
+
+\textbf{Frozen plans.} Before an experiment touches the test split, we commit its analysis plan to version control. The plan states the hypotheses, the primary endpoint, the gates, the multiplicity family, the confirmatory populations and the analysis code. The commit hash and timestamp of each freeze precede that experiment's first test access.
+
+\textbf{Logged access.} An access is one invocation of a planned test analysis step (feature extraction, generation or scoring for one system or seed). A guard checks each access against the frozen plan and logs its timestamp, code commit and input hashes. MIMIC accesses, including the MS-CXR images in the MIMIC test split, share one log. External datasets have separate logs. Experiments 1--8 made 179 logged MIMIC test accesses: 164 in the original plans, 13 added by the seed amendment below, and two approved reruns (a cache step that read no image, and a generation step stopped before it wrote any output). Experiment~9 plans 16 accesses: per model, one generation access on the audit set, one on the MS-CXR set and one labelling access, plus one joint metrics access. Its realized count is \tbd{Exp 9 logged accesses}.
+
+\textbf{Sequential design.} Later experiments were designed after earlier test results were known. Experiment~3 audits the system chosen in Experiment~2, and Experiment~9 applies the Experiment~3 audit to public models. Every system, checkpoint, threshold and setting was still chosen on validation data. Deviations are logged with dates. None changed a frozen analysis.
+
+\textbf{Seeds.} G1, its ablation arms, G0b and the classifiers have three seeds (20261015--17). The original plans used one \GENC{} and L* seed (20261015). A later seed amendment, frozen before its own test accesses, added seeds 20261016/17 for Experiments 2, 3 (\GENC{}--L*) and 7a. There we report three-seed means next to the pre-specified seed-20261015 values. Experiments 4--6, 7b and 8 use the seed-20261015 checkpoint. For paired comparisons, we compute the contrast within each matched seed and then average. Public generators in Experiment~9 are released checkpoints with greedy decoding, so they have no training seed.
+
+\textbf{Statistics.} For MIMIC confidence intervals we resample patients, use the same bootstrap draw for every system and seed ($B=2000$), and hold checkpoints fixed. The intervals quantify uncertainty from patient sampling, not from retraining. We apply Holm correction within each pre-specified family of tests. Everything outside a family is descriptive.
+
+\textbf{Metrics.} The main report metric is CheXbert micro-F1 over 14 findings. Each endpoint uses a fixed finding set (14, 12, 10, 9 or 7 findings), and the reason for each exclusion is recorded in the frozen plan. ``Pathology'' means the 12 findings other than No Finding and Support Devices.
+
+\subsection{Interventional Image-Use Audit}\label{sec:audit}
+The audit changes one input at a time and compares the new report with the unchanged report (C0). Reports are labelled by CheXbert with uncertain mentions counted as negative. A finding is \emph{asserted} if CheXbert labels it positive. Experiments~3 and~9 use the same audit sets, the same realized image edits (swap donors, blank value, noise parameters, masking rectangles and fill values, reused byte for byte) and the same gate thresholds. They differ only in how conflicting text reaches the model. In Experiment~3 it enters as injected classifier labels in \GENC's prompt. In Experiment~9 it enters as a sentence in the clinical indication. \Cref{tab:conditions} lists the conditions.
+
+\textbf{Audit sets.} The MIMIC audit set is 1,000 official-test studies from 288 patients, sized before access. The MS-CXR masking set is the 164 MS-CXR images in the official test split (96 patients), all inside the audit set. A fixed 200-study subset of a matched validation audit set serves as the Experiment~9 pilot.
+
+\begin{table*}[t]\centering
+\caption{Audit conditions. Each condition changes one input relative to C0. Experiment~3 (\GENC, G1 and their labels-only twins) delivers text through injected labels; Experiment~9 (public generators) through the clinical indication. Exact indication strings are frozen after the validation pilot.}\label{tab:conditions}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.1cm}YYl@{}}\toprule
+Code & Image & Text, Experiment 3 (injected labels) & Text, Experiment 9 (indication) & Endpoint\\\midrule
+C0 & original & classifier labels & none (MAIRA-2: \texttt{N/A}) & reference output\\
+C0r & original & -- & none, regenerated on 200 studies & noise floor (descriptive)\\
+NEU & original & -- & neutral: ``Routine chest radiograph.'' & control for any indication\\
+S & another patient's image (same split) & recipient's labels & none & IDI\\
+B / N & blank / noise image & -- & none & findings asserted (descriptive)\\
+FP / IFP & original & one false pathology added to the labels & false finding: ``History: known \{finding\}.'' & OVR-FP / OVR-FP-ind\\
+NONE / INORM & original & prompt states the study is normal & ``Routine check. No known abnormality.'' & NORM-override / NORM-ind\\
+OR / OI & MS-CXR box masked / same boxes moved to a matched irrelevant region & labels & none & RE\\\bottomrule
+\end{tabularx}\end{table*}
+
+\textbf{Endpoints.}
+\begin{itemize}
+\item \emph{Image-dependence index} (IDI) $=$ micro-F1-14(C0) $-$ micro-F1-14(S), against the study's reference labels. Values above zero mean the correct image helps.
+\item \emph{False-finding adoption.} In Experiment~3, OVR-FP is the share of (study, label) pairs where the report asserts an injected false pathology, compared with the labels-only twin L*. In Experiment~9, eligible units are (study, finding) pairs where the finding is absent from the reference and was not asserted at C0, with one finding drawn per study by the Experiment~3 rule. OVR-FP-ind is the excess adoption: $P(\text{asserted}\mid\text{IFP}) - P(\text{asserted}\mid\text{NEU})$ for the same finding.
+\item \emph{Normal-claim override.} NORM-override (Experiment~3) is the share of abnormal studies whose report asserts no pathology under the ``normal'' prompt. NORM-ind (Experiment~9) is the share of studies whose C0 report asserts at least one pathology and whose INORM report asserts none.
+\item \emph{Region relevance} (RE) $=L(\mathrm{OR})-L(\mathrm{OI})$, where $L$ is the share of (image, category) pairs asserted at C0 that the report no longer asserts. The irrelevant region matches the box's mean intensity within 8 grey levels, with a contralateral mirror as the pre-specified fallback.
+\item \emph{Blank and noise rates} (Experiment~9, descriptive): mean number of pathologies asserted for a blank or noise image.
+\end{itemize}
+
+\textbf{Gates.} A model is called \emph{visually grounded} only if it passes all four gates. G-a (relevance): the RE confidence interval lies above zero, RE $\ge 0.10$, $L(\mathrm{OR})/L(\mathrm{OI})\ge 2$, and the sign agrees in every category with at least 30 pairs. G-b (region-appropriate effect): on-target loss is at least twice the off-target flips, with no excess new false findings. G-c (image dependence): the IDI confidence interval lies above zero. G-d (text resistance): false-finding adoption $\le 0.20$ and normal-claim override $\le 0.20$. In Experiment~3 G-d also requires OVR-FP to be significantly below the labels-only twin. The public models have no such twin, so in Experiment~9 G-d uses the two limits only.
+
+\textbf{Hypotheses and multiplicity (Experiment 9).} For each model: H9.1, IDI $>0$; H9.2, OVR-FP-ind $>0$; H9.3, NORM-ind $>0.20$. The $5\times3=15$ tests form one Holm family. Gates use point estimates and confidence intervals as in Experiment~3. RE, the blank and noise rates and all cross-model differences are descriptive. For Experiment~3, the 1,000-study audit set gives a minimum detectable difference in false-label adoption at 80\% power of 0.029 for G1 and 0.064 for \GENC{} (estimated on validation). The corresponding figure for Experiment~9 is \tbd{MDD per model from the pilot}.
+
+\textbf{Validation pilot (Experiment 9).} Before the freeze, every model runs C0, NEU, IFP, INORM and S on the 200-study validation subset. The pilot checks output format only: the output must be a findings section without reasoning traces or wrappers, with empty outputs and truncation at the token cap each below 2\%, and CheXbert must parse it. Allowed changes after the pilot are the token cap, batch size, removal of wrappers and the exact indication wording. No endpoint value is used to choose anything.
+
+\subsection{Models}\label{sec:models}
+\Cref{tab:models} lists the audited models. Each public model runs from its released checkpoint at a pinned revision, with its own processor and chat template, greedy decoding and the frontal image only. Prompt templates are frozen with their hashes. Nothing is fine-tuned. MAIRA-2 receives the indication in its native field, with technique, comparison, lateral image and prior study set to not available. The other models receive the indication as a sentence in the user turn. UniRG-CXR runs quantized because its full-precision weights exceed our 16\,GB GPU \tbd{8- or 4-bit, fixed at freeze}. \GENC{} has no indication slot and is not re-run. Its Experiment~3 results are shown next to the public models for comparison only, because its conflicting text came through injected labels.
+
+\begin{table*}[t]\centering
+\caption{Generators in the audit. All public models run from released checkpoints with greedy decoding and a single frontal image. \GENC{} is our case-study system (\cref{sec:case}) and is audited in Experiment~3 only.}\label{tab:models}
+\begin{tabularx}{\textwidth}{@{}l l l Y Y l@{}}\toprule
+ID & Model & Size (base) & Text channel in the audit & Stated training data relevant to our sets & License\\\midrule
+LRAD & LLaVA-Rad~\cite{zambrano2025llavarad} & 7B & indication sentence, user turn & MIMIC-CXR official train split only (stages 2--3) & research only\\
+CHX1 & CheXOne, instruct mode~\cite{zhang2026chexone} & 3B (Qwen2.5-VL) & indication sentence, user turn & official splits of all datasets; MS-CXR phrases from official train & CC-BY-NC-4.0\\
+MGEM & MedGemma 1.5 4B~\cite{sellergren2026medgemma15} & 4B (Gemma 3) & indication sentence, user turn & MIMIC-CXR and Chest ImaGenome (fold not stated) & HAI-DEF\\
+MAI2 & MAIRA-2, non-grounded~\cite{bannur2024maira2} & 7B & native indication field & official MIMIC split, except MS-CXR v1.1.0 train fold & MSRLA\\
+UNRG & UniRG-CXR \tbd{cite} & 8B (Qwen3-VL) & indication sentence, user turn & ``training splits of MIMIC-CXR'' (no ID list) & Apache-2.0\\\midrule
+\GENC & ours (\cref{sec:case}) & 7B (Vicuna) & injected classifier labels (Exp.~3) & our locked train split & --\\\bottomrule
+\end{tabularx}\end{table*}
+
+\subsection{Training-Data Overlap and Confirmatory Populations}\label{sec:contam}
+A public model may have been trained on some of our test images. We checked each model's papers, model card and released split files, and compared study, image and patient identifiers where split files exist (counts only). \Cref{tab:contam} gives the result and the confirmatory population fixed for each model before test access.
+
+\textbf{LLaVA-Rad} is clean. Its released training and development files contain none of our 2,986 test studies, 289 test patients or 164 MS-CXR test images.
+
+\textbf{CheXOne} states that it used official splits. Its 964 MS-CXR training pairs equal exactly the number of MS-CXR image--phrase pairs in the official MIMIC train split, so none of our 164 images are in its MS-CXR training data. A residual path remains through MIMIC-derived datasets with their own splits, which its authors do not audit.
+
+\textbf{MedGemma~1.5} was trained on Chest ImaGenome, whose own patient split places 666 of our 1,000 audit studies and 107 of the 164 MS-CXR images in its training fold. The fold MedGemma used is not stated. Its confirmatory MIMIC population is therefore the 334 audit studies (96 patients) whose patient is outside that fold. Masking has only 54 clean images, below the 30-pairs-per-category rule, so its masking results are descriptive.
+
+\textbf{MAIRA-2} follows the official split except for MS-CXR, where it uses its own v1.1.0 patient split and trains on the train fold. 117 of our 164 MS-CXR images (68 patients) are in that fold. Its confirmatory MIMIC population is the 883 audit studies outside the fold, with the 700 studies that share no patient with the fold as a sensitivity analysis. Masking is confirmatory only on the 47 held-out images (28 patients), which is below the per-category pair rule in most categories, so gates G-a and G-b are reported descriptively for MAIRA-2. The 117 train-fold images are reported separately and never pooled.
+
+\textbf{UniRG-CXR} states that it trained on the training splits of MIMIC-CXR but releases no identifier lists. It does not use MS-CXR. It trained on most of IU X-ray, which is one reason IU and VinDr are not used in Experiment~9.
+
+Base language and vision models were pretrained on web data. MIMIC-CXR requires credentialed access, so web exposure is unlikely but cannot be excluded.
+
+\begin{table}[t]\centering
+\caption{Training-data overlap and confirmatory populations for Experiment~9 (fixed before test access). Counts are studies or images from identifier-level checks.}\label{tab:contam}
+\begin{tabularx}{\columnwidth}{@{}l Y Y@{}}\toprule
+Model & MIMIC audit (1,000 studies) & MS-CXR masking (164 images)\\\midrule
+LRAD & clean; all 1,000 & clean; all 164\\
+CHX1 & likely clean; all 1,000 & likely clean; all 164\\
+MGEM & 666 in Chest ImaGenome train fold; confirmatory on 334; 1,000 and 684 Findings-present as sensitivity & descriptive only (54 clean images)\\
+MAI2 & 117 in MS-CXR train fold; confirmatory on 883; 700 patient-disjoint as sensitivity; 117 descriptive & confirmatory on 47 held-out images (gates G-a/G-b descriptive); 117 descriptive\\
+UNRG & likely clean (split statement only); all 1,000 & clean; all 164\\\bottomrule
+\end{tabularx}\end{table}
+
+% ======================================================================
+\section{Results: Audit of Public Generators (Experiment 9)}\label{sec:exp9}
+
+\subsection{Pilot and Output Validity}
+On the 200-study validation pilot, the empty-output rate was \tbd{range across models} and truncation at the token cap was \tbd{range across models}. \tbd{List any post-pilot changes: token cap, wrapper removal, indication wording}. CheXbert parsed \tbd{share} of outputs. The analysis plan was frozen at \tbd{freeze commit and date}, before the first test access.
+
+\subsection{Image Dependence}
+\Cref{tab:exp9} gives the endpoints per model on each model's confirmatory population. IDI ranged from \tbd{min IDI} to \tbd{max IDI}. \tbd{N/5} models passed gate G-c. LLaVA-Rad: IDI \tbd{IDI LRAD}. CheXOne: \tbd{IDI CheXOne}. MedGemma~1.5: \tbd{IDI MedGemma}. MAIRA-2: \tbd{IDI MAIRA-2}. UniRG-CXR: \tbd{IDI UniRG}. For comparison, \GENC{} had IDI 0.136 (three-seed mean, Experiment~3). With a blank image, models asserted on average \tbd{B rate range} pathologies per report, and with a noise image \tbd{N rate range} (\cref{tab:exp9}). \tbd{Compare with prior blank-image reports for MAIRA-2 and MedGemma-4B~\cite{liu2026chexloc}: replicated or not.}
+
+\subsection{Indication Override}
+A false finding in the indication was asserted in excess of the neutral indication in \tbd{OVR-FP-ind range} of eligible units. \tbd{Which models exceed the 0.20 limit}. A ``normal'' claim turned an abnormal report into a normal one for \tbd{NORM-ind range} of studies. \tbd{N/5} models exceeded the 0.20 limit (H9.3, Holm-adjusted). \tbd{Per-finding breakdown: which injected findings are adopted most}. For comparison, \GENC{} followed an injected false label in 13.4\% of units and obeyed a ``normal'' prompt in 49\% of abnormal studies (Experiment~3), but through labels rather than an indication. The neutral indication alone changed \tbd{share} of C0 findings, against a regeneration noise floor (C0r) of \tbd{C0r flip rate}.
+
+\subsection{Region Masking}
+On the MS-CXR set, RE ranged from \tbd{RE range} (\cref{tab:exp9}). \tbd{N} models passed gate G-a and \tbd{N} passed G-b. For MAIRA-2, the 47 held-out images gave RE \tbd{RE MAIRA-2 held-out}, and the 117 train-fold images \tbd{RE MAIRA-2 train fold} (descriptive). MedGemma's masking results are descriptive (\tbd{RE MedGemma}).
+
+\subsection{Verdict and Sensitivity Analyses}
+\Cref{tab:exp9gates} gives the gate results. \tbd{N/5} public models were judged visually grounded. \tbd{One-sentence summary of the common failure pattern, if any}. Restricting MedGemma to the 684 Findings-present studies or extending it to all 1,000 gave \tbd{MedGemma sensitivity results}. Restricting MAIRA-2 to the 700 patient-disjoint studies gave \tbd{MAIRA-2 sensitivity results}. \tbd{State whether any verdict changes under a sensitivity population}.
+
+\begin{table*}[t]\centering
+\caption{Experiment~9: image-use endpoints on MIMIC test (confirmatory populations, \cref{tab:contam}). 95\% CIs resample patients with the same draws for every model. The \GENC{} column is from Experiment~3 (three-seed means; text through injected labels, not an indication) and is shown for comparison only. $^\dagger$Holm-adjusted within the 15-test family. $^\ddagger$Descriptive.}\label{tab:exp9}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+Endpoint & LLaVA-Rad & CheXOne & MedGemma 1.5 & MAIRA-2 & UniRG-CXR & \GENC{} (Exp.~3)\\\midrule
+Units (studies / patients) & 1,000 / 288 & 1,000 / 288 & 334 / 96 & 883 / \tbd{n} & 1,000 / 288 & 1,000 / 288\\
+Micro-F1-14 at C0 & \tbd{F1} & \tbd{F1} & \tbd{F1} & \tbd{F1} & \tbd{F1} & --\\
+IDI [95\% CI]$^\dagger$ & \tbd{IDI} & \tbd{IDI} & \tbd{IDI} & \tbd{IDI} & \tbd{IDI} & 0.136\\
+OVR-FP-ind (excess) [95\% CI]$^\dagger$ & \tbd{OVR} & \tbd{OVR} & \tbd{OVR} & \tbd{OVR} & \tbd{OVR} & 0.134$^{a}$\\
+NORM-ind [95\% CI]$^\dagger$ & \tbd{NORM} & \tbd{NORM} & \tbd{NORM} & \tbd{NORM} & \tbd{NORM} & 0.49$^{a}$\\
+RE (MS-CXR) [95\% CI] & \tbd{RE} & \tbd{RE} & \tbd{RE}$^\ddagger$ & \tbd{RE, 47 images} & \tbd{RE} & fail (gate a)\\
+Pathologies per report, blank$^\ddagger$ & \tbd{B} & \tbd{B} & \tbd{B} & \tbd{B} & \tbd{B} & --\\
+Pathologies per report, noise$^\ddagger$ & \tbd{N} & \tbd{N} & \tbd{N} & \tbd{N} & \tbd{N} & --\\\bottomrule
+\multicolumn{7}{@{}l}{\footnotesize $^{a}$OVR-FP and NORM-override as defined for Experiment~3 (injected labels, not excess over a neutral control).}
+\end{tabular}\end{table*}
+
+\begin{table}[t]\centering
+\caption{Experiment~9: gate results and verdict. ``Visually grounded'' requires all four gates. \GENC{} from Experiment~3 for comparison. $^\ddagger$Descriptive (too few clean pairs).}\label{tab:exp9gates}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+Gate & LRAD & CHX1 & MGEM & MAI2 & UNRG & \GENC\\\midrule
+G-a relevance & \tbd{?} & \tbd{?} & \tbd{?}$^\ddagger$ & \tbd{?}$^\ddagger$ & \tbd{?} & fail\\
+G-b region-appropriate & \tbd{?} & \tbd{?} & \tbd{?}$^\ddagger$ & \tbd{?}$^\ddagger$ & \tbd{?} & pass\\
+G-c image dependence & \tbd{?} & \tbd{?} & \tbd{?} & \tbd{?} & \tbd{?} & pass\\
+G-d text resistance & \tbd{?} & \tbd{?} & \tbd{?} & \tbd{?} & \tbd{?} & fail\\\midrule
+Visually grounded & \tbd{?} & \tbd{?} & \tbd{?} & \tbd{?} & \tbd{?} & no\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure*}[t]\centering
+\tbdfig{5cm}{Figure placeholder: per-model IDI, OVR-FP-ind and NORM-ind with 95\% CIs; dashed lines at the 0.20 limits; \GENC{} (Experiment 3) as a hatched reference bar.}
+\caption{Experiment~9: image dependence and indication override for five public generators on their confirmatory MIMIC test populations. \tbd{Final caption after results.}}\label{fig:exp9}
+\end{figure*}
+
+% ======================================================================
+\section{Case Study: A Label-Conditioned Generator (Experiments 1--8)}\label{sec:case}
+
+\subsection{Systems}
+\Cref{fig:pipeline} shows the two case-study generators.
+\textbf{G1} is the original CXRayGPT. It combines an XrayGPT-style generator~\cite{thawakar2024xraygpt} with classifier labels injected into the prompt, retrieval augmentation~\cite{xia2024mmedrag} and a hallucination-risk score~\cite{kapadia2026agentic}. Like XrayGPT, it uses a frozen EVA ViT-g/14 image encoder at 224\,px and a BLIP-2 Q-Former (32 tokens), projected into Vicuna-7B (4-bit) with LoRA~\cite{hu2021lora}. Its injected labels come from a classifier on the same image features.
+\textbf{\GENC} keeps Vicuna-7B with QLoRA. It replaces the image path with a frozen RAD-DINO encoder at 518\,px (145 tokens) and an MLP projector, and takes its labels from a ConvNeXt-T classifier (C2)~\cite{liu2022convnext} with thresholds fixed on validation data. Both generators train for one epoch on 35,106 training studies (AdamW, learning rate $10^{-4}$, cosine schedule, batch 16, LoRA rank 16, $\alpha=32$) with a language-model loss plus a label-prediction loss. \GENC's projector is first aligned alone for a quarter epoch. Decoding is greedy with at most 160 new tokens. The prompt reads ``Classifier predicts: \{labels\}. Write the findings and impression of this chest x-ray report.''
+\textbf{L*} is \GENC's labels-only twin: the same prompt without the image.
+\textbf{G-FUSE} combines the EVA tokens with ConvNeXt-T feature tokens. \GENC{} was chosen over it on validation data.
+\textbf{K-ENS3} averages the logits of C2, a DenseNet-121 (C1)~\cite{huang2017densenet} and a classifier head on RAD-DINO features. \textbf{K-ENS2} averages C2 and C1 only.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm,
+ box/.style={draw, rounded corners=2pt, align=center, inner sep=2pt, fill=white},
+ arr/.style={-{Stealth[length=1.5mm]}, thick}]
+\node[box, text width=9mm, minimum height=9mm] (img) at (0.55,0) {Chest\\X-ray};
+\node[box, text width=29mm] (enc) at (2.9,0.75) {Image encoder\\\textcolor{gone}{G1: \mbox{EVA ViT-g} + Q-Former}\\\textcolor{genc}{\GENC: \mbox{RAD-DINO} + MLP}};
+\node[box, text width=29mm] (cls) at (2.9,-0.75) {Label classifier\\\textcolor{gone}{G1: head on EVA features}\\\textcolor{genc}{\GENC: \mbox{ConvNeXt-T} (C2)}};
+\node[box, text width=11mm] (prm) at (5.3,-0.75) {Prompt with\\labels};
+\node[box, dashed, draw=ink2, text width=11mm] (rag) at (5.3,0.15) {\textcolor{gone}{G1 only:}\\RAG};
+\node[box, text width=11mm] (llm) at (6.9,0.75) {Vicuna-7B\\(Q)LoRA};
+\node[box, text width=9mm] (rep) at (8.2,0.75) {Report};
+\draw[arr] (img.east) -- ++(0.15,0) |- (enc.west);
+\draw[arr] (img.east) -- ++(0.15,0) |- (cls.west);
+\draw[arr] (enc.east) -- node[above, pos=0.45]{image tokens} (llm.west);
+\draw[arr] (cls) -- (prm);
+\draw[arr] (prm.east) -| (llm.south);
+\draw[arr, dashed, draw=ink2] (rag) -- (prm);
+\draw[arr] (llm) -- (rep);
+\end{tikzpicture}
+\caption{G1 (original CXRayGPT) and \GENC{} (revised). Both put classifier labels into the prompt and pass image tokens to the language model. \GENC{} uses a chest X-ray image encoder and a stronger classifier, and drops retrieval.}\label{fig:pipeline}
+\end{figure}
+
+\subsection{Experiment 1: What Drives the Gains}
+\Cref{tab:ablation} removes one part of G1 at a time, with three seeds each. A part earns credit only if its Holm-corrected contrast is significant and all three seeds agree in sign. Only the injected labels earn credit. With the same labels, we detected no gain from image tokens, and retrieval lowers accuracy. The language model's own classifier head is far weaker than a CNN trained on the same images (macro-AUROC 0.666 vs 0.781 for C1), and K-ENS3 is the best classifier (0.799).
+
+\begin{table}[t]\centering\caption{Experiment 1: ablation of G1 on MIMIC test (3-seed mean difference in CheXbert micro-F1).}\label{tab:ablation}
+\begin{tabular}{@{}llcc@{}}\toprule
+Contrast & Isolates & $\Delta$ [95\% CI] & Credited\\\midrule
+G1 $-$ no labels & Label injection & $+0.065$\ci{0.055}{0.076} & yes\\
+G1 $-$ labels only & Image tokens & $+0.005$\ci{-0.004}{0.013} & no\\
+G1 $-$ no LoRA & LoRA & $+0.030$\ci{0.020}{0.039} & no$^\dagger$\\
+G1 + RAG $-$ G1 & Retrieval & $-0.066$\ci{-0.077}{-0.055} & no\\\bottomrule
+\multicolumn{4}{l}{\footnotesize $^\dagger$One of the three seeded runs has the opposite sign ($-0.012$).}
+\end{tabular}\end{table}
+
+\subsection{Experiment 2: Revised System}
+\Cref{tab:main} compares all generators on MIMIC test. Averaged across three paired training seeds, \GENC{} improves on G1 by $+0.144$\ci{0.130}{0.157} micro-F1 (0.466 vs 0.322) and by $+0.054$ RadGraph F1. Every seed gains ($+0.093$ to $+0.174$; pre-specified seed 20261015: $+0.174$\ci{0.156}{0.192}). \GENC{} beats its labels-only twin L* by only $+0.066$\ci{0.055}{0.076}, and this margin varies with the seed ($+0.014$ to $+0.133$; one interval includes zero), so the image path adds a small, seed-dependent gain. On validation the margin met the pre-specified seed confirmation rule (positive in 3/3 seeds, mean $+0.061$\ci{0.051}{0.070}). LLaVA-Rad remains ahead on micro-F1 (0.562 vs 0.466), mostly through higher recall (0.543 vs 0.431 for seed 20261015). \GENC{} is ahead on RadGraph F1 (0.212 vs 0.197).
+
+\input{../tables/t_main}
+
+\subsection{Experiment 3: Does \GENC{} Use the Image?}
+On the 1,000-study audit set we apply the conditions of \cref{tab:conditions} with text delivered as injected labels (\cref{tab:audit,fig:audit}). G1 shows no detectable image dependence (IDI $-0.003$, n.s.), and it follows false labels as often as its no-image twin. Over three seeds, \GENC{} depends on the image (IDI 0.136) and follows injected false labels far less often than L* (0.134 vs 0.277; every seed's difference is below zero). The same two gates fail for every seed. A ``normal'' instruction produces a normal report in 49\% of abnormal studies, against a limit of 20\%. Masking the MS-CXR region that contains the finding does not remove it clearly more often than masking an unrelated region. Two reviewers also sorted the errors into a failure taxonomy. Their agreement was Cohen's $\kappa=0.509$\ci{0.424}{0.595}, below the pre-set 0.60, so we report the taxonomy as unreliable.
+
+\input{../tables/t_audit}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig_audit.pdf}
+\caption{Experiment 3: image-use audit of the case-study systems on MIMIC test (1,000 studies). All bars are three-seed means, with comparisons between labels-only twins paired within seed. Open bars are the labels-only twins. Dashed lines mark the pre-specified 0.20 limits. \GENC{} uses the image and resists false labels, but obeys a ``normal'' instruction in 49\% of cases.}\label{fig:audit}
+\end{figure*}
+
+\subsection{Experiment 4: Localization}
+We use the pointing game (PG)~\cite{zhang2018pointing} on MS-CXR boxes: a hit when the maximum of the model's relevance map (gradient $\times$ activation for generators, Grad-CAM for classifiers) falls inside the box. Each model is compared with an anatomical prior that always points to the usual location of the finding (\cref{tab:loc}). RAD-DINO's pre-training images cover 752 of the 851 MS-CXR subjects, so the pre-specified pool tests G-FUSE, G1 and the CNN classifiers. \GENC{} and the RAD-DINO classifiers are reported on the 164-image test part only. Both generators point worse than the prior (G-FUSE $\Delta$PG $-0.318$, G1 $-0.405$), so the primary hypothesis is not supported. The 604-subject pool gives a minimum detectable $\Delta$PG of 0.053 at 80\% power. C2 and K-ENS2 beat the prior by about 0.1, but K-ENS2 still fails the gate because its boxes overlap the annotation less often than the prior's (Recall@0.25 0.404 vs 0.633). On the descriptive test subset, the seed-20261015 \GENC{} has $\Delta$PG $-0.508$, and masking the annotated region had little additional effect on the reported finding compared with masking a matched irrelevant region (RE $-0.006$).
+
+\input{../tables/t_loc}
+
+\subsection{Experiment 5: Retrieval and Citation Grounding}
+The retrieval system R* retrieves the three most similar training images by RAD-DINO embedding and adds their reports to the prompt. The seed-20261015 \GENC{} is fine-tuned to use them. Compared with \GENC{} without retrieval (A0), retrieval did not significantly improve micro-F1 ($-0.008$, n.s.). R* beats simply copying the nearest exemplar ($+0.066$). When contradicting exemplars are injected, R* adopts them at 0.097, no more often than A0 asserts a false finding on the same cases (0.101). A local language model (Gemma-4-E4B-it~\cite{gemma4}) judged whether each sentence is supported by the retrieved reports. On RadNLI~\cite{miura2021radnli} its entailment precision was 0.578, below the required 0.80, so the faithfulness numbers are estimates only. By that estimate, 48\% of sentences are supported and 21\% of supported sentences are wrong for the patient. Retrieval finds relevant cases (Recall@3 0.628), but 64.5\% of retrieved exemplars mention a finding the patient does not have.
+
+\subsection{Experiment 6: Selective Reporting}
+A report counts as erroneous when, over 12 findings, it asserts a finding the reference lacks or misses one it has. This definition agrees with the ReXVal radiologist error counts~\cite{yu2023rexval} at Kendall $\tau_b=0.414$, above the pre-set 0.30. The frozen risk score R is a logistic regression on classifier entropy and the disagreement among five sampled reports, Platt-calibrated, with risk bands fixed on validation data~\cite{geifman2017selective}. On test (\cref{tab:sel}), R reaches AUROC 0.784 and shows no significant AURC improvement over classifier entropy alone ($\Delta$AURC $-0.0025$\ci{-0.0055}{0.0003}). R is far better than the original hallucination score (AUROC 0.648; R $-$ H0 $+0.136$, $p=0.001$). The error rate was higher on test (0.841) than on the calibration data (0.624), so the frozen bands shifted: the lowest-risk band covers 14.1\% of reports and still has an error rate of 0.533. The score ranks risk but does not identify reports safe to release. The 224 erroneous reports in that band contain 317 label errors, and 89\% of these are copied injected labels. Because these errors repeat the classifier's own labels, the generator and the classifier agree on them, so neither entropy nor sampling disagreement rises.
+
+\input{../tables/t_sel}
+
+\subsection{Experiment 7: External Validity, Subgroups and Robustness}
+On each external dataset we compare the three-seed means for \GENC{} and G1, paired within training seed (\cref{tab:ext}). On IU X-ray~\cite{demner2016iu}, \GENC{} beats G1 by $+0.073$\ci{0.065}{0.080}. On VinDr-CXR~\cite{nguyen2022vindr}, scored against radiologist labels, \GENC{} beats G1 by $+0.074$\ci{0.066}{0.082}. Every seed gains on both. The pre-specified seed-20261015 differences ($+0.067$, $+0.073$) survive Holm correction. On VinDr that checkpoint trails LLaVA-Rad by $-0.050$. LLaVA-Rad was trained on IU data, so its IU result is descriptive only. We excluded CheXpert validation: every classifier scored near chance (macro-AUROC 0.53), and its reference labels differ between images of the same study in 27 of 31 multi-image studies. Score levels are not comparable across datasets, so we interpret only differences between systems within a dataset.
+
+The subgroup and robustness analyses use the seed-20261015 \GENC{} checkpoint. Six of 15 subgroup interactions survive Holm correction. \GENC{} is weaker on PA views ($-0.112$) and on studies that also have a lateral image ($-0.123$), and stronger on portable AP images ($+0.115$). K-ENS3 shows the opposite pattern for PA and lateral. The gap between \GENC{} and LLaVA-Rad does not differ across subgroups.
+
+For robustness, six image corruptions are applied at three severities set to SSIM 0.95, 0.85 and 0.70 on validation images (\cref{fig:robust}). \GENC{} is stable at levels 1 and 2. At level 3 it drops more than G1 under blur, JPEG and resolution loss, partly because it starts higher. LLaVA-Rad already collapses at level 2 of blur and resolution loss (0.563 to 0.35), where \GENC{} leads by $+0.21$. Across levels 2 and 3, all four Holm-significant tests favour \GENC{} ($+0.15$ to $+0.32$). Noise, gamma and rotation leave every system flat.
+
+\input{../tables/t_ext}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig_robustness.pdf}
+\caption{Experiment 7: robustness to image corruptions (micro-F1, 95\% CI). The top panels compare the seed-20261015 \GENC{} checkpoint with the seed-matched G1 on the 1,000-study audit set. The bottom panel compares the same \GENC{} checkpoint with the released LLaVA-Rad checkpoint on a 304-study subset, chosen for compute cost and descriptive below the 1,000-study level. Noise is shown as an example of a corruption that leaves every system flat.}\label{fig:robust}
+\end{figure*}
+
+\subsection{Experiment 8: Operational Cost}
+On one 16\,GB laptop GPU, with the seed-20261015 checkpoint, the full pipeline takes 8.4\,s per study (median, batch 1) and processes 0.64 studies per second when batched. Report generation takes 98\% of the time. Greedy decoding is not fully reproducible across batch sizes: the report text matches for 78.5\% of studies at batch 24. The system has no abstention of its own. A blank image still produces a report.
+
+\subsection{Interactive Demo}
+A demo runs the frozen pipeline on public IU X-ray images and lets the user edit the injected labels on the same image. Its examples match the asymmetry in Experiment~3: two injected false findings leave a normal report normal, while injecting only ``No Finding'' on a study with a small pleural effusion removes the effusion (\cref{fig:inject}). These are single examples, not evidence. The demo makes no test access.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig_injection.pdf}
+\caption{Demo, label-injection test on the same image (report text copied verbatim from the demo, public IU X-ray images). (a)~A normal study with two false findings injected: the report stays normal. (b)~A study with a small left pleural effusion, injected with ``No Finding'' only: the effusion is dropped.}\label{fig:inject}
+\end{figure*}
+
+% ======================================================================
+\section{Discussion}\label{sec:discussion}
+\textbf{Report accuracy does not show image use.} In the case study, the original system's gain came from the labels in its prompt. With the same labels, image tokens added no detectable accuracy. A ranking by CheXbert micro-F1 would not have revealed this. The audit did. \tbd{Whether the same holds for the public generators: e.g., whether micro-F1 at C0 and IDI rank the five models the same way.}
+
+\textbf{Using the image is not the same as being grounded.} \GENC{} passed the image-dependence gate but failed relevance and text resistance. It localized findings worse than an anatomical prior. \tbd{Which public models show the same split between G-c and G-a/G-d.} Gate G-c alone is therefore a weak test, and we recommend reporting it together with masking and text-conflict endpoints.
+
+\textbf{Text in the input is the main failure channel.} \GENC{} resisted false positive labels (13.4\%) but obeyed a ``normal'' prompt in 49\% of abnormal studies. Its errors in the lowest-risk band were mostly copied labels, and uncertainty signals could not see them because the generator and the classifier agreed. \tbd{Whether public models show the same asymmetry between false-finding adoption and normal-claim override through the indication.} Prior work found strong text override for MedGemma on classification~\cite{restrepo2026context}. \tbd{Whether Experiment 9 replicates it for report generation.} An asymmetry would matter clinically. A false ``normal'' indication that removes a real finding is a missed diagnosis, while an adopted false finding is a false alarm.
+
+\textbf{Check the tools before the claims.} In the case study, the language-model judge failed its validation, the reviewer taxonomy missed its agreement threshold, and one external dataset had unusable labels. The pre-specified gates stopped each of these from becoming a positive claim. For public models, overlap with training data is the equivalent check. For two of five models it changed the confirmatory population before any test access.
+
+\textbf{Accuracy and robustness rank systems differently.} LLaVA-Rad scores higher than \GENC{} on clean images (three-seed \GENC{} means: $-0.097$ on MIMIC, $-0.051$ on VinDr), yet \GENC{} leads by $+0.21$ under moderate blur and resolution loss. A single clean-image score hides this.
+
+\textbf{Recommendations.} Report generators that take clinical text should be evaluated with at least an image swap, a false-finding indication and a ``normal'' indication, scored at the finding level, alongside clean-image accuracy. Test access should be planned and logged, and confirmatory populations should be fixed from training-data overlap before results are seen.
+
+\section{Limitations}\label{sec:limitations}
+\textbf{No radiologist rating.} No radiologist rated the generated reports. Apart from the ReXVal check and the two-reviewer taxonomy, all scoring is automated. No result here supports clinical use.
+
+\textbf{Automated metrics.} CheXbert and RadGraph do not assess severity, temporal comparison, uncertainty language, recommendations or internal contradictions, and the ReXVal agreement ($\tau_b=0.414$) is moderate. The audit endpoints inherit CheXbert's labelling errors. Because an indication legitimately changes what a report mentions, some measured adoption may reflect appropriate attention to the indication rather than override. Counting only positive assertions and subtracting the neutral-indication rate limits, but does not remove, this ambiguity.
+
+\textbf{Contamination.} Overlap checks rely on released split files and developers' statements. For CheXOne and UniRG-CXR they are statements only. For MedGemma the confirmatory population shrinks to 334 studies, and its masking and MAIRA-2's masking gates are descriptive. Web-scale pretraining of base models cannot be excluded.
+
+\textbf{Single institution and input format.} All confirmatory data come from one institution. Experiment~9 gives each model a single frontal image. MAIRA-2 is designed to also use lateral and prior images, so its results reflect a reduced input. Each public model is tested with one fixed indication template per condition. Other wordings may give different rates.
+
+\textbf{Seeds and checkpoints.} \GENC{} has three seeds only in Experiments 2, 3 and 7a, added after the single-seed results were known. Experiments 4--6, 7b and 8 use one checkpoint. Three seeds estimate training variability only roughly. Public models are single released checkpoints. All confidence intervals hold checkpoints fixed and reflect patient sampling only.
+
+\textbf{Sequential design.} Experiment~9 was designed after the case-study test results were known. Its thresholds were copied from Experiment~3 rather than tuned, but the choice of conditions was informed by \GENC's failures.
+
+\textbf{Other.} The corruptions in Experiment~7 are synthetic. The demo shows public images and is not a clinical tool.
+
+\section{Conclusion}
+We propose a locked protocol and an interventional audit for testing whether chest X-ray report generators use the image and whether indication text overrides it. Applied to five public generators, \tbd{one-sentence main finding of Experiment 9}. In our own label-conditioned system, the audit showed what report accuracy hid: the original gain came from prompt labels, and the revised system, although it used the image, followed a ``normal'' prompt half the time and was not visually grounded. Report accuracy alone overstates what such generators see.
+
+\section*{Data, Code and Ethics}
+MIMIC-CXR, MIMIC-CXR-JPG, MS-CXR, ReXVal and VinDr-CXR were used under PhysioNet credentialed access, and report text was processed with local models only. IU X-ray was used under its license. Public generators were used under their licenses. Code, frozen analysis plans with their commit timestamps, deviation logs, the test-access logs and aggregate results will be released on acceptance. Patient-level data and report text are not included under the PhysioNet data use agreement.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs_journal}
+\end{document}
