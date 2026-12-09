@@ -147,3 +147,16 @@ seed run directories). `scripts/exp7_seeds_external.sh` now uses `C2-lab_seed$S.
 `scripts/run_experiment3_arm_e.py` seed mode adds a CPU `c2lab` stage (val and test) and reads the end-to-end labels
 from it. Default (seed 20261015) arm-E behaviour is unchanged (dry run: every job skips as complete). External access
 1/3 of seed 20261016 on IU (C4-lab seed 20261016) had completed and is not repeated.
+
+## D-2b-13 (2026-12-09): user-requested pause during arm E seed 20261017; access 2/3 repeated once
+
+At 2026-12-08T22:44Z the user needed the GPU for an unrelated job. The seed-20261017 arm-E L* test generation had
+started at 22:42:11Z and had logged planned access 2/3 (`Exp3 arm E seed 20261017 planned access 2/3: generation L*`,
+22:42:19Z). It was killed after about 2.5 minutes, before writing any output; the chain and the arm-E runner were
+stopped with it. Holding the job frozen was not an option because a stopped process keeps its GPU memory.
+
+Resume (user-approved, 2026-12-09): `run_experiment3_arm_e.py` gains `--rerun-access` (passed to the existing
+Runner option), and the seed-20261017 arm-E test run restarts with `--resume-approved D-2b-13 --rerun-access 2`.
+Access 2/3 is therefore logged twice; the second row is the same planned access (same frozen L* seed-20261017
+checkpoint, conditions manifest and decoding) and the killed attempt produced no output, so nothing was seen or
+selected from it. Finished jobs (G-ENC generation, access 1/3) are skipped. The 3-seed analyses then run as planned.

@@ -797,7 +797,7 @@ def cmd_run(args) -> int:
             problems = X.test_preconditions(args.test_run, args.reason)
             print(f"[dry-run] test preconditions: {'all met' if not problems else '; '.join(problems)}")
     runner = P2.Runner(f"exp3E_{split}", ctx, args.dry_run, logs=LOGS_E, phase4_busy=lambda: queue_busy() is not None,
-                       no_retry=split == "test", resume_approved=args.resume_approved,
+                       no_retry=split == "test", resume_approved=args.resume_approved, rerun_access=args.rerun_access,
                        failure_path=E3E_RUN / f"{split}_failure.json")
     rc = runner.run(STAGES)
     if args.dry_run:
@@ -828,6 +828,8 @@ def main(argv=None) -> int:
     r.add_argument("--test-run", action="store_true")
     r.add_argument("--reason", default=None)
     r.add_argument("--resume-approved", default=None, help="test: deviation id approving a restart (no auto-retry)")
+    r.add_argument("--rerun-access", type=int, nargs="*", default=[],
+                   help="test: planned access numbers the approved restart may repeat (named in the deviation)")
     for name in ("build-base", "build-final", "metrics"):
         q = sub.add_parser(name)
         q.add_argument("--split", required=True, choices=("val", "test"))
