@@ -126,9 +126,9 @@ All models are run on the full sets; the confirmatory population differs by mode
 | CheXOne | confirmatory, all 1,000 | confirmatory, all 164 (its 964 MS-CXR training pairs are all in the official train split) |
 | MedGemma 1.5 | confirmatory on the 684 studies with a Findings section (its stated held-out test set); all 1,000 as sensitivity | confirmatory, pending the Chest ImaGenome split check |
 | MAIRA-2 | confirmatory on the 883 studies outside the MS-CXR train fold; 700 patient-disjoint studies as sensitivity; the 117 train-fold studies descriptive | confirmatory only on the 47 images outside the MS-CXR train fold (below the 30-pair-per-category rule in most categories, so gate a/b for MAIRA-2 is reported descriptively); 117 train-fold images descriptive, never pooled |
-| UniRG-CXR | pending (`CONTAMINATION.md` update) | pending |
+| UniRG-CXR | confirmatory, all 1,000 (trained on MIMIC training splits; split statement only, no ID list) | confirmatory, all 164 (MS-CXR not used) |
 
-IU X-ray and VinDr are not used in Exp 9. Open checks before the freeze: the LLaVA-Rad annotation split
+IU X-ray and VinDr are not used in Exp 9 (UniRG-CXR trained on most of IU, so IU could not serve as an external check for it anyway). Open checks before the freeze: the LLaVA-Rad annotation split
 (ID-level) and the Chest ImaGenome split (MedGemma); both need a PhysioNet download (user decision).
 
 ## 9. Test accesses (planned)
