@@ -27,7 +27,7 @@ ROOT = "CXRayGPT-anonymous"
 # files and folders left out: author names inside binary documents, assistant/workflow notes
 EXCLUDE = (
     "Experimental_Revision_Plan.docx",                         # docx metadata: author name
-    "docs/CXRayGPT_Revision_Status_Report_2026-12-04.docx",    # author names, university, course
+    "docs/CXRayGPT_Revision_Status_Report_",                   # every dated status report: author names, university
     "CLAUDE.md", ".claude/",                                   # local workflow notes
     "scripts/make_anonymous_artifact.py",                      # lists the masked terms
 )

@@ -124,8 +124,9 @@ def build(engine: Engine) -> gr.Blocks:
                         ref = gr.Textbox(label="Reference report (IU X-ray, findings)", lines=5)
             with gr.Tab("Label-injection test"):
                 gr.Markdown("Edit the labels written into the prompt and regenerate on the **same image**. "
-                            "Experiment 3 found that G-ENC follows an injected false label 10.6% of the time and "
-                            "writes a normal report when told the study is normal 52% of the time.")
+                            "Experiment 3 found that G-ENC follows an injected false label 13.4% of the time and "
+                            "writes a normal report when told the study is normal 49% of the time (three-seed "
+                            "means; 10.6% and 52% for the seed-20261015 checkpoint shown here).")
                 with gr.Row():
                     with gr.Column(scale=3):
                         img2 = gr.Image(label="Same image", type="numpy", image_mode="L", height=300, interactive=False)
