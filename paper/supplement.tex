@@ -204,9 +204,11 @@ Exp. & Family & Contrasts\\\midrule
 \end{tabularx}\end{table}
 
 \section{Artifact}\label{sec:artifact}
-The anonymized artifact contains the code, every design document, analysis freeze and amendment with its commit
-hash and timestamp, the deviation logs, both access logs (metadata only: access id, time, experiment, step, code
-commit, input hashes) and the aggregate results behind every table and figure. Patient-level data and report text
+The anonymized artifact (supplementary zip) contains the code, every design document, analysis freeze and amendment,
+the deviation logs and the aggregate results behind every table and figure. Its \texttt{provenance/} folder adds the
+first and last commit (hash and time) of each freeze, amendment and deviation log, the commit history without author
+fields, and all four access logs (MIMIC test, MS-CXR pool, external, seed-amendment external; metadata only: access
+id, time, experiment, step, code commit, input hashes). Patient-level data and report text
 are not included under the PhysioNet data use agreement. They are regenerated from the credentialed datasets with the
 released code.
 \end{document}

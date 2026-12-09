@@ -76,3 +76,6 @@ experiments/experiment5/logs/
 
 # Exp 2b queue/test logs (A-2b-SEEDS and later)
 experiments/experiment2b/logs/
+
+# anonymized review artifact (built by scripts/make_anonymous_artifact.py)
+/artifact/
