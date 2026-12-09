@@ -170,3 +170,14 @@ that file stores values rounded to 6 decimals. The computation is the same code 
 failed run had logged its IU evaluation access (`external_access_log_seeds.csv`, 2026-12-09T05:10:43Z) and wrote no
 output; with user approval the analysis was rerun, so the IU evaluation access appears twice (same fixed generation
 and reference files, nothing selected) and VinDr-CXR's once.
+
+## D-2b-15 (2026-12-09): amendment step 5 (validation confirmation rule) run after steps 6-8
+
+The step 6-8 chain (`scripts/exp2b_seeds_chain.sh`) omitted step 5 of `AMENDMENT_SEEDS_2026-12-04.md`, the
+pre-specified confirmation rule on validation (`STEP2_DESIGN.md`, Confirmation), which the amendment lists as
+"reported, not a gate". It was run on 2026-12-09 with `scripts/exp2b_seeds_confirm.py` (val selection subset, 2,500
+studies; each seed at its A13 checkpoint; patient bootstrap B = 2000, seed 20261015, shared draws). Validation data
+only; no test access. Result (`experiments/experiment2b/seeds/val_confirmation.json`): Δ(G-ENC − L*) micro-F1-14
++0.084 / +0.047 / +0.051 for seeds 20261015/16/17, 3-seed mean +0.061 [0.051, 0.070]; all three criteria hold,
+CONFIRMED. Running it after the test steps changes nothing: it gates nothing and uses no test data, and its inputs
+(the A13 selections and val-subset labels) were fixed before step 6.

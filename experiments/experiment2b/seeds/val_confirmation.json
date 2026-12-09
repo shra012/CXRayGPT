@@ -1,0 +1,61 @@
+{
+ "amendment": "A-2b-SEEDS",
+ "step": 5,
+ "rule": "STEP2_DESIGN.md Confirmation; reported, not a gate",
+ "population": {
+  "split": "val",
+  "where": [],
+  "exclude_all_blank": false,
+  "study_list_applied": true,
+  "n_studies": 2500,
+  "n_patients": 798
+ },
+ "metric": "chexbert_micro_f1_14 (U-Zero)",
+ "bootstrap": "patient, B=2000, seed 20261015, shared draws",
+ "delta_G-ENC_minus_Lstar": {
+  "per_seed": {
+   "20261015": {
+    "checkpoints": {
+     "G-ENC": "ckpt100",
+     "G3-C2lab": "ckpt50"
+    },
+    "point": 0.08395316843940082,
+    "ci_low": 0.06636844424380278,
+    "ci_high": 0.10214903994607301,
+    "p_value": 0.0004997501249375312
+   },
+   "20261016": {
+    "checkpoints": {
+     "G-ENC": "ckpt50",
+     "G3-C2lab": "ckpt50"
+    },
+    "point": 0.04723206604979796,
+    "ci_low": 0.03146559467197823,
+    "ci_high": 0.061731283894608954,
+    "p_value": 0.0004997501249375312
+   },
+   "20261017": {
+    "checkpoints": {
+     "G-ENC": "ckpt100",
+     "G3-C2lab": "ckpt100"
+    },
+    "point": 0.0509903291647974,
+    "ci_low": 0.03509994354471346,
+    "ci_high": 0.06650510795455268,
+    "p_value": 0.0004997501249375312
+   }
+  },
+  "seeds3_mean": {
+   "point": 0.060725187884665355,
+   "ci_low": 0.05085508429647542,
+   "ci_high": 0.06956091878309335,
+   "p_value": 0.0004997501249375312
+  }
+ },
+ "criteria": {
+  "positive_3_of_3": true,
+  "mean_ge_0.02": true,
+  "ci_excludes_0": true
+ },
+ "verdict": "CONFIRMED"
+}
