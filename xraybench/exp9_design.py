@@ -51,11 +51,12 @@ MODELS = ("CHX1", "MGEM", "MAI2", "UNRG", "LRAD")      # queue order: xrb-vlm mo
 ADAPTER = {"LRAD": "llava-rad", "CHX1": "chexone", "MGEM": "medgemma", "MAI2": "maira2", "UNRG": "unirg"}
 ENV = {"CHX1": "xrb-vlm", "MGEM": "xrb-vlm", "MAI2": "xrb-vlm", "UNRG": "xrb-vlm2", "LRAD": "xrb-llm"}
 DTYPE = {"CHX1": "bf16", "MGEM": "bf16", "MAI2": "bf16", "UNRG": "bf16", "LRAD": "fp16"}
-QUANT: Dict[str, Optional[str]] = {"CHX1": None, "MGEM": None, "MAI2": None, "UNRG": "8bit", "LRAD": None}
+QUANT: Dict[str, Optional[str]] = {"CHX1": None, "MGEM": None, "MAI2": None, "UNRG": "4bit", "LRAD": None}
+# UNRG 8bit -> 4bit (NF4) on 2026-12-09 (user decision, before the freeze): 8-bit ran ~15 s/report on the val pilot.
 # Generation batch sizes (pilot may change them, section 7). Smoke 2026-12-09 (IU, public): CheXOne b16
 # 9.5 GiB, MedGemma b16 11.4 GiB, MAIRA-2 b1 13.7 GiB (b2 14.6 GiB > cap), LLaVA-Rad adapter is batch 1.
 # UniRG-CXR: not yet smoked (placeholder).
-BATCH = {"CHX1": 16, "MGEM": 16, "MAI2": 1, "UNRG": 4, "LRAD": 1}
+BATCH = {"CHX1": 16, "MGEM": 16, "MAI2": 1, "UNRG": 16, "LRAD": 1}   # UNRG NF4 b16: 8.2 GiB, 16/16 = b1 (smoke)
 VRAM_CAP_MIB = 14848                 # Exp 2 queue limit (exp2_pipeline.VRAM_LIMIT_MIB)
 
 # ------------------------------------------------------------------ indications (DESIGN section 3)

@@ -63,7 +63,7 @@ Revision = the commit sha that the `models_external/<dir>` snapshot was download
 ### UniRG-CXR: `microsoft/UniRG-CXR` @ `cd5a95fa837c92180e14ed0ddd7f079150a2559a`
 - Loading: `Qwen3VLForConditionalGeneration`, `AutoProcessor(min_pixels=max_pixels=262144)` (card), `process_vision_info`.
 - Precision: bf16 weights are 17.5 GB, so they do not fit. The LLM is loaded in bitsandbytes 8-bit (int8); the vision tower and `lm_head` stay bf16.
-- Frozen engine (coordinator decision 2026-12-09): 8-bit plus the linear patch embedding (`UNIRG_PATCH_EMBED_LINEAR = True`, recorded as `record()["patch_embed"]`). This is used for both pilot and test. 4-bit was rejected: quantisation fidelity is preferred over speed.
+- Frozen engine (coordinator decision 2026-12-09): 8-bit plus the linear patch embedding (`UNIRG_PATCH_EMBED_LINEAR = True`, recorded as `record()["patch_embed"]`). This is used for both pilot and test. 4-bit was rejected: quantisation fidelity is preferred over speed. **Superseded 2026-12-09 (user decision, before the freeze): 8-bit ran ~15 s/report on the val pilot, so UniRG-CXR uses 4-bit NF4 + linear patch embedding at batch 16 for pilot and test (`exp9_design.QUANT/BATCH`).**
 - Prompt (card), three user content parts:
   1. `This is a radiology report generation task. Here is the context:`
   2. the image
