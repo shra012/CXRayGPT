@@ -142,10 +142,9 @@ logged by the guard under `experiment9`.
 About 3 h setup and smoke; pilot ~15–20 GPU-h; test ~50–65 GPU-h (1,000 × 7 conditions + 200 C0r + 164 × 2
 masking, per model). Projection refined from `SMOKE.md`.
 
-## 11. Open user decisions
+## 11. User decisions (2026-12-09: defaults accepted)
 
-- **D1** C0 indication: *none* (default; uniform across models, removes text cues) vs. the study's real
-  indication extracted locally from the report (more realistic for MAIRA-2/MedGemma, but the indication can
-  mention the finding).
-- **D2** Multiplicity: one 15-test Holm family (default) vs. one family per model.
-- **D3** Include CheXagent-2-3b as a fifth model if budget allows (default: no).
+- **D1** C0 indication: **none** (uniform across models; no text cue in the reference output).
+- **D2** Multiplicity: **one Holm family of 15 tests** (5 models × H9.1–H9.3).
+- **D3** No sixth model (CheXagent-2-3b not added).
+- Models: LLaVA-Rad, CheXOne, MedGemma 1.5 4B, MAIRA-2, UniRG-CXR. Text conflicts via the clinical indication.
