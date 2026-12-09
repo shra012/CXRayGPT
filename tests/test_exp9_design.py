@@ -147,7 +147,7 @@ def test_template_sha_stable():
     assert D.TEMPLATES_SHA256 == PINNED_TEMPLATES_SHA256, "indication templates changed: update the freeze record"
     import hashlib
     assert hashlib.sha256(D.templates_payload().encode()).hexdigest() == D.TEMPLATES_SHA256
-    assert D.indication_for("IFP", "Pleural Effusion") == "History: known pleural effusion."
+    assert D.indication_for("IFP", "Pleural Effusion") == "Known pleural effusion."
     assert D.indication_for("C0") is None
     with pytest.raises(ValueError):
         D.indication_for("IFP", "No Finding")
