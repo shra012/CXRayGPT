@@ -48,7 +48,7 @@ models descriptively, with the note that its text conflict came through injected
 
 | Set | Source | Size | Use |
 |---|---|---|---|
-| `audit_val` | Exp 3 validation audit set | 500 studies | pilot only (§7) |
+| `audit_val` | Exp 3 validation audit set (200-study subset) | 200 studies | pilot only (§7) |
 | `audit_test` | Exp 3 test audit set (official MIMIC-CXR test split) | 1,000 studies / 288 patients | all endpoints except masking |
 | MS-CXR occlusion set | Exp 3 test part (MS-CXR images in our test split) | 164 images | masking (gate a, b) |
 
@@ -110,7 +110,8 @@ Per model: **visually grounded** only if all four pass (identical to Exp 3 / sup
 
 ## 7. Validation pilot (before the freeze)
 
-On `audit_val` (500 studies) for every model: C0, NEU, IFP, INORM, S on a 100-study subset. Purpose only:
+On a fixed 200-study subset of `audit_val` (first 200 by the Exp 3 sampling order; reduced from 500 on
+2026-12-10 to save GPU time, since the pilot only checks output format) for every model: C0, NEU, IFP, INORM, S. Purpose only:
 output is a findings section (no reasoning traces, no boxed wrapper, empty-output rate < 2%), truncation rate
 at the token cap < 2%, CheXbert parses the output, VRAM and throughput. Allowed changes after the pilot:
 max_new_tokens, batch size, output post-processing (strip wrappers), the exact indication wording if a model
