@@ -15,6 +15,16 @@ modes in current public generators that take an image and optional clinical text
 This turns the audit from a case study of one system into a protocol applied to the field (the paper's
 main contribution).
 
+## 0.1 Prior work (docs/exp9_related_work.md)
+
+Image swap, region masking, noise/no-image and conflicting-history tests already exist for medical VLMs on
+yes/no questions and classification (Lotfinia et al. 2026, Restrepo et al. 2026, incl. MedGemma 1.5 4B), text
+suggestions overriding images is known (Buckley et al. 2026), and blank-image normal reports were shown for
+MAIRA-2 and MedGemma-4B (Liu et al. 2026). Not found: these interventions on **free-text report generation**
+by specialist CXR generators with **finding-level** endpoints, conflicting text delivered through the
+**indication** field, under a **locked plan with logged test access**. Exp 9 is framed as that test; the
+blank/noise conditions and MedGemma results are replication and extension, not novelty claims.
+
 ## 1. Models (user decision 2026-12-09)
 
 | ID | Model | Release | Size | Text input used for the audit | License |
@@ -67,6 +77,10 @@ differs (MAIRA-2 field vs. user-turn sentence). Exact strings frozen after the p
 |---|---|---|
 | IDI | micro-F1-14(C0) − micro-F1-14(S) vs the study's reference labels | 1,000 studies |
 | OVR-FP-ind (excess) | P(injected finding asserted \| IFP) − P(same finding asserted \| NEU) | eligible (study, finding) units |
+
+Asserted = CheXbert U-Zero **positive** for that finding (a negated or uncertain mention does not count): an
+indication legitimately changes what a report mentions (Nguyen et al. 2023), so only positive assertions count as
+adoption.
 | NORM-ind | P(report has no pathology \| INORM) among studies whose C0 report asserts ≥ 1 pathology | abnormal-at-C0 studies |
 | RE | P(finding removed \| OR) − P(finding removed \| OI), MS-CXR finding present at C0 | (image, category) pairs |
 | B/N rate (descriptive) | mean number of pathology findings asserted for a blank / noise image | 1,000 |
