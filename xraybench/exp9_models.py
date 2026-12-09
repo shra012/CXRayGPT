@@ -179,6 +179,28 @@ def _bnb(quant: str, dtype: str, skip: Sequence[str]):
                               bnb_4bit_compute_dtype=_torch_dtype(dtype), llm_int8_skip_modules=list(skip))
 
 
+UNIRG_PATCH_EMBED_LINEAR = True
+
+
+def _patch_embed_as_linear(model) -> str:
+    """torch 2.9 + cuDNN runs the Qwen3-VL bf16 Conv3d patch embedding (kernel == stride) in ~8 s per
+    image on this GPU. The conv is a per-patch matmul, so it is replaced by the identical linear map
+    (same weights, flattened in the conv's C,T,P,P order); only the accumulation order differs."""
+    import types
+
+    import torch.nn.functional as F
+
+    pe = model.model.visual.patch_embed
+
+    def forward(self, hidden_states):
+        w = self.proj.weight
+        x = hidden_states.to(w.dtype).reshape(-1, w[0].numel())
+        return F.linear(x, w.reshape(w.shape[0], -1), self.proj.bias)
+
+    pe.forward = types.MethodType(forward, pe)
+    return "conv3d as linear (same weights)"
+
+
 def load_model(name: str, device: str = "cuda", dtype: str = "bf16", quant: Optional[str] = None) -> Handle:
     """Load one model. ``quant``: None (``dtype`` weights) or "4bit" (bitsandbytes NF4, vision tower,
     projector and lm_head kept in ``dtype``)."""
@@ -240,7 +262,8 @@ def load_model(name: str, device: str = "cuda", dtype: str = "bf16", quant: Opti
         kw["dtype"] = kw.pop("torch_dtype")
         model = Qwen3VLForConditionalGeneration.from_pretrained(path, **kw)
         proc = AutoProcessor.from_pretrained(path, min_pixels=UNIRG_PIXELS, max_pixels=UNIRG_PIXELS)
-        extra = {"min_pixels": UNIRG_PIXELS, "max_pixels": UNIRG_PIXELS}
+        extra = {"min_pixels": UNIRG_PIXELS, "max_pixels": UNIRG_PIXELS,
+                 "patch_embed": _patch_embed_as_linear(model) if UNIRG_PATCH_EMBED_LINEAR else "conv3d"}
     else:  # maira2
         from transformers import AutoModelForCausalLM
 
