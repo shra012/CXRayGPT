@@ -78,4 +78,6 @@ experiments/experiment5/logs/
 experiments/experiment2b/logs/
 
 # anonymized review artifact (built by scripts/make_anonymous_artifact.py)
-/artifact/
+/artifact/*
+!/artifact/CXRayGPT-anonymous.zip
+!/artifact/MANIFEST.txt

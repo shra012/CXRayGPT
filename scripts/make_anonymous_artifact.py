@@ -30,6 +30,7 @@ EXCLUDE = (
     "docs/CXRayGPT_Revision_Status_Report_",                   # every dated status report: author names, university
     "CLAUDE.md", ".claude/",                                   # local workflow notes
     "scripts/make_anonymous_artifact.py",                      # lists the masked terms
+    "artifact/",                                               # earlier builds of this artifact
 )
 # ordered replacements (regex, replacement); case-insensitive
 REPLACE = [
