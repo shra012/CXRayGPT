@@ -68,3 +68,10 @@ freeze in `experiments/environment/requirements_xrb-llm_frozen.txt.lock`.
 
 Full `pip freeze` of the new envs (local only; `*.lock` is git-ignored): `experiments/environment/requirements_xrb-vlm_frozen.txt.lock`,
 `experiments/environment/requirements_xrb-vlm2_frozen.txt.lock`.
+
+## xrb-vllm (python 3.12), vLLM benchmark only
+
+Created 2026-12-09 with `conda create -n xrb-vllm python=3.12` and
+`pip install vllm==0.11.2 transformers==4.57.1 qwen-vl-utils==0.0.14 pillow pandas`, which gives
+vllm 0.11.2, torch 2.9.0+cu128, transformers 4.57.1, xformers 0.0.33.post1 and flashinfer-python 0.5.2.
+It is used only by `scripts/exp9_vllm_bench.py`. The frozen Exp 9 engines are the HF paths above.
