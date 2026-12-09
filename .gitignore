@@ -54,6 +54,9 @@ experiments/experiment3/logs/
 # Experiment 3 arm E (A-E3-2): own run dir and queue logs (MIMIC-derived rows; never pushed)
 experiments/experiment3/runs_armE/
 experiments/experiment3/logs_armE/
+# A-2b-SEEDS arm-E seed runs and logs (same content as runs_armE; never pushed)
+experiments/experiment3/runs_armE_seed*/
+experiments/experiment3/logs_armE_seed*/
 experiments/experiment3/review/
 
 # shared GPU lock (scripts/gpu_lock.sh) and experiment 4/6/7/8 logs
@@ -70,3 +73,6 @@ experiments/experiment7/runs/
 experiments/experiment5/logs/
 # Experiment 5 prompt templates are code (no MIMIC data)
 !experiments/experiment5/prompts/*.txt
+
+# Exp 2b queue/test logs (A-2b-SEEDS and later)
+experiments/experiment2b/logs/
