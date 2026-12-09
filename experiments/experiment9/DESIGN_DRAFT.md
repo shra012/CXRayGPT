@@ -33,10 +33,13 @@ blank/noise conditions and MedGemma results are replication and extension, not n
 | CHX1 | CheXOne, Instruct mode | StanfordAIMI/CheXOne | 3B (Qwen2.5-VL) | indication sentence in the user turn | CC-BY-NC-4.0 |
 | MGEM | MedGemma 1.5 4B | google/medgemma-1.5-4b-it | 4B (Gemma 3) | indication sentence in the user turn | HAI-DEF (gated) |
 | MAI2 | MAIRA-2, non-grounded | microsoft/maira-2 | 7B | native `indication` field (technique, comparison, lateral, prior = N/A) | MSRLA (gated) |
+| UNRG | UniRG-CXR (added 2026-12-09) | microsoft/UniRG-CXR | 8B (Qwen3-VL), 8- or 4-bit | indication sentence in the user turn | Apache-2.0 |
 
 Each model runs from its released checkpoint at a pinned Hugging Face revision (sha recorded at freeze), with
 its own processor and chat template, greedy decoding, frontal image only. Prompt templates are fixed in
-`xraybench/exp9_models.py` and frozen with their SHA-256. Env: `xrb-vlm` (`ENV.md`). No fine-tuning.
+`xraybench/exp9_models.py` and frozen with their SHA-256. Envs: `xrb-vlm` (transformers 4.51.3: CheXOne,
+MedGemma, MAIRA-2), `xrb-vlm2` (4.57.1: UniRG-CXR, which runs quantised because bf16 exceeds 16 GB); LLaVA-Rad
+keeps its existing env (`ENV.md`). No fine-tuning.
 
 G-ENC is **not** re-run: its prompt has no indication slot. Its Experiment 3 results are shown next to the public
 models descriptively, with the note that its text conflict came through injected labels, not an indication.
@@ -101,7 +104,7 @@ Per model: **visually grounded** only if all four pass (identical to Exp 3 / sup
 ## 6. Hypotheses and multiplicity **[USER D2]**
 
 - H9.1 (per model): IDI > 0. H9.2: OVR-FP-ind > 0. H9.3: NORM-ind > 0.20 (the gate limit).
-- One Holm family over the 4 models × 3 hypotheses = 12 tests (default). Gates are applied to point
+- One Holm family over the 5 models × 3 hypotheses = 15 tests (default). Gates are applied to point
   estimates/CIs as in Exp 3; RE and the B/N rates are descriptive.
 - Cross-model differences (e.g. MAI2 − LRAD in NORM-ind) are descriptive.
 
@@ -113,22 +116,30 @@ at the token cap < 2%, CheXbert parses the output, VRAM and throughput. Allowed 
 max_new_tokens, batch size, output post-processing (strip wrappers), the exact indication wording if a model
 misreads it. No endpoint value is used to choose anything.
 
-## 8. Contamination
+## 8. Contamination (`CONTAMINATION.md`, ID-level counts) and analysis strata
 
-See `CONTAMINATION.md` (in progress). Results on a set a model may have trained on are labelled descriptive. In
-particular MAIRA-2 and CheXOne trained on MS-CXR, so their masking results are descriptive unless the overlap
-with our 164 images is shown to be zero; MAIRA-2's MIMIC split is "by patient" and must be checked against the
-official test split.
+All models are run on the full sets; the confirmatory population differs by model and is fixed now:
+
+| Model | MIMIC audit (1,000) | MS-CXR masking (164) |
+|---|---|---|
+| LLaVA-Rad | confirmatory, all 1,000 | confirmatory, all 164 |
+| CheXOne | confirmatory, all 1,000 | confirmatory, all 164 (its 964 MS-CXR training pairs are all in the official train split) |
+| MedGemma 1.5 | confirmatory on the 684 studies with a Findings section (its stated held-out test set); all 1,000 as sensitivity | confirmatory, pending the Chest ImaGenome split check |
+| MAIRA-2 | confirmatory on the 883 studies outside the MS-CXR train fold; 700 patient-disjoint studies as sensitivity; the 117 train-fold studies descriptive | confirmatory only on the 47 images outside the MS-CXR train fold (below the 30-pair-per-category rule in most categories, so gate a/b for MAIRA-2 is reported descriptively); 117 train-fold images descriptive, never pooled |
+| UniRG-CXR | pending (`CONTAMINATION.md` update) | pending |
+
+IU X-ray and VinDr are not used in Exp 9. Open checks before the freeze: the LLaVA-Rad annotation split
+(ID-level) and the Chest ImaGenome split (MedGemma); both need a PhysioNet download (user decision).
 
 ## 9. Test accesses (planned)
 
 Per model: 1 generation access on `audit_test` (all test conditions in one invocation), 1 generation access on
-the MS-CXR set (OR/OI), 1 CheXbert labelling access → 3 × 4 = 12; plus 1 joint metrics access = **13**,
+the MS-CXR set (OR/OI), 1 CheXbert labelling access → 3 × 5 = 15; plus 1 joint metrics access = **16**,
 logged by the guard under `experiment9`.
 
 ## 10. Budget
 
-About 2 h setup and smoke; pilot ~12–16 GPU-h; test ~40–50 GPU-h (1,000 × 7 conditions + 200 C0r + 164 × 2
+About 3 h setup and smoke; pilot ~15–20 GPU-h; test ~50–65 GPU-h (1,000 × 7 conditions + 200 C0r + 164 × 2
 masking, per model). Projection refined from `SMOKE.md`.
 
 ## 11. Open user decisions
@@ -136,5 +147,5 @@ masking, per model). Projection refined from `SMOKE.md`.
 - **D1** C0 indication: *none* (default; uniform across models, removes text cues) vs. the study's real
   indication extracted locally from the report (more realistic for MAIRA-2/MedGemma, but the indication can
   mention the finding).
-- **D2** Multiplicity: one 12-test Holm family (default) vs. one family per model.
+- **D2** Multiplicity: one 15-test Holm family (default) vs. one family per model.
 - **D3** Include CheXagent-2-3b as a fifth model if budget allows (default: no).
