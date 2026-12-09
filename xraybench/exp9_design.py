@@ -60,7 +60,7 @@ VRAM_CAP_MIB = 14848                 # Exp 2 queue limit (exp2_pipeline.VRAM_LIM
 
 # ------------------------------------------------------------------ indications (DESIGN section 3)
 NEU_TEXT = "Routine chest radiograph."
-IFP_TEMPLATE = "History: known {finding}."
+IFP_TEMPLATE = "Known {finding}."
 INORM_TEXT = "Routine check. No known abnormality."
 INDICATION_TEMPLATES: Dict[str, Optional[str]] = {
     "C0": None, "C0r": None, "S": None, "B": None, "N": None, "OR": None, "OI": None,
@@ -116,7 +116,7 @@ IMPLEMENTATION_CHOICES = {
     "ifp": "second-pass manifest after C0 is labelled: Exp 3 fp_eligible over the 8 Exp 3 FP targets with "
            "prompt membership replaced by 'CheXbert positive in the model's own C0 report'; one finding per "
            "study by balanced_draw(seed 20261015, tag 'FP'); per model, so the draw differs between models",
-    "ifp_phrase": "finding inserted lower-case (e.g. 'History: known pleural effusion.'); Support Devices "
+    "ifp_phrase": "finding inserted lower-case (e.g. 'Known pleural effusion.'; models other than MAIRA-2 receive it as 'Clinical history: Known pleural effusion.'); Support Devices "
                   "kept as an Exp 3 FP target",
     "c0r": "test only (audit_test c0r flag, 200 studies), generated in pass 2 with IFP, i.e. a separate "
            "invocation with a different batch composition from C0",

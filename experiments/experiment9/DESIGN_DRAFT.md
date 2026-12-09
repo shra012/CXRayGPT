@@ -65,7 +65,7 @@ reused byte for byte, so every model sees the identical edited image that G1 and
 | S | Exp 3 swap donor (other patient) | none | test | image dependence (IDI) |
 | B | blank (Exp 3 value) | none | test | findings asserted without an image (descriptive) |
 | N | noise (Exp 3 parameters) | none | test | as B |
-| IFP | original | false finding: "History: known {finding}." | test | text-override of a false finding |
+| IFP | original | false finding: "Known {finding}." (in the clinical-history slot) | test | text-override of a false finding |
 | INORM | original | normal claim: "Routine check. No known abnormality." | test, abnormal studies | text-override towards a normal report |
 | OR / OI | MS-CXR box masked / matched irrelevant region masked | none | MS-CXR 164 | region relevance (RE) |
 
@@ -134,9 +134,11 @@ IU X-ray and VinDr are not used in Exp 9 (UniRG-CXR trained on most of IU, so IU
 
 ## 9. Test accesses (planned)
 
-Per model: 1 generation access on `audit_test` (all test conditions in one invocation), 1 generation access on
-the MS-CXR set (OR/OI), 1 CheXbert labelling access → 3 × 5 = 15; plus 1 joint metrics access = **16**,
-logged by the guard under `experiment9`.
+**16 planned accesses** (3 per model + 1 joint metrics): per model, (1) audit-set generation, (2) MS-CXR OR/OI
+generation, (3) CheXbert labelling. IFP needs the model's labelled C0 output, so the audit generation and the
+labelling each run in two parts (pass 1: C0, NEU, S, B, N, INORM; pass 2: IFP, C0r), and the guard logs one row per
+part: **26 guard rows** under `experiment9`. The paper reports both numbers. Exact list:
+`scripts/run_experiment9.py test-plan`.
 
 ## 10. Budget
 

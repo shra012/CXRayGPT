@@ -20,7 +20,7 @@ from xraybench import exp3_design as d3  # noqa: E402
 from xraybench import exp9_design as D  # noqa: E402
 from xraybench import perturbations as pt  # noqa: E402
 
-PINNED_TEMPLATES_SHA256 = "1a01394334901d4f76725b8292ca480360c9f08553fd3acd69c75a93f22bb2c6"
+PINNED_TEMPLATES_SHA256 = "91eeaf288678253739eb13353d9c70d13d2380fffb4b2599043dd20fc33f7f43"  # 2026-12-10: IFP wording 'Known {finding}.'
 
 
 # ------------------------------------------------------------------ synthetic cohort
