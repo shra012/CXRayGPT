@@ -2,7 +2,7 @@
 
 Date: 2026-12-09. Status: pre-design evidence note (not a frozen document).
 
-Scope: for LLaVA-Rad, CheXOne, MedGemma 1.5 4B and MAIRA-2, could the TRAINING data include
+Scope: for LLaVA-Rad, CheXOne, MedGemma 1.5 4B, MAIRA-2 and (added 2026-12-09) UniRG-CXR, could the TRAINING data include
 (a) our official MIMIC-CXR-JPG v2.1.0 test patients/studies (1,000-study `audit_test` set, drawn
 from 2,986 test studies / 289 patients in the locked cohort), (b) our 164 MS-CXR images that lie
 in the official test split (96 patients), (c) IU X-ray (Open-I), (d) the VinDr-CXR test split.
@@ -24,6 +24,12 @@ path exists; **contaminated** = the training data provably contains the items (c
 | CheXOne | **likely clean** (official splits stated; residual paths via MIMIC-derived datasets) | **likely clean** (its 964 MS-CXR samples = exactly the MS-CXR phrases in official MIMIC *train*; local check) | **clean** (explicitly excluded) | **likely clean** (VinDr-CXR used in training; official split stated) |
 | MedGemma 1.5 4B | **likely clean** for the 2,461 "MAIRA test set" cases (explicitly held out); **unknown** for official-test studies outside it | **likely clean** (MS-CXR not in training list); **unknown** via Chest ImaGenome boxes | **likely clean** (not listed; base model web data unknown) | **likely clean** (not listed) |
 | MAIRA-2 | **contaminated, partial**: 117 / 1,000 audit studies have their image in MAIRA-2 training (MS-CXR phrase grounding); rest clean | **contaminated**: 117 / 164 images (68 / 96 patients) are in the MS-CXR v1.1.0 *train* fold; 47 images (28 patients) held out | **clean** (fully held out) | **clean** (VinDr not used) |
+| UniRG-CXR | **likely clean** (trained on "the training splits of MIMIC-CXR"; ID lists not released) | **clean** (MS-CXR not used; images in official test) | **contaminated**: trained on all IU except the 590 ReXrank IU test studies; 3,076 / 3,666 of our Exp 7 IU studies are in its training data | **likely clean** (VinDr not mentioned) |
+
+UniRG-CXR, CheXpert Plus (extra question): **likely clean** for the 200-study ReXrank CheXpert Plus
+test set (official CheXpert Plus held-out split; the CheXpert Plus training split was used for
+training). By the same split, our local CheXpert valid set is likely clean and the CheXpert test set
+(not part of CheXpert Plus) is clean; neither is an Exp 9 set.
 
 ## 2. Local ID-level overlap checks (counts only)
 
@@ -60,6 +66,12 @@ CheXOne cross-check: CheXOne Supplementary Table S3 lists "Phrase Grounding | MS
 Locally, the number of MS-CXR image-phrase pairs whose image is in the **official MIMIC train split**
 is exactly **964**. This is strong evidence that CheXOne split MS-CXR by the official MIMIC split, so
 none of our 164 official-test MS-CXR images are in its MS-CXR training data.
+
+UniRG-CXR IU check: the public ReXrank IU test list (`ReXRank_IUXray_test.json`,
+https://github.com/rajpurkarlab/ReXrank, IU is public data, not PhysioNet) has 590 studies. All 590 are
+in our local IU X-ray copy (3,851 studies) and in our Exp 7 IU evaluation set (3,666 studies). The
+other 3,076 Exp 7 IU studies fall in the "rest" that UniRG-CXR trains on. IU has no patient IDs, so
+patient-level overlap between the 590 and the training remainder cannot be ruled out.
 
 Not checkable locally (no file on disk): the LLaVA-Rad MIMIC-CXR annotation JSONs, the Chest
 ImaGenome and MIMIC-CXR-VQA split files, the CheXinstruct-v2 text release, and VinDr-CXR train IDs.
@@ -138,8 +150,23 @@ ImaGenome and MIMIC-CXR-VQA split files, the CheXinstruct-v2 text release, and V
   used for findings generation is not stated; the unchanged FindGen test count (2,461 = MAIRA-1) suggests
   the MIMIC FindGen test set was not reduced, but this is an inference.
 
+### UniRG-CXR (microsoft/UniRG-CXR; Qwen3-VL-8B base, SFT + RL; arXiv 2601.17151)
+- Model card https://huggingface.co/microsoft/UniRG-CXR: no training-data statement; points to the paper.
+- Paper (https://arxiv.org/html/2601.17151): "UniRG-CXR is trained on the training splits of
+  MIMIC-CXR"; "We use the official ReXrank MIMIC test set, which includes 2,347 studies, for
+  evaluation"; "Our training data consists of the training splits from MIMIC-CXR, CheXpert Plus,
+  ReXGradient and IU"; "The SFT training is performed over four datasets: MIMIC, CheXpert-Plus,
+  ReXGradient and IU" (same sentence for RL).
+- IU: "We follow the ReXrank split and evaluate on the test set of 590 studies and train with the rest
+  as the train set"; only a separate generalization-study variant "exclude[s] the IU-Xray training set".
+  We assume the released checkpoint is the main model (trained on IU); the model card does not say.
+- CheXpert Plus: "We adopt the ReXrank test set, which follows the official CheXpert Plus test split
+  and contains 200 studies"; "The CheXpert Plus training split is used for training UniRG-CXR."
+- MS-CXR, VinDr-CXR, PadChest: not mentioned. No patient-level leakage check is described for the
+  public datasets (only the private evaluation set is stated to have "no overlap").
+
 ### All models: base-model pretraining
-Base models (Vicuna/LLaVA for LLaVA-Rad, Qwen2.5-VL-3B for CheXOne, Gemma 3 for MedGemma, Vicuna/
+Base models (Vicuna/LLaVA for LLaVA-Rad, Qwen2.5-VL-3B for CheXOne, Qwen3-VL-8B for UniRG-CXR, Gemma 3 for MedGemma, Vicuna/
 Rad-DINO for MAIRA-2) were pretrained on web data. IU X-ray / Open-I images and reports are freely
 downloadable without a DUA, so web-scale exposure cannot be excluded for (c); MIMIC and VinDr need
 credentialed access, so web exposure is less likely. This affects (c) for every model.
@@ -151,6 +178,7 @@ credentialed access, so web exposure is less likely. This affects (c) for every 
 | LLaVA-Rad | confirmatory | confirmatory | descriptive (external; paper vs data-card conflict) | descriptive (external) |
 | CheXOne | confirmatory, with stated residual risk | confirmatory | descriptive (external) | descriptive (in-distribution source; test assumed unseen) |
 | MedGemma 1.5 4B | confirmatory on the 684 Findings-present studies; full 1,000 as sensitivity, or descriptive for the 316 others | confirmatory, pending a Chest ImaGenome split check | descriptive (external) | descriptive (external) |
+| UniRG-CXR | confirmatory, with stated residual risk (split statement only) | confirmatory | **not usable as external**: descriptive only, restricted to the 590 ReXrank IU test studies; the 3,076 others excluded or reported as in-training | descriptive (external) |
 | MAIRA-2 | confirmatory on the 883 non-MS-CXR-train-fold studies (primary) or the 700 patient-disjoint studies (stricter sensitivity); the 117 train-fold studies descriptive | confirmatory only on the 47 held-out images (28 patients; MS-CXR val + test folds); the 117 train-fold images descriptive (report both, never pool as confirmatory) | descriptive (external; developer-declared held out, cleanest IU case) | descriptive (external) |
 
 General rule: IU X-ray and VinDr-CXR are external checks and stay descriptive for all models, because
@@ -169,4 +197,6 @@ Exp 9 test access, so these subsets are fixed without looking at outcomes.
    MIMIC-derived text; downloading it to check IDs needs the user's decision under the DUA rules.
 5. Whether MAIRA-2 used MS-CXR train-fold studies for findings generation (not only phrase grounding)
    is not stated; could be asked of the authors.
-6. VinDr-CXR: no developer releases a per-image training list; we rely on the official-split statements.
+6. UniRG-CXR: confirm which checkpoint was released (main model trained on IU, or the IU-excluded
+   variant); the model card does not say. Could be asked of the authors or checked in the repo.
+7. VinDr-CXR: no developer releases a per-image training list; we rely on the official-split statements.
