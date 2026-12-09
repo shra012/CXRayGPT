@@ -79,7 +79,8 @@ def evaluate(ds: str) -> dict:
     points, reps = X7.run_boot(fns, ids)
     frozen = json.loads((X7.RES / f"external_{ds}.json").read_text())["reports"]
     for m in ("G-ENC", "G1"):          # the seed-20261015 values must reproduce the frozen Exp 7 result
-        if abs(points[f"{m}|20261015"]["micro_f1"] - frozen[m]["micro_f1"]["point"]) > 1e-9:
+        # the frozen file stores values rounded to 6 decimals (D-2b-14)
+        if abs(points[f"{m}|20261015"]["micro_f1"] - frozen[m]["micro_f1"]["point"]) > 5e-7:
             raise SystemExit(f"{ds} {m} seed 20261015 does not reproduce the frozen Exp 7 value")
     out = {"dataset": ds, "n_studies": len(ids), "metric": "micro_f1 as exp7_eval.py external",
            "bootstrap": "study level, B=2000, seed 20261015, shared draws", "per_seed": {}, "seeds3_mean": {}}

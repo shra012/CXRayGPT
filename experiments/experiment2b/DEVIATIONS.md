@@ -160,3 +160,13 @@ Runner option), and the seed-20261017 arm-E test run restarts with `--resume-app
 Access 2/3 is therefore logged twice; the second row is the same planned access (same frozen L* seed-20261017
 checkpoint, conditions manifest and decoding) and the killed attempt produced no output, so nothing was seen or
 selected from it. Finished jobs (G-ENC generation, access 1/3) are skipped. The 3-seed analyses then run as planned.
+
+## D-2b-14 (2026-12-09): Exp 7 3-seed analysis reproduction check too strict; IU evaluation access repeated once
+
+`scripts/exp7_seeds_eval.py` stopped at 2026-12-09T05:10Z with "iu G-ENC seed 20261015 does not reproduce the frozen
+Exp 7 value". The check compared the recomputed seed-20261015 micro-F1 with `results/external_iu.json` to 1e-9, but
+that file stores values rounded to 6 decimals. The computation is the same code as the frozen `exp7_eval.py external`
+(`label_f1_fn`, `gen_codes`, the same reference rows). Fix: tolerance 5e-7 (half a unit in the sixth decimal). The
+failed run had logged its IU evaluation access (`external_access_log_seeds.csv`, 2026-12-09T05:10:43Z) and wrote no
+output; with user approval the analysis was rerun, so the IU evaluation access appears twice (same fixed generation
+and reference files, nothing selected) and VinDr-CXR's once.
