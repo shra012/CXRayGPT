@@ -123,7 +123,7 @@ def main() -> int:
         refd = {(r["uid"], r["indication"]): M.postprocess(name, r["text"]) for r in ref}
         same = [texts[k] == refd[p] for k, p in enumerate(pairs)]
         rec["identical_to_hf"] = f"{sum(same)}/{len(same)}"
-        rec["hf_ref"] = str(ref_path.relative_to(REPO))
+        rec["hf_ref"] = str(ref_path)
     # batch-composition check: are the 8 parity texts reproduced inside the big batch?
     rec["identical_in_big_batch"] = f"{sum(M.postprocess(name, bo[k].outputs[0].text) == texts[k] for k in range(len(reqs)))}/{len(reqs)}"
     rec["outputs"] = [{"uid": u, "indication": i, "n_new_tokens": n, "text": x} for (u, i), n, x in zip(pairs, ntok, texts)]
